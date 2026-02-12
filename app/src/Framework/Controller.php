@@ -1,0 +1,61 @@
+<?php
+namespace App\Framework;
+
+abstract class Controller
+{
+    // error/success message and other data passed to views
+    protected array $viewBag = [];
+
+    protected function view(string $path, array $data = []): void {
+        View::render($path, $data, $this->viewBag);
+    }
+
+    protected function error(string $msg): void { $this->viewBag['error'] = $msg; }
+
+    protected function ok(string $to, string $msg): void {
+        TempData::set('success', $msg);
+        header("Location: $to"); exit;
+    }
+
+    //role based access control helpers
+
+    protected function requireLogin(): void
+    {
+        if (empty($_SESSION['user'])) {
+            $this->ok('/login', 'Please log in');
+            exit;
+        }
+    }
+
+    protected function requireRole(string ...$roles): void
+    {
+        $this->requireLogin();
+        $role = $_SESSION['user']['role'] ?? null;
+
+        if (!$role || !in_array($role, $roles, true)) {
+            http_response_code(403);
+            $ViewBag = ['error' => 'Forbidden'];
+            require __DIR__ . '/../Views/shared/error.php';
+            exit;
+        }
+    }
+
+    protected function json($data, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    protected function badRequest(string $message = 'Bad request'): void
+    {
+        $this->json(['error' => $message], 400);
+    }
+
+    protected function notFound(string $message = 'Not found'): void
+    {
+        $this->json(['error' => $message], 404);
+    }
+
+}

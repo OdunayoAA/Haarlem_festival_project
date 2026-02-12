@@ -1,0 +1,87 @@
+
+.hero-bg{
+  background:
+    radial-gradient(1200px circle at 20% 10%, rgba(13,110,253,.16), transparent 60%),
+    radial-gradient(900px circle at 85% 0%, rgba(25,135,84,.12), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,1)),
+    #f8f9fa;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative background image only */
+.hero-bg:before{
+  content:"";
+  position:absolute; inset:-40px;
+  background-image:
+    url("https://images.unsplash.com/photo-1606813909227-3f4c2d5dd2d0?auto=format&fit=crop&w=1400&q=50");
+  background-size: cover;
+  background-position: center;
+  opacity:.06;
+  filter: grayscale(1);
+  transform: rotate(-2deg);
+  pointer-events:none;
+}
+
+.hero-content { position: relative; }
+
+/* Soft card helpers used on home */
+.soft-card { border: 1px solid rgba(0,0,0,.08); box-shadow: 0 10px 24px rgba(0,0,0,.06); }
+.icon-pill { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; }
+.chip { border:1px solid rgba(0,0,0,.12); background:#fff; padding:.25rem .6rem; border-radius:999px; font-size:.85rem; }
+.feature-img { height: 160px; object-fit: cover; }
+
+/* Responsive improvements for home page */
+
+/* Mobile first - hero adjustments */
+@media (max-width: 575px){
+  .hero-bg{
+    padding: 1.5rem !important;
+  }
+  .hero-bg h1{
+    font-size: 1.5rem;
+  }
+  .hero-content .d-flex.flex-wrap{
+    flex-direction: column;
+  }
+  .hero-content .d-flex.flex-wrap a{
+    width: 100%;
+    text-align: center;
+  }
+  .feature-img{
+    height: 200px;
+  }
+}
+
+/* Tablets */
+@media (min-width: 576px) and (max-width: 991px){
+  .hero-bg{
+    padding: 2rem !important;
+  }
+  .feature-img{
+    height: 180px;
+  }
+}
+
+/* Desktop and larger */
+@media (min-width: 992px){
+  .hero-bg{
+    padding: 3rem !important;
+  }
+  .feature-img{
+    height: 160px;
+  }
+}
+
+/* Image in hero section responsive */
+@media (max-width: 767px){
+  .hero-content img{
+    max-height: 250px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px){
+  .hero-content img{
+    max-height: 280px !important;
+  }
+}
