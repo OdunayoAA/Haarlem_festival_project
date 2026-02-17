@@ -113,7 +113,8 @@ This app uses the database:
 If you have a dump file, import like this:
 
 ```powershell
-Get-Content -Raw .\your_dump.sql | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
+Get-Content .\Haarlem_festival.sql -Raw | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
+
 ```
 
 ### Create an admin user

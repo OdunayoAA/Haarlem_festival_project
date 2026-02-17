@@ -4,104 +4,47 @@ $authRole = $authUser['role'] ?? null;
 
 function isRole(?string $r, string $need): bool
 {
-  return $r !== null && $r === $need;
+    return $r !== null && $r === $need;
 }
 
 function currentPath(): string
 {
-  $uri = $_SERVER['REQUEST_URI'] ?? '/';
-  return strtok($uri, '?') ?: '/';
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    return strtok($uri, '?') ?: '/';
 }
 
 function navActive(string $href): bool
 {
-  $p = currentPath();
-  if ($href === '/' && $p === '/') return true;
-  if ($href !== '/' && str_starts_with($p, $href)) return true;
-  return false;
+    $p = currentPath();
+    if ($href === '/' && $p === '/') return true;
+    if ($href !== '/' && str_starts_with($p, $href)) return true;
+    return false;
 }
 
 function initials(?string $nameOrEmail): string
 {
-  $s = trim((string)$nameOrEmail);
-  if ($s === '') return 'U';
-  $parts = preg_split('/\s+/', $s);
-  if (count($parts) >= 2) return strtoupper(substr($parts[0], 0, 1) . substr($parts[1], 0, 1));
-  return strtoupper(substr($s, 0, 1));
+    $s = trim((string)$nameOrEmail);
+    if ($s === '') return 'U';
+    $parts = preg_split('/\s+/', $s);
+    if (count($parts) >= 2) return strtoupper(substr($parts[0], 0, 1) . substr($parts[1], 0, 1));
+    return strtoupper(substr($s, 0, 1));
 }
 
 function userLabel(array $u, ?string $role): string
 {
-  $email = (string)($u['email'] ?? '');
-  $r = (string)($role ?? '');
-  return $r !== '' ? ($email . ' (' . $r . ')') : $email;
+    $email = (string)($u['email'] ?? '');
+    $r = (string)($role ?? '');
+    return $r !== '' ? ($email . ' (' . $r . ')') : $email;
 }
 
 $displayName = (string)($authUser['name'] ?? '') ?: (string)($authUser['email'] ?? '');
-$avatarText = initials($displayName);
-$roleText = strtoupper((string)$authRole);
+$avatarText  = initials($displayName);
+$roleText    = strtoupper((string)$authRole);
 ?>
-
-<style>
-.nav-glass {
-    background:
-        radial-gradient(1200px circle at 10% 0%, rgba(13, 110, 253, .12), transparent 50%),
-        radial-gradient(900px circle at 90% 0%, rgba(25, 135, 84, .10), transparent 55%),
-        rgba(255, 255, 255, .88);
-    backdrop-filter: blur(8px);
-}
-
-.brand-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(13, 110, 253, .12);
-    border: 1px solid rgba(13, 110, 253, .18);
-    margin-right: .5rem;
-}
-
-.nav-link.active {
-    font-weight: 600;
-    border-bottom: 2px solid rgba(13, 110, 253, .65);
-    padding-bottom: .35rem;
-}
-
-.avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(0, 0, 0, .12);
-    background: rgba(255, 255, 255, .9);
-    font-weight: 700;
-    font-size: .85rem;
-}
-
-a:focus-visible,
-button:focus-visible,
-.dropdown-toggle:focus-visible {
-    outline: 3px solid rgba(13, 110, 253, .55);
-    outline-offset: 2px;
-    border-radius: 10px;
-}
-
-.skip-link.visually-hidden-focusable:focus {
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    clip: auto !important;
-    white-space: normal !important;
-}
-</style>
 
 <a class="skip-link visually-hidden-focusable d-block p-2" href="#mainContent">Skip to main content</a>
 
-<nav class="navbar navbar-expand-lg nav-glass border-bottom sticky-top" aria-label="Main navigation">
+<nav class="navbar navbar-expand-lg border-bottom sticky-top" aria-label="Main navigation">
     <div class="container">
 
         <a class="navbar-brand fw-bold d-flex align-items-center" href="/" aria-label="Haarlem Festival home">
@@ -127,6 +70,15 @@ button:focus-visible,
                 </li>
 
                 <?php if (isRole($authRole, 'admin')): ?>
+                <!-- Admin: Homepage CMS -->
+                <?php $active = navActive('/admin/homepage'); ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $active ? 'active' : '' ?>" href="/admin/homepage"
+                        <?= $active ? 'aria-current="page"' : '' ?>>
+                        Edit homepage
+                    </a>
+                </li>
+
                 <?php $active = navActive('/users'); ?>
                 <li class="nav-item">
                     <a class="nav-link <?= $active ? 'active' : '' ?>" href="/users"
@@ -165,12 +117,14 @@ button:focus-visible,
                         <li><a class="dropdown-item" href="/profile">Profile</a></li>
 
                         <?php if (isRole($authRole, 'admin')): ?>
+                        <li><a class="dropdown-item" href="/admin/homepage">Edit homepage</a></li>
                         <li><a class="dropdown-item" href="/users">Manage users</a></li>
                         <?php endif; ?>
 
                         <li>
                             <hr class="dropdown-divider">
                         </li>
+
                         <li>
                             <form method="post" action="/logout" class="m-0" onsubmit="return confirm('Logout now?');">
                                 <button class="dropdown-item text-danger" type="submit">Logout</button>

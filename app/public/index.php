@@ -42,6 +42,12 @@ try {
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']); // backward compatible
 
         // -------------------------
+        // Admin: Homepage CMS
+        // -------------------------
+        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\AdminController', 'editHomepage']);
+        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\AdminController', 'updateHomepage']);
+
+        // -------------------------
         // Admin: Users CRUD
         // -------------------------
         $r->addRoute('GET',  '/users',                 ['App\Controllers\UsersController', 'index']);

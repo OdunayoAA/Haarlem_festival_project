@@ -227,3 +227,40 @@ h1,h2,h3{ letter-spacing: -.01em; }
     gap: 0.25rem;
   }
 }
+
+/* =========================
+   navbar extras (moved from navbar.php)
+   ========================= */
+
+.brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 110, 253, .12);
+  border: 1px solid rgba(13, 110, 253, .18);
+  margin-right: .5rem;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, .12);
+  background: rgba(255, 255, 255, .9);
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.skip-link.visually-hidden-focusable:focus {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  clip: auto !important;
+  white-space: normal !important;
+}

@@ -2,6 +2,8 @@
 
 namespace App\ViewModels;
 
+use App\Models\Homepage;
+
 final class HomeViewModel
 {
     public string $title = 'Haarlem Festival';
@@ -21,8 +23,10 @@ final class HomeViewModel
     /** @var array<string,string> */
     public array $img;
 
+    public Homepage $home;
+
     /** @param array<string,mixed>|null $user */
-    public function __construct(?array $user)
+    public function __construct(?array $user, ?Homepage $home = null)
     {
         $this->user = $user;
         $this->role = $user['role'] ?? null;
@@ -30,6 +34,7 @@ final class HomeViewModel
         $this->primaryActions = $this->buildPrimaryActions($this->role);
         $this->ctaActions     = $this->buildCtaActions($this->user, $this->role);
         $this->img            = $this->buildImages();
+        $this->home           = $home ?? new Homepage();
     }
 
     /** @return array<int,array{href:string,label:string,class:string}> */
@@ -44,8 +49,8 @@ final class HomeViewModel
 
         if ($role === 'visitor') {
             return [
-                ['href' => '/profile', 'label' => 'My profile', 'class' => 'btn btn-primary btn-lg'],
-                ['href' => '/changeEmail', 'label' => 'Change email', 'class' => 'btn btn-outline-primary btn-lg'],
+                ['href' => '/profile',     'label' => 'My profile',    'class' => 'btn btn-primary btn-lg'],
+                ['href' => '/changeEmail', 'label' => 'Change email',  'class' => 'btn btn-outline-primary btn-lg'],
             ];
         }
 
@@ -61,7 +66,7 @@ final class HomeViewModel
         if (!$user) {
             return [
                 ['href' => '/register', 'label' => 'Create an account', 'class' => 'btn btn-primary'],
-                ['href' => '/login',    'label' => 'Login',            'class' => 'btn btn-outline-primary'],
+                ['href' => '/login',    'label' => 'Login',             'class' => 'btn btn-outline-primary'],
             ];
         }
 
@@ -73,7 +78,7 @@ final class HomeViewModel
         }
 
         return [
-            ['href' => '/profile',    'label' => 'Go to profile', 'class' => 'btn btn-primary'],
+            ['href' => '/profile',     'label' => 'Go to profile', 'class' => 'btn btn-primary'],
             ['href' => '/changeEmail', 'label' => 'Change email',  'class' => 'btn btn-outline-primary'],
         ];
     }
@@ -86,7 +91,6 @@ final class HomeViewModel
     /** @return array<string,string> */
     private function buildImages(): array
     {
-       
         return [
             'hero'      => $this->assetImg('festival_hero.jpg'),
             'svc1'      => $this->assetImg('festival_music.jpg'),
