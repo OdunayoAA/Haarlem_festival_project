@@ -1,0 +1,70 @@
+<footer class="site-footer">
+      <div class="site-footer__inner">
+
+            <!-- Left: brand -->
+            <a class="footer-brand" href="/" aria-label="Festival home">
+                  <div class="whole-logo">
+                        <div class="logo-background-bulb">
+                              <div class="logo-area">
+                                    <img class="sword" src="/assets/media/logo.svg" alt="Festival logo">
+                              </div>
+                        </div>
+                        <div class="logo-text">The Festival</div>
+                  </div>
+            </a>
+
+            <!-- Right: columns -->
+            <div class="footer-columns">
+
+                  <section class="footer-col" aria-label="Events">
+                        <h3 class="footer-col__title">EVENTS</h3>
+                        <div class="footer-col__links">
+                              <a class="footer-link" href="/events/jazz">Jazz</a>
+                              <a class="footer-link" href="/events/stories">Stories</a>
+                              <a class="footer-link" href="/events/yummy">Yummy</a>
+                              <a class="footer-link" href="/events/dance">Dance</a>
+                              <a class="footer-link" href="/events/history">History</a>
+                        </div>
+                  </section>
+
+                  <section class="footer-col" aria-label="Agenda">
+                        <h3 class="footer-col__title">AGENDA</h3>
+                        <div class="footer-col__links">
+                              <a class="footer-link" href="/agenda/thursday">Thursday</a>
+                              <a class="footer-link" href="/agenda/friday">Friday</a>
+                              <a class="footer-link" href="/agenda/saturday">Saturday</a>
+                              <a class="footer-link" href="/agenda/sunday">Sunday</a>
+                        </div>
+                  </section>
+
+                  <section class="footer-col" aria-label="Contact">
+                        <h3 class="footer-col__title">CONTACT</h3>
+                        <div class="footer-col__links">
+                              <a class="footer-link" href="/contact/info">Info</a>
+                              <a class="footer-link" href="/contact/press">Press</a>
+                              <a class="footer-link" href="/contact/support">Support</a>
+                        </div>
+                  </section>
+
+            </div>
+      </div>
+
+      <div class="site-footer__bottom">
+            <div class="site-footer__bottom-inner">
+                  <div class="footer-rights__info">© <?= date('Y') ?> Haarlem Festival. All rights reserved.</div>
+
+                  <div class="footer-legal">
+                        <a class="footer-legal__link" href="/privacy">Privacy Policy</a>
+                        <a class="footer-legal__link" href="/terms">Terms of Service</a>
+                  </div>
+            </div>
+      </div>
+</footer>
+
+<!-- JS of the login form pop up and nav burger. -->
+<script src="/js/nav.js" defer></script>
+<!-- <script src="/assets/js/login-modal.js" defer></script> -->
+</div>
+</body>
+
+</html>
