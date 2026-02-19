@@ -42,6 +42,12 @@ try {
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']); // backward compatible
 
         // -------------------------
+        // Admin: Homepage CMS
+        // -------------------------
+        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\AdminController', 'editHomepage']);
+        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\AdminController', 'updateHomepage']);
+
+        // -------------------------
         // Admin: Users CRUD
         // -------------------------
         $r->addRoute('GET',  '/users',                 ['App\Controllers\UsersController', 'index']);
@@ -50,6 +56,12 @@ try {
         $r->addRoute('GET',  '/users/{id:\d+}/edit',   ['App\Controllers\UsersController', 'editForm']);
         $r->addRoute('POST', '/users/{id:\d+}/edit',   ['App\Controllers\UsersController', 'update']);
         $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\UsersController', 'delete']);
+
+        //--------------------------
+        // Yummy Festival
+        // -------------------------
+        
+        $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
