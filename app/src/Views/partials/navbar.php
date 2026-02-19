@@ -68,11 +68,11 @@ $roleText = strtoupper((string)$authRole);
                               </button>
 
                               <div class="dropdown-content" aria-label="Events">
-                                    <a class="dropdown__item" href="/events/music">YUMMY</a>
-                                    <a class="dropdown__item" href="/events/food">HISTORY</a>
-                                    <a class="dropdown__item" href="/events/history">JAZZ</a>
-                                    <a class="dropdown__item" href="/events/history">DANCE</a>
-                                    <a class="dropdown__item" href="/events/history">STORY</a>
+                                    <a class="dropdown__item" href="/yummy">YUMMY</a>
+                                    <a class="dropdown__item" href="/food">HISTORY</a>
+                                    <a class="dropdown__item" href="/events/jazz">JAZZ</a>
+                                    <a class="dropdown__item" href="/events/dance">DANCE</a>
+                                    <a class="dropdown__item" href="/events/stories">STORY</a>
                               </div>
                         </div>
 

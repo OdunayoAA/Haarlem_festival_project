@@ -1,7 +1,8 @@
 {
   "require": {
     "nikic/fast-route": "^1.3",
-    "phpmailer/phpmailer": "^7.0"
+    "phpmailer/phpmailer": "^7.0",
+    "robmorgan/phinx": "^0.16.10"
   },
   "autoload": {
     "psr-4": {
