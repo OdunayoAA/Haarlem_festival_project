@@ -21,7 +21,7 @@
                         <div class="footer-col__links">
                               <a class="footer-link" href="/events/jazz">Jazz</a>
                               <a class="footer-link" href="/events/stories">Stories</a>
-                              <a class="footer-link" href="/events/yummy">Yummy</a>
+                              <a class="footer-link" href="/yummy">Yummy</a>
                               <a class="footer-link" href="/events/dance">Dance</a>
                               <a class="footer-link" href="/events/history">History</a>
                         </div>

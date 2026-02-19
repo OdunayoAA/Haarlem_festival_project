@@ -67,7 +67,6 @@ h1, h2, h3, h4 {
     height: 380px;
     object-fit: cover;
     border-radius: 50%;
-    border: 5px solid white;
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
