@@ -8,7 +8,7 @@ $css   = $model->css;
 require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 
-require __DIR__ . '/../partials/alerts.php';
+require __DIR__ . '/../shared/alerts.php';
 
 $actions = $model->primaryActions ?? [];
 $img     = $model->img ?? [];
