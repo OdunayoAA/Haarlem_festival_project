@@ -13,7 +13,7 @@ $id = (int)($user->id ?? 0);
 <main class="container py-4" style="max-width:760px;">
       <h1 class="h3 mb-3">Edit user <?= $id ?></h1>
 
-      <?php require __DIR__ . '/../partials/alerts.php'; ?>
+      <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
       <form method="post" action="/users/<?= $id ?>/edit" class="vstack gap-3">
             <div>
