@@ -3,55 +3,59 @@
 /** @var \App\ViewModels\UserViewModel $model */
 
 $title = $model->title;
-require __DIR__ . '/../shared/head.php';
-require __DIR__ . '/../shared/navbar.php';
+require __DIR__ . '/../partials/head.php';
+require __DIR__ . '/../partials/navbar.php';
 
 $user = $model->user;
 $id = (int)($user->id ?? 0);
 ?>
 
 <main class="container py-4" style="max-width:760px;">
-    <h1 class="h3 mb-3">Edit user <?= $id ?></h1>
+      <h1 class="h3 mb-3">Edit user <?= $id ?></h1>
 
-    <?php require __DIR__ . '/../shared/alerts.php'; ?>
+      <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
-    <form method="post" action="/users/<?= $id ?>/edit" class="vstack gap-3">
-        <div>
-            <label class="form-label">Role</label>
-            <select class="form-select" name="role">
-                <?php foreach (['patient','dentist','admin'] as $r): ?>
-                <option value="<?= $r ?>" <?= (($model->role ?? '') === $r) ? 'selected' : '' ?>><?= $r ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label">Name</label>
-                <input class="form-control" name="name" value="<?= htmlspecialchars($model->name ?? '') ?>" required>
+      <form method="post" action="/users/<?= $id ?>/edit" class="vstack gap-3">
+            <div>
+                  <label class="form-label">Role</label>
+                  <select class="form-select" name="role">
+                        <?php foreach (['patient','dentist','admin'] as $r): ?>
+                        <option value="<?= $r ?>" <?= (($model->role ?? '') === $r) ? 'selected' : '' ?>><?= $r ?>
+                        </option>
+                        <?php endforeach; ?>
+                  </select>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label">Email</label>
-                <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>" required>
-            </div>
-        </div>
 
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label">Phone</label>
-                <input class="form-control" name="phone" value="<?= htmlspecialchars($model->phone ?? '') ?>">
+            <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                        <label class="form-label">Name</label>
+                        <input class="form-control" name="name" value="<?= htmlspecialchars($model->name ?? '') ?>"
+                              required>
+                  </div>
+                  <div class="col-12 col-md-6">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>"
+                              required>
+                  </div>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label">Address</label>
-                <input class="form-control" name="address" value="<?= htmlspecialchars($model->address ?? '') ?>">
-            </div>
-        </div>
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary" type="submit">Save</button>
-            <a class="btn btn-outline-secondary" href="/users">Back</a>
-        </div>
-    </form>
+            <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input class="form-control" name="phone" value="<?= htmlspecialchars($model->phone ?? '') ?>">
+                  </div>
+                  <div class="col-12 col-md-6">
+                        <label class="form-label">Address</label>
+                        <input class="form-control" name="address"
+                              value="<?= htmlspecialchars($model->address ?? '') ?>">
+                  </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                  <button class="btn btn-primary" type="submit">Save</button>
+                  <a class="btn btn-outline-secondary" href="/users">Back</a>
+            </div>
+      </form>
 </main>
 
-<?php require __DIR__ . '/../shared/footer.php'; ?>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

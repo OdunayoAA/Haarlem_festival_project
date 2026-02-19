@@ -105,43 +105,28 @@ $roleText = strtoupper((string)$authRole);
                         <div class="auth">
                               <?php if ($authUser): ?>
 
-                              <span class="role"><?= htmlspecialchars($roleText) ?></span>
-
-                              <div class="dd" data-dd>
-                                    <button class="dd__btn dd__btn--account" type="button" aria-haspopup="true"
-                                          aria-expanded="false" aria-label="Account menu">
-                                          <span class="avatar"
-                                                aria-hidden="true"><?= htmlspecialchars($avatarText) ?></span>
-                                          <span class="dd__caret" aria-hidden="true">▾</span>
+                              <div class="dropdown">
+                                    <button class="dropdown__btn" type="button">
+                                          Account <span class="dropdown__caret" aria-hidden="true">▾</span>
                                     </button>
 
-                                    <div class="dd__panel dd__panel--right" role="menu" aria-label="Account">
-                                          <div class="dd__meta">
-                                                <div class="dd__hint">Signed in as</div>
-                                                <div class="dd__email">
-                                                      <?= htmlspecialchars((string)($authUser['email'] ?? '')) ?></div>
-                                          </div>
-
-                                          <div class="dd__sep" aria-hidden="true"></div>
-
-                                          <a class="dd__item" role="menuitem" href="/profile">Profile</a>
-
+                                    <div class="dropdown-content" aria-label="Account">
+                                          <a class="dropdown__item" href="/profile">Profile</a>
                                           <?php if (isRole($authRole, 'admin')): ?>
-                                          <a class="dd__item" role="menuitem" href="/users">Manage users</a>
+                                          <a class="dropdown__item" role="menuitem" href="/users">Manage users</a>
+                                          <a class="dropdown__item" href="/admin/homepage">Edit homepage</a>
                                           <?php endif; ?>
-
-                                          <div class="dd__sep" aria-hidden="true"></div>
-
-                                          <form method="post" action="/logout" class="tf-dd__form"
+                                          <form method="post" action="/logout" class="logout__form"
                                                 onsubmit="return confirm('Logout now?');">
-                                                <button class="dd__item dd__item--danger" type="submit">Logout</button>
+                                                <button class="dropdown__item" type="submit">Logout</button>
                                           </form>
                                     </div>
                               </div>
 
                               <?php else: ?>
                               <a class="link link--quiet <?= navActive('/login') ? 'is-active' : '' ?>"
-                                    href="/login">Log in</a>
+                                    href="/login">Log
+                                    in</a>
                               <a class="link link--quiet <?= navActive('/register') ? 'is-active' : '' ?>"
                                     href="/register">Sign up</a>
                               <?php endif; ?>
