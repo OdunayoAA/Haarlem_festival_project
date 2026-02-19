@@ -291,6 +291,7 @@ $mapImg      = $h->locations_map_image_path ?: ($img['detail'] ?? '/assets/media
                 <a class="btn btn-warning btn-sm hf-pillbtn mt-2" href="<?= e($h->food_btn_href) ?>">
                     <?= e($h->food_btn_label) ?>
                 </a>
+                
             </div>
 
             <div class="sideimg d-none d-md-block">

@@ -56,6 +56,12 @@ try {
         $r->addRoute('GET',  '/users/{id:\d+}/edit',   ['App\Controllers\UsersController', 'editForm']);
         $r->addRoute('POST', '/users/{id:\d+}/edit',   ['App\Controllers\UsersController', 'update']);
         $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\UsersController', 'delete']);
+
+        //--------------------------
+        // Yummy Festival
+        // -------------------------
+        
+        $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];

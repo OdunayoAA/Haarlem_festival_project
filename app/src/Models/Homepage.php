@@ -87,7 +87,7 @@ final class Homepage
         public string $food_subtitle = 'Where Haarlem comes to taste.',
         public string $food_body_html = '',
         public string $food_btn_label = 'Explore Restaurants',
-        public string $food_btn_href = '#',
+        public string $food_btn_href = '/yummy',
         public ?string $food_image_left_path = null,
         public ?string $food_image_right_path = null,
 
