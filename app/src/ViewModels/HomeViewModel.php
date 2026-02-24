@@ -2,6 +2,7 @@
 
 namespace App\ViewModels;
 
+use App\Enum\UserRole;
 use App\Models\Homepage;
 
 final class HomeViewModel
@@ -40,14 +41,14 @@ final class HomeViewModel
     /** @return array<int,array{href:string,label:string,class:string}> */
     private function buildPrimaryActions(?string $role): array
     {
-        if ($role === 'admin') {
+        if ($role === UserRole::Admin->value) {
             return [
                 ['href' => '/users',   'label' => 'Manage users', 'class' => 'btn btn-primary btn-lg'],
                 ['href' => '/profile', 'label' => 'My profile',   'class' => 'btn btn-outline-primary btn-lg'],
             ];
         }
 
-        if ($role === 'visitor') {
+        if ($role === UserRole::Visitor->value) {
             return [
                 ['href' => '/profile',     'label' => 'My profile',    'class' => 'btn btn-primary btn-lg'],
                 ['href' => '/changeEmail', 'label' => 'Change email',  'class' => 'btn btn-outline-primary btn-lg'],
@@ -70,7 +71,7 @@ final class HomeViewModel
             ];
         }
 
-        if ($role === 'admin') {
+        if ($role === UserRole::Admin->value) {
             return [
                 ['href' => '/users',   'label' => 'Open admin panel', 'class' => 'btn btn-primary'],
                 ['href' => '/profile', 'label' => 'My profile',       'class' => 'btn btn-outline-primary'],

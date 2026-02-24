@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Framework\Csrf;
 use App\Services\HomepageService;
@@ -19,7 +20,7 @@ final class AdminController extends Controller
 
     public function editHomepage(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireRole(UserRole::Admin->value);
 
         $vm = AdminViewModel::forHomepageEdit($this->svc->get());
         $this->view('admin/homepage_edit', ['vm' => $vm]);
@@ -27,7 +28,7 @@ final class AdminController extends Controller
 
     public function updateHomepage(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireRole(UserRole::Admin->value);
 
         try {
             $this->verifyCsrf();

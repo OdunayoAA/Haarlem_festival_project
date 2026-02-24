@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Controllers;
 
+use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Services\IUserService;
 use App\Services\UserService;
@@ -8,46 +10,71 @@ use App\ViewModels\UsersViewModel;
 
 final class UsersController extends Controller
 {
-    private IUserService $svc;
+    private IUserService $userService;
 
     public function __construct()
-    { $this->svc = UserService::createDefault(); }
+    {
+        $this->userService = UserService::createDefault();
+    }
 
+    // User dashboard/profile page
     public function dashboard(array $vars = []): void
     {
         $this->requireLogin();
         try {
-            $u = $this->svc->getProfile($this->uid());
-            $this->view('users/profile', ['model' => UsersViewModel::forProfile($u)]);
-        } catch (\Throwable $t) {
-            $this->error($t->getMessage());
-            $this->view('users/profile', ['model' => UsersViewModel::forProfile($_SESSION['user'] ?? null)]);
+            $user = $this->userService->find($this->currentUserId());
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile($user)]);
+        }
+        // catch validation and expected errors to provide user feedback(This includes user not found, etc. from the UserService) 
+        catch (\Exception $exception) {
+            $this->error($exception->getMessage());
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile($_SESSION['user'] ?? null)]);
+        }
+        // catch any unexpected errors to prevent information leakage and provide a generic error message
+        catch (\Throwable $exception) {
+            error_log((string)$exception);
+            $this->error('Something went wrong. Please try again.');
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile($_SESSION['user'] ?? null)]);
         }
     }
 
+    // Users GET method i,e Admin user management page
     public function index(array $vars = []): void
     {
         $this->admin();
-        $this->view('users/index', ['model' => UsersViewModel::forIndex($this->svc->all())]);
+        $this->view('users/index', ['model' => UsersViewModel::userIndex($this->userService->all())]);
     }
 
+    // Create user GET method that renders the create user form view for admin
     public function createForm(array $vars = []): void
     {
+        // Only admin can access the create user form
         $this->admin();
-        $this->view('users/create', ['model' => UsersViewModel::forCreate()]);
+        $this->view('users/create', ['model' => UsersViewModel::createUser()]);
     }
 
+    // Create user POST method that processes the create user form submission, validates input through the UserService, creates the user, and provides user feedback on success or failure.
     public function create(array $vars = []): void
     {
         $this->admin();
         try {
-            $this->svc->create($_POST);
+            $this->userService->create($_POST);
             $this->ok('/users', 'User created');
-        } catch (\Throwable $t) {
-            $this->error($t->getMessage());
-            $vm = UsersViewModel::forCreate();
-            $vm->fillFromPost($_POST);
-            $this->view('users/create', ['model' => $vm]);
+        }
+        // catch validation and expected errors to provide user feedback(This includes validation errors from the UserService)
+        catch (\Exception $exception) {
+            $this->error($exception->getMessage());
+            $viewModel = UsersViewModel::createUser();
+            $viewModel->fillFromPost($_POST);
+            $this->view('users/create', ['model' => $viewModel]);
+        }
+        // catch any unexpected errors to prevent information leakage and provide a generic error message
+        catch (\Throwable $exception) {
+            error_log((string)$exception);
+            $this->error('Something went wrong. Please try again.');
+            $viewModel = UsersViewModel::createUser();
+            $viewModel->fillFromPost($_POST);
+            $this->view('users/create', ['model' => $viewModel]);
         }
     }
 
@@ -55,10 +82,15 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
-            $u = $this->svc->find((int)($vars['id'] ?? 0));
-            $this->view('users/edit', ['model' => UsersViewModel::forEdit($u)]);
-        } catch (\Throwable $t) {
-            $this->ok('/users', $t->getMessage());
+            $user = $this->userService->find((int)($vars['id'] ?? 0));
+            $this->view('users/edit', ['model' => UsersViewModel::editUser($user)]);
+        } catch (\Exception $exception) {
+            $this->ok('/users', $exception->getMessage());
+        }
+        // catch any unexpected errors to prevent information leakage and provide a generic error message 
+        catch (\Throwable $exception) {
+            error_log((string)$exception);
+            $this->ok('/users', 'Something went wrong. Please try again.');
         }
     }
 
@@ -66,10 +98,18 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
-            $this->svc->update((int)($vars['id'] ?? 0), $_POST);
+            $this->userService->update((int)($vars['id'] ?? 0), $_POST);
             $this->ok('/users', 'User updated');
-        } catch (\Throwable $t) {
-            $this->error($t->getMessage());
+        }
+        // catch validation and expected errors to provide user feedback(This includes validation errors from the UserService)
+        catch (\Exception $exception) {
+            $this->error($exception->getMessage());
+            $this->editForm($vars);
+        }
+        // catch any unexpected errors to prevent information leakage and provide a generic error message
+        catch (\Throwable $exception) {
+            error_log((string)$exception);
+            $this->error('Something went wrong. Please try again.');
             $this->editForm($vars);
         }
     }
@@ -78,16 +118,27 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
-            $this->svc->delete((int)($vars['id'] ?? 0));
+            $this->userService->delete((int)($vars['id'] ?? 0));
             $this->ok('/users', 'User deleted');
-        } catch (\Throwable $t) {
-            $this->ok('/users', $t->getMessage());
+        } catch (\Exception $exception) {
+            $this->ok('/users', $exception->getMessage());
+        }
+        // catch any unexpected errors to prevent information leakage and provide a generic error message
+        catch (\Throwable $exception) {
+            error_log((string)$exception);
+            $this->ok('/users', 'Something went wrong. Please try again.');
         }
     }
 
+    //calls framework/controller method requireRole to check if the current user has the admin role, and if not, it will throw an exception and prevent access to the admin-only functionality
     private function admin(): void
-    { $this->requireRole('admin'); }
+    {
+        $this->requireRole(UserRole::Admin->value);
+    }
 
-    private function uid(): int
-    { return (int)($_SESSION['user']['id'] ?? 0); }
+    // helper method to get the current logged in user's ID from the session, which is used for fetching the user's profile and ensuring that users can only access their own profile information.
+    private function currentUserId(): int
+    {
+        return (int)($_SESSION['user']['id'] ?? 0);
+    }
 }
