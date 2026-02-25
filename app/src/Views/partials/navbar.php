@@ -82,8 +82,7 @@ $roleText = strtoupper((string)$authRole);
 
                         <div class="dropdown">
                               <button class="dropdown__btn">
-                                    <img class="dropdown-icon" src="/assets/media/language-icon.svg"
-                                          alt="Language icon">
+                                    <img class="dropdown-icon" src="/assets/media/language-icon.svg" alt="Language icon">
                                     <?= htmlspecialchars($currentLang ?? 'ENG') ?>
                                     <span class="dropdown__caret" aria-hidden="true">▾</span>
                               </button>
@@ -118,6 +117,7 @@ $roleText = strtoupper((string)$authRole);
                                                 <?php if (isRole($authRole, UserRole::Admin)): ?>
                                                       <a class="dropdown__item" role="menuitem" href="/users">Manage users</a>
                                                       <a class="dropdown__item" href="/admin/homepage">Edit homepage</a>
+                                                      <a class="dropdown__item" href="/admin/story">Edit story</a>
                                                 <?php endif; ?>
                                                 <form method="post" action="/logout" class="logout__form"
                                                       onsubmit="return confirm('Logout now?');">
@@ -127,11 +127,10 @@ $roleText = strtoupper((string)$authRole);
                                     </div>
 
                               <?php else: ?>
-                                    <a class="link link--quiet <?= navActive('/login') ? 'is-active' : '' ?>"
-                                          href="/login">Log
+                                    <a class="link link--quiet <?= navActive('/login') ? 'is-active' : '' ?>" href="/login">Log
                                           in</a>
-                                    <a class="link link--quiet <?= navActive('/register') ? 'is-active' : '' ?>"
-                                          href="/register">Sign up</a>
+                                    <a class="link link--quiet <?= navActive('/register') ? 'is-active' : '' ?>" href="/register">Sign
+                                          up</a>
                               <?php endif; ?>
                         </div>
                   </nav>

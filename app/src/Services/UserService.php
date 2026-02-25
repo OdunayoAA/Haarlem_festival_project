@@ -45,7 +45,7 @@ final class UserService implements IUserService
         $this->users->create($this->buildCreatedUser($role->value, $name, $email, $plainPassword, $post));
     }
 
-    // Admin edit user (NO password) 
+    // Admin edit user
     public function update(int $id, array $post): void
     {
         if ($id <= 0) throw new \Exception('Invalid user');
@@ -71,6 +71,7 @@ final class UserService implements IUserService
         $this->users->delete($id);
     }
 
+    // helper method to fetch a user by ID and throw an exception if not found, used by both find() and buildUpdatedUser() to ensure consistent error handling when a user is not found.
     private function requireUserById(int $id): User
     {
         $user = $id > 0 ? $this->users->find($id) : null;
@@ -78,6 +79,7 @@ final class UserService implements IUserService
         return $user;
     }
 
+    // helper method to build a User object for creation, hashing the password and setting email_verified_at to the current timestamp to allow immediate login for admin-created users.
     private function buildCreatedUser(string $role, string $name, string $email, string $plainPassword, array $input): User
     {
         // Admin-created users should be able to login immediately

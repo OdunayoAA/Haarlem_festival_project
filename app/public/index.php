@@ -60,8 +60,16 @@ try {
         //--------------------------
         // Yummy Festival
         // -------------------------
-        
+
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
+
+        // -------------------------
+        // Story Event + Story CMS
+        // -------------------------
+        $r->addRoute('GET',  '/events/stories', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/events/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
+        $r->addRoute('GET',  '/admin/story',    ['App\\Controllers\\StoryController', 'editStory']);
+        $r->addRoute('POST', '/admin/story',    ['App\\Controllers\\StoryController', 'updateStory']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];

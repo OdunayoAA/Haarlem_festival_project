@@ -6,7 +6,7 @@ use App\Enum\UserRole;
 
 final class Validator
 {
-    /** Admin create user (password required) */
+    /** Admin create user using the userEdit for the validation (password required) */
     public static function userCreate(array $p): array
     {
         [$role, $name, $email] = self::userEdit($p);
@@ -17,7 +17,7 @@ final class Validator
         return [$role, $name, $email, $pass];
     }
 
-    /** Admin edit user (NO password) */
+    /** Validate Admin edit user */
     public static function userEdit(array $p): array
     {
         $role  = trim((string)($p['role'] ?? ''));
