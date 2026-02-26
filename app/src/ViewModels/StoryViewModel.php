@@ -3,29 +3,27 @@
 namespace App\ViewModels;
 
 use App\Framework\Csrf;
+use App\Models\Story;
 
 final class StoryViewModel
 {
     public string $title = 'Story - Haarlem Festival';
     public string $css = '/css/story/homePage.css';
 
-    /** @var array{page:mixed,sections:array<string,mixed>} */
-    public array $storyContent;
+    public Story $storyContent;
 
-    /** @var array<string,mixed> */
+    /** @var array<string,array{section:\App\Models\CmsSection,fields:array<string,mixed>}> */
     public array $sections;
 
     public string $csrf = '';
 
-    /** @param array{page:mixed,sections:array<string,mixed>} $storyContent */
-    public function __construct(array $storyContent)
+    public function __construct(Story $storyContent)
     {
         $this->storyContent = $storyContent;
-        $this->sections = $storyContent['sections'] ?? [];
+        $this->sections = $storyContent->sections;
     }
 
-    /** @param array{page:mixed,sections:array<string,mixed>} $storyContent */
-    public static function forHomePage(array $storyContent): self
+    public static function forHomePage(Story $storyContent): self
     {
         $vm = new self($storyContent);
         $vm->title = 'Story - Haarlem Festival';
@@ -33,8 +31,7 @@ final class StoryViewModel
         return $vm;
     }
 
-    /** @param array{page:mixed,sections:array<string,mixed>} $storyContent */
-    public static function forDetailPage(array $storyContent): self
+    public static function forDetailPage(Story $storyContent): self
     {
         $vm = new self($storyContent);
         $vm->title = 'Story Detail - Haarlem Festival';
@@ -42,8 +39,7 @@ final class StoryViewModel
         return $vm;
     }
 
-    /** @param array{page:mixed,sections:array<string,mixed>} $storyContent */
-    public static function forAdminEdit(array $storyContent, string $csrf = ''): self
+    public static function forAdminEdit(Story $storyContent, string $csrf = ''): self
     {
         $vm = new self($storyContent);
         $vm->title = 'Story CMS';
@@ -54,18 +50,12 @@ final class StoryViewModel
 
     public function field(string $sectionKey, string $fieldKey, mixed $defaultValue = ''): mixed
     {
-        return $this->sections[$sectionKey]['fields'][$fieldKey] ?? $defaultValue;
+        return $this->storyContent->field($sectionKey, $fieldKey, $defaultValue);
     }
 
     public function text(string $sectionKey, string $fieldKey, string $defaultValue = ''): string
     {
-        $value = $this->field($sectionKey, $fieldKey, $defaultValue);
-        if ($value === null) {
-            return $defaultValue;
-        }
-
-        $textValue = trim((string)$value);
-        return $textValue === '' ? $defaultValue : $textValue;
+        return $this->storyContent->text($sectionKey, $fieldKey, $defaultValue);
     }
 
     /** @return array<int,string> */

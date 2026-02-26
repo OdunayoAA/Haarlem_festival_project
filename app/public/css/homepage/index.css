@@ -1,12 +1,4 @@
 /* Homepage stylesheet composition.
-	Keep this file as the single entrypoint and split concerns into focused modules. */
+	this file serves as the single entrypoint used in HomeViewModel to embbed all home stylesheet instead of calling all the home styles individually and split concerns into focused modules. */
 @import url('./base.css');
-@import url('./hero.css');
-@import url('./intro.css');
-@import url('./explore-section.css');
-@import url('./history-stories-split.css');
-@import url('./night.css');
-@import url('./food.css');
-@import url('./locations.css');
-@import url('./stats.css');
-@import url('./responsive.css');
+@import url('./sections.css');

@@ -9,7 +9,7 @@ use App\Models\Homepage;
 final class HomepageViewModel
 {
     public string $title = 'Haarlem Festival';
-    public ?string $css  = '/css/home.css';
+    public ?string $css  = '/css/homepage/index.css';
     public string $formAction = '/admin/homepage';
 
     /** @var array<string,mixed>|null */

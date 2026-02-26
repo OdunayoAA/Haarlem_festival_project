@@ -1,90 +1,6 @@
-/* Home page styles (simple + matches design) */
+/* Homepage content sections: about, stats, explore, history/story, jazz/dance, yummy, locations + responsive. */
 
-:root {
-  --hf-radius: 26px;
-  --hf-maroon: #5a1b1b;
-  --hf-accent: #b02a37;
-}
-
-/* keep content width similar to mockup */
-.hf-wrap {
-  max-width: 1120px;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-body {
-  overflow-x: hidden;
-}
-
-/* ===== HERO (full width) ===== */
-.hf-hero {
-  position: relative;
-  width: 100%;
-  min-height: 70vh;
-  background: #111;
-  overflow: hidden;
-}
-
-.hf-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 58%;
-  filter: contrast(1.05) saturate(1.05);
-  display: block;
-}
-
-.hf-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .06));
-  pointer-events: none;
-}
-
-.hf-hero-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 18px;
-  z-index: 2;
-  color: #fff;
-}
-
-.hf-hero-text .kicker {
-  letter-spacing: .28em;
-  font-weight: 800;
-  font-size: .8rem;
-  opacity: .95;
-}
-
-.hf-hero-text .big {
-  font-weight: 900;
-  letter-spacing: .08em;
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  margin: .35rem 0 .1rem;
-  text-shadow: 0 10px 40px rgba(0, 0, 0, .35);
-}
-
-.hf-hero-text .sub {
-  font-weight: 900;
-  letter-spacing: .16em;
-  opacity: .98;
-}
-
-/* ===== labels / titles ===== */
-.hf-section-label {
-  font-size: .72rem;
-  color: #6c757d;
-  font-weight: 800;
-  letter-spacing: .10em;
-  text-transform: uppercase;
-}
-
+/* About + intro panel */
 .hf-about h2 {
   font-weight: 900;
   letter-spacing: -.02em;
@@ -108,7 +24,86 @@ body {
   padding: 26px 20px;
 }
 
-/* ===== maroon block ===== */
+/* Stats */
+.hf-stats2 {
+  display: grid;
+  gap: 0;
+  grid-template-columns: 95px 115px 95px;
+  grid-template-rows: 78px 108px 78px;
+  grid-template-areas:
+    "days   img1  events"
+    "days   img1  img2"
+    "venues venues img2";
+  align-items: stretch;
+}
+
+.hf-card {
+  background: #fff;
+  border-radius: 0;
+  border: 1px solid rgba(0, 0, 0, .08);
+  overflow: hidden;
+}
+
+.hf-card--stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hf-card--stat .num {
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1;
+  color: #111827;
+}
+
+.hf-card--stat .label {
+  margin-top: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: .82rem;
+  color: #6b7280;
+}
+
+.hf-card--img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hf-days {
+  grid-area: days;
+}
+
+.hf-img1 {
+  grid-area: img1;
+}
+
+.hf-events {
+  grid-area: events;
+}
+
+.hf-img2 {
+  grid-area: img2;
+}
+
+.hf-venues {
+  grid-area: venues;
+}
+
+.hf-venues .num {
+  font-size: 2.4rem;
+}
+
+.hf-venues .label {
+  margin-top: 8px;
+}
+
+/* Explore */
 .hf-maroon {
   background: var(--hf-maroon);
   color: #fff;
@@ -117,20 +112,6 @@ body {
   box-shadow: 0 18px 45px rgba(0, 0, 0, .10);
 }
 
-@media (max-width: 992px) {
-  .hf-maroon {
-    padding: 18px;
-  }
-}
-
-.hf-pillbtn {
-  border-radius: 999px;
-  font-weight: 800;
-  padding-left: 14px;
-  padding-right: 14px;
-}
-
-/* mini grid on maroon block */
 .hf-mini-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -177,7 +158,7 @@ body {
   overflow: hidden;
 }
 
-/* ===== split sections ===== */
+/* History + Story */
 .hf-split {
   background: #fff;
   border: 1px solid rgba(0, 0, 0, .08);
@@ -198,12 +179,6 @@ body {
   padding: 26px;
 }
 
-@media (max-width: 992px) {
-  .hf-split .pad {
-    padding: 18px;
-  }
-}
-
 .hf-split h3 {
   font-weight: 900;
   letter-spacing: -.02em;
@@ -213,7 +188,7 @@ body {
   color: var(--hf-accent);
 }
 
-/* ===== night promo block ===== */
+/* Night shared */
 .hf-night {
   margin-top: .5rem;
 }
@@ -254,6 +229,19 @@ body {
   font-size: clamp(1.9rem, 3.6vw, 3.1rem);
 }
 
+.hf-night-jazz-copy p,
+.hf-night-late-copy p {
+  color: rgba(255, 255, 255, .86);
+  font-size: .95rem;
+  max-width: 58ch;
+  display: -webkit-box;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Jazz */
 .hf-night-card--jazz {
   min-height: 330px;
   display: flex;
@@ -261,9 +249,27 @@ body {
   gap: 12px;
 }
 
-.hf-night-card--jazz > .hf-night-tag {
-  align-self: flex-start;
-  width: max-content;
+.hf-night-jazz-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hf-night-jazz-head .hf-pillbtn {
+  margin-top: 0;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.hf-night-jazz-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
 }
 
 .hf-night-jazz-bottom {
@@ -287,32 +293,16 @@ body {
   content: none;
 }
 
-.hf-night-jazz-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 14px;
-  flex: 1;
-  min-height: 0;
-}
-
-.hf-night-jazz-copy p,
-.hf-night-late-copy p {
-  color: rgba(255, 255, 255, .86);
-  font-size: .95rem;
-  max-width: 58ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
+/* Dance */
 .hf-night-card--late {
   min-height: 330px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.hf-night-card--late h4 {
+  max-width: 15ch;
 }
 
 .hf-night-late-top {
@@ -345,10 +335,6 @@ body {
   z-index: 2;
 }
 
-.hf-night-card--late h4 {
-  max-width: 15ch;
-}
-
 .hf-night-late-copy {
   flex: 1;
   min-height: 0;
@@ -364,13 +350,7 @@ body {
   white-space: nowrap;
 }
 
-.hf-night-jazz-copy .hf-pillbtn {
-  margin-top: 10px;
-  align-self: flex-end;
-  white-space: nowrap;
-}
-
-/* ===== FOOD section ===== */
+/* Yummy / food */
 .hf-food {
   position: relative;
   min-height: 340px;
@@ -494,7 +474,7 @@ body {
   color: rgba(0, 0, 0, .68);
 }
 
-/* ===== locations ===== */
+/* Locations */
 .hf-locations {
   background: #fff;
   border: 1px solid rgba(0, 0, 0, .08);
@@ -593,21 +573,21 @@ body {
     height: 300px;
   }
 }
-/* ===== STATS (match design layout) ===== */
 
-.hf-stats2 {
-  display: grid;
-  gap: 0;
-  grid-template-columns: 95px 115px 95px;
-  grid-template-rows: 78px 108px 78px;
-  grid-template-areas:
-    "days   img1  events"
-    "days   img1  img2"
-    "venues venues img2";
-  align-items: stretch;
-}
-
+/* Responsive */
 @media (max-width: 992px) {
+  .hf-maroon {
+    padding: 18px;
+  }
+
+  .hf-split .pad {
+    padding: 18px;
+  }
+
+  .hf-intro {
+    padding: 16px 14px;
+  }
+
   .hf-stats2 {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 130px 130px 90px 130px;
@@ -616,83 +596,6 @@ body {
       "days   events"
       "venues venues"
       "img2   img2";
-  }
-}
-
-/* base card look like mockup (soft, no border) */
-.hf-card {
-  background: #fff;
-  border-radius: 0;
-  border: 1px solid rgba(0, 0, 0, .08);
-  overflow: hidden;
-}
-
-/* stat cards */
-.hf-card--stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.hf-card--stat .num {
-  font-weight: 900;
-  font-size: 2rem;
-  line-height: 1;
-  color: #111827;
-}
-
-.hf-card--stat .label {
-  margin-top: 10px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  font-size: .82rem;
-  color: #6b7280;
-}
-
-/* images fill and stay rounded */
-.hf-card--img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display:block;
-}
-
-/* place into grid areas */
-.hf-days {
-  grid-area: days;
-}
-
-.hf-img1 {
-  grid-area: img1;
-}
-
-.hf-events {
-  grid-area: events;
-}
-
-.hf-img2 {
-  grid-area: img2;
-}
-
-.hf-venues {
-  grid-area: venues;
-}
-
-/* make venues bar look like the design */
-.hf-venues .num {
-  font-size: 2.4rem;
-}
-
-.hf-venues .label {
-  margin-top: 8px;
-}
-
-@media (max-width: 992px) {
-  .hf-intro {
-    padding: 16px 14px;
   }
 
   .hf-card--stat .num {
@@ -783,18 +686,6 @@ body {
     height: auto;
     min-height: 120px;
   }
-}
-
-/* break out of container / hf-wrap and go edge-to-edge for hero section */
-.hf-fullbleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-.hf-wrap .hf-hero.hf-fullbleed {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
 }
 
 @media (min-width: 992px) {

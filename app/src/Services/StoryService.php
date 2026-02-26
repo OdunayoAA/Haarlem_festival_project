@@ -2,6 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Story;
+use App\Models\StoryCardsUpdate;
+use App\Models\StoryDetailContentUpdate;
+use App\Models\StoryDetailGalleryUpdate;
+use App\Models\StoryDetailHighlightsUpdate;
+use App\Models\StoryTextFieldUpdate;
+use App\Models\StoryUpload;
 use App\Repository\IStoryRepository;
 use App\Repository\StoryRepository;
 
@@ -14,7 +21,7 @@ final class StoryService implements IStoryService
 
     public function __construct(private IStoryRepository $storyRepository) {}
 
-    public function getStoryContent(): array
+    public function getStoryContent(): Story
     {
         $this->ensureDetailDefaults();
 
@@ -34,10 +41,7 @@ final class StoryService implements IStoryService
             ];
         }
 
-        return [
-            'page' => $page,
-            'sections' => $sections,
-        ];
+        return new Story($page, $sections);
     }
 
     private function ensureDetailDefaults(): void
@@ -118,12 +122,12 @@ final class StoryService implements IStoryService
         }
     }
 
-    public function updateTextField(string $sectionKey, string $fieldKey, string $fieldValue, ?string $fieldLabel = null): void
+    public function updateTextField(StoryTextFieldUpdate $update): void
     {
-        $normalizedSectionKey = trim($sectionKey);
-        $normalizedFieldKey = trim($fieldKey);
-        $normalizedFieldValue = trim($fieldValue);
-        $normalizedFieldLabel = $fieldLabel !== null ? trim($fieldLabel) : null;
+        $normalizedSectionKey = trim($update->sectionKey);
+        $normalizedFieldKey = trim($update->fieldKey);
+        $normalizedFieldValue = trim($update->fieldValue);
+        $normalizedFieldLabel = $update->fieldLabel !== null ? trim($update->fieldLabel) : null;
 
         if ($normalizedSectionKey === '' || $normalizedFieldKey === '') {
             throw new \Exception('Section key and field key are required');
@@ -137,43 +141,20 @@ final class StoryService implements IStoryService
         );
     }
 
-    public function updateStoryCards(array $postData, array $fileData): void
+    public function updateStoryCards(StoryCardsUpdate $update): void
     {
-        $titles = $postData['card_title'] ?? [];
-        $metaValues = $postData['card_meta'] ?? [];
-        $priceValues = $postData['card_price'] ?? [];
-        $timeValues = $postData['card_time'] ?? [];
-        $locationValues = $postData['card_location'] ?? [];
-        $hrefValues = $postData['card_href'] ?? [];
-        $currentImages = $postData['card_current_image'] ?? [];
-        $uploadedImages = $fileData['card_image'] ?? null;
-
-        if (!is_array($titles) || !is_array($metaValues) || !is_array($priceValues) || !is_array($timeValues) || !is_array($locationValues) || !is_array($hrefValues) || !is_array($currentImages)) {
-            throw new \Exception('Invalid story cards payload');
-        }
-
-        $rowCount = max(
-            count($titles),
-            count($metaValues),
-            count($priceValues),
-            count($timeValues),
-            count($locationValues),
-            count($hrefValues),
-            count($currentImages)
-        );
-
         $storyCards = [];
 
-        for ($index = 0; $index < $rowCount; $index++) {
-            $title = trim((string)($titles[$index] ?? ''));
-            $meta = trim((string)($metaValues[$index] ?? ''));
-            $price = trim((string)($priceValues[$index] ?? ''));
-            $time = trim((string)($timeValues[$index] ?? ''));
-            $location = trim((string)($locationValues[$index] ?? ''));
-            $href = trim((string)($hrefValues[$index] ?? '/events/stories/detail'));
-            $currentImage = trim((string)($currentImages[$index] ?? ''));
+        foreach ($update->cards as $cardUpdate) {
+            $title = trim($cardUpdate->title);
+            $meta = trim($cardUpdate->meta);
+            $price = trim($cardUpdate->price);
+            $time = trim($cardUpdate->time);
+            $location = trim($cardUpdate->location);
+            $href = trim($cardUpdate->href);
+            $currentImage = trim($cardUpdate->currentImage);
 
-            $uploadedImagePath = $this->storeCardImageUpload($uploadedImages, $index);
+            $uploadedImagePath = $this->storeCardUpload($cardUpdate->uploadedImage);
             $imagePath = $uploadedImagePath ?? $currentImage;
 
             $isCompletelyEmpty = $title === ''
@@ -214,84 +195,43 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('highlights', 'cards_json', 'Story cards JSON', $cardsJson);
     }
 
-    public function updateDetailContent(array $postData, array $fileData): void
+    public function updateDetailContent(StoryDetailContentUpdate $update): void
     {
-        $fieldMap = [
-            ['input' => 'detail_back_label', 'section' => 'detail_top', 'field' => 'back_label', 'label' => 'Detail back label'],
-            ['input' => 'detail_back_href', 'section' => 'detail_top', 'field' => 'back_href', 'label' => 'Detail back href'],
-            ['input' => 'detail_title', 'section' => 'detail_top', 'field' => 'title', 'label' => 'Detail hero title'],
-            ['input' => 'detail_paragraph_one', 'section' => 'detail_top', 'field' => 'paragraph_one', 'label' => 'Detail paragraph one'],
-            ['input' => 'detail_paragraph_two', 'section' => 'detail_top', 'field' => 'paragraph_two', 'label' => 'Detail paragraph two'],
-            ['input' => 'detail_paragraph_three', 'section' => 'detail_top', 'field' => 'paragraph_three', 'label' => 'Detail paragraph three'],
-            ['input' => 'detail_image_url', 'section' => 'detail_top', 'field' => 'image_url', 'label' => 'Detail hero image URL'],
-            ['input' => 'detail_image_caption', 'section' => 'detail_top', 'field' => 'image_caption', 'label' => 'Detail hero image caption'],
-            ['input' => 'detail_reserve_label', 'section' => 'detail_top', 'field' => 'reserve_label', 'label' => 'Detail reserve button label'],
-            ['input' => 'detail_reserve_href', 'section' => 'detail_top', 'field' => 'reserve_href', 'label' => 'Detail reserve button href'],
-            ['input' => 'detail_info_left_title', 'section' => 'detail_info_left', 'field' => 'title', 'label' => 'Detail left info title'],
-            ['input' => 'detail_info_left_body', 'section' => 'detail_info_left', 'field' => 'body', 'label' => 'Detail left info body'],
-            ['input' => 'detail_info_left_note', 'section' => 'detail_info_left', 'field' => 'note', 'label' => 'Detail left info note'],
-            ['input' => 'detail_info_right_title', 'section' => 'detail_info_right', 'field' => 'title', 'label' => 'Detail right info title'],
-            ['input' => 'detail_info_right_body', 'section' => 'detail_info_right', 'field' => 'body', 'label' => 'Detail right info body'],
-            ['input' => 'detail_highlights_title', 'section' => 'detail_general', 'field' => 'highlights_title', 'label' => 'Detail highlights title'],
-            ['input' => 'detail_media_left_image', 'section' => 'detail_media', 'field' => 'left_image_url', 'label' => 'Detail media left image'],
-            ['input' => 'detail_media_left_caption', 'section' => 'detail_media', 'field' => 'left_image_caption', 'label' => 'Detail media left caption'],
-            ['input' => 'detail_media_right_image', 'section' => 'detail_media', 'field' => 'right_image_url', 'label' => 'Detail media right image'],
-            ['input' => 'detail_media_right_caption', 'section' => 'detail_media', 'field' => 'right_image_caption', 'label' => 'Detail media right caption'],
-            ['input' => 'detail_preview_title', 'section' => 'detail_media', 'field' => 'preview_title', 'label' => 'Detail preview title'],
-            ['input' => 'detail_preview_meta', 'section' => 'detail_media', 'field' => 'preview_meta', 'label' => 'Detail preview meta'],
-            ['input' => 'detail_preview_tip_primary', 'section' => 'detail_media', 'field' => 'preview_tip_primary', 'label' => 'Detail preview tip primary'],
-            ['input' => 'detail_preview_tip_secondary', 'section' => 'detail_media', 'field' => 'preview_tip_secondary', 'label' => 'Detail preview tip secondary'],
-            ['input' => 'detail_schedule_intro', 'section' => 'detail_media', 'field' => 'schedule_intro', 'label' => 'Detail schedule intro'],
-            ['input' => 'detail_schedule_day', 'section' => 'detail_media', 'field' => 'schedule_day', 'label' => 'Detail schedule day'],
-            ['input' => 'detail_schedule_time', 'section' => 'detail_media', 'field' => 'schedule_time', 'label' => 'Detail schedule time'],
-            ['input' => 'detail_schedule_show', 'section' => 'detail_media', 'field' => 'schedule_show', 'label' => 'Detail schedule show'],
-            ['input' => 'detail_schedule_lang', 'section' => 'detail_media', 'field' => 'schedule_lang', 'label' => 'Detail schedule language'],
-            ['input' => 'detail_schedule_price', 'section' => 'detail_media', 'field' => 'schedule_price', 'label' => 'Detail schedule price'],
-            ['input' => 'detail_schedule_note', 'section' => 'detail_media', 'field' => 'schedule_note', 'label' => 'Detail schedule note'],
-            ['input' => 'detail_gallery_title', 'section' => 'detail_general', 'field' => 'gallery_title', 'label' => 'Detail gallery title'],
-        ];
-
-        foreach ($fieldMap as $mapping) {
-            $value = isset($postData[$mapping['input']]) ? trim((string)$postData[$mapping['input']]) : '';
-            $this->storyRepository->upsertTextField($mapping['section'], $mapping['field'], $mapping['label'], $value);
+        foreach ($update->fields as $fieldUpdate) {
+            $this->storyRepository->upsertTextField(
+                $fieldUpdate->sectionKey,
+                $fieldUpdate->fieldKey,
+                $fieldUpdate->fieldLabel,
+                trim($fieldUpdate->value)
+            );
         }
 
-        $detailImageUpload = $this->storeSingleImageUpload($fileData['detail_image_file'] ?? null);
+        $detailImageUpload = $this->storeImageUpload($update->detailImage);
         if ($detailImageUpload !== null) {
             $this->storyRepository->upsertTextField('detail_top', 'image_url', 'Detail hero image URL', $detailImageUpload);
         }
 
-        $detailMediaLeftUpload = $this->storeSingleImageUpload($fileData['detail_media_left_image_file'] ?? null);
+        $detailMediaLeftUpload = $this->storeImageUpload($update->detailMediaLeftImage);
         if ($detailMediaLeftUpload !== null) {
             $this->storyRepository->upsertTextField('detail_media', 'left_image_url', 'Detail media left image', $detailMediaLeftUpload);
         }
 
-        $detailMediaRightUpload = $this->storeSingleImageUpload($fileData['detail_media_right_image_file'] ?? null);
+        $detailMediaRightUpload = $this->storeImageUpload($update->detailMediaRightImage);
         if ($detailMediaRightUpload !== null) {
             $this->storyRepository->upsertTextField('detail_media', 'right_image_url', 'Detail media right image', $detailMediaRightUpload);
         }
     }
 
-    public function updateDetailHighlights(array $postData, array $fileData): void
+    public function updateDetailHighlights(StoryDetailHighlightsUpdate $update): void
     {
-        $titles = $postData['detail_highlight_title'] ?? [];
-        $bodies = $postData['detail_highlight_body'] ?? [];
-        $images = $postData['detail_highlight_image'] ?? [];
-        $uploadedImages = $fileData['detail_highlight_image_file'] ?? null;
-
-        if (!is_array($titles) || !is_array($bodies) || !is_array($images)) {
-            throw new \Exception('Invalid detail highlights payload');
-        }
-
-        $rowCount = max(count($titles), count($bodies), count($images));
         $cards = [];
 
-        for ($index = 0; $index < $rowCount; $index++) {
-            $title = trim((string)($titles[$index] ?? ''));
-            $body = trim((string)($bodies[$index] ?? ''));
-            $image = trim((string)($images[$index] ?? ''));
+        foreach ($update->items as $highlightUpdate) {
+            $title = trim($highlightUpdate->title);
+            $body = trim($highlightUpdate->body);
+            $image = trim($highlightUpdate->image);
 
-            $uploadedImagePath = $this->storeMultiImageUpload($uploadedImages, $index);
+            $uploadedImagePath = $this->storeCardUpload($highlightUpdate->uploadedImage);
             if ($uploadedImagePath !== null) {
                 $image = $uploadedImagePath;
             }
@@ -319,24 +259,15 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('detail_highlights', 'cards_json', 'Detail highlight cards JSON', $cardsJson);
     }
 
-    public function updateDetailGallery(array $postData, array $fileData): void
+    public function updateDetailGallery(StoryDetailGalleryUpdate $update): void
     {
-        $images = $postData['detail_gallery_image'] ?? [];
-        $captions = $postData['detail_gallery_caption'] ?? [];
-        $uploadedImages = $fileData['detail_gallery_image_file'] ?? null;
-
-        if (!is_array($images) || !is_array($captions)) {
-            throw new \Exception('Invalid detail gallery payload');
-        }
-
-        $rowCount = max(count($images), count($captions));
         $galleryItems = [];
 
-        for ($index = 0; $index < $rowCount; $index++) {
-            $image = trim((string)($images[$index] ?? ''));
-            $caption = trim((string)($captions[$index] ?? ''));
+        foreach ($update->items as $galleryUpdate) {
+            $image = trim($galleryUpdate->image);
+            $caption = trim($galleryUpdate->caption);
 
-            $uploadedImagePath = $this->storeMultiImageUpload($uploadedImages, $index);
+            $uploadedImagePath = $this->storeCardUpload($galleryUpdate->uploadedImage);
             if ($uploadedImagePath !== null) {
                 $image = $uploadedImagePath;
             }
@@ -369,34 +300,59 @@ final class StoryService implements IStoryService
         };
     }
 
-    private function storeCardImageUpload(mixed $multiUpload, int $index): ?string
+    private function storeCardUpload(?StoryUpload $upload): ?string
     {
-        return $this->storeMultiImageUpload($multiUpload, $index);
+        return $this->storeUpload(
+            $upload,
+            'Card image upload failed',
+            'Card image too large (max 3MB)',
+            'Invalid card image upload',
+            'Only JPG/PNG/WEBP allowed for card images',
+            'Failed to store card image'
+        );
     }
 
-    private function storeMultiImageUpload(mixed $multiUpload, int $index): ?string
+    private function storeImageUpload(?StoryUpload $upload): ?string
     {
-        if (!is_array($multiUpload)) {
+        return $this->storeUpload(
+            $upload,
+            'Image upload failed',
+            'Image too large (max 3MB)',
+            'Invalid image upload',
+            'Only JPG/PNG/WEBP allowed for images',
+            'Failed to store image'
+        );
+    }
+
+    private function storeUpload(
+        ?StoryUpload $upload,
+        string $uploadFailedMessage,
+        string $tooLargeMessage,
+        string $invalidUploadMessage,
+        string $invalidMimeMessage,
+        string $storeFailedMessage,
+    ): ?string {
+        if ($upload === null) {
             return null;
         }
 
-        $uploadError = (int)($multiUpload['error'][$index] ?? UPLOAD_ERR_NO_FILE);
+        $uploadError = $upload->error;
         if ($uploadError === UPLOAD_ERR_NO_FILE) {
             return null;
         }
 
         if ($uploadError !== UPLOAD_ERR_OK) {
-            throw new \Exception('Card image upload failed');
+            throw new \Exception($uploadFailedMessage);
         }
 
-        $sizeInBytes = (int)($multiUpload['size'][$index] ?? 0);
+        $sizeInBytes = $upload->size;
         if ($sizeInBytes > 3_000_000) {
-            throw new \Exception('Card image too large (max 3MB)');
+            throw new \Exception($tooLargeMessage);
         }
 
-        $temporaryPath = (string)($multiUpload['tmp_name'][$index] ?? '');
+        $temporaryPath = $upload->tmpName;
         if ($temporaryPath === '' || !is_uploaded_file($temporaryPath)) {
-            throw new \Exception('Invalid card image upload');
+            throw new \Exception($invalidUploadMessage);
         }
 
         $mimeType = mime_content_type($temporaryPath) ?: '';
@@ -407,7 +363,7 @@ final class StoryService implements IStoryService
         ];
         $fileExtension = $extensionByMimeType[$mimeType] ?? null;
         if ($fileExtension === null) {
-            throw new \Exception('Only JPG/PNG/WEBP allowed for card images');
+            throw new \Exception($invalidMimeMessage);
         }
 
         $uploadDirectory = __DIR__ . '/../../public/uploads';
@@ -418,57 +374,7 @@ final class StoryService implements IStoryService
         $fileName = bin2hex(random_bytes(16)) . '.' . $fileExtension;
         $targetPath = $uploadDirectory . '/' . $fileName;
         if (!move_uploaded_file($temporaryPath, $targetPath)) {
-            throw new \Exception('Failed to store card image');
-        }
-
-        return '/uploads/' . $fileName;
-    }
-
-    private function storeSingleImageUpload(mixed $singleUpload): ?string
-    {
-        if (!is_array($singleUpload)) {
-            return null;
-        }
-
-        $uploadError = (int)($singleUpload['error'] ?? UPLOAD_ERR_NO_FILE);
-        if ($uploadError === UPLOAD_ERR_NO_FILE) {
-            return null;
-        }
-
-        if ($uploadError !== UPLOAD_ERR_OK) {
-            throw new \Exception('Image upload failed');
-        }
-
-        $sizeInBytes = (int)($singleUpload['size'] ?? 0);
-        if ($sizeInBytes > 3_000_000) {
-            throw new \Exception('Image too large (max 3MB)');
-        }
-
-        $temporaryPath = (string)($singleUpload['tmp_name'] ?? '');
-        if ($temporaryPath === '' || !is_uploaded_file($temporaryPath)) {
-            throw new \Exception('Invalid image upload');
-        }
-
-        $mimeType = mime_content_type($temporaryPath) ?: '';
-        $extensionByMimeType = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-        ];
-        $fileExtension = $extensionByMimeType[$mimeType] ?? null;
-        if ($fileExtension === null) {
-            throw new \Exception('Only JPG/PNG/WEBP allowed for images');
-        }
-
-        $uploadDirectory = __DIR__ . '/../../public/uploads';
-        if (!is_dir($uploadDirectory)) {
-            mkdir($uploadDirectory, 0775, true);
-        }
-
-        $fileName = bin2hex(random_bytes(16)) . '.' . $fileExtension;
-        $targetPath = $uploadDirectory . '/' . $fileName;
-        if (!move_uploaded_file($temporaryPath, $targetPath)) {
-            throw new \Exception('Failed to store image');
+            throw new \Exception($storeFailedMessage);
         }
 
         return '/uploads/' . $fileName;

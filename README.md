@@ -1,69 +1,36 @@
-# Haarlem Festival – PHP App Readme 🎭
+# Haarlem Festival – Project Guide
 
-## Important note (Windows + Git case sensitivity)
-
-When testing the downloaded version from GitHub, you may run into issues caused by **folder/file name case changes** (Windows is case-insensitive, Git/Linux is case-sensitive).
-Example: locally a folder might be `config`, but after pushing/pulling it becomes `Config`, which can break includes and views.
-
-To avoid random “file not found” or login/database errors, this project expects:
-
-- `app/Config/db.php` (capital **C**)
-- View folder names to match exactly (case included)
+Dear Teammmates This README is written for you to understand the current CMS architecture and extend it for your events.
 
 ---
 
-## About the App
+## 1) Quick start
 
-This project has been refactored from the original DentistApp into a **Haarlem Festival** web application.
+### Prerequisites
 
-Current scope focuses on **user accounts and authentication**:
+- Docker + Docker Compose
+- Git
 
-- Visitors can create accounts and log in
-- After login, visitors go directly to **/profile**
-- Admin users can manage other users (create/edit/delete)
-- Email features included:
-  - Email verification (required before login)
-  - Forgot password / reset password (SMTP)
-  - Change email (forces re-verification)
+### Start app
 
----
+```powershell
+docker compose up -d --build
+```
 
-## Roles
+### URLs
 
-Only two roles exist now:
+- App: `http://localhost:8083`
+- phpMyAdmin: `http://localhost:8082`
 
-- **visitor** (default)
-- **admin**
+### Ports
 
----
+- Nginx: `8082:80`
+- phpMyAdmin: `8081:80`
+- MariaDB: `3307:3306`
 
-## What you can do
+### SMTP config (required for auth emails)
 
-### Visitor
-
-- Register
-- Verify email before login
-- Login / logout
-- View profile page
-- Change email (requires verification again)
-- Forgot password + reset password
-
-### Admin
-
-Everything visitor can do, plus:
-
-- View users list
-- Create users
-- Edit users
-- Delete users
-
----
-
-## Required environment file (SMTP)
-
-This project uses `email.env` for SMTP configuration (for verify + reset links).
-
-**Make sure `email.env` exists in the project root** and contains:
+Create `email.env` in project root with:
 
 - `SMTP_HOST`
 - `SMTP_PORT`
@@ -71,154 +38,273 @@ This project uses `email.env` for SMTP configuration (for verify + reset links).
 - `SMTP_PASS`
 - `SMTP_FROM`
 
-> If SMTP is not configured, the app will throw:
-> **“SMTP is not configured…”**
+---
+
+## 2) High-level architecture
+
+- Framework style: custom MVC + FastRoute
+- Entry point: `app/public/index.php`
+- Layers:
+  - Controller → Service → Repository → DB
+  - ViewModel for view-facing data formatting
+- DB migrations: Phinx (`app/phinx.php`, `app/db/migrations`)
+
+### Main folders
+
+- `app/src/Controllers` – HTTP endpoints
+- `app/src/Services` – business logic + validation + upload rules
+- `app/src/Repository` – SQL access
+- `app/src/Models` – typed models + update DTOs
+- `app/src/ViewModels` – page-specific view data
+- `app/src/Views` – templates (public + admin CMS)
+- `app/public/css` – styling
 
 ---
 
-## Docker setup
+## 3) CMS data model (shared by all events)
 
-### Start containers
+The project already has a reusable CMS schema in the same database:
+
+- `cms_pages` – one row per editable page/event
+  - important: `slug`, `event_name`, `publication_status`
+- `cms_sections` – sections for a page (hero, cards, etc.)
+- `cms_fields` – key/value fields per section (`text`, `html`, `url`, `number`, `boolean`, `media`)
+- `cms_media` – optional media records
+
+Created by migration:
+
+- `app/db/migrations/20260225130000_create_cms_content_tables.php`
+
+Important: current `event_name` enum values are:
+`homepage`, `dance`, `jazz`, `story`, `history`, `yummy`
+
+So History/Jazz/Dance/Yummy can already use this schema without creating separate tables.
+
+---
+
+## 4) What is CMS-enabled today?
+
+### ✅ Homepage (fully CMS-backed)
+
+Flow:
+
+- Controller: `HomepageController`
+- Service: `HomepageService`
+- Repository: `HomepageRepository` (extends shared `EventCmsRepository`)
+- Public view: `Views/Home/Index.php`
+- Admin view: `Views/admin/homepage_edit.php`
+
+Pattern used:
+
+- Strongly typed model (`Models/Homepage.php`)
+- Field definition map in repository (`homepageFieldDefinitions()`)
+- Service validates and sanitizes values
+- Images are uploaded to `/public/uploads` and saved as paths in `cms_fields`
+
+### ✅ Story (CMS-backed, more dynamic)
+
+Flow:
+
+- Controller: `StoryController`
+- Service: `StoryService`
+- Repository: `StoryRepository` (extends shared `EventCmsRepository`)
+- Public views: `Views/events/Story/HomePage.php`, `DetailPage.php`
+- Admin views: `Views/admin/edit_story_homepage.php`, `edit_story_detailpage.php`
+
+Pattern used:
+
+- Dynamic section/field reading into `Models/Story`
+- Supports structured JSON fields (`cards_json`, `images_json`)
+- Multiple admin form modes (`single_field`, `story_cards`, `detail_content`, etc.)
+
+---
+
+## 5) Shared CMS base you should reuse
+
+`app/src/Repository/EventCmsRepository.php` already gives reusable helpers:
+
+- ensure/find page by `event_name`
+- ensure section
+- upsert field value
+- insert defaults only if missing
+- map DB rows to models
+
+This is the core reason we can keep **one shared CMS schema** for all events.
+
+---
+
+## 6) Recommended way to add CMS for History, Jazz, Dance, Yummy
+
+Use the **Story pattern** for flexible content-heavy pages, or the **Homepage pattern** for strict strongly-typed pages.
+
+### Step-by-step checklist (per event)
+
+Example event name: `jazz`.
+
+1. **Create repository interface + implementation**
+   - `IJazzRepository` and `JazzRepository extends EventCmsRepository`
+   - Add methods like:
+     - `getJazzPage()`
+     - `getJazzSections()`
+     - `getSectionFields(int $sectionId)`
+     - `upsertTextField(...)`
+     - `ensureTextFieldDefault(...)`
+   - Ensure page via `ensureEventPageId('jazz', 'jazz', 'Jazz')`
+
+2. **Create service layer**
+   - `IJazzService` and `JazzService`
+   - Add:
+     - `getJazzContent()`
+     - update methods for fields/cards/gallery as needed
+   - Put validation, sanitization, upload handling here
+
+3. **Create content model + view model**
+   - `Models/Jazz.php` (similar to `Story` read model)
+   - `ViewModels/JazzViewModel.php`
+
+4. **Create controller**
+   - `JazzController`
+   - Public actions (example):
+     - `index()`
+     - `detail()` (optional)
+   - Admin actions (example):
+     - `editJazzHomepage()`
+     - `updateJazz()`
+   - Protect admin methods with `requireRole(UserRole::Admin->value)`
+
+5. **Create views**
+   - Public views under `Views/events/Jazz/`
+   - Admin views under `Views/admin/` (or event-specific admin folder)
+   - Use existing Story admin pages as template for form structure
+
+6. **Register routes** in `app/public/index.php`
+   - Public routes (example):
+     - `GET /events/jazz`
+   - Admin routes (example):
+     - `GET /admin/jazz/homepage`
+     - `POST /admin/jazz`
+
+7. **Seed default fields in service**
+   - On first read, call `ensureTextFieldDefault(...)` for all required section/field keys
+   - This avoids manual SQL setup for editors
+
+8. **Wire navbar links**
+   - Update event dropdown links if needed
+
+Repeat this for `history`, `dance`, and `yummy` by changing event slug and defaults.
+
+---
+
+## 7) Naming conventions (important)
+
+Keep these consistent across all events:
+
+- `event_name` in DB: `history | jazz | dance | yummy`
+- Section keys: lowercase snake_case (`hero`, `highlights`, `detail_top`)
+- Field keys: lowercase snake_case (`title`, `body_html`, `cards_json`)
+- File naming:
+  - `XxxController.php`
+  - `XxxService.php`, `IXxxService.php`
+  - `XxxRepository.php`, `IXxxRepository.php`
+  - `XxxViewModel.php`
+
+This keeps query/update helpers reusable and predictable.
+
+---
+
+## 8) Migration notes
+
+Current schema already supports the 6 event names, so no new table is needed for History/Jazz/Dance/Yummy.
+
+Only create a new migration when:
+
+- adding a brand new event name not in enum
+- adding new CMS column/index behavior globally
+
+Run migrations inside the PHP container (from project root):
 
 ```powershell
-docker-compose up -d --build
-```
-
-### Access URLs
-
-- App: `http://localhost:8082`
-- phpMyAdmin: `http://localhost:8081`
-
-### Ports used
-
-- nginx: `8082:80`
-- phpMyAdmin: `8081:80`
-- mysql: `3307:3306`
-
-> Ports were moved off defaults because your machine already had services running on `80` / `8080` / `3306`.
-
----
-
-## Database setup
-
-This app uses the database:
-
-- **Haarlem_festival**
-
-### Import SQL dump (example)
-
-If you have a dump file, import like this:
-
-```powershell
-Get-Content .\Haarlem_festival.sql -Raw | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
-
-```
-
-### Create an admin user
-
-If you created a user as visitor and want to promote them:
-
-```sql
-UPDATE users
-SET role = 'admin', email_verified_at = NOW()
-WHERE email = 'your@email.com';
+docker compose exec php sh -lc "cd app && php vendor/bin/phinx migrate -c phinx.php"
 ```
 
 ---
 
-## Tech stack
+## 9) Data safety and validation rules
 
-- PHP (custom MVC)
-- FastRoute (routing)
-- PDO + MariaDB
-- Docker (nginx + php-fpm + mariadb + phpmyadmin)
-- Bootstrap
-- PHPMailer (SMTP)
+Follow existing rules used in Homepage/Story services:
 
----
+- Validate numeric fields (`> 0` where required)
+- Sanitize rich text (`strip_tags` allowlist pattern)
+- Restrict links to internal URLs where needed
+- Validate uploads:
+  - allowed mime types: jpg/png/webp
+  - size limit checks
+  - save to `/public/uploads`
 
-## Project structure
-
-- `app/public/`
-  - `index.php` — front controller (session + routing)
-
-- `app/src/Controllers/`
-  - `HomepageController.php`
-  - `AuthController.php`
-  - `UsersController.php`
-
-- `app/src/Services/`
-  - `AuthService.php`
-  - `UserService.php`
-  - `MailService.php`
-
-- `app/src/Repository/`
-  - `UserRepository.php`
-
-- `app/src/Models/`
-  - `User.php`
-
-- `app/src/Views/`
-  - `home/`
-  - `auth/`
-  - `users/`
-  - `shared/` (navbar/footer/alerts)
-
-- `app/src/Framework/`
-  - `Controller.php`, `Database.php`, `BaseRepository.php`, `Validator.php`, `TempData.php`
+Do not place this logic in controllers.
 
 ---
 
-## Routing (current)
+## 10) Current routes overview (important CMS-related)
 
-Routes are defined in `app/public/index.php`.
+Defined in `app/public/index.php`:
 
-### Public
+- Homepage public: `GET /`
+- Homepage CMS admin:
+  - `GET /admin/homepage`
+  - `POST /admin/homepage`
 
-- `GET /` (home)
+- Story public:
+  - `GET /events/stories`
+  - `GET /events/stories/detail`
+- Story CMS admin:
+  - `GET /admin/story`
+  - `GET /admin/story/homepage`
+  - `GET /admin/story/detailpage`
+  - `POST /admin/story`
 
-### Auth
-
-- `GET /login`
-- `POST /login`
-- `POST /logout`
-- `GET /register`
-- `POST /register`
-- `GET /verifyEmail?token=...`
-- `GET /forgetPassword`
-- `POST /forgetPassword`
-- `GET /resetPassword?token=...`
-- `POST /resetPassword`
-- `GET /changeEmail`
-- `POST /changeEmail`
-
-### Profile
-
-- `GET /profile` _(visitor/admin after login)_
-
-### Admin user management
-
-- `GET /users`
-- `GET /users/create`
-- `POST /users/create`
-- `GET /users/{id}/edit`
-- `POST /users/{id}/edit`
-- `POST /users/{id}/delete`
+- Yummy public:
+  - `GET /yummy`
 
 ---
 
-## Security notes
+## 11) Team implementation plan (recommended)
 
-- **SQL injection protection:** queries use prepared statements (PDO)
-- **XSS protection:** output escaped via `htmlspecialchars()`
-- **Passwords:** stored hashed using `password_hash()`
-- **Sessions:** login uses session storage (`$_SESSION['user']`)
-- **Email verification enforced:** login blocked until `email_verified_at` is set
+1. **History teammate**: implement `HistoryController/Service/Repository/ViewModel` (Story-style)
+2. **Jazz teammate**: same pattern as History
+3. **Dance teammate**: same pattern as History
+4. **Yummy teammate**: migrate current static Yummy page into CMS using same pattern
+5. After all 4 are done, standardize admin UX and field naming across events
 
 ---
 
-## GDPR / privacy (basic)
+## 12) Troubleshooting
 
-- Stores only: name, email, phone, address
-- Passwords are hashed
-- No tracking cookies; only session cookie used for login
+### Case-sensitive paths (Windows/Git)
+
+Be careful with folder casing (example: `Config` vs `config`).
+
+### No CMS content showing
+
+Check:
+
+- event route points to correct controller
+- service calls default-field seeding
+- `event_name` used in repository matches enum value
+
+### Upload failures
+
+Check:
+
+- PHP upload limits
+- mime type validation
+- `/app/public/uploads` writable in container
+
+---
+
+## 13) Summary
+
+- You already have a reusable CMS database design.
+- Homepage and Story prove two valid patterns.
+- Use `EventCmsRepository` + per-event service/controller/view model to add History/Jazz/Dance/Yummy quickly.
+- Do **not** create separate event tables; keep all editable event content in `cms_pages/cms_sections/cms_fields/cms_media`.
