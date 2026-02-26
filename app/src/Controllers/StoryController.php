@@ -32,10 +32,23 @@ final class StoryController extends Controller
 
     public function editStory(array $vars = []): void
     {
+        $this->editStoryHomepage($vars);
+    }
+
+    public function editStoryHomepage(array $vars = []): void
+    {
         $this->requireRole(UserRole::Admin->value);
 
         $storyContent = $this->storyService->getStoryContent();
-        $this->view('admin/story_edit', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
+        $this->view('admin/edit_story_homepage', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
+    }
+
+    public function editStoryDetailpage(array $vars = []): void
+    {
+        $this->requireRole(UserRole::Admin->value);
+
+        $storyContent = $this->storyService->getStoryContent();
+        $this->view('admin/edit_story_detailpage', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
     }
 
     public function updateStory(array $vars = []): void
@@ -64,13 +77,28 @@ final class StoryController extends Controller
                 );
             }
 
-            $this->ok('/admin/story', 'Story content updated successfully');
+            $returnTo = $this->resolveReturnToPath();
+            $this->ok($returnTo, 'Story content updated successfully');
         } catch (\Throwable $throwable) {
             $this->error($throwable->getMessage());
 
             $storyContent = $this->storyService->getStoryContent();
-            $this->view('admin/story_edit', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
+            if ($this->resolveReturnToPath() === '/admin/story/detailpage') {
+                $this->view('admin/edit_story_detailpage', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
+                return;
+            }
+
+            $this->view('admin/edit_story_homepage', ['vm' => StoryViewModel::forAdminEdit($storyContent, Csrf::token())]);
         }
+    }
+
+    private function resolveReturnToPath(): string
+    {
+        $requestedReturnPath = (string)($_POST['return_to'] ?? '/admin/story/homepage');
+        $allowedReturnPaths = ['/admin/story', '/admin/story/homepage', '/admin/story/detailpage'];
+        return in_array($requestedReturnPath, $allowedReturnPaths, true)
+            ? $requestedReturnPath
+            : '/admin/story/homepage';
     }
 
     private function verifyCsrf(): void

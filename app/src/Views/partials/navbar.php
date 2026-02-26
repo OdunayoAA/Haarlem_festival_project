@@ -116,8 +116,7 @@ $roleText = strtoupper((string)$authRole);
                                                 <a class="dropdown__item" href="/profile">Profile</a>
                                                 <?php if (isRole($authRole, UserRole::Admin)): ?>
                                                       <a class="dropdown__item" role="menuitem" href="/users">Manage users</a>
-                                                      <a class="dropdown__item" href="/admin/homepage">Edit homepage</a>
-                                                      <a class="dropdown__item" href="/admin/story">Edit story</a>
+                                                      <a class="dropdown__item" href="/admin/homepage">Edit pages</a>
                                                 <?php endif; ?>
                                                 <form method="post" action="/logout" class="logout__form"
                                                       onsubmit="return confirm('Logout now?');">

@@ -1,0 +1,26 @@
+/* About section heading typography and line rhythm. */
+.hf-about h2 {
+  font-weight: 900;
+  letter-spacing: -.02em;
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  line-height: .97;
+  text-transform: uppercase;
+}
+
+/* Accent word color inside about heading. */
+.hf-about .accent {
+  color: var(--hf-accent);
+}
+
+/* Default paragraph color in about section. */
+.hf-about p {
+  color: #4b5563;
+}
+
+/* Shared card background/frame for stats + about intro row. */
+.hf-intro {
+  background: #f5f5f5;
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 2px;
+  padding: 26px 20px;
+}

@@ -1,25 +1,30 @@
+/* Story listing page background. */
 .story-page {
   background: #efefef;
 }
 
+/* Hero banner with dark overlay and background photo. */
 .story-hero {
   min-height: 500px;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.2) 100%),
     url('https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
 }
 
+/* Hero vertical centering container. */
 .story-hero__overlay {
   min-height: 500px;
   display: flex;
   align-items: center;
 }
 
+/* Hero text block width and text color. */
 .story-hero__content {
   max-width: 620px;
   color: #fff;
   padding: 16px 0;
 }
 
+/* Small label above hero title. */
 .story-hero__eyebrow {
   margin: 0 0 2px;
   letter-spacing: 1px;
@@ -28,6 +33,7 @@
   font-weight: 700;
 }
 
+/* Primary hero title scale. */
 .story-hero__title {
   font-size: clamp(54px, 8vw, 86px);
   line-height: 0.95;
@@ -35,6 +41,7 @@
   font-weight: 800;
 }
 
+/* Secondary short line under title. */
 .story-hero__subline {
   margin: 4px 0 20px;
   letter-spacing: 1px;
@@ -43,6 +50,7 @@
   font-weight: 700;
 }
 
+/* Intro paragraph in hero. */
 .story-hero__description {
   margin: 0;
   max-width: 590px;
@@ -50,6 +58,7 @@
   line-height: 1.5;
 }
 
+/* Two-column about section layout (image + content). */
 .story-about {
   display: grid;
   grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
@@ -58,12 +67,14 @@
   align-items: stretch;
 }
 
+/* Left media column in about section. */
 .story-about__left {
   position: relative;
   max-width: 440px;
   height: 100%;
 }
 
+/* About image dimensions and crop behavior. */
 .story-about__left img {
   width: 100%;
   height: 100%;
@@ -72,6 +83,7 @@
   min-height: 680px;
 }
 
+/* Image caption pinned at bottom-left of media. */
 .story-about__caption {
   position: absolute;
   left: 14px;
@@ -84,6 +96,7 @@
   font-weight: 600;
 }
 
+/* Small rounded status/category chip. */
 .story-chip {
   display: inline-block;
   background: #f3f3f3;
@@ -94,6 +107,7 @@
   margin-bottom: 6px;
 }
 
+/* Right textual column in about section. */
 .story-about__right {
   display: flex;
   flex-direction: column;
@@ -127,6 +141,7 @@
   font-size: 15px;
 }
 
+/* Shared CTA button style for story sections. */
 .story-button {
   display: inline-flex;
   align-items: center;
@@ -159,6 +174,7 @@
   color: #fff;
 }
 
+/* Nested about section details area (mini-grid + copy). */
 .story-about__details {
   display: grid;
   grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr);
@@ -166,6 +182,7 @@
   align-items: start;
 }
 
+/* Mini image grid used within about details. */
 .story-mini-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -188,6 +205,7 @@
   margin: 0 0 4px;
 }
 
+/* Secondary heading and content stack in right column. */
 .story-about__info {
   display: flex;
   flex-direction: column;
@@ -198,11 +216,13 @@
   font-size: 14px;
 }
 
+/* Smaller CTA alignment tweak for compact areas. */
 .story-button--small {
   margin-top: 6px;
   align-self: flex-start;
 }
 
+/* Highlights section wrapper and spacing. */
 .story-highlights {
   padding: 12px 0 56px;
 }
@@ -215,6 +235,7 @@
   font-weight: 800;
 }
 
+/* Filter toolbar for highlight cards. */
 .story-filters {
   display: flex;
   align-items: center;
@@ -243,12 +264,14 @@
   background: #4e4e4e;
 }
 
+/* Card grid for story highlight cards. */
 .story-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
+/* Individual story card shell. */
 .story-card {
   background: #fff;
   border-radius: 10px;
@@ -256,12 +279,14 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
+/* Card image/media dimensions. */
 .story-card > img {
   width: 100%;
   height: 120px;
   object-fit: cover;
 }
 
+/* Card textual body and metadata. */
 .story-card__body {
   padding: 8px 10px 10px;
 }
@@ -307,6 +332,7 @@
   color: #fff;
 }
 
+/* Footer call-to-action panel below card grid. */
 .story-bottom-cta {
   margin-top: 24px;
   background: #fff;
@@ -346,12 +372,14 @@
   color: #fff;
 }
 
+/* Large tablet: reduce card columns to 3. */
 @media (max-width: 1199px) {
   .story-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
+/* Tablet/mobile: stack hero/about and reduce typography/card density. */
 @media (max-width: 991px) {
   .story-hero {
     min-height: 380px;
@@ -406,6 +434,7 @@
   }
 }
 
+/* Phone: single-column cards + tighter footer CTA layout. */
 @media (max-width: 575px) {
   .story-cards {
     grid-template-columns: 1fr;

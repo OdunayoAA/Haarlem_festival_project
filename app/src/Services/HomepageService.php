@@ -20,24 +20,27 @@ final class HomepageService implements IHomepageService
         return $this->homepageRepository->get();
     }
 
-    public function update(array $post, array $files): void
+    public function update(array $postData, array $fileData): void
     {
-        $homepage = $this->fromPost($post);
+        $existingHomepage = $this->homepageRepository->get();
+        $homepage = $this->fromPost($postData, $existingHomepage);
 
         // business validation example
         if ($homepage->stats_days < 1) throw new \Exception('Stats days must be at least 1');
         if ($homepage->stats_event_count < 1) throw new \Exception('Stats event count must be at least 1');
 
         $this->homepageRepository->update($homepage);
-        $this->saveImages($files);
+        $this->saveImages($fileData);
     }
 
-    private function fromPost(array $postData): Homepage
+    private function fromPost(array $postData, ?Homepage $existingHomepage = null): Homepage
     {
+        $currentHomepage = $existingHomepage ?? new Homepage();
+
         return new Homepage(
             1,
 
-            null,
+            $currentHomepage->hero_image_path,
             $this->getStringFieldOrDefault($postData, 'hero_kicker', 'THE'),
             $this->getStringFieldOrDefault($postData, 'hero_title', 'HAARLEM'),
             $this->getStringFieldOrDefault($postData, 'hero_subtitle', 'FESTIVAL'),
@@ -45,8 +48,8 @@ final class HomepageService implements IHomepageService
             $this->getPositiveIntFieldOrDefault($postData, 'stats_days', 4),
             $this->getPositiveIntFieldOrDefault($postData, 'stats_event_count', 5),
             $this->getStringFieldOrDefault($postData, 'stats_venue_count_label', '20+'),
-            null,
-            null,
+            $currentHomepage->stats_image_left_path,
+            $currentHomepage->stats_image_right_path,
 
             $this->getStringFieldOrDefault($postData, 'about_kicker', 'About'),
             $this->getStringFieldOrDefault($postData, 'about_title', 'Experience THE FESTIVAL'),
@@ -60,28 +63,28 @@ final class HomepageService implements IHomepageService
 
             $this->getDisplayMode($postData, 'explore_tile_a_mode', 'image'),
             $this->getOptionalStringField($postData, 'explore_tile_a_text'),
-            null,
+            $currentHomepage->explore_tile_a_image_path,
 
             $this->getDisplayMode($postData, 'explore_tile_b_mode', 'text'),
             $this->getOptionalStringField($postData, 'explore_tile_b_text'),
-            null,
+            $currentHomepage->explore_tile_b_image_path,
 
             $this->getDisplayMode($postData, 'explore_tile_c_mode', 'text'),
             $this->getOptionalStringField($postData, 'explore_tile_c_text'),
-            null,
+            $currentHomepage->explore_tile_c_image_path,
 
             $this->getDisplayMode($postData, 'explore_tile_d_mode', 'image'),
             $this->getOptionalStringField($postData, 'explore_tile_d_text'),
-            null,
+            $currentHomepage->explore_tile_d_image_path,
 
-            null,
+            $currentHomepage->history_image_path,
             $this->getStringFieldOrDefault($postData, 'history_kicker', 'Explore'),
             $this->getStringFieldOrDefault($postData, 'history_title', ''),
             $this->getSanitizedHtmlField($postData, 'history_body_html'),
             $this->getStringFieldOrDefault($postData, 'history_btn_label', 'Explore History'),
             $this->getInternalUrl($postData, 'history_btn_href', '#'),
 
-            null,
+            $currentHomepage->stories_image_path,
             $this->getStringFieldOrDefault($postData, 'stories_kicker', 'Explore'),
             $this->getStringFieldOrDefault($postData, 'stories_title', ''),
             $this->getSanitizedHtmlField($postData, 'stories_body_html'),
@@ -91,14 +94,14 @@ final class HomepageService implements IHomepageService
             $this->getStringFieldOrDefault($postData, 'promo_jazz_tag', 'Explore'),
             $this->getStringFieldOrDefault($postData, 'promo_jazz_title', ''),
             $this->getStringFieldOrDefault($postData, 'promo_jazz_body', ''),
-            null,
+            $currentHomepage->promo_jazz_image_path,
             $this->getStringFieldOrDefault($postData, 'promo_jazz_btn_label', 'Explore More'),
             $this->getInternalUrl($postData, 'promo_jazz_btn_href', '#'),
 
             $this->getStringFieldOrDefault($postData, 'promo_late_tag', 'Explore'),
             $this->getStringFieldOrDefault($postData, 'promo_late_title', ''),
             $this->getStringFieldOrDefault($postData, 'promo_late_body', ''),
-            null,
+            $currentHomepage->promo_late_image_path,
             $this->getStringFieldOrDefault($postData, 'promo_late_btn_label', 'Explore More'),
             $this->getInternalUrl($postData, 'promo_late_btn_href', '#'),
 
@@ -108,20 +111,29 @@ final class HomepageService implements IHomepageService
             $this->getSanitizedHtmlField($postData, 'food_body_html'),
             $this->getStringFieldOrDefault($postData, 'food_btn_label', 'Explore Restaurants'),
             $this->getInternalUrl($postData, 'food_btn_href', '#'),
-            null,
-            null,
+            $currentHomepage->food_image_left_path,
+            $currentHomepage->food_image_right_path,
 
             $this->getStringFieldOrDefault($postData, 'locations_title', 'Check locations'),
             $this->getStringFieldOrDefault($postData, 'locations_subtitle', 'Filter by Event Type'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_title', 'Filter by Event Type'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_help', "Select the types of events you're interested in"),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_show_all_label', 'Show all events'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_food_label', '🍽 Food'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_music_label', '🎵 Music'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_jazz_label', '🎷 Jazz'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_story_label', '📖 Story Telling'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_history_label', '🏛 History'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_dance_label', '💃 Dance'),
             $this->getSanitizedHtmlField($postData, 'locations_body_html'),
-            null
+            $currentHomepage->locations_map_image_path
         );
     }
 
-    private function saveImages(array $files): void
+    private function saveImages(array $fileData): void
     {
-        foreach ($this->uploadMap() as $fileKey => $column) {
-            $this->tryUpload($files, $fileKey, $column);
+        foreach ($this->uploadMap() as $uploadField => $fieldKey) {
+            $this->tryUpload($fileData, $uploadField, $fieldKey);
         }
     }
 
@@ -151,17 +163,27 @@ final class HomepageService implements IHomepageService
         ];
     }
 
-    private function tryUpload(array $files, string $fileKey, string $column): void
+    private function tryUpload(array $fileData, string $uploadField, string $fieldKey): void
     {
-        $uploadedFile = $files[$fileKey] ?? null;
+        $uploadedFile = $fileData[$uploadField] ?? null;
         $storedImagePath = $uploadedFile ? $this->storeImage($uploadedFile) : null;
-        if ($storedImagePath) $this->homepageRepository->updateImage($column, $storedImagePath);
+        if ($storedImagePath) $this->homepageRepository->saveImage($fieldKey, $storedImagePath);
     }
 
     private function storeImage(array $file): ?string
     {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return null;
-        if (($file['size'] ?? 0) > 3_000_000) throw new \Exception('Image too large (max 3MB)');
+        $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($uploadError === UPLOAD_ERR_NO_FILE) return null;
+        if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+            throw new \Exception('Image too large for current upload settings.');
+        }
+        if ($uploadError !== UPLOAD_ERR_OK) throw new \Exception('Upload failed. Please try again.');
+
+        $maxAllowedBytes = $this->maxUploadBytes();
+        if ((int)($file['size'] ?? 0) > $maxAllowedBytes) {
+            $maxInMegabytes = (int)floor($maxAllowedBytes / (1024 * 1024));
+            throw new \Exception("Image too large (max {$maxInMegabytes}MB)");
+        }
 
         $temporaryFilePath = (string)($file['tmp_name'] ?? '');
         if ($temporaryFilePath === '' || !is_uploaded_file($temporaryFilePath)) throw new \Exception('Invalid upload');
@@ -222,5 +244,33 @@ final class HomepageService implements IHomepageService
     {
         $value = (int)($postData[$fieldName] ?? $defaultValue);
         return $value > 0 ? $value : $defaultValue;
+    }
+
+    private function maxUploadBytes(): int
+    {
+        $uploadMaxBytes = $this->iniSizeToBytes((string)ini_get('upload_max_filesize'));
+        $postMaxBytes = $this->iniSizeToBytes((string)ini_get('post_max_size'));
+
+        if ($uploadMaxBytes <= 0 && $postMaxBytes <= 0) return 512 * 1024 * 1024;
+        if ($uploadMaxBytes <= 0) return $postMaxBytes;
+        if ($postMaxBytes <= 0) return $uploadMaxBytes;
+
+        return min($uploadMaxBytes, $postMaxBytes);
+    }
+
+    private function iniSizeToBytes(string $sizeValue): int
+    {
+        $normalizedValue = trim($sizeValue);
+        if ($normalizedValue === '') return 0;
+
+        $lastCharacter = strtolower(substr($normalizedValue, -1));
+        $numericValue = (float)$normalizedValue;
+
+        return match ($lastCharacter) {
+            'g' => (int)($numericValue * 1024 * 1024 * 1024),
+            'm' => (int)($numericValue * 1024 * 1024),
+            'k' => (int)($numericValue * 1024),
+            default => (int)$numericValue,
+        };
     }
 }

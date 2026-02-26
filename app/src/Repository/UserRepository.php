@@ -13,43 +13,43 @@ final class UserRepository extends BaseRepository implements IUserRepository
             "SELECT id,role,name,email,phone,address,created_at,email_verified_at
              FROM users ORDER BY id DESC"
         );
-        return array_map(fn($r) => $this->mapUserListRow($r), $rows);
+        return array_map(fn($row) => $this->mapUserListRow($row), $rows);
     }
 
     public function find(int $id): ?User
     {
-        $r = $this->fetchOne("SELECT * FROM users WHERE id=?", [$id]);
-        return $r ? $this->mapUserRow($r) : null;
+        $row = $this->fetchOne("SELECT * FROM users WHERE id=?", [$id]);
+        return $row ? $this->mapUserRow($row) : null;
     }
 
     // case-insensitive email lookup
     public function findByEmail(string $email): ?User
     {
-        $e = strtolower(trim($email));
-        $r = $this->fetchOne("SELECT * FROM users WHERE LOWER(email)=? LIMIT 1", [$e]);
-        return $r ? $this->mapUserRow($r) : null;
+        $normalizedEmail = strtolower(trim($email));
+        $row = $this->fetchOne("SELECT * FROM users WHERE LOWER(email)=? LIMIT 1", [$normalizedEmail]);
+        return $row ? $this->mapUserRow($row) : null;
     }
 
-    public function create(User $u): int
+    public function create(User $user): int
     {
-        $email = strtolower(trim($u->email));
+        $email = strtolower(trim($user->email));
         return $this->insertId(
             "INSERT INTO users (role,name,email,password_hash,phone,address,email_verified_at)
              VALUES (?,?,?,?,?,?,?)",
-            [$u->role, $u->name, $email, $u->password_hash, $u->phone, $u->address, $u->email_verified_at ?? null]
+            [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null]
         );
     }
 
-    public function update(int $id, User $u): void
+    public function update(int $id, User $user): void
     {
-        if ($u->password_hash !== '') {
-            $this->updateWithPassword($id, $u);
+        if ($user->password_hash !== '') {
+            $this->updateWithPassword($id, $user);
             return;
         }
-        $email = strtolower(trim($u->email));
+        $email = strtolower(trim($user->email));
         $this->exec(
             "UPDATE users SET role=?, name=?, email=?, phone=?, address=?, email_verified_at=? WHERE id=?",
-            [$u->role, $u->name, $email, $u->phone, $u->address, $u->email_verified_at ?? null, $id]
+            [$user->role, $user->name, $email, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
         );
     }
 
@@ -78,12 +78,12 @@ final class UserRepository extends BaseRepository implements IUserRepository
 
     public function findByResetToken(string $token): ?User
     {
-        $h = hash('sha256', trim($token));
-        $r = $this->fetchOne(
+        $tokenHash = hash('sha256', trim($token));
+        $row = $this->fetchOne(
             "SELECT * FROM users WHERE reset_token_hash=? AND reset_expires_at>=NOW() LIMIT 1",
-            [$h]
+            [$tokenHash]
         );
-        return $r ? $this->mapUserRow($r) : null;
+        return $row ? $this->mapUserRow($row) : null;
     }
 
     // -----------------------------
@@ -101,12 +101,12 @@ final class UserRepository extends BaseRepository implements IUserRepository
 
     public function findByEmailVerifyToken(string $token): ?User
     {
-        $h = hash('sha256', trim($token));
-        $r = $this->fetchOne(
+        $tokenHash = hash('sha256', trim($token));
+        $row = $this->fetchOne(
             "SELECT * FROM users WHERE email_verify_token_hash=? AND email_verify_expires_at>=NOW() LIMIT 1",
-            [$h]
+            [$tokenHash]
         );
-        return $r ? $this->mapUserRow($r) : null;
+        return $row ? $this->mapUserRow($row) : null;
     }
 
     public function markEmailVerified(int $id): void
@@ -120,48 +120,48 @@ final class UserRepository extends BaseRepository implements IUserRepository
     // -----------------------------
     // Helpers
     // -----------------------------
-    private function updateWithPassword(int $id, User $u): void
+    private function updateWithPassword(int $id, User $user): void
     {
-        $email = strtolower(trim($u->email));
+        $email = strtolower(trim($user->email));
         $this->exec(
             "UPDATE users SET role=?, name=?, email=?, password_hash=?, phone=?, address=?, email_verified_at=? WHERE id=?",
-            [$u->role, $u->name, $email, $u->password_hash, $u->phone, $u->address, $u->email_verified_at ?? null, $id]
+            [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
         );
     }
 
-    private function mapUserRow(array $r): User
+    private function mapUserRow(array $row): User
     {
         return new User(
-            (int)$r['id'],
-            (string)$r['role'],
-            (string)$r['name'],
-            (string)$r['email'],
-            (string)$r['password_hash'],
-            $r['phone'] ?? null,
-            $r['address'] ?? null,
-            $r['reset_token_hash'] ?? null,
-            $r['reset_expires_at'] ?? null,
-            (string)($r['created_at'] ?? ''),
-            $r['email_verified_at'] ?? null,
-            $r['email_verify_token_hash'] ?? null,
-            $r['email_verify_expires_at'] ?? null
+            (int)$row['id'],
+            (string)$row['role'],
+            (string)$row['name'],
+            (string)$row['email'],
+            (string)$row['password_hash'],
+            $row['phone'] ?? null,
+            $row['address'] ?? null,
+            $row['reset_token_hash'] ?? null,
+            $row['reset_expires_at'] ?? null,
+            (string)($row['created_at'] ?? ''),
+            $row['email_verified_at'] ?? null,
+            $row['email_verify_token_hash'] ?? null,
+            $row['email_verify_expires_at'] ?? null
         );
     }
 
-    private function mapUserListRow(array $r): User
+    private function mapUserListRow(array $row): User
     {
         return new User(
-            (int)$r['id'],
-            (string)$r['role'],
-            (string)$r['name'],
-            (string)$r['email'],
+            (int)$row['id'],
+            (string)$row['role'],
+            (string)$row['name'],
+            (string)$row['email'],
             '',
-            $r['phone'] ?? null,
-            $r['address'] ?? null,
+            $row['phone'] ?? null,
+            $row['address'] ?? null,
             null,
             null,
-            (string)($r['created_at'] ?? ''),
-            $r['email_verified_at'] ?? null,
+            (string)($row['created_at'] ?? ''),
+            $row['email_verified_at'] ?? null,
             null,
             null
         );

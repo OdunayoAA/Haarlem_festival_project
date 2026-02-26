@@ -1,0 +1,48 @@
+/* Theme tokens used across homepage sections. */
+:root {
+  --hf-radius: 26px;
+  --hf-maroon: #5a1b1b;
+  --hf-accent: #b02a37;
+}
+
+/* Main homepage container width and spacing reset. */
+.hf-wrap {
+  max-width: 1120px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Prevent decorative blocks from creating horizontal scroll. */
+body {
+  overflow-x: hidden;
+}
+
+/* Generic small uppercase section label used in multiple sections. */
+.hf-section-label {
+  font-size: .72rem;
+  color: #6c757d;
+  font-weight: 800;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+
+/* Shared rounded CTA button shape. */
+.hf-pillbtn {
+  border-radius: 999px;
+  font-weight: 800;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* Full-bleed utility for hero/media sections. */
+.hf-fullbleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+
+/* Ensure full-bleed hero has no accidental top/bottom offsets. */
+.hf-wrap .hf-hero.hf-fullbleed {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}

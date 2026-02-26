@@ -47,7 +47,7 @@ final class StoryViewModel
     {
         $vm = new self($storyContent);
         $vm->title = 'Story CMS';
-        $vm->css = '/css/style.css';
+        $vm->css = '/css/story/story_edit.css';
         $vm->csrf = $csrf ?: Csrf::token();
         return $vm;
     }
