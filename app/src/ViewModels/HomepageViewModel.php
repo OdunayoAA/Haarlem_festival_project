@@ -3,7 +3,7 @@
 namespace App\ViewModels;
 
 use App\Enum\UserRole;
-use App\Dto\Homepage;
+use App\Models\Homepage;
 use App\Framework\Csrf;
 
 final class HomepageViewModel

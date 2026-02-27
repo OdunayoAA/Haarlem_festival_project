@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Dto\Homepage;
+use App\Models\Homepage;
 use App\Repository\HomepageRepository;
 use App\Repository\IHomepageRepository;
 
@@ -20,6 +20,7 @@ final class HomepageService implements IHomepageService
     // Get the current homepage content model from storage for rendering and editing.
     public function get(): Homepage
     {
+        // Ensure repository returns App\Models\Homepage
         return $this->homepageRepository->get();
     }
 
@@ -42,6 +43,7 @@ final class HomepageService implements IHomepageService
     {
         $currentHomepage = $existingHomepage ?? new Homepage();
 
+        // Build and return App\Models\Homepage instance
         return new Homepage(
             1,
 
