@@ -8,18 +8,22 @@ use App\Repository\IHomepageRepository;
 
 final class HomepageService implements IHomepageService
 {
+    // Create the default HomepageService instance with the concrete HomepageRepository dependency.
     public static function createDefault(): self
     {
         return new self(new HomepageRepository());
     }
 
+    // Initialize the service with the homepage repository used for read and write operations.
     public function __construct(private IHomepageRepository $homepageRepository) {}
 
+    // Get the current homepage content model from storage for rendering and editing.
     public function get(): Homepage
     {
         return $this->homepageRepository->get();
     }
 
+    // Update homepage content from submitted form data, validate business rules, persist changes, and process image uploads.
     public function update(array $postData, array $fileData): void
     {
         $existingHomepage = $this->homepageRepository->get();
@@ -33,6 +37,7 @@ final class HomepageService implements IHomepageService
         $this->saveImages($fileData);
     }
 
+    // Build a complete Homepage DTO from posted form fields while preserving existing image paths when no new upload is provided.
     private function fromPost(array $postData, ?Homepage $existingHomepage = null): Homepage
     {
         $currentHomepage = $existingHomepage ?? new Homepage();
@@ -130,6 +135,7 @@ final class HomepageService implements IHomepageService
         );
     }
 
+    // Iterate through all configured upload fields and attempt to store each image for the matching homepage field.
     private function saveImages(array $fileData): void
     {
         foreach ($this->uploadMap() as $uploadField => $fieldKey) {
@@ -137,6 +143,7 @@ final class HomepageService implements IHomepageService
         }
     }
 
+    // Return the mapping between upload input names and repository field keys so uploads can be processed consistently.
     private function uploadMap(): array
     {
         return [
@@ -163,6 +170,7 @@ final class HomepageService implements IHomepageService
         ];
     }
 
+    // Handle one upload field by storing the file when present and saving the resulting path to the homepage repository.
     private function tryUpload(array $fileData, string $uploadField, string $fieldKey): void
     {
         $uploadedFile = $fileData[$uploadField] ?? null;
@@ -170,6 +178,7 @@ final class HomepageService implements IHomepageService
         if ($storedImagePath) $this->homepageRepository->saveImage($fieldKey, $storedImagePath);
     }
 
+    // Validate an uploaded image, store it in the uploads directory, and return the public path used by the frontend.
     private function storeImage(array $file): ?string
     {
         $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -201,11 +210,13 @@ final class HomepageService implements IHomepageService
         return '/uploads/' . $fileName;
     }
 
+    // Read an HTML field from post data and sanitize it before storing to prevent unsafe markup.
     private function getSanitizedHtmlField(array $postData, string $fieldName): string
     {
         return $this->cleanHtml((string)($postData[$fieldName] ?? ''));
     }
 
+    // Remove dangerous HTML content and keep only basic formatting tags that are allowed in CMS text areas.
     private function cleanHtml(string $html): string
     {
         $html = preg_replace('~<\s*script[^>]*>.*?<\s*/\s*script\s*>~is', '', $html) ?? '';
@@ -213,12 +224,14 @@ final class HomepageService implements IHomepageService
         return strip_tags($html, '<p><br><b><strong><i><em><ul><ol><li><a>');
     }
 
+    // Normalize display mode values and enforce only supported options for tile presentation.
     private function getDisplayMode(array $postData, string $fieldName, string $defaultValue): string
     {
         $modeValue = strtolower(trim((string)($postData[$fieldName] ?? $defaultValue)));
         return in_array($modeValue, ['image', 'text'], true) ? $modeValue : $defaultValue;
     }
 
+    // Normalize and validate internal URL values so only safe in-app links or hash links are accepted.
     private function getInternalUrl(array $postData, string $fieldName, string $defaultValue): string
     {
         $urlValue = trim((string)($postData[$fieldName] ?? $defaultValue));
@@ -228,24 +241,28 @@ final class HomepageService implements IHomepageService
         return $defaultValue;
     }
 
+    // Get a trimmed string field and fall back to the provided default when the field is missing or empty.
     private function getStringFieldOrDefault(array $postData, string $fieldName, string $defaultValue): string
     {
         $value = trim((string)($postData[$fieldName] ?? $defaultValue));
         return $value === '' ? $defaultValue : $value;
     }
 
+    // Get a trimmed optional string field and return null when no meaningful value was provided.
     private function getOptionalStringField(array $postData, string $fieldName): ?string
     {
         $value = trim((string)($postData[$fieldName] ?? ''));
         return $value === '' ? null : $value;
     }
 
+    // Parse a numeric field and ensure it stays positive, otherwise use the given fallback default value.
     private function getPositiveIntFieldOrDefault(array $postData, string $fieldName, int $defaultValue): int
     {
         $value = (int)($postData[$fieldName] ?? $defaultValue);
         return $value > 0 ? $value : $defaultValue;
     }
 
+    // Compute the effective max upload size based on PHP upload and post limits to enforce file size validation.
     private function maxUploadBytes(): int
     {
         $uploadMaxBytes = $this->iniSizeToBytes((string)ini_get('upload_max_filesize'));
@@ -258,6 +275,7 @@ final class HomepageService implements IHomepageService
         return min($uploadMaxBytes, $postMaxBytes);
     }
 
+    // Convert shorthand php.ini size values like 2M or 1G into bytes for numeric comparisons.
     private function iniSizeToBytes(string $sizeValue): int
     {
         $normalizedValue = trim($sizeValue);

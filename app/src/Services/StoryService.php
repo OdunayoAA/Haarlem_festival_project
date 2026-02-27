@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Factory\StoryUpdatePayloadFactory;
 use App\Models\Story;
 use App\Dto\StoryUpdatePayload;
 use App\Dto\StoryUpload;
@@ -10,13 +11,20 @@ use App\Repository\StoryRepository;
 
 final class StoryService implements IStoryService
 {
+    // static factory method to create the service with default dependencies
+    // (used for quick instantiation)
     public static function createDefault(): self
     {
-        return new self(new StoryRepository());
+        return new self(new StoryRepository(), new StoryUpdatePayloadFactory());
     }
 
-    public function __construct(private IStoryRepository $storyRepository) {}
+    // constructor to inject repository and factory dependencies
+    public function __construct(
+        private IStoryRepository $storyRepository,
+        private StoryUpdatePayloadFactory $storyUpdatePayloadFactory,
+    ) {}
 
+    // get all story content (sections, fields, values)
     public function getStoryContent(): Story
     {
         $this->ensureDetailDefaults();
@@ -40,6 +48,7 @@ final class StoryService implements IStoryService
         return new Story($page, $sections);
     }
 
+    // ensure all default detail fields exist in the DB (runs before fetching story)
     private function ensureDetailDefaults(): void
     {
         $defaultHighlightCardsJson = json_encode([
@@ -118,6 +127,7 @@ final class StoryService implements IStoryService
         }
     }
 
+    // update story content based on payload type
     public function update(StoryUpdatePayload $payload): void
     {
         if ($payload->type === StoryUpdatePayload::TYPE_TEXT_FIELD) {
@@ -153,6 +163,14 @@ final class StoryService implements IStoryService
         throw new \Exception('Unknown story update type');
     }
 
+    // update story content from raw request data (maps to payload, then updates)
+    public function updateFromRequest(array $postData, array $fileData): void
+    {
+        $payload = $this->storyUpdatePayloadFactory->createFromRequest($postData, $fileData);
+        $this->update($payload);
+    }
+
+    // update a single text field in the story
     private function updateTextField(StoryUpdatePayload $payload): void
     {
         $normalizedSectionKey = trim((string)($payload->sectionKey ?? ''));
@@ -172,6 +190,7 @@ final class StoryService implements IStoryService
         );
     }
 
+    // update the story cards (homepage highlights)
     private function updateStoryCards(StoryUpdatePayload $payload): void
     {
         $storyCards = [];
@@ -226,6 +245,7 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('highlights', 'cards_json', 'Story cards JSON', $cardsJson);
     }
 
+    // update homepage content fields and images
     private function updateHomepageContent(StoryUpdatePayload $payload): void
     {
         foreach ($payload->fields as $fieldUpdate) {
@@ -268,6 +288,7 @@ final class StoryService implements IStoryService
         }
     }
 
+    // update detail content fields and hero/media images
     private function updateDetailContent(StoryUpdatePayload $payload): void
     {
         foreach ($payload->fields as $fieldUpdate) {
@@ -295,6 +316,7 @@ final class StoryService implements IStoryService
         }
     }
 
+    // update detail highlights (cards with images)
     private function updateDetailHighlights(StoryUpdatePayload $payload): void
     {
         $cards = [];
@@ -332,6 +354,7 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('detail_highlights', 'cards_json', 'Detail highlight cards JSON', $cardsJson);
     }
 
+    // update detail gallery (images + captions)
     private function updateDetailGallery(StoryUpdatePayload $payload): void
     {
         $galleryItems = [];
@@ -363,6 +386,7 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('detail_gallery', 'images_json', 'Detail gallery images JSON', $galleryJson);
     }
 
+    // get a specific upload from the payload by key
     private function resolveUpload(StoryUpdatePayload $payload, mixed $uploadKey): ?StoryUpload
     {
         if (!is_string($uploadKey) || $uploadKey === '') {
@@ -372,6 +396,7 @@ final class StoryService implements IStoryService
         return $payload->uploads[$uploadKey] ?? null;
     }
 
+    // resolve the value for a field based on its type
     private function resolveFieldValue(object $field): mixed
     {
         return match ($field->field_type) {
@@ -382,6 +407,7 @@ final class StoryService implements IStoryService
         };
     }
 
+    // store a card image upload and return its path
     private function storeCardUpload(?StoryUpload $upload): ?string
     {
         return $this->storeUpload(
@@ -394,6 +420,7 @@ final class StoryService implements IStoryService
         );
     }
 
+    // store a general image upload and return its path
     private function storeImageUpload(?StoryUpload $upload): ?string
     {
         return $this->storeUpload(
@@ -406,6 +433,7 @@ final class StoryService implements IStoryService
         );
     }
 
+    // handle the actual file upload logic (validates, moves, returns path)
     private function storeUpload(
         ?StoryUpload $upload,
         string $uploadFailedMessage,

@@ -16,37 +16,38 @@ $h       = $model->home; // Homepage content from DB
 
 function e(string $v): string
 {
-      return htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 }
 
 // DB-first, fallback to static placeholders
-$heroImg     = $h->hero_image_path ?: ($img['hero'] ?? '/assets/media/festival_hero.jpg');
-$statsImgL   = $h->stats_image_left_path ?: ($img['svc3'] ?? '/assets/media/festival_art.jpg');
-$statsImgR   = $h->stats_image_right_path ?: ($img['detail'] ?? '/assets/media/festival_city.jpg');
 
-$tileAImg    = $h->explore_tile_a_image_path ?: ($img['svc1'] ?? '/assets/media/festival_music.jpg');
-$tileBImg    = $h->explore_tile_b_image_path ?: ($img['detail'] ?? '/assets/media/festival_city.jpg');
-$tileCImg    = $h->explore_tile_c_image_path ?: ($img['kids'] ?? '/assets/media/festival_kids.jpg');
-$tileDImg    = $h->explore_tile_d_image_path ?: ($img['svc2'] ?? '/assets/media/festival_food.jpg');
+$heroImg     = $h->hero_image_path;
+$statsImgL   = $h->stats_image_left_path;
+$statsImgR   = $h->stats_image_right_path;
 
-$historyImg  = $h->history_image_path ?: ($img['detail'] ?? '/assets/media/festival_city.jpg');
-$storiesImg  = $h->stories_image_path ?: ($img['kids'] ?? '/assets/media/festival_kids.jpg');
+$tileAImg    = $h->explore_tile_a_image_path;
+$tileBImg    = $h->explore_tile_b_image_path;
+$tileCImg    = $h->explore_tile_c_image_path;
+$tileDImg    = $h->explore_tile_d_image_path;
 
-$promoJazzImg = $h->promo_jazz_image_path ?: ($img['svc1'] ?? '/assets/media/festival_music.jpg');
-$promoLateImg = $h->promo_late_image_path ?: ($img['testimony'] ?? '/assets/media/festival_crowd.jpg');
+$historyImg  = $h->history_image_path;
+$storiesImg  = $h->stories_image_path;
 
-$foodLeftImg  = $h->food_image_left_path ?: ($img['svc2'] ?? '/assets/media/festival_food.jpg');
-$foodRightImg = $h->food_image_right_path ?: ($img['svc4'] ?? '/assets/media/festival_family.jpg');
+$promoJazzImg = $h->promo_jazz_image_path;
+$promoLateImg = $h->promo_late_image_path;
 
-$mapImg      = $h->locations_map_image_path ?: ($img['detail'] ?? '/assets/media/festival_city.jpg');
+$foodLeftImg  = $h->food_image_left_path;
+$foodRightImg = $h->food_image_right_path;
+
+$mapImg      = $h->locations_map_image_path;
 
 $aboutTitle = trim((string)$h->about_title);
 $aboutFirst = $aboutTitle;
 $aboutRest  = '';
 if ($aboutTitle !== '') {
-      $parts = preg_split('/\s+/', $aboutTitle, 2);
-      $aboutFirst = $parts[0] ?? $aboutTitle;
-      $aboutRest  = $parts[1] ?? '';
+    $parts = preg_split('/\s+/', $aboutTitle, 2);
+    $aboutFirst = $parts[0] ?? $aboutTitle;
+    $aboutRest  = $parts[1] ?? '';
 }
 ?>
 
@@ -102,7 +103,7 @@ if ($aboutTitle !== '') {
                 <h2 class="mb-2">
                     <span class="accent"><?= e($aboutFirst) ?></span>
                     <?php if ($aboutRest !== ''): ?>
-                    <?= ' ' . e($aboutRest) ?>
+                        <?= ' ' . e($aboutRest) ?>
                     <?php endif; ?>
                 </h2>
 
@@ -137,42 +138,42 @@ if ($aboutTitle !== '') {
 
                         <!-- Tile A -->
                         <?php if (($h->explore_tile_a_mode ?? 'image') === 'text'): ?>
-                        <div class="hf-mini plain"><?= e($h->explore_tile_a_text ?? '') ?></div>
+                            <div class="hf-mini plain"><?= e($h->explore_tile_a_text ?? '') ?></div>
                         <?php else: ?>
-                        <div class="hf-mini">
-                            <img src="<?= e($tileAImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
-                            <div class="txt"><?= e($h->explore_tile_a_text ?? '') ?></div>
-                        </div>
+                            <div class="hf-mini">
+                                <img src="<?= e($tileAImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
+                                <div class="txt"><?= e($h->explore_tile_a_text ?? '') ?></div>
+                            </div>
                         <?php endif; ?>
 
                         <!-- Tile B -->
                         <?php if (($h->explore_tile_b_mode ?? 'text') === 'image'): ?>
-                        <div class="hf-mini">
-                            <img src="<?= e($tileBImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
-                            <div class="txt"><?= e($h->explore_tile_b_text ?? '') ?></div>
-                        </div>
+                            <div class="hf-mini">
+                                <img src="<?= e($tileBImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
+                                <div class="txt"><?= e($h->explore_tile_b_text ?? '') ?></div>
+                            </div>
                         <?php else: ?>
-                        <div class="hf-mini plain"><?= e($h->explore_tile_b_text ?? '') ?></div>
+                            <div class="hf-mini plain"><?= e($h->explore_tile_b_text ?? '') ?></div>
                         <?php endif; ?>
 
                         <!-- Tile C -->
                         <?php if (($h->explore_tile_c_mode ?? 'text') === 'image'): ?>
-                        <div class="hf-mini">
-                            <img src="<?= e($tileCImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
-                            <div class="txt"><?= e($h->explore_tile_c_text ?? '') ?></div>
-                        </div>
+                            <div class="hf-mini">
+                                <img src="<?= e($tileCImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
+                                <div class="txt"><?= e($h->explore_tile_c_text ?? '') ?></div>
+                            </div>
                         <?php else: ?>
-                        <div class="hf-mini plain"><?= e($h->explore_tile_c_text ?? '') ?></div>
+                            <div class="hf-mini plain"><?= e($h->explore_tile_c_text ?? '') ?></div>
                         <?php endif; ?>
 
                         <!-- Tile D -->
                         <?php if (($h->explore_tile_d_mode ?? 'image') === 'text'): ?>
-                        <div class="hf-mini plain"><?= e($h->explore_tile_d_text ?? '') ?></div>
+                            <div class="hf-mini plain"><?= e($h->explore_tile_d_text ?? '') ?></div>
                         <?php else: ?>
-                        <div class="hf-mini">
-                            <img src="<?= e($tileDImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
-                            <div class="txt"><?= e($h->explore_tile_d_text ?? '') ?></div>
-                        </div>
+                            <div class="hf-mini">
+                                <img src="<?= e($tileDImg) ?>" alt="Explore tile" loading="lazy" decoding="async">
+                                <div class="txt"><?= e($h->explore_tile_d_text ?? '') ?></div>
+                            </div>
                         <?php endif; ?>
 
                     </div>

@@ -5,44 +5,45 @@
 $title = $vm->title;
 $css   = $vm->css;
 
-$heroEyebrow = $vm->text('hero', 'eyebrow', 'TELLING');
-$heroTitle = $vm->text('hero', 'title', 'STORIES');
-$heroSubline = $vm->text('hero', 'subline', 'IN HAARLEM');
-$heroSubtitle = $vm->text('hero', 'subtitle', 'As the Festival reveals, Haarlem becomes a book of living tales. Stories unfold in theaters, cafes, and unexpected corners.');
-$heroBackgroundImage = $vm->text('hero', 'background_image_url', 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1800&q=80');
 
-$aboutChip = $vm->text('about', 'chip_label', 'About');
-$aboutTitle = $vm->text('about', 'title', 'Haarlem, <span>TOLD</span> live.');
+$heroEyebrow = $vm->text('hero', 'eyebrow');
+$heroTitle = $vm->text('hero', 'title');
+$heroSubline = $vm->text('hero', 'subline');
+$heroSubtitle = $vm->text('hero', 'subtitle');
+$heroBackgroundImage = $vm->text('hero', 'background_image_url');
+
+$aboutChip = $vm->text('about', 'chip_label');
+$aboutTitle = $vm->text('about', 'title');
 $aboutTitleHtml = strip_tags($aboutTitle, '<span><strong><em><i><b><br>');
-$aboutParagraphOne = $vm->text('about', 'paragraph_one', "Stories in Haarlem lets you explore the city by listening. During the festival weekend, spoken tales, children's stories, live podcasts, and local impact sessions unfold across intimate rooms and cultural stages all around Haarlem.");
-$aboutParagraphTwo = $vm->text('about', 'paragraph_two', 'Events run in Dutch and English with options for different ages. Some sessions are pay-as-you-like: reserve a seat, then contribute what you can to keep storytelling accessible for everyone.');
-$aboutMainImage = $vm->text('about', 'main_image_url', 'https://images.unsplash.com/photo-1516307365426-bea591f05011?auto=format&fit=crop&w=900&q=80');
-$aboutMainImageCaption = $vm->text('about', 'main_image_caption', 'The city as a stage');
-$aboutCtaLabel = $vm->text('about', 'button_label', 'View story highlights');
-$aboutCtaHref = $vm->text('about', 'button_href', '/events/stories/detail');
-$aboutSecondaryCtaLabel = $vm->text('about', 'secondary_button_label', 'View all story schedules');
-$aboutSecondaryCtaHref = $vm->text('about', 'secondary_button_href', '/events/stories/detail');
+$aboutParagraphOne = $vm->text('about', 'paragraph_one');
+$aboutParagraphTwo = $vm->text('about', 'paragraph_two');
+$aboutMainImage = $vm->text('about', 'main_image_url');
+$aboutMainImageCaption = $vm->text('about', 'main_image_caption');
+$aboutCtaLabel = $vm->text('about', 'button_label');
+$aboutCtaHref = $vm->text('about', 'button_href');
+$aboutSecondaryCtaLabel = $vm->text('about', 'secondary_button_label');
+$aboutSecondaryCtaHref = $vm->text('about', 'secondary_button_href');
 
 $galleryImages = [
-    $vm->text('about', 'gallery_image_1_url', 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=700&q=80'),
-    $vm->text('about', 'gallery_image_2_url', 'https://images.unsplash.com/photo-1515169067865-5387ec356754?auto=format&fit=crop&w=700&q=80'),
-    $vm->text('about', 'gallery_image_3_url', 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=700&q=80'),
-    $vm->text('about', 'gallery_image_4_url', 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80'),
+    $vm->text('about', 'gallery_image_1_url'),
+    $vm->text('about', 'gallery_image_2_url'),
+    $vm->text('about', 'gallery_image_3_url'),
+    $vm->text('about', 'gallery_image_4_url'),
 ];
 
-$expectTitle = $vm->text('about', 'expect_title', 'WHAT TO EXPECT');
-$expectBody = $vm->text('about', 'expect_body', 'At Stories in Haarlem, every performance opens a door into a new world. Across story venues, theaters, cafes, and cultural spaces, storytellers share tales shaped by history, humor, imagination, and personal experience.');
-$budgetTitle = $vm->text('about', 'budget_title', 'BUDGET FRIENDLY');
-$budgetBody = $vm->text('about', 'budget_body', "Low on budget? Don't worry, some sessions don't have a fee. You reserve a spot and donate what you can based on how much you enjoyed the experience.");
+$expectTitle = $vm->text('about', 'expect_title');
+$expectBody = $vm->text('about', 'expect_body');
+$budgetTitle = $vm->text('about', 'budget_title');
+$budgetBody = $vm->text('about', 'budget_body');
 
-$highlightsTitle = $vm->text('highlights', 'title', 'Story Highlights');
+$highlightsTitle = $vm->text('highlights', 'title');
 $filters = $vm->highlightsFilters();
 $storyCards = $vm->storyCards();
 
-$promoTitle = $vm->text('promo', 'title', 'HUNGRY before the event?');
-$promoBody = $vm->text('promo', 'body', 'Find nearby restaurants and make a full evening of it with Yummy!');
-$promoButtonLabel = $vm->text('promo', 'button_label', 'Find restaurants nearby');
-$promoButtonHref = $vm->text('promo', 'button_href', '/yummy');
+$promoTitle = $vm->text('promo', 'title');
+$promoBody = $vm->text('promo', 'body');
+$promoButtonLabel = $vm->text('promo', 'button_label');
+$promoButtonHref = $vm->text('promo', 'button_href');
 
 require __DIR__ . '/../../partials/head.php';
 require __DIR__ . '/../../partials/navbar.php';
@@ -83,8 +84,8 @@ require __DIR__ . '/../../partials/navbar.php';
             <div class="story-about__details">
                 <div class="story-mini-grid">
                     <?php foreach ($galleryImages as $index => $galleryImage): ?>
-                    <img src="<?= htmlspecialchars($galleryImage, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="Story image <?= $index + 1 ?>">
+                        <img src="<?= htmlspecialchars($galleryImage, ENT_QUOTES, 'UTF-8') ?>"
+                            alt="Story image <?= $index + 1 ?>">
                     <?php endforeach; ?>
                 </div>
 
@@ -108,26 +109,26 @@ require __DIR__ . '/../../partials/navbar.php';
         <div class="story-filters">
             <span><?= htmlspecialchars($vm->text('highlights', 'filters_label', 'Filters'), ENT_QUOTES, 'UTF-8') ?></span>
             <?php foreach ($filters as $filterIndex => $filter): ?>
-            <button type="button"
-                class="<?= $filterIndex === 0 ? 'active' : '' ?>"><?= htmlspecialchars($filter, ENT_QUOTES, 'UTF-8') ?></button>
+                <button type="button"
+                    class="<?= $filterIndex === 0 ? 'active' : '' ?>"><?= htmlspecialchars($filter, ENT_QUOTES, 'UTF-8') ?></button>
             <?php endforeach; ?>
         </div>
 
         <div class="story-cards">
             <?php foreach ($storyCards as $storyCard): ?>
-            <article class="story-card">
-                <img src="<?= htmlspecialchars($storyCard['image'], ENT_QUOTES, 'UTF-8') ?>"
-                    alt="<?= htmlspecialchars($storyCard['title'], ENT_QUOTES, 'UTF-8') ?>">
-                <div class="story-card__body">
-                    <p class="story-card__meta"><?= htmlspecialchars($storyCard['meta'], ENT_QUOTES, 'UTF-8') ?>
-                        <span><?= htmlspecialchars($storyCard['price'], ENT_QUOTES, 'UTF-8') ?></span>
-                    </p>
-                    <h4><?= htmlspecialchars($storyCard['title'], ENT_QUOTES, 'UTF-8') ?></h4>
-                    <p><?= htmlspecialchars($storyCard['time'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <p><?= htmlspecialchars($storyCard['location'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <a href="<?= htmlspecialchars($storyCard['href'], ENT_QUOTES, 'UTF-8') ?>">View details</a>
-                </div>
-            </article>
+                <article class="story-card">
+                    <img src="<?= htmlspecialchars($storyCard['image'], ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($storyCard['title'], ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="story-card__body">
+                        <p class="story-card__meta"><?= htmlspecialchars($storyCard['meta'], ENT_QUOTES, 'UTF-8') ?>
+                            <span><?= htmlspecialchars($storyCard['price'], ENT_QUOTES, 'UTF-8') ?></span>
+                        </p>
+                        <h4><?= htmlspecialchars($storyCard['title'], ENT_QUOTES, 'UTF-8') ?></h4>
+                        <p><?= htmlspecialchars($storyCard['time'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p><?= htmlspecialchars($storyCard['location'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <a href="<?= htmlspecialchars($storyCard['href'], ENT_QUOTES, 'UTF-8') ?>">View details</a>
+                    </div>
+                </article>
             <?php endforeach; ?>
         </div>
 

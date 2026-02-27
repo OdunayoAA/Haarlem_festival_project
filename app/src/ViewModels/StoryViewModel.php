@@ -7,22 +7,33 @@ use App\Models\Story;
 
 final class StoryViewModel
 {
+    // The page title for the story view (used for browser tab and header)
     public string $title = 'Story - Haarlem Festival';
+
+    // The CSS file path for the story view (controls styling for homepage/detail/admin)
     public string $css = '/css/story/homePage.css';
 
+    // The main Story model instance containing all story data from the database
     public Story $storyContent;
 
-    /** @var array<string,array{section:\App\Models\CmsSection,fields:array<string,mixed>}> */
+    /**
+     * Sections and their fields for the story page, structured as:
+     * [sectionKey => ['section' => CmsSection, 'fields' => [...]]]
+     * Used to render dynamic content blocks from CMS.
+     */
     public array $sections;
 
+    // CSRF token for admin edit forms (empty unless set for admin context)
     public string $csrf = '';
 
+    // Sets up the view model with story content and CMS sections
     public function __construct(Story $storyContent)
     {
         $this->storyContent = $storyContent;
         $this->sections = $storyContent->sections;
     }
 
+    // Factory for homepage view: sets homepage title and CSS
     public static function forHomePage(Story $storyContent): self
     {
         $vm = new self($storyContent);
@@ -31,6 +42,7 @@ final class StoryViewModel
         return $vm;
     }
 
+    // Factory for detail page view: sets detail page title and CSS
     public static function forDetailPage(Story $storyContent): self
     {
         $vm = new self($storyContent);
@@ -39,6 +51,7 @@ final class StoryViewModel
         return $vm;
     }
 
+    // Factory for admin edit view: sets admin title, CSS, and CSRF token
     public static function forAdminEdit(Story $storyContent, string $csrf = ''): self
     {
         $vm = new self($storyContent);
@@ -48,30 +61,37 @@ final class StoryViewModel
         return $vm;
     }
 
+    // Gets a field value from a CMS section, with optional default
     public function field(string $sectionKey, string $fieldKey, mixed $defaultValue = ''): mixed
     {
         return $this->storyContent->field($sectionKey, $fieldKey, $defaultValue);
     }
 
+    // Gets a text field from a CMS section, always returns string
     public function text(string $sectionKey, string $fieldKey, string $defaultValue = ''): string
     {
-        return $this->storyContent->text($sectionKey, $fieldKey, $defaultValue);
+        // Always pass a string as default to avoid type error in Story::text()
+        return $this->storyContent->text($sectionKey, $fieldKey, $defaultValue ?? '');
     }
 
-    /** @return array<int,string> */
+    /**
+     * Returns filters for highlights section as an array of strings.
+     * Parses CSV from CMS field.
+     */
     public function highlightsFilters(): array
     {
-        $defaultFilters = ['All', 'Dutch', 'English', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Age 2+'];
         $csvValue = $this->text('highlights', 'filters_csv', '');
         if ($csvValue === '') {
-            return $defaultFilters;
+            return [];
         }
-
         $filters = array_values(array_filter(array_map('trim', explode(',', $csvValue)), fn(string $value): bool => $value !== ''));
-        return $filters === [] ? $defaultFilters : $filters;
+        return $filters;
     }
 
-    /** @return array<int,array{title:string,meta:string,price:string,time:string,location:string,image:string,href:string}> */
+    /**
+     * Returns story cards for highlights section.
+     * Decodes JSON from CMS field into array of card data.
+     */
     public function storyCards(): array
     {
         $jsonValue = $this->text('highlights', 'cards_json', '');
@@ -83,7 +103,6 @@ final class StoryViewModel
                     if (!is_array($decodedCard)) {
                         continue;
                     }
-
                     $cards[] = [
                         'title' => trim((string)($decodedCard['title'] ?? '')),
                         'meta' => trim((string)($decodedCard['meta'] ?? '')),
@@ -91,25 +110,21 @@ final class StoryViewModel
                         'time' => trim((string)($decodedCard['time'] ?? '')),
                         'location' => trim((string)($decodedCard['location'] ?? '')),
                         'image' => trim((string)($decodedCard['image'] ?? '')),
-                        'href' => trim((string)($decodedCard['href'] ?? '/events/stories/detail')),
+                        'href' => trim((string)($decodedCard['href'] ?? '')),
                     ];
                 }
-
                 if ($cards !== []) {
                     return $cards;
                 }
             }
         }
-
-        return [
-            ['title' => 'Winnie de Pooh', 'meta' => 'Age 4+ • Dutch', 'price' => '€9', 'time' => 'Thursday • 18:00 - 17:00', 'location' => 'Verhalenhuis Haarlem', 'image' => 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80', 'href' => '/events/stories/detail'],
-            ['title' => 'Omdenken Podcast', 'meta' => 'Age 16+ • Dutch', 'price' => '€10', 'time' => 'Thursday • 19:00 - 20:15', 'location' => 'De Schuur', 'image' => 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=900&q=80', 'href' => '/events/stories/detail'],
-            ['title' => 'The Story of Buurderij Haarlem', 'meta' => 'Age 12+ • English', 'price' => 'Pay as you like', 'time' => 'Thursday • 20:30 - 21:45', 'location' => 'Koepelcafe', 'image' => 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80', 'href' => '/events/stories/detail'],
-            ['title' => 'Crime for children', 'meta' => 'Age 10+ • Dutch', 'price' => '€8', 'time' => 'Friday • 14:00 - 17:00', 'location' => 'Boom Huis', 'image' => 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=900&q=80', 'href' => '/events/stories/detail'],
-        ];
+        return [];
     }
 
-    /** @return array<int,array{title:string,body:string,image:string}> */
+    /**
+     * Returns detail highlight cards for detail_highlights section.
+     * Decodes JSON from CMS field into array of card data.
+     */
     public function detailHighlightCards(): array
     {
         $jsonValue = $this->text('detail_highlights', 'cards_json', '');
@@ -121,40 +136,24 @@ final class StoryViewModel
                     if (!is_array($decodedCard)) {
                         continue;
                     }
-
                     $cards[] = [
                         'title' => trim((string)($decodedCard['title'] ?? '')),
                         'body' => trim((string)($decodedCard['body'] ?? '')),
                         'image' => trim((string)($decodedCard['image'] ?? '')),
                     ];
                 }
-
                 if ($cards !== []) {
                     return $cards;
                 }
             }
         }
-
-        return [
-            [
-                'title' => 'Pooh and the Honey Tree',
-                'body' => "Pooh's honey craving becomes a sticky beehive adventure, but his clever plan goes hilariously off-track.",
-                'image' => 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'title' => 'Winnie The Ice Man',
-                'body' => 'Just like the Icelandic bears, Winnie the Bear brings his icy self into the performance with jokes and winter weather.',
-                'image' => 'https://images.unsplash.com/photo-1515169067865-5387ec356754?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'title' => "Eeyore's Lost Tail",
-                'body' => "When Eeyore's tail disappears, the Hundred Acre Wood team up to find it.",
-                'image' => 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
-            ],
-        ];
+        return [];
     }
 
-    /** @return array<int,array{image:string,caption:string}> */
+    /**
+     * Returns gallery images for detail_gallery section.
+     * Decodes JSON from CMS field into array of image/caption pairs.
+     */
     public function detailGalleryImages(): array
     {
         $jsonValue = $this->text('detail_gallery', 'images_json', '');
@@ -166,28 +165,20 @@ final class StoryViewModel
                     if (!is_array($decodedImage)) {
                         continue;
                     }
-
                     $imagePath = trim((string)($decodedImage['image'] ?? ''));
                     if ($imagePath === '') {
                         continue;
                     }
-
                     $images[] = [
                         'image' => $imagePath,
                         'caption' => trim((string)($decodedImage['caption'] ?? '')),
                     ];
                 }
-
                 if ($images !== []) {
                     return $images;
                 }
             }
         }
-
-        return [
-            ['image' => 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1000&q=80', 'caption' => 'Pooh on a bridge'],
-            ['image' => 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80', 'caption' => 'Pooh performing on stage'],
-            ['image' => 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80', 'caption' => 'Pooh & friends after show'],
-        ];
+        return [];
     }
 }

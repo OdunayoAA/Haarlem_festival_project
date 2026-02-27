@@ -9,5 +9,7 @@ interface IStoryService
 {
     public function getStoryContent(): Story;
 
+    public function updateFromRequest(array $postData, array $fileData): void;
+
     public function update(StoryUpdatePayload $payload): void;
 }

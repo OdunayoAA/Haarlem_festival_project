@@ -12,26 +12,31 @@ final class HomepageViewModel
     public ?string $css  = '/css/homepage/index.css';
     public string $formAction = '/admin/homepage';
 
+    // holds the current user's data (null if not logged in)
     /** @var array<string,mixed>|null */
     public ?array $user;
 
+    // stores the user's role (admin, customer, etc.)
     public ?string $role;
 
+    // main homepage action buttons, built based on user role
     /** @var array<int,array{href:string,label:string,class:string}> */
     public array $primaryActions;
 
+    // call-to-action buttons for homepage, based on user and role
     /** @var array<int,array{href:string,label:string,class:string}> */
     public array $ctaActions;
 
-    /**
-     * @var array<string,string>
-     * Static fallback image paths used until CMS-uploaded images are available.
-     */
-    public array $img;
+    // image paths for homepage (only from database/CMS)
+    public array $img = [];
 
+    // homepage content loaded from the database
     public Homepage $home;
+
+    // CSRF token for form security
     public string $csrf;
 
+    // constructor: sets up homepage view model with user info and homepage data
     /** @param array<string,mixed>|null $user */
     public function __construct(?array $user, ?Homepage $home = null)
     {
@@ -40,12 +45,12 @@ final class HomepageViewModel
 
         $this->primaryActions = $this->buildPrimaryActions($this->role);
         $this->ctaActions     = $this->buildCtaActions($this->user, $this->role);
-        // Fallback-only image map; view prefers CMS image fields and falls back to these while uploads are not set.
-        $this->img            = $this->buildImages();
+        $this->img            = [];
         $this->home           = $home ?? new Homepage();
         $this->csrf           = Csrf::token();
     }
 
+    // static factory for homepage edit CMS view
     public static function forHomepageEdit(Homepage $home, string $formAction = '/admin/homepage'): self
     {
         $vm = new self(null, $home);
@@ -57,6 +62,7 @@ final class HomepageViewModel
     }
 
     /** @return array<int,array{href:string,label:string,class:string}> */
+    // build the main homepage action buttons based on user role
     private function buildPrimaryActions(?string $role): array
     {
         if ($role === UserRole::Admin->value) {
@@ -80,6 +86,7 @@ final class HomepageViewModel
     }
 
     /** @return array<int,array{href:string,label:string,class:string}> */
+    // build call-to-action buttons for homepage based on user and role
     private function buildCtaActions(?array $user, ?string $role): array
     {
         if (!$user) {
@@ -99,29 +106,6 @@ final class HomepageViewModel
         return [
             ['href' => '/profile',     'label' => 'Go to profile', 'class' => 'btn btn-primary'],
             ['href' => '/changeEmail', 'label' => 'Change email',  'class' => 'btn btn-outline-primary'],
-        ];
-    }
-
-    private function assetImg(string $file): string
-    {
-        // Builds a static fallback media path (temporary default until upload-based CMS paths are configured).
-        return '/assets/media/' . ltrim($file, '/');
-    }
-
-    /** @return array<string,string> */
-    private function buildImages(): array
-    {
-        // Fallback placeholders used by the homepage view when matching CMS upload fields are empty.
-        return [
-            'hero'      => $this->assetImg('festival_hero.jpg'),
-            'svc1'      => $this->assetImg('festival_music.jpg'),
-            'svc2'      => $this->assetImg('festival_food.jpg'),
-            'svc3'      => $this->assetImg('festival_art.jpg'),
-            'svc4'      => $this->assetImg('festival_family.jpg'),
-            'kids'      => $this->assetImg('festival_kids.jpg'),
-            'testimony' => $this->assetImg('festival_crowd.jpg'),
-            'team'      => $this->assetImg('festival_team.jpg'),
-            'detail'    => $this->assetImg('festival_city.jpg'),
         ];
     }
 }
