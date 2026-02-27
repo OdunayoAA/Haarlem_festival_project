@@ -3,8 +3,8 @@
 namespace App\ViewModels;
 
 use App\Enum\UserRole;
+use App\Dto\Homepage;
 use App\Framework\Csrf;
-use App\Models\Homepage;
 
 final class HomepageViewModel
 {

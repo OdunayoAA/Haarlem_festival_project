@@ -2,7 +2,7 @@
 
 namespace App\Repository;
 
-use App\Models\Homepage;
+use App\Dto\Homepage;
 
 interface IHomepageRepository
 {

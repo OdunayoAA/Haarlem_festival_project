@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Homepage;
+use App\Dto\Homepage;
 
 interface IHomepageService
 {

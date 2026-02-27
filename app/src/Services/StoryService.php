@@ -3,12 +3,8 @@
 namespace App\Services;
 
 use App\Models\Story;
-use App\Models\StoryCardsUpdate;
-use App\Models\StoryDetailContentUpdate;
-use App\Models\StoryDetailGalleryUpdate;
-use App\Models\StoryDetailHighlightsUpdate;
-use App\Models\StoryTextFieldUpdate;
-use App\Models\StoryUpload;
+use App\Dto\StoryUpdatePayload;
+use App\Dto\StoryUpload;
 use App\Repository\IStoryRepository;
 use App\Repository\StoryRepository;
 
@@ -122,12 +118,47 @@ final class StoryService implements IStoryService
         }
     }
 
-    public function updateTextField(StoryTextFieldUpdate $update): void
+    public function update(StoryUpdatePayload $payload): void
     {
-        $normalizedSectionKey = trim($update->sectionKey);
-        $normalizedFieldKey = trim($update->fieldKey);
-        $normalizedFieldValue = trim($update->fieldValue);
-        $normalizedFieldLabel = $update->fieldLabel !== null ? trim($update->fieldLabel) : null;
+        if ($payload->type === StoryUpdatePayload::TYPE_TEXT_FIELD) {
+            $this->updateTextField($payload);
+            return;
+        }
+
+        if ($payload->type === StoryUpdatePayload::TYPE_HOMEPAGE_CARDS) {
+            $this->updateStoryCards($payload);
+            return;
+        }
+
+        if ($payload->type === StoryUpdatePayload::TYPE_HOMEPAGE_CONTENT) {
+            $this->updateHomepageContent($payload);
+            return;
+        }
+
+        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_CONTENT) {
+            $this->updateDetailContent($payload);
+            return;
+        }
+
+        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_HIGHLIGHTS) {
+            $this->updateDetailHighlights($payload);
+            return;
+        }
+
+        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_GALLERY) {
+            $this->updateDetailGallery($payload);
+            return;
+        }
+
+        throw new \Exception('Unknown story update type');
+    }
+
+    private function updateTextField(StoryUpdatePayload $payload): void
+    {
+        $normalizedSectionKey = trim((string)($payload->sectionKey ?? ''));
+        $normalizedFieldKey = trim((string)($payload->fieldKey ?? ''));
+        $normalizedFieldValue = trim((string)($payload->value ?? ''));
+        $normalizedFieldLabel = $payload->fieldLabel !== null ? trim($payload->fieldLabel) : null;
 
         if ($normalizedSectionKey === '' || $normalizedFieldKey === '') {
             throw new \Exception('Section key and field key are required');
@@ -141,20 +172,20 @@ final class StoryService implements IStoryService
         );
     }
 
-    public function updateStoryCards(StoryCardsUpdate $update): void
+    private function updateStoryCards(StoryUpdatePayload $payload): void
     {
         $storyCards = [];
 
-        foreach ($update->cards as $cardUpdate) {
-            $title = trim($cardUpdate->title);
-            $meta = trim($cardUpdate->meta);
-            $price = trim($cardUpdate->price);
-            $time = trim($cardUpdate->time);
-            $location = trim($cardUpdate->location);
-            $href = trim($cardUpdate->href);
-            $currentImage = trim($cardUpdate->currentImage);
+        foreach ($payload->cards as $cardUpdate) {
+            $title = trim((string)($cardUpdate['title'] ?? ''));
+            $meta = trim((string)($cardUpdate['meta'] ?? ''));
+            $price = trim((string)($cardUpdate['price'] ?? ''));
+            $time = trim((string)($cardUpdate['time'] ?? ''));
+            $location = trim((string)($cardUpdate['location'] ?? ''));
+            $href = trim((string)($cardUpdate['href'] ?? ''));
+            $currentImage = trim((string)($cardUpdate['image'] ?? ''));
 
-            $uploadedImagePath = $this->storeCardUpload($cardUpdate->uploadedImage);
+            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $cardUpdate['uploadKey'] ?? null));
             $imagePath = $uploadedImagePath ?? $currentImage;
 
             $isCompletelyEmpty = $title === ''
@@ -195,43 +226,85 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('highlights', 'cards_json', 'Story cards JSON', $cardsJson);
     }
 
-    public function updateDetailContent(StoryDetailContentUpdate $update): void
+    private function updateHomepageContent(StoryUpdatePayload $payload): void
     {
-        foreach ($update->fields as $fieldUpdate) {
+        foreach ($payload->fields as $fieldUpdate) {
             $this->storyRepository->upsertTextField(
-                $fieldUpdate->sectionKey,
-                $fieldUpdate->fieldKey,
-                $fieldUpdate->fieldLabel,
-                trim($fieldUpdate->value)
+                (string)($fieldUpdate['sectionKey'] ?? ''),
+                (string)($fieldUpdate['fieldKey'] ?? ''),
+                (string)($fieldUpdate['fieldLabel'] ?? ''),
+                trim((string)($fieldUpdate['value'] ?? ''))
             );
         }
 
-        $detailImageUpload = $this->storeImageUpload($update->detailImage);
+        $heroBackgroundUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_HERO_BACKGROUND));
+        if ($heroBackgroundUpload !== null) {
+            $this->storyRepository->upsertTextField('hero', 'background_image_url', 'Hero background image URL', $heroBackgroundUpload);
+        }
+
+        $aboutMainImageUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_MAIN));
+        if ($aboutMainImageUpload !== null) {
+            $this->storyRepository->upsertTextField('about', 'main_image_url', 'About main image URL', $aboutMainImageUpload);
+        }
+
+        $aboutGalleryImageOneUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_1));
+        if ($aboutGalleryImageOneUpload !== null) {
+            $this->storyRepository->upsertTextField('about', 'gallery_image_1_url', 'About gallery image 1 URL', $aboutGalleryImageOneUpload);
+        }
+
+        $aboutGalleryImageTwoUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_2));
+        if ($aboutGalleryImageTwoUpload !== null) {
+            $this->storyRepository->upsertTextField('about', 'gallery_image_2_url', 'About gallery image 2 URL', $aboutGalleryImageTwoUpload);
+        }
+
+        $aboutGalleryImageThreeUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_3));
+        if ($aboutGalleryImageThreeUpload !== null) {
+            $this->storyRepository->upsertTextField('about', 'gallery_image_3_url', 'About gallery image 3 URL', $aboutGalleryImageThreeUpload);
+        }
+
+        $aboutGalleryImageFourUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_4));
+        if ($aboutGalleryImageFourUpload !== null) {
+            $this->storyRepository->upsertTextField('about', 'gallery_image_4_url', 'About gallery image 4 URL', $aboutGalleryImageFourUpload);
+        }
+    }
+
+    private function updateDetailContent(StoryUpdatePayload $payload): void
+    {
+        foreach ($payload->fields as $fieldUpdate) {
+            $this->storyRepository->upsertTextField(
+                (string)($fieldUpdate['sectionKey'] ?? ''),
+                (string)($fieldUpdate['fieldKey'] ?? ''),
+                (string)($fieldUpdate['fieldLabel'] ?? ''),
+                trim((string)($fieldUpdate['value'] ?? ''))
+            );
+        }
+
+        $detailImageUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_HERO));
         if ($detailImageUpload !== null) {
             $this->storyRepository->upsertTextField('detail_top', 'image_url', 'Detail hero image URL', $detailImageUpload);
         }
 
-        $detailMediaLeftUpload = $this->storeImageUpload($update->detailMediaLeftImage);
+        $detailMediaLeftUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_MEDIA_LEFT));
         if ($detailMediaLeftUpload !== null) {
             $this->storyRepository->upsertTextField('detail_media', 'left_image_url', 'Detail media left image', $detailMediaLeftUpload);
         }
 
-        $detailMediaRightUpload = $this->storeImageUpload($update->detailMediaRightImage);
+        $detailMediaRightUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_MEDIA_RIGHT));
         if ($detailMediaRightUpload !== null) {
             $this->storyRepository->upsertTextField('detail_media', 'right_image_url', 'Detail media right image', $detailMediaRightUpload);
         }
     }
 
-    public function updateDetailHighlights(StoryDetailHighlightsUpdate $update): void
+    private function updateDetailHighlights(StoryUpdatePayload $payload): void
     {
         $cards = [];
 
-        foreach ($update->items as $highlightUpdate) {
-            $title = trim($highlightUpdate->title);
-            $body = trim($highlightUpdate->body);
-            $image = trim($highlightUpdate->image);
+        foreach ($payload->highlights as $highlightUpdate) {
+            $title = trim((string)($highlightUpdate['title'] ?? ''));
+            $body = trim((string)($highlightUpdate['body'] ?? ''));
+            $image = trim((string)($highlightUpdate['image'] ?? ''));
 
-            $uploadedImagePath = $this->storeCardUpload($highlightUpdate->uploadedImage);
+            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $highlightUpdate['uploadKey'] ?? null));
             if ($uploadedImagePath !== null) {
                 $image = $uploadedImagePath;
             }
@@ -259,15 +332,15 @@ final class StoryService implements IStoryService
         $this->storyRepository->upsertTextField('detail_highlights', 'cards_json', 'Detail highlight cards JSON', $cardsJson);
     }
 
-    public function updateDetailGallery(StoryDetailGalleryUpdate $update): void
+    private function updateDetailGallery(StoryUpdatePayload $payload): void
     {
         $galleryItems = [];
 
-        foreach ($update->items as $galleryUpdate) {
-            $image = trim($galleryUpdate->image);
-            $caption = trim($galleryUpdate->caption);
+        foreach ($payload->gallery as $galleryUpdate) {
+            $image = trim((string)($galleryUpdate['image'] ?? ''));
+            $caption = trim((string)($galleryUpdate['caption'] ?? ''));
 
-            $uploadedImagePath = $this->storeCardUpload($galleryUpdate->uploadedImage);
+            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $galleryUpdate['uploadKey'] ?? null));
             if ($uploadedImagePath !== null) {
                 $image = $uploadedImagePath;
             }
@@ -288,6 +361,15 @@ final class StoryService implements IStoryService
         }
 
         $this->storyRepository->upsertTextField('detail_gallery', 'images_json', 'Detail gallery images JSON', $galleryJson);
+    }
+
+    private function resolveUpload(StoryUpdatePayload $payload, mixed $uploadKey): ?StoryUpload
+    {
+        if (!is_string($uploadKey) || $uploadKey === '') {
+            return null;
+        }
+
+        return $payload->uploads[$uploadKey] ?? null;
     }
 
     private function resolveFieldValue(object $field): mixed

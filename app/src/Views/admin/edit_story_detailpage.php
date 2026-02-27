@@ -98,12 +98,9 @@ require __DIR__ . '/../partials/navbar.php';
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">Hero image URL</label>
-                <input class="form-control" name="detail_image_url" value="<?= escapeNullableText($detailImageUrl) ?>">
-            </div>
-            <div class="col-md-4">
                 <label class="form-label">Upload hero image</label>
                 <input class="form-control" type="file" name="detail_image_file" accept="image/*">
+                <div class="form-text">Current: <?= escapeNullableText($detailImageUrl) ?></div>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Hero image caption</label>
@@ -171,13 +168,9 @@ require __DIR__ . '/../partials/navbar.php';
                     value="<?= escapeNullableText($detailHighlightsTitle) ?>">
             </div>
             <div class="col-md-4">
-                <label class="form-label">Media left image URL</label>
-                <input class="form-control" name="detail_media_left_image"
-                    value="<?= escapeNullableText($detailMediaLeftImage) ?>">
-            </div>
-            <div class="col-md-4">
                 <label class="form-label">Upload media left image</label>
                 <input class="form-control" type="file" name="detail_media_left_image_file" accept="image/*">
+                <div class="form-text">Current: <?= escapeNullableText($detailMediaLeftImage) ?></div>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Media left caption</label>
@@ -186,13 +179,9 @@ require __DIR__ . '/../partials/navbar.php';
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">Media right image URL</label>
-                <input class="form-control" name="detail_media_right_image"
-                    value="<?= escapeNullableText($detailMediaRightImage) ?>">
-            </div>
-            <div class="col-md-4">
                 <label class="form-label">Upload media right image</label>
                 <input class="form-control" type="file" name="detail_media_right_image_file" accept="image/*">
+                <div class="form-text">Current: <?= escapeNullableText($detailMediaRightImage) ?></div>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Media right caption</label>
@@ -296,14 +285,11 @@ require __DIR__ . '/../partials/navbar.php';
                                         value="<?= escapeNullableText((string)($detailCard['title'] ?? '')) ?>">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Image URL</label>
-                                    <input class="form-control" name="detail_highlight_image[]"
-                                        value="<?= escapeNullableText((string)($detailCard['image'] ?? '')) ?>">
-                                </div>
-                                <div class="col-md-4">
                                     <label class="form-label">Upload image</label>
                                     <input class="form-control" type="file" name="detail_highlight_image_file[]"
                                         accept="image/*">
+                                    <input type="hidden" name="detail_highlight_current_image[]" value="<?= escapeNullableText((string)($detailCard['image'] ?? '')) ?>">
+                                    <div class="form-text">Current: <?= escapeNullableText((string)($detailCard['image'] ?? '')) ?></div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Body</label>
@@ -344,14 +330,11 @@ require __DIR__ . '/../partials/navbar.php';
 
                             <div class="row g-3">
                                 <div class="col-md-8">
-                                    <label class="form-label">Image URL</label>
-                                    <input class="form-control" name="detail_gallery_image[]"
-                                        value="<?= escapeNullableText((string)($galleryItem['image'] ?? '')) ?>">
-                                </div>
-                                <div class="col-md-4">
                                     <label class="form-label">Upload image</label>
                                     <input class="form-control" type="file" name="detail_gallery_image_file[]"
                                         accept="image/*">
+                                    <input type="hidden" name="detail_gallery_current_image[]" value="<?= escapeNullableText((string)($galleryItem['image'] ?? '')) ?>">
+                                    <div class="form-text">Current: <?= escapeNullableText((string)($galleryItem['image'] ?? '')) ?></div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Caption</label>
