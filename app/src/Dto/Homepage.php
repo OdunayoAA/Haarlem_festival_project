@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Dto;
 
 final class Homepage
 {
@@ -94,6 +94,15 @@ final class Homepage
         // LOCATIONS
         public string $locations_title = 'Check locations',
         public string $locations_subtitle = 'Filter by Event Type',
+        public string $locations_filter_title = 'Filter by Event Type',
+        public string $locations_filter_help = "Select the types of events you're interested in",
+        public string $locations_filter_show_all_label = 'Show all events',
+        public string $locations_filter_food_label = '🍽 Food',
+        public string $locations_filter_music_label = '🎵 Music',
+        public string $locations_filter_jazz_label = '🎷 Jazz',
+        public string $locations_filter_story_label = '📖 Story Telling',
+        public string $locations_filter_history_label = '🏛 History',
+        public string $locations_filter_dance_label = '💃 Dance',
         public string $locations_body_html = '',
         public ?string $locations_map_image_path = null,
     ) {}

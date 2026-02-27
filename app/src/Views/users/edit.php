@@ -1,5 +1,7 @@
 <?php
 
+use App\Enum\UserRole;
+
 /** @var \App\ViewModels\UserViewModel $model */
 
 $title = $model->title;
@@ -19,9 +21,10 @@ $id = (int)($user->id ?? 0);
             <div>
                   <label class="form-label">Role</label>
                   <select class="form-select" name="role">
-                        <?php foreach (['patient','dentist','admin'] as $r): ?>
-                        <option value="<?= $r ?>" <?= (($model->role ?? '') === $r) ? 'selected' : '' ?>><?= $r ?>
-                        </option>
+                        <?php foreach (UserRole::cases() as $role): ?>
+                              <?php $r = $role->value; ?>
+                              <option value="<?= $r ?>" <?= (($model->role ?? UserRole::Visitor->value) === $r) ? 'selected' : '' ?>><?= ucfirst($r) ?>
+                              </option>
                         <?php endforeach; ?>
                   </select>
             </div>

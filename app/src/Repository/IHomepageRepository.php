@@ -2,11 +2,11 @@
 
 namespace App\Repository;
 
-use App\Models\Homepage;
+use App\Dto\Homepage;
 
 interface IHomepageRepository
 {
     public function get(): Homepage;
-    public function update(Homepage $h): void;
-    public function updateImage(string $column, string $path): void;
+    public function update(Homepage $homepage): void;
+    public function saveImage(string $fieldKey, string $path): void;
 }

@@ -11,22 +11,25 @@ final class MailService implements IMailService
         return new self();
     }
 
-    private array $cfg;
+    // Store SMTP config in a private property(cached) to avoid reloading it from environment variables on every email send, improving performance and ensuring consistent configuration across all email operations.
+    private array $smtpConfig;
 
+    //Validates SMTP config once at object creation and store it for reuse
     public function __construct()
     {
-        $this->cfg = $this->cfg();
+        $this->smtpConfig = $this->loadSmtpConfig();
     }
 
+    // A general-purpose method to send an email using PHPMailer, which is used by specific methods like sendResetLink and sendVerifyEmailLink to send different types of emails with appropriate subjects and content.
     public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = ''): void
     {
-        $m = $this->mailer();
-        $m->addAddress($toEmail);
-        $m->Subject = $subject;
-        $m->isHTML(true);
-        $m->Body = $htmlBody;
-        $m->AltBody = $textBody !== '' ? $textBody : strip_tags($htmlBody);
-        $m->send();
+        $mailer = $this->createMailer();
+        $mailer->addAddress($toEmail);
+        $mailer->Subject = $subject;
+        $mailer->isHTML(true);
+        $mailer->Body = $htmlBody;
+        $mailer->AltBody = $textBody !== '' ? $textBody : strip_tags($htmlBody);
+        $mailer->send();
     }
 
     // -----------------------
@@ -34,16 +37,16 @@ final class MailService implements IMailService
     // -----------------------
     public function sendResetLink(string $toEmail, string $token): void
     {
-        $l = $this->baseUrl() . '/resetPassword?token=' . urlencode($token);
-        $html = $this->renderEmail(['type' => 'reset', 'link' => $l]);
-        $this->send($toEmail, 'Reset your password', $html, "Reset your password: {$l}");
+        $resetLink = $this->baseUrl() . '/resetPassword?token=' . urlencode($token);
+        $html = $this->renderEmail(['type' => 'reset', 'link' => $resetLink]);
+        $this->send($toEmail, 'Reset your password', $html, "Reset your password: {$resetLink}");
     }
 
     public function sendVerifyEmailLink(string $toEmail, string $token): void
     {
-        $l = $this->baseUrl() . '/verifyEmail?token=' . urlencode($token);
-        $html = $this->renderEmail(['type' => 'verify', 'link' => $l]);
-        $this->send($toEmail, 'Verify your email', $html, "Verify your email: {$l}");
+        $verificationLink = $this->baseUrl() . '/verifyEmail?token=' . urlencode($token);
+        $html = $this->renderEmail(['type' => 'verify', 'link' => $verificationLink]);
+        $this->send($toEmail, 'Verify your email', $html, "Verify your email: {$verificationLink}");
     }
 
     // -----------------------
@@ -100,9 +103,10 @@ final class MailService implements IMailService
         return ob_get_clean();
     }
 
-    private function cfg(): array
+    // Load SMTP configuration from environment variables and validate that all required settings are present, throwing an exception if any are missing to prevent misconfigured mail sending.
+    private function loadSmtpConfig(): array
     {
-        $c = [
+        $smtpConfig = [
             'host' => getenv('SMTP_HOST'),
             'port' => (int)(getenv('SMTP_PORT') ?: 587),
             'user' => getenv('SMTP_USER'),
@@ -111,34 +115,36 @@ final class MailService implements IMailService
             'from_name' => getenv('SMTP_FROM_NAME') ?: 'Haarlem Festival',
         ];
 
-        if (($c['host'] ?? '') === '' || ($c['user'] ?? '') === '' || ($c['pass'] ?? '') === '' || ($c['from'] ?? '') === '') {
+        if (($smtpConfig['host'] ?? '') === '' || ($smtpConfig['user'] ?? '') === '' || ($smtpConfig['pass'] ?? '') === '' || ($smtpConfig['from'] ?? '') === '') {
             throw new \Exception('SMTP is not configured. Set SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS/SMTP_FROM');
         }
 
-        return $c;
+        return $smtpConfig;
     }
 
-    private function mailer(): PHPMailer
+    // This method builds and return PHPMailer instance configured with the SMTP settings loaded from environment variables, allowing the send() method to use it for sending emails without needing to configure it each time.
+    private function createMailer(): PHPMailer
     {
-        $c = $this->cfg;
-        $m = new PHPMailer(true);
+        $smtpConfig = $this->smtpConfig;
+        $mailer = new PHPMailer(true);
 
-        $m->isSMTP();
-        $m->Host = $c['host'];
-        $m->Port = $c['port'];
-        $m->SMTPAuth = true;
-        $m->Username = $c['user'];
-        $m->Password = $c['pass'];
-        $m->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $m->setFrom($c['from'], $c['from_name']);
+        $mailer->isSMTP();
+        $mailer->Host = $smtpConfig['host'];
+        $mailer->Port = $smtpConfig['port'];
+        $mailer->SMTPAuth = true;
+        $mailer->Username = $smtpConfig['user'];
+        $mailer->Password = $smtpConfig['pass'];
+        $mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mailer->setFrom($smtpConfig['from'], $smtpConfig['from_name']);
 
-        return $m;
+        return $mailer;
     }
 
+    // Helper method to get the base URL of the application, used for constructing links in emails. It checks if the connection is secure (HTTPS) and uses the appropriate scheme, ensuring that links in emails are correct regardless of the deployment environment.
     private function baseUrl(): string
     {
-        $h = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
         $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-        return ($https ? 'https' : 'http') . '://' . $h;
+        return ($https ? 'https' : 'http') . '://' . $host;
     }
 }

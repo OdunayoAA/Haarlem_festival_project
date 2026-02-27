@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Homepage;
+use App\Dto\Homepage;
 use App\Repository\HomepageRepository;
 use App\Repository\IHomepageRepository;
 
@@ -13,115 +13,127 @@ final class HomepageService implements IHomepageService
         return new self(new HomepageRepository());
     }
 
-    public function __construct(private IHomepageRepository $repo) {}
+    public function __construct(private IHomepageRepository $homepageRepository) {}
 
     public function get(): Homepage
     {
-        return $this->repo->get();
+        return $this->homepageRepository->get();
     }
 
-    public function update(array $post, array $files): void
+    public function update(array $postData, array $fileData): void
     {
-        $h = $this->fromPost($post);
+        $existingHomepage = $this->homepageRepository->get();
+        $homepage = $this->fromPost($postData, $existingHomepage);
 
         // business validation example
-        if ($h->stats_days < 1) throw new \Exception('Stats days must be at least 1');
-        if ($h->stats_event_count < 1) throw new \Exception('Stats event count must be at least 1');
+        if ($homepage->stats_days < 1) throw new \Exception('Stats days must be at least 1');
+        if ($homepage->stats_event_count < 1) throw new \Exception('Stats event count must be at least 1');
 
-        $this->repo->update($h);
-        $this->saveImages($files);
+        $this->homepageRepository->update($homepage);
+        $this->saveImages($fileData);
     }
 
-    private function fromPost(array $p): Homepage
+    private function fromPost(array $postData, ?Homepage $existingHomepage = null): Homepage
     {
+        $currentHomepage = $existingHomepage ?? new Homepage();
+
         return new Homepage(
             1,
 
-            null,
-            $this->s($p, 'hero_kicker', 'THE'),
-            $this->s($p, 'hero_title', 'HAARLEM'),
-            $this->s($p, 'hero_subtitle', 'FESTIVAL'),
+            $currentHomepage->hero_image_path,
+            $this->getStringFieldOrDefault($postData, 'hero_kicker', 'THE'),
+            $this->getStringFieldOrDefault($postData, 'hero_title', 'HAARLEM'),
+            $this->getStringFieldOrDefault($postData, 'hero_subtitle', 'FESTIVAL'),
 
-            $this->i($p, 'stats_days', 4),
-            $this->i($p, 'stats_event_count', 5),
-            $this->s($p, 'stats_venue_count_label', '20+'),
-            null,
-            null,
+            $this->getPositiveIntFieldOrDefault($postData, 'stats_days', 4),
+            $this->getPositiveIntFieldOrDefault($postData, 'stats_event_count', 5),
+            $this->getStringFieldOrDefault($postData, 'stats_venue_count_label', '20+'),
+            $currentHomepage->stats_image_left_path,
+            $currentHomepage->stats_image_right_path,
 
-            $this->s($p, 'about_kicker', 'About'),
-            $this->s($p, 'about_title', 'Experience THE FESTIVAL'),
-            $this->html($p, 'about_body_html'),
+            $this->getStringFieldOrDefault($postData, 'about_kicker', 'About'),
+            $this->getStringFieldOrDefault($postData, 'about_title', 'Experience THE FESTIVAL'),
+            $this->getSanitizedHtmlField($postData, 'about_body_html'),
 
-            $this->s($p, 'explore_kicker', 'Explore'),
-            $this->s($p, 'explore_title', ''),
-            $this->html($p, 'explore_body_html'),
-            $this->s($p, 'explore_btn_label', 'Explore the locations'),
-            $this->url($p, 'explore_btn_href', '#'),
+            $this->getStringFieldOrDefault($postData, 'explore_kicker', 'Explore'),
+            $this->getStringFieldOrDefault($postData, 'explore_title', ''),
+            $this->getSanitizedHtmlField($postData, 'explore_body_html'),
+            $this->getStringFieldOrDefault($postData, 'explore_btn_label', 'Explore the locations'),
+            $this->getInternalUrl($postData, 'explore_btn_href', '#'),
 
-            $this->mode($p, 'explore_tile_a_mode', 'image'),
-            $this->sOpt($p, 'explore_tile_a_text'),
-            null,
+            $this->getDisplayMode($postData, 'explore_tile_a_mode', 'image'),
+            $this->getOptionalStringField($postData, 'explore_tile_a_text'),
+            $currentHomepage->explore_tile_a_image_path,
 
-            $this->mode($p, 'explore_tile_b_mode', 'text'),
-            $this->sOpt($p, 'explore_tile_b_text'),
-            null,
+            $this->getDisplayMode($postData, 'explore_tile_b_mode', 'text'),
+            $this->getOptionalStringField($postData, 'explore_tile_b_text'),
+            $currentHomepage->explore_tile_b_image_path,
 
-            $this->mode($p, 'explore_tile_c_mode', 'text'),
-            $this->sOpt($p, 'explore_tile_c_text'),
-            null,
+            $this->getDisplayMode($postData, 'explore_tile_c_mode', 'text'),
+            $this->getOptionalStringField($postData, 'explore_tile_c_text'),
+            $currentHomepage->explore_tile_c_image_path,
 
-            $this->mode($p, 'explore_tile_d_mode', 'image'),
-            $this->sOpt($p, 'explore_tile_d_text'),
-            null,
+            $this->getDisplayMode($postData, 'explore_tile_d_mode', 'image'),
+            $this->getOptionalStringField($postData, 'explore_tile_d_text'),
+            $currentHomepage->explore_tile_d_image_path,
 
-            null,
-            $this->s($p, 'history_kicker', 'Explore'),
-            $this->s($p, 'history_title', ''),
-            $this->html($p, 'history_body_html'),
-            $this->s($p, 'history_btn_label', 'Explore History'),
-            $this->url($p, 'history_btn_href', '#'),
+            $currentHomepage->history_image_path,
+            $this->getStringFieldOrDefault($postData, 'history_kicker', 'Explore'),
+            $this->getStringFieldOrDefault($postData, 'history_title', ''),
+            $this->getSanitizedHtmlField($postData, 'history_body_html'),
+            $this->getStringFieldOrDefault($postData, 'history_btn_label', 'Explore History'),
+            $this->getInternalUrl($postData, 'history_btn_href', '#'),
 
-            null,
-            $this->s($p, 'stories_kicker', 'Explore'),
-            $this->s($p, 'stories_title', ''),
-            $this->html($p, 'stories_body_html'),
-            $this->s($p, 'stories_btn_label', 'Discover Stories'),
-            $this->url($p, 'stories_btn_href', '#'),
+            $currentHomepage->stories_image_path,
+            $this->getStringFieldOrDefault($postData, 'stories_kicker', 'Explore'),
+            $this->getStringFieldOrDefault($postData, 'stories_title', ''),
+            $this->getSanitizedHtmlField($postData, 'stories_body_html'),
+            $this->getStringFieldOrDefault($postData, 'stories_btn_label', 'Discover Stories'),
+            $this->getInternalUrl($postData, 'stories_btn_href', '#'),
 
-            $this->s($p, 'promo_jazz_tag', 'Explore'),
-            $this->s($p, 'promo_jazz_title', ''),
-            $this->s($p, 'promo_jazz_body', ''),
-            null,
-            $this->s($p, 'promo_jazz_btn_label', 'Explore More'),
-            $this->url($p, 'promo_jazz_btn_href', '#'),
+            $this->getStringFieldOrDefault($postData, 'promo_jazz_tag', 'Explore'),
+            $this->getStringFieldOrDefault($postData, 'promo_jazz_title', ''),
+            $this->getStringFieldOrDefault($postData, 'promo_jazz_body', ''),
+            $currentHomepage->promo_jazz_image_path,
+            $this->getStringFieldOrDefault($postData, 'promo_jazz_btn_label', 'Explore More'),
+            $this->getInternalUrl($postData, 'promo_jazz_btn_href', '#'),
 
-            $this->s($p, 'promo_late_tag', 'Explore'),
-            $this->s($p, 'promo_late_title', ''),
-            $this->s($p, 'promo_late_body', ''),
-            null,
-            $this->s($p, 'promo_late_btn_label', 'Explore More'),
-            $this->url($p, 'promo_late_btn_href', '#'),
+            $this->getStringFieldOrDefault($postData, 'promo_late_tag', 'Explore'),
+            $this->getStringFieldOrDefault($postData, 'promo_late_title', ''),
+            $this->getStringFieldOrDefault($postData, 'promo_late_body', ''),
+            $currentHomepage->promo_late_image_path,
+            $this->getStringFieldOrDefault($postData, 'promo_late_btn_label', 'Explore More'),
+            $this->getInternalUrl($postData, 'promo_late_btn_href', '#'),
 
-            $this->s($p, 'food_bg_word', 'FOOD FOOD FOOD FOOD FOOD FOOD'),
-            $this->s($p, 'food_title', 'YUMMY Experience'),
-            $this->s($p, 'food_subtitle', 'Where Haarlem comes to taste.'),
-            $this->html($p, 'food_body_html'),
-            $this->s($p, 'food_btn_label', 'Explore Restaurants'),
-            $this->url($p, 'food_btn_href', '#'),
-            null,
-            null,
+            $this->getStringFieldOrDefault($postData, 'food_bg_word', 'FOOD FOOD FOOD FOOD FOOD FOOD'),
+            $this->getStringFieldOrDefault($postData, 'food_title', 'YUMMY Experience'),
+            $this->getStringFieldOrDefault($postData, 'food_subtitle', 'Where Haarlem comes to taste.'),
+            $this->getSanitizedHtmlField($postData, 'food_body_html'),
+            $this->getStringFieldOrDefault($postData, 'food_btn_label', 'Explore Restaurants'),
+            $this->getInternalUrl($postData, 'food_btn_href', '#'),
+            $currentHomepage->food_image_left_path,
+            $currentHomepage->food_image_right_path,
 
-            $this->s($p, 'locations_title', 'Check locations'),
-            $this->s($p, 'locations_subtitle', 'Filter by Event Type'),
-            $this->html($p, 'locations_body_html'),
-            null
+            $this->getStringFieldOrDefault($postData, 'locations_title', 'Check locations'),
+            $this->getStringFieldOrDefault($postData, 'locations_subtitle', 'Filter by Event Type'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_title', 'Filter by Event Type'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_help', "Select the types of events you're interested in"),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_show_all_label', 'Show all events'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_food_label', '🍽 Food'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_music_label', '🎵 Music'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_jazz_label', '🎷 Jazz'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_story_label', '📖 Story Telling'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_history_label', '🏛 History'),
+            $this->getStringFieldOrDefault($postData, 'locations_filter_dance_label', '💃 Dance'),
+            $this->getSanitizedHtmlField($postData, 'locations_body_html'),
+            $currentHomepage->locations_map_image_path
         );
     }
 
-    private function saveImages(array $files): void
+    private function saveImages(array $fileData): void
     {
-        foreach ($this->uploadMap() as $fileKey => $column) {
-            $this->tryUpload($files, $fileKey, $column);
+        foreach ($this->uploadMap() as $uploadField => $fieldKey) {
+            $this->tryUpload($fileData, $uploadField, $fieldKey);
         }
     }
 
@@ -151,37 +163,47 @@ final class HomepageService implements IHomepageService
         ];
     }
 
-    private function tryUpload(array $files, string $fileKey, string $column): void
+    private function tryUpload(array $fileData, string $uploadField, string $fieldKey): void
     {
-        $f = $files[$fileKey] ?? null;
-        $path = $f ? $this->storeImage($f) : null;
-        if ($path) $this->repo->updateImage($column, $path);
+        $uploadedFile = $fileData[$uploadField] ?? null;
+        $storedImagePath = $uploadedFile ? $this->storeImage($uploadedFile) : null;
+        if ($storedImagePath) $this->homepageRepository->saveImage($fieldKey, $storedImagePath);
     }
 
     private function storeImage(array $file): ?string
     {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return null;
-        if (($file['size'] ?? 0) > 3_000_000) throw new \Exception('Image too large (max 3MB)');
+        $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($uploadError === UPLOAD_ERR_NO_FILE) return null;
+        if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+            throw new \Exception('Image too large for current upload settings.');
+        }
+        if ($uploadError !== UPLOAD_ERR_OK) throw new \Exception('Upload failed. Please try again.');
 
-        $tmp = (string)($file['tmp_name'] ?? '');
-        if ($tmp === '' || !is_uploaded_file($tmp)) throw new \Exception('Invalid upload');
+        $maxAllowedBytes = $this->maxUploadBytes();
+        if ((int)($file['size'] ?? 0) > $maxAllowedBytes) {
+            $maxInMegabytes = (int)floor($maxAllowedBytes / (1024 * 1024));
+            throw new \Exception("Image too large (max {$maxInMegabytes}MB)");
+        }
 
-        $mime = mime_content_type($tmp) ?: '';
-        $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
-        if (!$ext) throw new \Exception('Only JPG/PNG/WEBP allowed');
+        $temporaryFilePath = (string)($file['tmp_name'] ?? '');
+        if ($temporaryFilePath === '' || !is_uploaded_file($temporaryFilePath)) throw new \Exception('Invalid upload');
 
-        $dir = __DIR__ . '/../../public/uploads';
-        if (!is_dir($dir)) mkdir($dir, 0775, true);
+        $mimeType = mime_content_type($temporaryFilePath) ?: '';
+        $fileExtension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mimeType] ?? null;
+        if (!$fileExtension) throw new \Exception('Only JPG/PNG/WEBP allowed');
 
-        $name = bin2hex(random_bytes(16)) . '.' . $ext;
-        if (!move_uploaded_file($tmp, $dir . '/' . $name)) throw new \Exception('Upload failed');
+        $uploadDirectory = __DIR__ . '/../../public/uploads';
+        if (!is_dir($uploadDirectory)) mkdir($uploadDirectory, 0775, true);
 
-        return '/uploads/' . $name;
+        $fileName = bin2hex(random_bytes(16)) . '.' . $fileExtension;
+        if (!move_uploaded_file($temporaryFilePath, $uploadDirectory . '/' . $fileName)) throw new \Exception('Upload failed');
+
+        return '/uploads/' . $fileName;
     }
 
-    private function html(array $p, string $k): string
+    private function getSanitizedHtmlField(array $postData, string $fieldName): string
     {
-        return $this->cleanHtml((string)($p[$k] ?? ''));
+        return $this->cleanHtml((string)($postData[$fieldName] ?? ''));
     }
 
     private function cleanHtml(string $html): string
@@ -191,36 +213,64 @@ final class HomepageService implements IHomepageService
         return strip_tags($html, '<p><br><b><strong><i><em><ul><ol><li><a>');
     }
 
-    private function mode(array $p, string $k, string $d): string
+    private function getDisplayMode(array $postData, string $fieldName, string $defaultValue): string
     {
-        $v = strtolower(trim((string)($p[$k] ?? $d)));
-        return in_array($v, ['image', 'text'], true) ? $v : $d;
+        $modeValue = strtolower(trim((string)($postData[$fieldName] ?? $defaultValue)));
+        return in_array($modeValue, ['image', 'text'], true) ? $modeValue : $defaultValue;
     }
 
-    private function url(array $p, string $k, string $d): string
+    private function getInternalUrl(array $postData, string $fieldName, string $defaultValue): string
     {
-        $v = trim((string)($p[$k] ?? $d));
-        if ($v === '') return $d;
+        $urlValue = trim((string)($postData[$fieldName] ?? $defaultValue));
+        if ($urlValue === '') return $defaultValue;
         // allow internal only (/something) or '#'
-        if ($v === '#' || str_starts_with($v, '/')) return $v;
-        return $d;
+        if ($urlValue === '#' || str_starts_with($urlValue, '/')) return $urlValue;
+        return $defaultValue;
     }
 
-    private function s(array $p, string $k, string $d): string
+    private function getStringFieldOrDefault(array $postData, string $fieldName, string $defaultValue): string
     {
-        $v = trim((string)($p[$k] ?? $d));
-        return $v === '' ? $d : $v;
+        $value = trim((string)($postData[$fieldName] ?? $defaultValue));
+        return $value === '' ? $defaultValue : $value;
     }
 
-    private function sOpt(array $p, string $k): ?string
+    private function getOptionalStringField(array $postData, string $fieldName): ?string
     {
-        $v = trim((string)($p[$k] ?? ''));
-        return $v === '' ? null : $v;
+        $value = trim((string)($postData[$fieldName] ?? ''));
+        return $value === '' ? null : $value;
     }
 
-    private function i(array $p, string $k, int $d): int
+    private function getPositiveIntFieldOrDefault(array $postData, string $fieldName, int $defaultValue): int
     {
-        $v = (int)($p[$k] ?? $d);
-        return $v > 0 ? $v : $d;
+        $value = (int)($postData[$fieldName] ?? $defaultValue);
+        return $value > 0 ? $value : $defaultValue;
+    }
+
+    private function maxUploadBytes(): int
+    {
+        $uploadMaxBytes = $this->iniSizeToBytes((string)ini_get('upload_max_filesize'));
+        $postMaxBytes = $this->iniSizeToBytes((string)ini_get('post_max_size'));
+
+        if ($uploadMaxBytes <= 0 && $postMaxBytes <= 0) return 512 * 1024 * 1024;
+        if ($uploadMaxBytes <= 0) return $postMaxBytes;
+        if ($postMaxBytes <= 0) return $uploadMaxBytes;
+
+        return min($uploadMaxBytes, $postMaxBytes);
+    }
+
+    private function iniSizeToBytes(string $sizeValue): int
+    {
+        $normalizedValue = trim($sizeValue);
+        if ($normalizedValue === '') return 0;
+
+        $lastCharacter = strtolower(substr($normalizedValue, -1));
+        $numericValue = (float)$normalizedValue;
+
+        return match ($lastCharacter) {
+            'g' => (int)($numericValue * 1024 * 1024 * 1024),
+            'm' => (int)($numericValue * 1024 * 1024),
+            'k' => (int)($numericValue * 1024),
+            default => (int)$numericValue,
+        };
     }
 }
