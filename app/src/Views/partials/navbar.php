@@ -1,5 +1,19 @@
 <?php
 require __DIR__ . '/../../../src/helpers.php';
+
+$menuItem = [
+    "/yummy" => "YUMMY",
+    "/food" => "HISTORY",
+    "/jazz" => "JAZZ",
+    "/dance" => "DANCE",
+    "/stories" => "STORY"
+];
+$language = [
+      "/lang/en" => "ENG",
+      "/lang/nl" => "NL",
+      "/lang/ua" => "UA"
+];
+
 ?>
 <div class="nav">
       <div class="nav__inner">
@@ -26,15 +40,13 @@ require __DIR__ . '/../../../src/helpers.php';
                                     Events <span class="dropdown__caret" aria-hidden="true">▾</span>
                               </button>
 
+                              <!-- Menu items dropdown -->
                               <div class="dropdown-content" aria-label="Events">
-                                    <a class="dropdown__item" href="/yummy">YUMMY</a>
-                                    <a class="dropdown__item" href="/food">HISTORY</a>
-                                    <a class="dropdown__item" href="/events/jazz">JAZZ</a>
-                                    <a class="dropdown__item" href="/events/dance">DANCE</a>
-                                    <a class="dropdown__item" href="/events/stories">STORY</a>
+                                    <?php foreach ($menuItem as $link => $label): ?>
+                                    <a class="dropdown__item" href="<?= $link ?>"><?= $label ?></a>
+                                    <?php endforeach; ?>
                               </div>
                         </div>
-
 
                         <div class="dropdown">
                               <button class="dropdown__btn">
@@ -43,11 +55,10 @@ require __DIR__ . '/../../../src/helpers.php';
                                     <?= htmlspecialchars($currentLang ?? 'ENG') ?>
                                     <span class="dropdown__caret" aria-hidden="true">▾</span>
                               </button>
-
                               <div class="dropdown-content" aria-label="Language">
-                                    <a class="dropdown__item" href="/lang/eng">ENG</a>
-                                    <a class="dropdown__item" href="/lang/nl">NL</a>
-                                    <a class="dropdown__item" href="/lang/ua">UA</a>
+                                    <?php foreach($language as $link => $label): ?>
+                                    <a class="dropdown__item" href="<?= $link ?>"><?= $label ?></a>
+                                    <?php endforeach; ?>
                               </div>
                         </div>
 
