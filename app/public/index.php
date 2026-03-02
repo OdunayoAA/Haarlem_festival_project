@@ -62,6 +62,24 @@ try {
         // -------------------------
         
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
+
+        //--------------------------
+        // Jazz
+        // -------------------------
+
+        $r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
+        $r->addRoute('GET', '/jazz/{slug:[a-z0-9-]+}', ['App\Controllers\Jazz\JazzController', 'detail']);
+        $r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
+
+        // Admin: Jazz CMS
+        $r->addRoute('GET',  '/admin/jazz', ['App\Controllers\Admin\JazzCmsController', 'editMain']);
+        $r->addRoute('POST', '/admin/jazz', ['App\Controllers\Admin\JazzCmsController', 'saveMain']);
+
+        $r->addRoute('GET',  '/admin/jazz/event/{id:\d+}', ['App\Controllers\Admin\JazzCmsController', 'editEvent']);
+        $r->addRoute('POST', '/admin/jazz/event/{id:\d+}', ['App\Controllers\Admin\JazzCmsController', 'saveEvent']);
+
+        $r->addRoute('POST', '/admin/jazz/sections/add',    ['App\Controllers\Admin\JazzCmsController', 'addSection']);
+        $r->addRoute('POST', '/admin/jazz/sections/delete', ['App\Controllers\Admin\JazzCmsController', 'deleteSection']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
