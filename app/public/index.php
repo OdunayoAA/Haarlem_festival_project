@@ -60,8 +60,8 @@ try {
         //--------------------------
         // Yummy Festival
         // -------------------------
-        
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
