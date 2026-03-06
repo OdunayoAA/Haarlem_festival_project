@@ -40,4 +40,22 @@ function userLabel(array $u, ?string $role): string
 $displayName = (string)($authUser['name'] ?? '') ?: (string)($authUser['email'] ?? '');
 $avatarText = initials($displayName);
 $roleText = strtoupper((string)$authRole);
+
+
+// JAZZ HELPERS
+
+function redirect_to(string $path): void
+{
+    header('Location: ' . $path);
+    exit;
+}
+
+function redirect_with(string $path, array $data = []): void
+{
+    foreach ($data as $key => $value) {
+        $_SESSION[$key] = $value;
+    }
+
+    redirect_to($path);
+}
 ?>
