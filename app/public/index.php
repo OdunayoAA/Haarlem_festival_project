@@ -60,7 +60,6 @@ try {
         //--------------------------
         // Yummy Festival
         // -------------------------
-        
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
 
         //--------------------------
@@ -101,6 +100,7 @@ try {
 
         //$r->addRoute('POST', '/admin/jazz/sections/add',    ['App\Controllers\Admin\JazzCmsController', 'addSection']);
         //$r->addRoute('POST', '/admin/jazz/sections/delete', ['App\Controllers\Admin\JazzCmsController', 'deleteSection']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
