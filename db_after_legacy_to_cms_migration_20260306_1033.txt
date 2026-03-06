@@ -1,0 +1,7 @@
+TABLE	ROW_COUNT
+cms_fields	175
+cms_media	1
+cms_pages	3
+cms_sections	32
+phinxlog	3
+users	5
