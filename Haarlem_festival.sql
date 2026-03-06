@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Feb 19, 2026 at 09:47 AM
+-- Generation Time: Mar 06, 2026 at 08:39 AM
 -- Server version: 12.1.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -24,46 +24,55 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Table structure for table `chef`
+-- Table structure for table `artists`
 --
 
-CREATE TABLE `chef` (
+CREATE TABLE `artists` (
   `id` int(11) NOT NULL,
-  `yummy_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `image` varchar(255) DEFAULT NULL,
-  `description` mediumtext NOT NULL
+  `name` varchar(200) NOT NULL,
+  `type` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-
---
--- Dumping data for table `chef`
---
-
-INSERT INTO `chef` (`id`, `yummy_id`, `name`, `image`, `description`) VALUES
-(1, 1, 'Chef Bart', 'roemer_chef.jpg', 'With a passion for honest, Dutch ingredients, Chef Bart creates dishes that feel like home but taste like luxury. His kitchen focuses on seasonal simplicity.'),
-(2, 2, 'Jozua Jaring', 'ratatouille_chef.jpg', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. After working at several renowned restaurants, he opened Ratatouille in 2013. The restaurant offers creative, seasonal cuisine with signature dishes and carefully selected wines. In 2014, Ratatouille Food & Wine earned a Michelin star, praised for its modern, accessible approach and focus on what’s on the plate.'),
-(3, 3, 'Mark Gratama', 'ml_chef.jpg', 'Mark Gratama combines classic French techniques with modern Dutch boldness. He ensures every course is a visual and tasteful surprise, constantly pushing the boundaries of fine dining.'),
-(4, 4, 'Rick May', 'fris_chef.jpg', 'Rick May cooks with a philosophy of \"Fris\" (Fresh). He uses light, sour, and fresh flavors to create balanced and exciting menus that prioritize local produce.'),
-(5, 5, 'Chef V. Green', 'vegas_chef.jpg', 'A pioneer in plant-based innovation, Chef V transforms humble local vegetables into culinary masterpieces. The kitchen believes in sustainable dining without compromising on rich, deep flavors.'),
-(6, 6, 'The Brinkman Team', 'brinkman_chef.jpg', 'Led by a team of culinary experts, the kitchen is the heart of Haarlem’s market square, serving classic grand café dishes with a modern twist suitable for every palate.'),
-(7, 7, 'Chef Pierre', 'toujours_chef.jpg', 'Bringing the streets of Paris to Haarlem, Chef Pierre focuses on seafood platters, steak tartare, and the perfect urban bistro vibe, ensuring every guest feels the French hospitality.');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `cuisine`
+-- Table structure for table `chefs`
 --
 
-CREATE TABLE `cuisine` (
+CREATE TABLE `chefs` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `chefs`
+--
+
+INSERT INTO `chefs` (`id`, `name`) VALUES
+(1, 'Chef Bart'),
+(2, 'Jozua Jaring'),
+(3, 'Mark Gratama'),
+(4, 'Rick May'),
+(5, 'Chef V. Green'),
+(6, 'The Brinkman Team'),
+(7, 'Chef Pierre');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cuisines`
+--
+
+CREATE TABLE `cuisines` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
--- Dumping data for table `cuisine`
+-- Dumping data for table `cuisines`
 --
 
-INSERT INTO `cuisine` (`id`, `name`) VALUES
+INSERT INTO `cuisines` (`id`, `name`) VALUES
 (1, 'French'),
 (2, 'Dutch'),
 (3, 'European'),
@@ -74,85 +83,67 @@ INSERT INTO `cuisine` (`id`, `name`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `homepage_content`
+-- Table structure for table `events`
 --
 
-CREATE TABLE `homepage_content` (
+CREATE TABLE `events` (
   `id` int(11) NOT NULL,
-  `hero_image_path` varchar(255) DEFAULT NULL,
-  `hero_kicker` varchar(30) NOT NULL DEFAULT 'THE',
-  `hero_title` varchar(60) NOT NULL DEFAULT 'HAARLEM',
-  `hero_subtitle` varchar(60) NOT NULL DEFAULT 'FESTIVAL',
-  `stats_days` int(11) NOT NULL DEFAULT 4,
-  `stats_event_count` int(11) NOT NULL DEFAULT 5,
-  `stats_venue_count_label` varchar(20) NOT NULL DEFAULT '20+',
-  `stats_image_left_path` varchar(255) DEFAULT NULL,
-  `stats_image_right_path` varchar(255) DEFAULT NULL,
-  `about_kicker` varchar(30) NOT NULL DEFAULT 'About',
-  `about_title` varchar(140) NOT NULL DEFAULT 'Experience THE FESTIVAL',
-  `about_body_html` mediumtext NOT NULL,
-  `explore_kicker` varchar(30) NOT NULL DEFAULT 'Explore',
-  `explore_title` varchar(200) NOT NULL,
-  `explore_body_html` mediumtext NOT NULL,
-  `explore_btn_label` varchar(60) NOT NULL DEFAULT 'Explore the locations',
-  `explore_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `explore_tile_a_mode` enum('image','text') NOT NULL DEFAULT 'image',
-  `explore_tile_a_text` varchar(220) DEFAULT NULL,
-  `explore_tile_a_image_path` varchar(255) DEFAULT NULL,
-  `explore_tile_b_mode` enum('image','text') NOT NULL DEFAULT 'text',
-  `explore_tile_b_text` varchar(220) DEFAULT NULL,
-  `explore_tile_b_image_path` varchar(255) DEFAULT NULL,
-  `explore_tile_c_mode` enum('image','text') NOT NULL DEFAULT 'text',
-  `explore_tile_c_text` varchar(220) DEFAULT NULL,
-  `explore_tile_c_image_path` varchar(255) DEFAULT NULL,
-  `explore_tile_d_mode` enum('image','text') NOT NULL DEFAULT 'image',
-  `explore_tile_d_text` varchar(220) DEFAULT NULL,
-  `explore_tile_d_image_path` varchar(255) DEFAULT NULL,
-  `history_image_path` varchar(255) DEFAULT NULL,
-  `history_kicker` varchar(30) NOT NULL DEFAULT 'Explore',
-  `history_title` varchar(160) NOT NULL,
-  `history_body_html` mediumtext NOT NULL,
-  `history_btn_label` varchar(60) NOT NULL DEFAULT 'Explore History',
-  `history_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `stories_image_path` varchar(255) DEFAULT NULL,
-  `stories_kicker` varchar(30) NOT NULL DEFAULT 'Explore',
-  `stories_title` varchar(160) NOT NULL,
-  `stories_body_html` mediumtext NOT NULL,
-  `stories_btn_label` varchar(60) NOT NULL DEFAULT 'Discover Stories',
-  `stories_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `promo_jazz_tag` varchar(30) NOT NULL DEFAULT 'Explore',
-  `promo_jazz_title` varchar(180) NOT NULL,
-  `promo_jazz_body` varchar(220) NOT NULL,
-  `promo_jazz_image_path` varchar(255) DEFAULT NULL,
-  `promo_jazz_btn_label` varchar(60) NOT NULL DEFAULT 'Explore More',
-  `promo_jazz_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `promo_late_tag` varchar(30) NOT NULL DEFAULT 'Explore',
-  `promo_late_title` varchar(180) NOT NULL,
-  `promo_late_body` varchar(220) NOT NULL,
-  `promo_late_image_path` varchar(255) DEFAULT NULL,
-  `promo_late_btn_label` varchar(60) NOT NULL DEFAULT 'Explore More',
-  `promo_late_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `food_bg_word` varchar(120) NOT NULL DEFAULT 'FOOD FOOD FOOD FOOD FOOD FOOD',
-  `food_title` varchar(80) NOT NULL DEFAULT 'YUMMY Experience',
-  `food_subtitle` varchar(120) NOT NULL DEFAULT 'Where Haarlem comes to taste.',
-  `food_body_html` mediumtext NOT NULL,
-  `food_btn_label` varchar(60) NOT NULL DEFAULT 'Explore Restaurants',
-  `food_btn_href` varchar(255) NOT NULL DEFAULT '#',
-  `food_image_left_path` varchar(255) DEFAULT NULL,
-  `food_image_right_path` varchar(255) DEFAULT NULL,
-  `locations_title` varchar(80) NOT NULL DEFAULT 'Check locations',
-  `locations_subtitle` varchar(120) NOT NULL DEFAULT 'Filter by Event Type',
-  `locations_body_html` mediumtext NOT NULL,
-  `locations_map_image_path` varchar(255) DEFAULT NULL,
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `event_type_id` int(11) NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `slug` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `hero_image` varchar(255) DEFAULT NULL,
+  `created_by` int(11) NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
--- Dumping data for table `homepage_content`
+-- Dumping data for table `events`
 --
 
-INSERT INTO `homepage_content` (`id`, `hero_image_path`, `hero_kicker`, `hero_title`, `hero_subtitle`, `stats_days`, `stats_event_count`, `stats_venue_count_label`, `stats_image_left_path`, `stats_image_right_path`, `about_kicker`, `about_title`, `about_body_html`, `explore_kicker`, `explore_title`, `explore_body_html`, `explore_btn_label`, `explore_btn_href`, `explore_tile_a_mode`, `explore_tile_a_text`, `explore_tile_a_image_path`, `explore_tile_b_mode`, `explore_tile_b_text`, `explore_tile_b_image_path`, `explore_tile_c_mode`, `explore_tile_c_text`, `explore_tile_c_image_path`, `explore_tile_d_mode`, `explore_tile_d_text`, `explore_tile_d_image_path`, `history_image_path`, `history_kicker`, `history_title`, `history_body_html`, `history_btn_label`, `history_btn_href`, `stories_image_path`, `stories_kicker`, `stories_title`, `stories_body_html`, `stories_btn_label`, `stories_btn_href`, `promo_jazz_tag`, `promo_jazz_title`, `promo_jazz_body`, `promo_jazz_image_path`, `promo_jazz_btn_label`, `promo_jazz_btn_href`, `promo_late_tag`, `promo_late_title`, `promo_late_body`, `promo_late_image_path`, `promo_late_btn_label`, `promo_late_btn_href`, `food_bg_word`, `food_title`, `food_subtitle`, `food_body_html`, `food_btn_label`, `food_btn_href`, `food_image_left_path`, `food_image_right_path`, `locations_title`, `locations_subtitle`, `locations_body_html`, `locations_map_image_path`, `updated_at`) VALUES
-(1, '/uploads/57a5a614b0b84910c475c17870a0f621.jpg', 'THE', 'Haarlem', 'FESTIVAL', 4, 5, '20+', NULL, NULL, 'About', 'Experience THE FESTIVAL in haarlem with best djs', '', 'Explore', '', '', 'Explore the locations', '#', 'image', NULL, NULL, 'text', NULL, NULL, 'text', NULL, NULL, 'image', NULL, NULL, NULL, 'Explore', 'Step Into Haarlem’s Rich Past', '', 'Explore History', '#', NULL, 'Explore', 'Hear the City Speak', '', 'Discover Stories', '#', 'Explore', '', '', NULL, 'Explore More', '#', 'Explore', '', '', NULL, 'Explore More', '#', 'FOOD FOOD FOOD FOOD FOOD FOOD', 'YUMMY Experience', 'Where Haarlem comes to taste.', '', 'Explore Restaurants', '#', NULL, NULL, 'Check locations', 'Filter by Event Type', '', NULL, '2026-02-17 20:29:35');
+INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`) VALUES
+(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45'),
+(2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45'),
+(3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45'),
+(4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45'),
+(5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45'),
+(6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45'),
+(7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `event_types`
+--
+
+CREATE TABLE `event_types` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `event_types`
+--
+
+INSERT INTO `event_types` (`id`, `name`) VALUES
+(3, 'Dance'),
+(5, 'History'),
+(1, 'Jazz'),
+(4, 'Stories'),
+(2, 'Yummy');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `halls`
+--
+
+CREATE TABLE `halls` (
+  `id` int(11) NOT NULL,
+  `location_id` int(11) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `capacity` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -162,7 +153,7 @@ INSERT INTO `homepage_content` (`id`, `hero_image_path`, `hero_kicker`, `hero_ti
 
 CREATE TABLE `images` (
   `id` int(11) NOT NULL,
-  `yummy_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `file_name` varchar(255) NOT NULL,
   `image_type` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -171,7 +162,7 @@ CREATE TABLE `images` (
 -- Dumping data for table `images`
 --
 
-INSERT INTO `images` (`id`, `yummy_id`, `file_name`, `image_type`) VALUES
+INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`) VALUES
 (1, NULL, 'home_hero_main.png', 'homepage_hero'),
 (2, NULL, 'about_us_main.png', 'about_section'),
 (3, 1, 'roemer_card.jpg', 'card_image'),
@@ -248,42 +239,316 @@ INSERT INTO `images` (`id`, `yummy_id`, `file_name`, `image_type`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `session`
+-- Table structure for table `locations`
 --
 
-CREATE TABLE `session` (
+CREATE TABLE `locations` (
   `id` int(11) NOT NULL,
-  `yummy_id` int(11) NOT NULL,
-  `start_time` time NOT NULL,
-  `end_time` time NOT NULL,
-  `duration` int(11) NOT NULL COMMENT 'Duration in minutes'
+  `name` varchar(200) NOT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `city` varchar(120) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
--- Dumping data for table `session`
+-- Dumping data for table `locations`
 --
 
-INSERT INTO `session` (`id`, `yummy_id`, `start_time`, `end_time`, `duration`) VALUES
-(1, 1, '18:00:00', '19:30:00', 90),
-(2, 1, '19:30:00', '21:00:00', 90),
-(3, 1, '21:00:00', '22:30:00', 90),
-(4, 2, '17:00:00', '19:00:00', 120),
-(5, 2, '19:00:00', '21:00:00', 120),
-(6, 2, '21:00:00', '23:00:00', 120),
-(7, 3, '17:00:00', '19:00:00', 120),
-(8, 3, '19:00:00', '21:00:00', 120),
-(9, 4, '17:30:00', '19:00:00', 90),
-(10, 4, '19:00:00', '20:30:00', 90),
-(11, 4, '20:30:00', '22:00:00', 90),
-(12, 5, '17:00:00', '18:30:00', 90),
-(13, 5, '18:30:00', '20:00:00', 90),
-(14, 5, '20:00:00', '21:30:00', 90),
-(15, 6, '16:30:00', '18:00:00', 90),
-(16, 6, '18:00:00', '19:30:00', 90),
-(17, 6, '19:30:00', '21:00:00', 90),
-(18, 7, '17:30:00', '19:00:00', 90),
-(19, 7, '19:00:00', '20:30:00', 90),
-(20, 7, '20:30:00', '22:00:00', 90);
+INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
+(1, 'Café de Roemer', 'Botermarkt 17, 2011 XL', 'Haarlem'),
+(2, 'Ratatouille', 'Spaarne 96, 2011 CL', 'Haarlem'),
+(3, 'Restaurant ML', 'Kleine Houtstraat 70, 2011 DR', 'Haarlem'),
+(4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG', 'Haarlem'),
+(5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem'),
+(6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem'),
+(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orders`
+--
+
+CREATE TABLE `orders` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `total_amount` decimal(10,2) NOT NULL,
+  `status` enum('pending','paid','cancelled') DEFAULT 'pending',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `order_items`
+--
+
+CREATE TABLE `order_items` (
+  `id` int(11) NOT NULL,
+  `order_id` int(11) NOT NULL,
+  `ticket_price_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `unit_price` decimal(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pages`
+--
+
+CREATE TABLE `pages` (
+  `id` int(11) NOT NULL,
+  `event_id` int(11) DEFAULT NULL,
+  `event_type_id` int(11) DEFAULT NULL,
+  `title` varchar(200) DEFAULT NULL,
+  `slug` varchar(200) DEFAULT NULL,
+  `created_by` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `pages`
+--
+
+INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `created_by`) VALUES
+(1, NULL, NULL, 'Haarlem Festival', 'home', 1),
+(2, NULL, 2, 'Yummy Experience', 'yummy', 1),
+(3, 1, NULL, NULL, NULL, 1),
+(4, 2, NULL, NULL, NULL, 1),
+(5, 3, NULL, NULL, NULL, 1),
+(6, 4, NULL, NULL, NULL, 1),
+(7, 5, NULL, NULL, NULL, 1),
+(8, 6, NULL, NULL, NULL, 1),
+(9, 7, NULL, NULL, NULL, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `page_sections`
+--
+
+CREATE TABLE `page_sections` (
+  `id` int(11) NOT NULL,
+  `page_id` int(11) NOT NULL,
+  `section_type` varchar(100) NOT NULL,
+  `title` varchar(200) DEFAULT NULL,
+  `content` text DEFAULT NULL,
+  `image_url` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `page_sections`
+--
+
+INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`) VALUES
+(1, 1, 'hero_banner', 'Haarlem Festival 2026', 'Four days of jazz, dance, food, history and stories in the heart of Haarlem.', 'home_hero_main.png'),
+(2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', 'about_us_main.png'),
+(3, 1, 'event_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg'),
+(4, 1, 'event_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg'),
+(5, 1, 'event_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg'),
+(6, 1, 'event_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg'),
+(7, 1, 'event_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg'),
+(8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png'),
+(9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg'),
+(10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png'),
+(11, 2, 'how_it_works', 'Step 2', 'Select the date and session that fits your schedule.', 'icon_clock.png'),
+(12, 2, 'how_it_works', 'Step 3', 'Add guests, include any allergies, and confirm your booking.', 'icon_reserve.png'),
+(13, 2, 'restaurant_cards', 'Our Restaurants', 'Discover the participating restaurants and reserve your table.', NULL),
+(14, 3, 'hero', NULL, NULL, NULL),
+(15, 3, 'about_us', 'About us', 'Café de Roemer is a charming restaurant in the heart of Haarlem, known for its cozy atmosphere and honest Dutch cuisine with a modern twist. The kitchen focuses on seasonal ingredients sourced locally.', 'roemer_session.jpg'),
+(16, 3, 'sessions_timing', 'Sessions & Timing', 'Café de Roemer offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL),
+(17, 3, 'pricing', 'Available Food & Pricing', 'Experience the finest Dutch cuisine at Café de Roemer during The Festival. A carefully crafted menu for both adults and children.', NULL),
+(18, 3, 'chef', 'Chef Bart', 'With a passion for honest, Dutch ingredients, Chef Bart creates dishes that feel like home but taste like luxury. His kitchen focuses on seasonal simplicity.', 'roemer_chef.jpg'),
+(19, 3, 'gallery', 'Gallery', NULL, NULL),
+(20, 4, 'hero', NULL, NULL, NULL),
+(21, 4, 'about_us', 'About us', 'Ratatouille Food & Wine is one of Haarlem\'s most celebrated fine dining restaurants, holding a prestigious Michelin star since 2014. Chef Jozua Jaring leads the kitchen with a focus on creative, seasonal cuisine.', 'ratatouille_session.jpg'),
+(22, 4, 'sessions_timing', 'Sessions & Timing', 'Ratatouille offers three dining sessions on the festival day. Each session lasts 2 hours, allowing enough time for a full fine dining experience.', NULL),
+(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the refined taste of French and European cuisine at Ratatouille during The Festival. An exquisite fine dining menu for adults and children.', NULL),
+(24, 4, 'chef', 'Jozua Jaring', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. He opened Ratatouille in 2013, earning a Michelin star in 2014 for his modern and accessible approach to fine dining.', 'ratatouille_chef.jpg'),
+(25, 4, 'gallery', 'Gallery', NULL, NULL),
+(26, 5, 'hero', NULL, NULL, NULL),
+(27, 5, 'about_us', 'About us', 'Restaurant ML is a contemporary fine dining destination in Haarlem, combining classic French techniques with modern Dutch boldness. Every course is designed to be a visual and tasteful surprise.', 'ml_session.jpg'),
+(28, 5, 'sessions_timing', 'Sessions & Timing', 'Restaurant ML offers two dining sessions on the festival day. Each session lasts 2 hours, providing ample time for a multi-course journey.', NULL),
+(29, 5, 'pricing', 'Available Food & Pricing', 'Experience the pinnacle of Dutch and European fine dining at Restaurant ML during The Festival. A meticulously crafted tasting menu for adults and children alike.', NULL),
+(30, 5, 'chef', 'Mark Gratama', 'Mark Gratama combines classic French techniques with modern Dutch boldness. He ensures every course is a visual and tasteful surprise, constantly pushing the boundaries of fine dining.', 'ml_chef.jpg'),
+(31, 5, 'gallery', 'Gallery', NULL, NULL),
+(32, 6, 'hero', NULL, NULL, NULL),
+(33, 6, 'about_us', 'About us', 'Restaurant Fris lives up to its name — fresh, light, and full of character. Known for its philosophy of using light, sour, and fresh flavors to create balanced and exciting menus that celebrate local produce.', 'fris_session.jpg'),
+(34, 6, 'sessions_timing', 'Sessions & Timing', 'Restaurant Fris offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and enjoyable meal.', NULL),
+(35, 6, 'pricing', 'Available Food & Pricing', 'Discover the vibrant and fresh flavors of Restaurant Fris during The Festival. A seasonal menu built around local produce for both adults and children.', NULL),
+(36, 6, 'chef', 'Rick May', 'Rick May cooks with a philosophy of \"Fris\" (Fresh). He uses light, sour, and fresh flavors to create balanced and exciting menus that prioritize local produce above all else.', 'fris_chef.jpg'),
+(37, 6, 'gallery', 'Gallery', NULL, NULL),
+(38, 7, 'hero', NULL, NULL, NULL),
+(39, 7, 'about_us', 'About us', 'New Vegas is a lively American-style restaurant located in the center of Haarlem, known for its bold flavors, generous portions, and casual atmosphere. The menu focuses on freshly grilled meats, handcrafted burgers, and classic comfort food with a modern touch.', 'vegas_session.jpg'),
+(40, 7, 'sessions_timing', 'Sessions & Timing', 'New Vegas offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL),
+(41, 7, 'pricing', 'Available Food & Pricing', 'Discover the vibrant taste of plant-based cuisine at New Vegas during The Festival. A fully vegan menu with creative dishes for both adults and children.', NULL),
+(42, 7, 'chef', 'Chef V. Green', 'A pioneer in plant-based innovation, Chef V transforms humble local vegetables into culinary masterpieces. The kitchen believes in sustainable dining without compromising on rich, deep flavors.', 'vegas_chef.jpg'),
+(43, 7, 'gallery', 'Gallery', NULL, NULL),
+(44, 8, 'hero', NULL, NULL, NULL),
+(45, 8, 'about_us', 'About us', 'Grand Cafe Brinkman is a Haarlem institution, situated right on the famous Grote Markt. Known for its grand café atmosphere, Brinkman serves classic Dutch and European dishes with a modern twist.', 'brinkman_session.jpg'),
+(46, 8, 'sessions_timing', 'Sessions & Timing', 'Grand Cafe Brinkman offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and sociable meal.', NULL),
+(47, 8, 'pricing', 'Available Food & Pricing', 'Experience the vibrant atmosphere of Grand Cafe Brinkman during The Festival. A diverse menu of classic grand café dishes with a modern twist, suitable for every palate.', NULL),
+(48, 8, 'chef', 'The Brinkman Team', 'Led by a team of culinary experts, the kitchen at Grand Cafe Brinkman is the heart of Haarlem\'s market square, serving classic grand café dishes with a modern twist suitable for every palate.', 'brinkman_chef.jpg'),
+(49, 8, 'gallery', 'Gallery', NULL, NULL),
+(50, 9, 'hero', NULL, NULL, NULL),
+(51, 9, 'about_us', 'About us', 'Urban Frenchy Bistro Toujours brings the spirit of Paris to the streets of Haarlem. Celebrated for its authentic French bistro vibe, featuring seafood platters, steak tartare, and a warm Parisian atmosphere.', 'toujours_session.jpg'),
+(52, 9, 'sessions_timing', 'Sessions & Timing', 'Urban Frenchy Bistro Toujours offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and authentic French dinner.', NULL),
+(53, 9, 'pricing', 'Available Food & Pricing', 'Experience the authentic flavors of a Parisian bistro at Toujours during The Festival. A classic French menu featuring seafood and signature dishes for adults and children.', NULL),
+(54, 9, 'chef', 'Chef Pierre', 'Chef Pierre brings the streets of Paris to Haarlem at Urban Frenchy Bistro Toujours. He focuses on seafood platters, steak tartare, and the perfect urban bistro vibe, ensuring every guest feels the warmth of genuine French hospitality.', 'toujours_chef.jpg'),
+(55, 9, 'gallery', 'Gallery', NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payments`
+--
+
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL,
+  `order_id` int(11) NOT NULL,
+  `payment_method` varchar(100) DEFAULT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `status` enum('pending','successful','failed') DEFAULT 'pending',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sessions`
+--
+
+CREATE TABLE `sessions` (
+  `id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `location_id` int(11) NOT NULL,
+  `hall_id` int(11) DEFAULT NULL,
+  `chef_id` int(11) DEFAULT NULL,
+  `session_date` date NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `language` varchar(100) DEFAULT NULL,
+  `total_seats` int(11) NOT NULL,
+  `available_seats` int(11) NOT NULL,
+  `remarks` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `sessions`
+--
+
+INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `session_date`, `start_time`, `end_time`, `language`, `total_seats`, `available_seats`, `remarks`, `created_at`) VALUES
+(1, 1, 1, NULL, 1, '2026-07-26', '18:00:00', '19:30:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(2, 1, 1, NULL, 1, '2026-07-26', '19:30:00', '21:00:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(3, 1, 1, NULL, 1, '2026-07-26', '21:00:00', '22:30:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(4, 2, 2, NULL, 2, '2026-07-26', '17:00:00', '19:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(5, 2, 2, NULL, 2, '2026-07-26', '19:00:00', '21:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(6, 2, 2, NULL, 2, '2026-07-26', '21:00:00', '23:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(7, 3, 3, NULL, 3, '2026-07-26', '17:00:00', '19:00:00', 'English/Dutch', 60, 60, NULL, '2026-03-01 22:07:45'),
+(8, 3, 3, NULL, 3, '2026-07-26', '19:00:00', '21:00:00', 'English/Dutch', 60, 60, NULL, '2026-03-01 22:07:45'),
+(9, 4, 4, NULL, 4, '2026-07-26', '17:30:00', '19:00:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(10, 4, 4, NULL, 4, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(11, 4, 4, NULL, 4, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(12, 5, 5, NULL, 5, '2026-07-26', '17:00:00', '18:30:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(13, 5, 5, NULL, 5, '2026-07-26', '18:30:00', '20:00:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(14, 5, 5, NULL, 5, '2026-07-26', '20:00:00', '21:30:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(15, 6, 6, NULL, 6, '2026-07-26', '16:30:00', '18:00:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(16, 6, 6, NULL, 6, '2026-07-26', '18:00:00', '19:30:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(17, 6, 6, NULL, 6, '2026-07-26', '19:30:00', '21:00:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(18, 7, 7, NULL, 7, '2026-07-26', '17:30:00', '19:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(19, 7, 7, NULL, 7, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `session_artists`
+--
+
+CREATE TABLE `session_artists` (
+  `session_id` int(11) NOT NULL,
+  `artist_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_prices`
+--
+
+CREATE TABLE `ticket_prices` (
+  `id` int(11) NOT NULL,
+  `session_id` int(11) NOT NULL,
+  `ticket_type_id` int(11) NOT NULL,
+  `price` decimal(10,2) NOT NULL,
+  `discount` decimal(10,2) NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `ticket_prices`
+--
+
+INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `discount`) VALUES
+(1, 1, 1, 35.00, 0.00),
+(2, 1, 2, 17.50, 0.00),
+(3, 2, 1, 35.00, 0.00),
+(4, 2, 2, 17.50, 0.00),
+(5, 3, 1, 35.00, 0.00),
+(6, 3, 2, 17.50, 0.00),
+(7, 4, 1, 45.00, 0.00),
+(8, 4, 2, 22.50, 0.00),
+(9, 5, 1, 45.00, 0.00),
+(10, 5, 2, 22.50, 0.00),
+(11, 6, 1, 45.00, 0.00),
+(12, 6, 2, 22.50, 0.00),
+(13, 7, 1, 45.00, 0.00),
+(14, 7, 2, 22.50, 0.00),
+(15, 8, 1, 45.00, 0.00),
+(16, 8, 2, 22.50, 0.00),
+(17, 9, 1, 45.00, 0.00),
+(18, 9, 2, 22.50, 0.00),
+(19, 10, 1, 45.00, 0.00),
+(20, 10, 2, 22.50, 0.00),
+(21, 11, 1, 45.00, 0.00),
+(22, 11, 2, 22.50, 0.00),
+(23, 12, 1, 35.00, 0.00),
+(24, 12, 2, 17.50, 0.00),
+(25, 13, 1, 35.00, 0.00),
+(26, 13, 2, 17.50, 0.00),
+(27, 14, 1, 35.00, 0.00),
+(28, 14, 2, 17.50, 0.00),
+(29, 15, 1, 35.00, 0.00),
+(30, 15, 2, 17.50, 0.00),
+(31, 16, 1, 35.00, 0.00),
+(32, 16, 2, 17.50, 0.00),
+(33, 17, 1, 35.00, 0.00),
+(34, 17, 2, 17.50, 0.00),
+(35, 18, 1, 35.00, 0.00),
+(36, 18, 2, 17.50, 0.00),
+(37, 19, 1, 35.00, 0.00),
+(38, 19, 2, 17.50, 0.00),
+(39, 20, 1, 35.00, 0.00),
+(40, 20, 2, 17.50, 0.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_types`
+--
+
+CREATE TABLE `ticket_types` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `is_all_access` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `ticket_types`
+--
+
+INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
+(1, 'Regular', 0),
+(2, 'Reduced (Kids U12)', 0);
 
 -- --------------------------------------------------------
 
@@ -316,55 +581,24 @@ INSERT INTO `users` (`id`, `role`, `name`, `email`, `password_hash`, `phone`, `a
 (2, 'visitor', 'Nikita Bratus', 'nikita@gmail.com', '$2y$12$rVWlPMLfyWnYEPkJrAFS5.QSIPUVW4HmlqrwX0cAIe9H.ZtojLgUa', '0987458575', 'kiki 66', NULL, NULL, '2026-02-11 21:02:56', '2026-02-11 21:02:56', NULL, NULL),
 (3, 'admin', 'Kawtar Goodwill', 'goodwill@gmail.com', '$2y$12$ml9/4f9wViqUetCK5vVKxupOqjfZ0msT6oF3zi2j3/6htKtfoEmEO', '98587767676576', 'kiki 78', NULL, NULL, '2026-02-11 21:04:00', '2026-02-11 21:04:00', NULL, NULL),
 (4, 'visitor', 'Zakhar Zikary', 'zakhar@gmail.com', '$2y$12$LJIKoJzVJA2gcTpTGALBeu5Ovd7qI1XT9yilJdd.sYdOwkAMH6dwi', '9876554444343', 'lalaland 66', NULL, NULL, '2026-02-11 21:05:13', '2026-02-11 21:05:13', NULL, NULL),
-(5, 'visitor', 'Kosisochukwu Ibadun', '733639@student.inholland.nl', '$2y$12$HU.mDMP889/gOWWSgnvM4urnYa1EG9lCvKot1Dc/JNnycAzBv5mHC', '0976455646464', 'lalaland 76', NULL, NULL, '2026-02-11 21:06:31', NULL, 'f1984c4a850df05c420f69e5a448236d3b19bb05d8ab0777726c4879a42a2dc2', '2026-02-12 21:22:37');
+(5, 'visitor', 'Kosisochukwu Ibadun', '733639@student.inholland.nl', '$2y$12$HU.mDMP889/gOWWSgnvM4urnYa1EG9lCvKot1Dc/JNnycAzBv5mHC', '0976455646464', 'lalaland 76', NULL, NULL, '2026-02-11 21:06:31', NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `yummy`
+-- Table structure for table `yummy_cuisines`
 --
 
-CREATE TABLE `yummy` (
-  `id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `address` varchar(255) NOT NULL,
-  `price` decimal(10,2) NOT NULL,
-  `reduced_price` decimal(10,2) NOT NULL,
-  `stars` int(11) NOT NULL DEFAULT 0,
-  `seats` int(11) NOT NULL,
-  `about_description` mediumtext NOT NULL,
-  `chef_id` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-
---
--- Dumping data for table `yummy`
---
-
-INSERT INTO `yummy` (`id`, `name`, `address`, `price`, `reduced_price`, `stars`, `seats`, `about_description`, `chef_id`) VALUES
-(1, 'Café de Roemer', 'Botermarkt 17, 2011 XL Haarlem', 35.00, 17.50, 4, 35, 'Experience fine dining at Café de Roemer.', 1),
-(2, 'Ratatouille', 'Spaarne 96, 2011 CL Haarlem', 45.00, 22.50, 4, 52, 'Experience fine dining at Ratatouille.', 2),
-(3, 'Restaurant ML', 'Kleine Houtstraat 70, 2011 DR Haarlem', 45.00, 22.50, 4, 60, 'Experience fine dining at Restaurant ML.', 3),
-(4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG Haarlem', 45.00, 22.50, 4, 45, 'Experience fine dining at Restaurant Fris.', 4),
-(5, 'New Vegas', 'Koningstraat 5, 2011 TB Haarlem', 35.00, 17.50, 3, 36, 'Experience plant-based dining at New Vegas.', 5),
-(6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC Haarlem', 35.00, 17.50, 3, 100, 'Experience the atmosphere at Grand Cafe Brinkman.', 6),
-(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL Haarlem', 35.00, 17.50, 3, 48, 'Experience the bistro style of Toujours.', 7);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `yummy_cuisine`
---
-
-CREATE TABLE `yummy_cuisine` (
+CREATE TABLE `yummy_cuisines` (
   `cuisine_id` int(11) NOT NULL,
-  `yummy_id` int(11) NOT NULL
+  `event_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
--- Dumping data for table `yummy_cuisine`
+-- Dumping data for table `yummy_cuisines`
 --
 
-INSERT INTO `yummy_cuisine` (`cuisine_id`, `yummy_id`) VALUES
+INSERT INTO `yummy_cuisines` (`cuisine_id`, `event_id`) VALUES
 (2, 1),
 (3, 1),
 (4, 1),
@@ -390,37 +624,128 @@ INSERT INTO `yummy_cuisine` (`cuisine_id`, `yummy_id`) VALUES
 --
 
 --
--- Indexes for table `chef`
+-- Indexes for table `artists`
 --
-ALTER TABLE `chef`
+ALTER TABLE `artists`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `chefs`
+--
+ALTER TABLE `chefs`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `cuisines`
+--
+ALTER TABLE `cuisines`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `events`
+--
+ALTER TABLE `events`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_chef_yummy` (`yummy_id`);
+  ADD UNIQUE KEY `uq_event_slug` (`slug`),
+  ADD KEY `fk_event_type` (`event_type_id`),
+  ADD KEY `fk_event_created_by` (`created_by`);
 
 --
--- Indexes for table `cuisine`
+-- Indexes for table `event_types`
 --
-ALTER TABLE `cuisine`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE `event_types`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_event_type_name` (`name`);
 
 --
--- Indexes for table `homepage_content`
+-- Indexes for table `halls`
 --
-ALTER TABLE `homepage_content`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE `halls`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_hall_location` (`location_id`);
 
 --
 -- Indexes for table `images`
 --
 ALTER TABLE `images`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_images_yummy` (`yummy_id`);
+  ADD KEY `fk_images_event` (`event_id`);
 
 --
--- Indexes for table `session`
+-- Indexes for table `locations`
 --
-ALTER TABLE `session`
+ALTER TABLE `locations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `orders`
+--
+ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_session_yummy` (`yummy_id`);
+  ADD KEY `fk_order_user` (`user_id`);
+
+--
+-- Indexes for table `order_items`
+--
+ALTER TABLE `order_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_oi_order` (`order_id`),
+  ADD KEY `fk_oi_ticket_price` (`ticket_price_id`);
+
+--
+-- Indexes for table `pages`
+--
+ALTER TABLE `pages`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_page_slug` (`slug`),
+  ADD KEY `fk_page_event` (`event_id`),
+  ADD KEY `fk_page_event_type` (`event_type_id`),
+  ADD KEY `fk_page_user` (`created_by`);
+
+--
+-- Indexes for table `page_sections`
+--
+ALTER TABLE `page_sections`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_section_page` (`page_id`);
+
+--
+-- Indexes for table `payments`
+--
+ALTER TABLE `payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_payment_order` (`order_id`);
+
+--
+-- Indexes for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_session_event` (`event_id`),
+  ADD KEY `fk_session_location` (`location_id`),
+  ADD KEY `fk_session_hall` (`hall_id`),
+  ADD KEY `fk_session_chef` (`chef_id`);
+
+--
+-- Indexes for table `session_artists`
+--
+ALTER TABLE `session_artists`
+  ADD PRIMARY KEY (`session_id`,`artist_id`),
+  ADD KEY `fk_sa_artist` (`artist_id`);
+
+--
+-- Indexes for table `ticket_prices`
+--
+ALTER TABLE `ticket_prices`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_tp_session` (`session_id`),
+  ADD KEY `fk_tp_ticket_type` (`ticket_type_id`);
+
+--
+-- Indexes for table `ticket_types`
+--
+ALTER TABLE `ticket_types`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `users`
@@ -434,33 +759,51 @@ ALTER TABLE `users`
   ADD KEY `idx_email_verify_expires_at` (`email_verify_expires_at`);
 
 --
--- Indexes for table `yummy`
+-- Indexes for table `yummy_cuisines`
 --
-ALTER TABLE `yummy`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `yummy_cuisine`
---
-ALTER TABLE `yummy_cuisine`
-  ADD PRIMARY KEY (`cuisine_id`,`yummy_id`),
-  ADD KEY `idx_yc_yummy` (`yummy_id`);
+ALTER TABLE `yummy_cuisines`
+  ADD PRIMARY KEY (`cuisine_id`,`event_id`),
+  ADD KEY `yc_event` (`event_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT for table `chef`
+-- AUTO_INCREMENT for table `artists`
 --
-ALTER TABLE `chef`
+ALTER TABLE `artists`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `chefs`
+--
+ALTER TABLE `chefs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `cuisine`
+-- AUTO_INCREMENT for table `cuisines`
 --
-ALTER TABLE `cuisine`
+ALTER TABLE `cuisines`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `events`
+--
+ALTER TABLE `events`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `event_types`
+--
+ALTER TABLE `event_types`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `halls`
+--
+ALTER TABLE `halls`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `images`
@@ -469,10 +812,58 @@ ALTER TABLE `images`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
 
 --
--- AUTO_INCREMENT for table `session`
+-- AUTO_INCREMENT for table `locations`
 --
-ALTER TABLE `session`
+ALTER TABLE `locations`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `orders`
+--
+ALTER TABLE `orders`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `order_items`
+--
+ALTER TABLE `order_items`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `pages`
+--
+ALTER TABLE `pages`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT for table `page_sections`
+--
+ALTER TABLE `page_sections`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
+
+--
+-- AUTO_INCREMENT for table `payments`
+--
+ALTER TABLE `payments`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `sessions`
+--
+ALTER TABLE `sessions`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+
+--
+-- AUTO_INCREMENT for table `ticket_prices`
+--
+ALTER TABLE `ticket_prices`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- AUTO_INCREMENT for table `ticket_types`
+--
+ALTER TABLE `ticket_types`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -481,10 +872,90 @@ ALTER TABLE `users`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `yummy`
+-- Constraints for dumped tables
 --
-ALTER TABLE `yummy`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- Constraints for table `events`
+--
+ALTER TABLE `events`
+  ADD CONSTRAINT `fk_event_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`);
+
+--
+-- Constraints for table `halls`
+--
+ALTER TABLE `halls`
+  ADD CONSTRAINT `fk_hall_location` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `images`
+--
+ALTER TABLE `images`
+  ADD CONSTRAINT `fk_images_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `orders`
+--
+ALTER TABLE `orders`
+  ADD CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `order_items`
+--
+ALTER TABLE `order_items`
+  ADD CONSTRAINT `fk_oi_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_oi_ticket_price` FOREIGN KEY (`ticket_price_id`) REFERENCES `ticket_prices` (`id`);
+
+--
+-- Constraints for table `pages`
+--
+ALTER TABLE `pages`
+  ADD CONSTRAINT `fk_page_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_page_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_page_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `page_sections`
+--
+ALTER TABLE `page_sections`
+  ADD CONSTRAINT `fk_section_page` FOREIGN KEY (`page_id`) REFERENCES `pages` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `payments`
+--
+ALTER TABLE `payments`
+  ADD CONSTRAINT `fk_payment_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD CONSTRAINT `fk_session_chef` FOREIGN KEY (`chef_id`) REFERENCES `chefs` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_session_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_session_hall` FOREIGN KEY (`hall_id`) REFERENCES `halls` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_session_location` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`);
+
+--
+-- Constraints for table `session_artists`
+--
+ALTER TABLE `session_artists`
+  ADD CONSTRAINT `fk_sa_artist` FOREIGN KEY (`artist_id`) REFERENCES `artists` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_sa_session` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `ticket_prices`
+--
+ALTER TABLE `ticket_prices`
+  ADD CONSTRAINT `fk_tp_session` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_tp_ticket_type` FOREIGN KEY (`ticket_type_id`) REFERENCES `ticket_types` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `yummy_cuisines`
+--
+ALTER TABLE `yummy_cuisines`
+  ADD CONSTRAINT `yc_cuisine` FOREIGN KEY (`cuisine_id`) REFERENCES `cuisines` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `yc_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
