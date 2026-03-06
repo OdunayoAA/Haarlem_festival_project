@@ -7,6 +7,16 @@ $title = $viewModel->title;
 $css   = $viewModel->css;
 
 $homepageContent = $viewModel->home;
+$hero = $homepageContent->hero;
+$stats = $homepageContent->stats;
+$about = $homepageContent->about;
+$explore = $homepageContent->explore;
+$history = $homepageContent->history;
+$stories = $homepageContent->stories;
+$promoJazz = $homepageContent->promoJazz;
+$promoLate = $homepageContent->promoLate;
+$food = $homepageContent->food;
+$locations = $homepageContent->locations;
 $csrfToken = $viewModel->csrf;
 $formActionUrl = $viewModel->formAction ?? '/admin/homepage';
 
@@ -54,29 +64,29 @@ function escapeNullableText(?string $value): string
             <div class="col-md-4">
                 <label class="form-label">Kicker</label>
                 <input class="form-control" name="hero_kicker"
-                    value="<?= escapeNullableText($homepageContent->hero_kicker) ?>">
+                    value="<?= escapeNullableText($hero->kicker) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Title</label>
                 <input class="form-control" name="hero_title"
-                    value="<?= escapeNullableText($homepageContent->hero_title) ?>">
+                    value="<?= escapeNullableText($hero->title) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Subtitle</label>
                 <input class="form-control" name="hero_subtitle"
-                    value="<?= escapeNullableText($homepageContent->hero_subtitle) ?>">
+                    value="<?= escapeNullableText($hero->subtitle) ?>">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Hero image (upload)</label>
                 <input class="form-control" type="file" name="hero_image_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->hero_image_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($hero->imagePath) ?></div>
             </div>
             <div class="col-md-6">
                 <div class="border rounded-3 p-2 bg-body-tertiary">
                     <div class="small text-secondary mb-2">Preview</div>
-                    <?php if (!empty($homepageContent->hero_image_path)): ?>
-                    <img src="<?= escapeHtml($homepageContent->hero_image_path) ?>" alt="Hero preview"
+                    <?php if (!empty($hero->imagePath)): ?>
+                    <img src="<?= escapeHtml($hero->imagePath) ?>" alt="Hero preview"
                         style="width:100%; height:160px; object-fit:cover; border-radius:12px;">
                     <?php else: ?>
                     <div class="text-secondary small">No image set yet.</div>
@@ -95,46 +105,46 @@ function escapeNullableText(?string $value): string
             <div class="col-md-4">
                 <label class="form-label">Days</label>
                 <input class="form-control" name="stats_days" type="number" min="1"
-                    value="<?= (int)$homepageContent->stats_days ?>">
+                    value="<?= (int)$stats->days ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Event count</label>
                 <input class="form-control" name="stats_event_count" type="number" min="1"
-                    value="<?= (int)$homepageContent->stats_event_count ?>">
+                    value="<?= (int)$stats->eventCount ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Venues label</label>
                 <input class="form-control" name="stats_venue_count_label"
-                    value="<?= escapeNullableText($homepageContent->stats_venue_count_label) ?>">
+                    value="<?= escapeNullableText($stats->venueCountLabel) ?>">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Stats image (left) upload</label>
                 <input class="form-control" type="file" name="stats_image_left_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->stats_image_left_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($stats->imageLeftPath) ?></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Stats image (right) upload</label>
                 <input class="form-control" type="file" name="stats_image_right_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->stats_image_right_path) ?>
+                <div class="form-text">Current: <?= escapeNullableText($stats->imageRightPath) ?>
                 </div>
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">About label</label>
                 <input class="form-control" name="about_kicker"
-                    value="<?= escapeNullableText($homepageContent->about_kicker) ?>">
+                    value="<?= escapeNullableText($about->kicker) ?>">
             </div>
             <div class="col-md-8">
                 <label class="form-label">About title</label>
                 <input class="form-control" name="about_title"
-                    value="<?= escapeNullableText($homepageContent->about_title) ?>">
+                    value="<?= escapeNullableText($about->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">About body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="about_body_html"
-                    rows="7"><?= escapeNullableText($homepageContent->about_body_html) ?></textarea>
+                    rows="7"><?= escapeNullableText($about->bodyHtml) ?></textarea>
             </div>
 
             <div class="col-12 d-flex justify-content-end">
@@ -148,29 +158,29 @@ function escapeNullableText(?string $value): string
             <div class="col-md-4">
                 <label class="form-label">Label</label>
                 <input class="form-control" name="explore_kicker"
-                    value="<?= escapeNullableText($homepageContent->explore_kicker) ?>">
+                    value="<?= escapeNullableText($explore->kicker) ?>">
             </div>
             <div class="col-md-8">
                 <label class="form-label">Title (you can use line breaks)</label>
                 <input class="form-control" name="explore_title"
-                    value="<?= escapeNullableText($homepageContent->explore_title) ?>">
+                    value="<?= escapeNullableText($explore->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="explore_body_html"
-                    rows="6"><?= escapeNullableText($homepageContent->explore_body_html) ?></textarea>
+                    rows="6"><?= escapeNullableText($explore->bodyHtml) ?></textarea>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Button label</label>
                 <input class="form-control" name="explore_btn_label"
-                    value="<?= escapeNullableText($homepageContent->explore_btn_label) ?>">
+                    value="<?= escapeNullableText($explore->buttonLabel) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Button link (internal like /history)</label>
                 <input class="form-control" name="explore_btn_href"
-                    value="<?= escapeNullableText($homepageContent->explore_btn_href) ?>">
+                    value="<?= escapeNullableText($explore->buttonHref) ?>">
             </div>
 
             <div class="col-12">
@@ -180,33 +190,33 @@ function escapeNullableText(?string $value): string
                     <?php
                               $tiles = [
                                     'a' => [
-                                          'mode' => $homepageContent->explore_tile_a_mode,
-                                          'text' => $homepageContent->explore_tile_a_text,
-                                          'img'  => $homepageContent->explore_tile_a_image_path,
+                                    'mode' => $explore->tileA->mode,
+                                    'text' => $explore->tileA->text,
+                                    'img'  => $explore->tileA->imagePath,
                                           'modeName' => 'explore_tile_a_mode',
                                           'textName' => 'explore_tile_a_text',
                                           'fileName' => 'explore_tile_a_image_path',
                                     ],
                                     'b' => [
-                                          'mode' => $homepageContent->explore_tile_b_mode,
-                                          'text' => $homepageContent->explore_tile_b_text,
-                                          'img'  => $homepageContent->explore_tile_b_image_path,
+                                    'mode' => $explore->tileB->mode,
+                                    'text' => $explore->tileB->text,
+                                    'img'  => $explore->tileB->imagePath,
                                           'modeName' => 'explore_tile_b_mode',
                                           'textName' => 'explore_tile_b_text',
                                           'fileName' => 'explore_tile_b_image_path',
                                     ],
                                     'c' => [
-                                          'mode' => $homepageContent->explore_tile_c_mode,
-                                          'text' => $homepageContent->explore_tile_c_text,
-                                          'img'  => $homepageContent->explore_tile_c_image_path,
+                                    'mode' => $explore->tileC->mode,
+                                    'text' => $explore->tileC->text,
+                                    'img'  => $explore->tileC->imagePath,
                                           'modeName' => 'explore_tile_c_mode',
                                           'textName' => 'explore_tile_c_text',
                                           'fileName' => 'explore_tile_c_image_path',
                                     ],
                                     'd' => [
-                                          'mode' => $homepageContent->explore_tile_d_mode,
-                                          'text' => $homepageContent->explore_tile_d_text,
-                                          'img'  => $homepageContent->explore_tile_d_image_path,
+                                    'mode' => $explore->tileD->mode,
+                                    'text' => $explore->tileD->text,
+                                    'img'  => $explore->tileD->imagePath,
                                           'modeName' => 'explore_tile_d_mode',
                                           'textName' => 'explore_tile_d_text',
                                           'fileName' => 'explore_tile_d_image_path',
@@ -257,35 +267,35 @@ function escapeNullableText(?string $value): string
             <div class="col-md-6">
                 <label class="form-label">Image upload</label>
                 <input class="form-control" type="file" name="history_image_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->history_image_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($history->imagePath) ?></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Label</label>
                 <input class="form-control" name="history_kicker"
-                    value="<?= escapeNullableText($homepageContent->history_kicker) ?>">
+                    value="<?= escapeNullableText($history->kicker) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Title</label>
                 <input class="form-control" name="history_title"
-                    value="<?= escapeNullableText($homepageContent->history_title) ?>">
+                    value="<?= escapeNullableText($history->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="history_body_html"
-                    rows="6"><?= escapeNullableText($homepageContent->history_body_html) ?></textarea>
+                    rows="6"><?= escapeNullableText($history->body) ?></textarea>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Button label</label>
                 <input class="form-control" name="history_btn_label"
-                    value="<?= escapeNullableText($homepageContent->history_btn_label) ?>">
+                    value="<?= escapeNullableText($history->buttonLabel) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Button link (internal)</label>
                 <input class="form-control" name="history_btn_href"
-                    value="<?= escapeNullableText($homepageContent->history_btn_href) ?>">
+                    value="<?= escapeNullableText($history->buttonHref) ?>">
             </div>
 
             <div class="col-12 d-flex justify-content-end">
@@ -299,35 +309,35 @@ function escapeNullableText(?string $value): string
             <div class="col-md-6">
                 <label class="form-label">Image upload</label>
                 <input class="form-control" type="file" name="stories_image_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->stories_image_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($stories->imagePath) ?></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Label</label>
                 <input class="form-control" name="stories_kicker"
-                    value="<?= escapeNullableText($homepageContent->stories_kicker) ?>">
+                    value="<?= escapeNullableText($stories->kicker) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Title (you can use line breaks)</label>
                 <input class="form-control" name="stories_title"
-                    value="<?= escapeNullableText($homepageContent->stories_title) ?>">
+                    value="<?= escapeNullableText($stories->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="stories_body_html"
-                    rows="6"><?= escapeNullableText($homepageContent->stories_body_html) ?></textarea>
+                    rows="6"><?= escapeNullableText($stories->body) ?></textarea>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Button label</label>
                 <input class="form-control" name="stories_btn_label"
-                    value="<?= escapeNullableText($homepageContent->stories_btn_label) ?>">
+                    value="<?= escapeNullableText($stories->buttonLabel) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Button link (internal)</label>
                 <input class="form-control" name="stories_btn_href"
-                    value="<?= escapeNullableText($homepageContent->stories_btn_href) ?>">
+                    value="<?= escapeNullableText($stories->buttonHref) ?>">
             </div>
 
             <div class="col-12 d-flex justify-content-end">
@@ -342,33 +352,33 @@ function escapeNullableText(?string $value): string
                 <div class="col-md-6">
                     <label class="form-label">Image upload</label>
                     <input class="form-control" type="file" name="promo_jazz_image_path" accept="image/*">
-                    <div class="form-text">Current: <?= escapeNullableText($homepageContent->promo_jazz_image_path) ?>
+                    <div class="form-text">Current: <?= escapeNullableText($promoJazz->imagePath) ?>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Tag</label>
                     <input class="form-control" name="promo_jazz_tag"
-                        value="<?= escapeNullableText($homepageContent->promo_jazz_tag) ?>">
+                        value="<?= escapeNullableText($promoJazz->kicker) ?>">
                 </div>
                 <div class="col-12">
                     <label class="form-label">Title</label>
                     <input class="form-control" name="promo_jazz_title"
-                        value="<?= escapeNullableText($homepageContent->promo_jazz_title) ?>">
+                        value="<?= escapeNullableText($promoJazz->title) ?>">
                 </div>
                 <div class="col-12">
                     <label class="form-label">Body</label>
                     <input class="form-control" name="promo_jazz_body"
-                        value="<?= escapeNullableText($homepageContent->promo_jazz_body) ?>">
+                        value="<?= escapeNullableText($promoJazz->body) ?>">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Button label</label>
                     <input class="form-control" name="promo_jazz_btn_label"
-                        value="<?= escapeNullableText($homepageContent->promo_jazz_btn_label) ?>">
+                        value="<?= escapeNullableText($promoJazz->buttonLabel) ?>">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Button link</label>
                     <input class="form-control" name="promo_jazz_btn_href"
-                        value="<?= escapeNullableText($homepageContent->promo_jazz_btn_href) ?>">
+                        value="<?= escapeNullableText($promoJazz->buttonHref) ?>">
                 </div>
             </div>
 
@@ -385,33 +395,33 @@ function escapeNullableText(?string $value): string
                 <div class="col-md-6">
                     <label class="form-label">Image upload</label>
                     <input class="form-control" type="file" name="promo_late_image_path" accept="image/*">
-                    <div class="form-text">Current: <?= escapeNullableText($homepageContent->promo_late_image_path) ?>
+                    <div class="form-text">Current: <?= escapeNullableText($promoLate->imagePath) ?>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Tag</label>
                     <input class="form-control" name="promo_late_tag"
-                        value="<?= escapeNullableText($homepageContent->promo_late_tag) ?>">
+                        value="<?= escapeNullableText($promoLate->kicker) ?>">
                 </div>
                 <div class="col-12">
                     <label class="form-label">Title</label>
                     <input class="form-control" name="promo_late_title"
-                        value="<?= escapeNullableText($homepageContent->promo_late_title) ?>">
+                        value="<?= escapeNullableText($promoLate->title) ?>">
                 </div>
                 <div class="col-12">
                     <label class="form-label">Body</label>
                     <input class="form-control" name="promo_late_body"
-                        value="<?= escapeNullableText($homepageContent->promo_late_body) ?>">
+                        value="<?= escapeNullableText($promoLate->body) ?>">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Button label</label>
                     <input class="form-control" name="promo_late_btn_label"
-                        value="<?= escapeNullableText($homepageContent->promo_late_btn_label) ?>">
+                        value="<?= escapeNullableText($promoLate->buttonLabel) ?>">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Button link</label>
                     <input class="form-control" name="promo_late_btn_href"
-                        value="<?= escapeNullableText($homepageContent->promo_late_btn_href) ?>">
+                        value="<?= escapeNullableText($promoLate->buttonHref) ?>">
                 </div>
             </div>
 
@@ -426,46 +436,46 @@ function escapeNullableText(?string $value): string
             <div class="col-md-6">
                 <label class="form-label">Background big word</label>
                 <input class="form-control" name="food_bg_word"
-                    value="<?= escapeNullableText($homepageContent->food_bg_word) ?>">
+                    value="<?= escapeNullableText($food->bgWord) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Title</label>
                 <input class="form-control" name="food_title"
-                    value="<?= escapeNullableText($homepageContent->food_title) ?>">
+                    value="<?= escapeNullableText($food->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Subtitle</label>
                 <input class="form-control" name="food_subtitle"
-                    value="<?= escapeNullableText($homepageContent->food_subtitle) ?>">
+                    value="<?= escapeNullableText($food->subtitle) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="food_body_html"
-                    rows="6"><?= escapeNullableText($homepageContent->food_body_html) ?></textarea>
+                    rows="6"><?= escapeNullableText($food->bodyHtml) ?></textarea>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Button label</label>
                 <input class="form-control" name="food_btn_label"
-                    value="<?= escapeNullableText($homepageContent->food_btn_label) ?>">
+                    value="<?= escapeNullableText($food->buttonLabel) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Button link</label>
                 <input class="form-control" name="food_btn_href"
-                    value="<?= escapeNullableText($homepageContent->food_btn_href) ?>">
+                    value="<?= escapeNullableText($food->buttonHref) ?>">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Left image upload</label>
                 <input class="form-control" type="file" name="food_image_left_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->food_image_left_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($food->imageLeftPath) ?></div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Right image upload</label>
                 <input class="form-control" type="file" name="food_image_right_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->food_image_right_path) ?></div>
+                <div class="form-text">Current: <?= escapeNullableText($food->imageRightPath) ?></div>
             </div>
 
             <div class="col-12 d-flex justify-content-end">
@@ -479,81 +489,81 @@ function escapeNullableText(?string $value): string
             <div class="col-md-6">
                 <label class="form-label">Title</label>
                 <input class="form-control" name="locations_title"
-                    value="<?= escapeNullableText($homepageContent->locations_title) ?>">
+                    value="<?= escapeNullableText($locations->title) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Subtitle</label>
                 <input class="form-control" name="locations_subtitle"
-                    value="<?= escapeNullableText($homepageContent->locations_subtitle) ?>">
+                    value="<?= escapeNullableText($locations->subtitle) ?>">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Filter heading</label>
                 <input class="form-control" name="locations_filter_title"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_title) ?>">
+                    value="<?= escapeNullableText($locations->filterTitle) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Filter helper text</label>
                 <input class="form-control" name="locations_filter_help"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_help) ?>">
+                    value="<?= escapeNullableText($locations->filterHelp) ?>">
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Show all button label</label>
                 <input class="form-control" name="locations_filter_show_all_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_show_all_label) ?>">
+                    value="<?= escapeNullableText($locations->filterShowAllLabel) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Food button label</label>
                 <input class="form-control" name="locations_filter_food_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_food_label) ?>">
+                    value="<?= escapeNullableText($locations->filterFoodLabel) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Music button label</label>
                 <input class="form-control" name="locations_filter_music_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_music_label) ?>">
+                    value="<?= escapeNullableText($locations->filterMusicLabel) ?>">
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Jazz button label</label>
                 <input class="form-control" name="locations_filter_jazz_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_jazz_label) ?>">
+                    value="<?= escapeNullableText($locations->filterJazzLabel) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Story button label</label>
                 <input class="form-control" name="locations_filter_story_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_story_label) ?>">
+                    value="<?= escapeNullableText($locations->filterStoryLabel) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">History button label</label>
                 <input class="form-control" name="locations_filter_history_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_history_label) ?>">
+                    value="<?= escapeNullableText($locations->filterHistoryLabel) ?>">
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Dance button label</label>
                 <input class="form-control" name="locations_filter_dance_label"
-                    value="<?= escapeNullableText($homepageContent->locations_filter_dance_label) ?>">
+                    value="<?= escapeNullableText($locations->filterDanceLabel) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Body (WYSIWYG)</label>
                 <textarea class="form-control wysiwyg" name="locations_body_html"
-                    rows="5"><?= escapeNullableText($homepageContent->locations_body_html) ?></textarea>
+                    rows="5"><?= escapeNullableText($locations->bodyHtml) ?></textarea>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Locations map image (upload)</label>
                 <input class="form-control" type="file" name="locations_map_image_path" accept="image/*">
-                <div class="form-text">Current: <?= escapeNullableText($homepageContent->locations_map_image_path) ?>
+                <div class="form-text">Current: <?= escapeNullableText($locations->mapImagePath) ?>
                 </div>
             </div>
 
             <div class="col-md-6">
                 <div class="border rounded-3 p-2 bg-body-tertiary">
                     <div class="small text-secondary mb-2">Preview</div>
-                    <?php if (!empty($homepageContent->locations_map_image_path)): ?>
-                    <img src="<?= escapeHtml($homepageContent->locations_map_image_path) ?>" alt="Map preview"
+                    <?php if (!empty($locations->mapImagePath)): ?>
+                    <img src="<?= escapeHtml($locations->mapImagePath) ?>" alt="Map preview"
                         style="width:100%; height:160px; object-fit:cover; border-radius:12px;">
                     <?php else: ?>
                     <div class="text-secondary small">No map image set yet.</div>

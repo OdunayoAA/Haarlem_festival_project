@@ -1,310 +1,129 @@
-# Haarlem Festival – Project Guide
+# Haarlem Festival – Teammate Handoff (Current Architecture)
 
-Dear Teammmates This README is written for you to understand the current CMS architecture and extend it for your events.
+This README documents the latest implementation and what each teammate can reuse for `Yummy`, `History`, `Dance`, and `Jazz`.
 
----
+## 1) Quick Start
 
-## 1) Quick start
 
-### Prerequisites
 
-- Docker + Docker Compose
-- Git
-
-### Start app
-
-```powershell
-docker compose up -d --build
-```
 
 ### URLs
-
 - App: `http://localhost:8083`
 - phpMyAdmin: `http://localhost:8082`
 
-### Ports
-
-- Nginx: `8082:80`
-- phpMyAdmin: `8081:80`
-- MariaDB: `3307:3306`
-
-### SMTP config (required for auth emails)
-
-Create `email.env` in project root with:
-
+### SMTP (`email.env` in project root)
 - `SMTP_HOST`
 - `SMTP_PORT`
 - `SMTP_USER`
 - `SMTP_PASS`
 - `SMTP_FROM`
 
----
 
-## 2) High-level architecture
 
-- Framework style: custom MVC + FastRoute
-- Entry point: `app/public/index.php`
-- Layers:
-  - Controller → Service → Repository → DB
-  - ViewModel for view-facing data formatting
-- DB migrations: Phinx (`app/phinx.php`, `app/db/migrations`)
 
-### Main folders
+## 3) What Is Already Implemented
 
-- `app/src/Controllers` – HTTP endpoints
-- `app/src/Services` – business logic + validation + upload rules
-- `app/src/Repository` – SQL access
-- `app/src/Models` – typed models + update DTOs
-- `app/src/ViewModels` – page-specific view data
-- `app/src/Views` – templates (public + admin CMS)
-- `app/public/css` – styling
-
----
-
-## 3) CMS data model (shared by all events)
-
-The project already has a reusable CMS schema in the same database:
-
-- `cms_pages` – one row per editable page/event
-  - important: `slug`, `event_name`, `publication_status`
-- `cms_sections` – sections for a page (hero, cards, etc.)
-- `cms_fields` – key/value fields per section (`text`, `html`, `url`, `number`, `boolean`, `media`)
-- `cms_media` – optional media records
-
-Created by migration:
-
-- `app/db/migrations/20260225130000_create_cms_content_tables.php`
-
-Important: current `event_name` enum values are:
-`homepage`, `dance`, `jazz`, `story`, `history`, `yummy`
-
-So History/Jazz/Dance/Yummy can already use this schema without creating separate tables.
-
----
-
-## 4) What is CMS-enabled today?
-
-### ✅ Homepage (fully CMS-backed)
-
-Flow:
-
+### Homepage (strict DB-backed)
 - Controller: `HomepageController`
+- Mapper: `HomepageRequestMapper`
 - Service: `HomepageService`
-- Repository: `HomepageRepository` (extends shared `EventCmsRepository`)
-- Public view: `Views/Home/Index.php`
-- Admin view: `Views/admin/homepage_edit.php`
+- Repository: `HomepageRepository`
+- ViewModel: `HomepageViewModel`
+- Views: `Views/Home/Index.php`, `Views/admin/homepage_edit.php`
 
-Pattern used:
-
-- Strongly typed model (`Models/Homepage.php`)
-- Field definition map in repository (`homepageFieldDefinitions()`)
-- Service validates and sanitizes values
-- Images are uploaded to `/public/uploads` and saved as paths in `cms_fields`
-
-### ✅ Story (CMS-backed, more dynamic)
-
-Flow:
-
+### Story (DB-backed + admin CMS)
 - Controller: `StoryController`
+- Mapper: `StoryRequestMapper`
 - Service: `StoryService`
-- Repository: `StoryRepository` (extends shared `EventCmsRepository`)
-- Public views: `Views/events/Story/HomePage.php`, `DetailPage.php`
-- Admin views: `Views/admin/edit_story_homepage.php`, `edit_story_detailpage.php`
+- Repository: `StoryRepository`
+- Views:
+  - Public: `Views/events/Story/HomePage.php`, `Views/events/Story/DetailPage.php`
+  - Admin: `Views/admin/edit_story_homepage.php`, `Views/admin/edit_story_detailpage.php`
 
-Pattern used:
+  ## 4) DTO + Mapper Pattern was created to reduce the weight on services
 
-- Dynamic section/field reading into `Models/Story`
-- Supports structured JSON fields (`cards_json`, `images_json`)
-- Multiple admin form modes (`single_field`, `story_cards`, `detail_content`, etc.)
+  ### DTOs already created
 
----
+  Homepage:
+  - `app/src/Dto/Homepage/HomepageData.php`
 
-## 5) Shared CMS base you should reuse
+  Story:
+  - `app/src/Dto/Story/StoryHomepageData.php`
+  - `app/src/Dto/Story/StoryDetailData.php`
 
-`app/src/Repository/EventCmsRepository.php` already gives reusable helpers:
+  ### Mappers already created
 
-- ensure/find page by `event_name`
-- ensure section
-- upsert field value
-- insert defaults only if missing
-- map DB rows to models
+  - `app/src/Mappers/HomepageRequestMapper.php`
+  - `app/src/Mappers/StoryRequestMapper.php`
 
-This is the core reason we can keep **one shared CMS schema** for all events.
+  ### Why this exists
 
----
+  - Keeps controllers thin (no raw `$_POST` parsing logic in controllers).
+  - Centralizes input normalization/validation/sanitization.
+  - Makes service layer consume typed payloads instead of loose arrays.
+  - Reduces duplicate mapping code across modules.
 
-## 6) Recommended way to add CMS for History, Jazz, Dance, Yummy
+  ### How you could  use this
 
-Use the **Story pattern** for flexible content-heavy pages, or the **Homepage pattern** for strict strongly-typed pages.
+  For each new event module (`Yummy`, `History`, `Dance`, `Jazz`):
 
-### Step-by-step checklist (per event)
+  1. Create event DTO(s) for write operations (example: `JazzHomepageData`, `JazzDetailData`).
+  2. Create one mapper (example: `JazzRequestMapper`) to map `$_POST` and `$_FILES` into DTO(s).
+  3. In controller:
+    - verify auth + csrf,
+    - call mapper,
+    - pass DTO to service.
+  4. In service:
+    - validate business rules,
+    - convert DTO into `PageSection` persistence model,
+    - call repository.
 
-Example event name: `jazz`.
+  Do may skip DTO/mapper but avoid  passing raw request arrays directly into service.
 
-1. **Create repository interface + implementation**
-   - `IJazzRepository` and `JazzRepository extends EventCmsRepository`
-   - Add methods like:
-     - `getJazzPage()`
-     - `getJazzSections()`
-     - `getSectionFields(int $sectionId)`
-     - `upsertTextField(...)`
-     - `ensureTextFieldDefault(...)`
-   - Ensure page via `ensureEventPageId('jazz', 'jazz', 'Jazz')`
+  ## 5) DB Model to Reuse (for all events)
 
-2. **Create service layer**
-   - `IJazzService` and `JazzService`
-   - Add:
-     - `getJazzContent()`
-     - update methods for fields/cards/gallery as needed
-   - Put validation, sanitization, upload handling here
+Use shared tables:
+- `event_types`
+- `events`
+- `pages`
+- `page_sections`
+- plus related session/pricing/media tables when needed.
 
-3. **Create content model + view model**
-   - `Models/Jazz.php` (similar to `Story` read model)
-   - `ViewModels/JazzViewModel.php`
+### Content strategy
+- One page per event area (example slug: `jazz`, `dance`, `history`, `yummy`).
+- Store sections in `page_sections.section_type` (e.g. `hero`, `about`, `cards`, `pricing`, etc.).
+- Store structured content as JSON in `page_sections.content` when needed.
+- Store image path in `page_sections.image_url`.
 
-4. **Create controller**
-   - `JazzController`
-   - Public actions (example):
-     - `index()`
-     - `detail()` (optional)
-   - Admin actions (example):
-     - `editJazzHomepage()`
-     - `updateJazz()`
-   - Protect admin methods with `requireRole(UserRole::Admin->value)`
+## 6) Reusable Code Inventory
 
-5. **Create views**
-   - Public views under `Views/events/Jazz/`
-   - Admin views under `Views/admin/` (or event-specific admin folder)
-   - Use existing Story admin pages as template for form structure
+Teammates could reuse these parts directly:
 
-6. **Register routes** in `app/public/index.php`
-   - Public routes (example):
-     - `GET /events/jazz`
-   - Admin routes (example):
-     - `GET /admin/jazz/homepage`
-     - `POST /admin/jazz`
+- `ImageUploadService`
+  - shared upload validation/storage for all event CMS forms.
+-
 
-7. **Seed default fields in service**
-   - On first read, call `ensureTextFieldDefault(...)` for all required section/field keys
-   - This avoids manual SQL setup for editors
 
-8. **Wire navbar links**
-   - Update event dropdown links if needed
+## 10) Migrations (Updated)
 
-Repeat this for `history`, `dance`, and `yummy` by changing event slug and defaults.
+Old migration chain has been removed and replaced with one baseline migration file:
 
----
+- `app/db/migrations/20260306190000_create_current_app_schema.php`
 
-## 7) Naming conventions (important)
+Use this latest one.
 
-Keep these consistent across all events:
-
-- `event_name` in DB: `history | jazz | dance | yummy`
-- Section keys: lowercase snake_case (`hero`, `highlights`, `detail_top`)
-- Field keys: lowercase snake_case (`title`, `body_html`, `cards_json`)
-- File naming:
-  - `XxxController.php`
-  - `XxxService.php`, `IXxxService.php`
-  - `XxxRepository.php`, `IXxxRepository.php`
-  - `XxxViewModel.php`
-
-This keeps query/update helpers reusable and predictable.
-
----
-
-## 8) Migration notes
-
-Current schema already supports the 6 event names, so no new table is needed for History/Jazz/Dance/Yummy.
-
-Only create a new migration when:
-
-- adding a brand new event name not in enum
-- adding new CMS column/index behavior globally
-
-Run migrations inside the PHP container (from project root):
-
+Run migrations:
 ```powershell
 docker compose exec php sh -lc "cd app && php vendor/bin/phinx migrate -c phinx.php"
 ```
 
----
+## 11) Notes
 
-## 9) Data safety and validation rules
+- Keep file and namespace casing consistent.
+- Keep method-top comments in controller/service/repository/mapper methods.
+- Extend current patterns; avoid introducing parallel architectures. so we dont keep chaning every 3 days. i used my whole evening to try get things back on tracj#.
 
-Follow existing rules used in Homepage/Story services:
 
-- Validate numeric fields (`> 0` where required)
-- Sanitize rich text (`strip_tags` allowlist pattern)
-- Restrict links to internal URLs where needed
-- Validate uploads:
-  - allowed mime types: jpg/png/webp
-  - size limit checks
-  - save to `/public/uploads`
+## CMS is currently for homepage and Story
 
-Do not place this logic in controllers.
-
----
-
-## 10) Current routes overview (important CMS-related)
-
-Defined in `app/public/index.php`:
-
-- Homepage public: `GET /`
-- Homepage CMS admin:
-  - `GET /admin/homepage`
-  - `POST /admin/homepage`
-
-- Story public:
-  - `GET /events/stories`
-  - `GET /events/stories/detail`
-- Story CMS admin:
-  - `GET /admin/story`
-  - `GET /admin/story/homepage`
-  - `GET /admin/story/detailpage`
-  - `POST /admin/story`
-
-- Yummy public:
-  - `GET /yummy`
-
----
-
-## 11) Team implementation plan (recommended)
-
-1. **History teammate**: implement `HistoryController/Service/Repository/ViewModel` (Story-style)
-2. **Jazz teammate**: same pattern as History
-3. **Dance teammate**: same pattern as History
-4. **Yummy teammate**: migrate current static Yummy page into CMS using same pattern
-5. After all 4 are done, standardize admin UX and field naming across events
-
----
-
-## 12) Troubleshooting
-
-### Case-sensitive paths (Windows/Git)
-
-Be careful with folder casing (example: `Config` vs `config`).
-
-### No CMS content showing
-
-Check:
-
-- event route points to correct controller
-- service calls default-field seeding
-- `event_name` used in repository matches enum value
-
-### Upload failures
-
-Check:
-
-- PHP upload limits
-- mime type validation
-- `/app/public/uploads` writable in container
-
----
-
-## 13) Summary
-
-- You already have a reusable CMS database design.
-- Homepage and Story prove two valid patterns.
-- Use `EventCmsRepository` + per-event service/controller/view model to add History/Jazz/Dance/Yummy quickly.
-- Do **not** create separate event tables; keep all editable event content in `cms_pages/cms_sections/cms_fields/cms_media`.
+when you take a look at it, we can then create a reuseable base code for cms to make things easier. thanks guys.

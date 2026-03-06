@@ -2,524 +2,622 @@
 
 namespace App\Services;
 
-use App\Factory\StoryUpdatePayloadFactory;
-use App\Models\Story;
-use App\Dto\StoryUpdatePayload;
-use App\Dto\StoryUpload;
+use App\Dto\Story\StoryDetailData;
+use App\Dto\Story\StoryHomepageData;
+use App\Models\Event;
+use App\Models\Image;
+use App\Models\Location;
+use App\Models\PageSection;
+use App\Models\Session;
+use App\Models\TicketPrice;
 use App\Repository\IStoryRepository;
 use App\Repository\StoryRepository;
+use App\ViewModels\Admin\StoryAdminCardViewModel;
+use App\ViewModels\Admin\StoryAdminDetailViewModel;
+use App\ViewModels\Admin\StoryAdminHomepageViewModel;
+use App\ViewModels\Story\StoryDetailPageViewModel;
+use App\ViewModels\Story\StoryDetailSessionViewModel;
+use App\ViewModels\Story\StoryLandingPageViewModel;
+use App\ViewModels\Story\StoryLandingStepViewModel;
 
 final class StoryService implements IStoryService
 {
-    // static factory method to create the service with default dependencies
-    // (used for quick instantiation)
+    // Create default StoryService with concrete repository.
     public static function createDefault(): self
     {
-        return new self(new StoryRepository(), new StoryUpdatePayloadFactory());
+        return new self(new StoryRepository());
     }
 
-    // constructor to inject repository and factory dependencies
+    // Inject Story repository dependency.
     public function __construct(
         private IStoryRepository $storyRepository,
-        private StoryUpdatePayloadFactory $storyUpdatePayloadFactory,
     ) {}
 
-    // get all story content (sections, fields, values)
-    public function getStoryContent(): Story
+    // Build typed public Story landing page view model.
+    public function getLandingPage(): StoryLandingPageViewModel
     {
-        $page = $this->storyRepository->getStoryPage();
-        $sections = $this->loadStorySections();
+        try {
+            $page = $this->storyRepository->findLandingPage();
+            $sections = $page?->id !== null
+                ? $this->storyRepository->findLandingSections((int)$page->id)
+                : [];
+            $events = $this->storyRepository->findLandingEvents();
 
-        if (!$this->hasMappedStoryData($sections)) {
-            $this->ensureDetailDefaults();
-            $sections = $this->loadStorySections();
-        }
+            $hero = $this->firstSection($sections, 'hero_banner');
+            $about = $this->firstSection($sections, 'about_section');
+            $cardsIntro = $this->firstSection($sections, 'story_cards');
 
-        return new Story($page, $sections);
-    }
+            $steps = [];
+            foreach ($sections as $section) {
+                if ($section->section_type !== 'how_it_works') {
+                    continue;
+                }
 
-    /**
-     * @return array<string,array{section:mixed,fields:array<string,mixed>}>
-     */
-    private function loadStorySections(): array
-    {
-        $sections = [];
-
-        foreach ($this->storyRepository->getStorySections() as $section) {
-            $fieldValues = [];
-
-            foreach ($this->storyRepository->getSectionFields((int)$section->id) as $field) {
-                $fieldValues[$field->field_key] = $this->resolveFieldValue($field);
+                $steps[] = new StoryLandingStepViewModel(
+                    title: (string)($section->title ?? ''),
+                    content: (string)($section->content ?? ''),
+                    imageUrl: $this->normalizeImagePath($section->image_url),
+                );
             }
 
-            $sections[$section->section_key] = [
-                'section' => $section,
-                'fields' => $fieldValues,
-            ];
-        }
-
-        return $sections;
-    }
-
-    /**
-     * @param array<string,array{section:mixed,fields:array<string,mixed>}> $sections
-     */
-    private function hasMappedStoryData(array $sections): bool
-    {
-        $expectedKeys = ['hero', 'about', 'highlights', 'promo'];
-
-        foreach ($expectedKeys as $expectedKey) {
-            if (!isset($sections[$expectedKey])) {
-                return false;
-            }
-
-            if (($sections[$expectedKey]['fields'] ?? []) === []) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    // ensure all default detail fields exist in the DB (runs before fetching story)
-    private function ensureDetailDefaults(): void
-    {
-        $defaultHighlightCardsJson = json_encode([
-            [
-                'title' => 'Pooh and the Honey Tree',
-                'body' => "Pooh's honey craving becomes a sticky beehive adventure, but his clever plan goes hilariously off-track.",
-                'image' => '/assets/media/festival_food.jpg',
-            ],
-            [
-                'title' => 'Winnie The Ice Man',
-                'body' => 'Just like the Icelandic bears, Winnie the Bear brings his icy self into the performance with jokes and winter weather.',
-                'image' => '/assets/media/festival_kids.jpg',
-            ],
-            [
-                'title' => "Eeyore's Lost Tail",
-                'body' => "When Eeyore's tail disappears, the Hundred Acre Wood team up to find it.",
-                'image' => '/assets/media/festival_team.jpg',
-            ],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]';
-
-        $defaultGalleryImagesJson = json_encode([
-            ['image' => '/assets/media/festival_food.jpg', 'caption' => 'Pooh on a bridge'],
-            ['image' => '/assets/media/festival_kids.jpg', 'caption' => 'Pooh performing on stage'],
-            ['image' => '/assets/media/festival_team.jpg', 'caption' => 'Pooh & friends after show'],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]';
-
-        $defaultFields = [
-            ['section' => 'detail_top', 'field' => 'back_label', 'label' => 'Detail back label', 'value' => 'Back'],
-            ['section' => 'detail_top', 'field' => 'back_href', 'label' => 'Detail back href', 'value' => '/events/stories'],
-            ['section' => 'detail_top', 'field' => 'title', 'label' => 'Detail hero title', 'value' => 'Winnie the Pooh – Hundred Acre Tales'],
-            ['section' => 'detail_top', 'field' => 'paragraph_one', 'label' => 'Detail paragraph one', 'value' => "Winnie the Pooh brings a beloved classic to Haarlem: A.A. Milne's gentle bear from the Hundred Acre Wood. With Christopher Robin by, the woods feel safe and full of wonder."],
-            ['section' => 'detail_top', 'field' => 'paragraph_two', 'label' => 'Detail paragraph two', 'value' => 'In this family performance, Pooh, Piglet, Eeyore and Tigger guide the audience through small adventures full of warmth, simple humor and honey-sweet surprises.'],
-            ['section' => 'detail_top', 'field' => 'paragraph_three', 'label' => 'Detail paragraph three', 'value' => 'Children follow the playful voices, songs and cozy moments, while adults notice the quiet themes of friendship, patience and finding courage in everyday worries.'],
-            ['section' => 'detail_top', 'field' => 'image_url', 'label' => 'Detail hero image URL', 'value' => '/assets/media/festival_hero.jpg'],
-            ['section' => 'detail_top', 'field' => 'image_caption', 'label' => 'Detail hero image caption', 'value' => 'Pooh performing'],
-            ['section' => 'detail_top', 'field' => 'reserve_label', 'label' => 'Detail reserve button label', 'value' => 'Reserve your seat'],
-            ['section' => 'detail_top', 'field' => 'reserve_href', 'label' => 'Detail reserve button href', 'value' => '/events/stories'],
-
-            ['section' => 'detail_info_left', 'field' => 'title', 'label' => 'Detail left info title', 'value' => 'Tickets & More Informations'],
-            ['section' => 'detail_info_left', 'field' => 'body', 'label' => 'Detail left info body', 'value' => "Language: Dutch\nTicket price: €6 per person.\nPeople with the HaarlemPas get 25% discount on Stories in Haarlem events.\nBest for age 4+ children can easily follow the show and enjoy the curated atmosphere.\nLocation: Verhalenhuis Haarlem, van Egmondstraat 7, Haarlem-Noord\nArrive 10–15 minutes early to settle in and choose a good seat."],
-            ['section' => 'detail_info_left', 'field' => 'note', 'label' => 'Detail left info note', 'value' => 'Reservation is recommended choose a time slot in the schedule below.'],
-
-            ['section' => 'detail_info_right', 'field' => 'title', 'label' => 'Detail right info title', 'value' => 'Career Highlights'],
-            ['section' => 'detail_info_right', 'field' => 'body', 'label' => 'Detail right info body', 'value' => "Debuted in Milne's Winnie-the-Pooh (1926) and quickly became a beloved classic of children's literature.\nReached a truly global audience: translated into 50+ languages.\nA storybook legend brought to life for stage audiences.\nFrequently used in school and early-learning settings to support language, listening and imagination."],
-
-            ['section' => 'detail_general', 'field' => 'highlights_title', 'label' => 'Detail highlights title', 'value' => 'Story Highlights'],
-            ['section' => 'detail_general', 'field' => 'gallery_title', 'label' => 'Detail gallery title', 'value' => 'Gallery'],
-
-            ['section' => 'detail_media', 'field' => 'left_image_url', 'label' => 'Detail media left image', 'value' => '/assets/media/festival_music.jpg'],
-            ['section' => 'detail_media', 'field' => 'left_image_caption', 'label' => 'Detail media left caption', 'value' => 'Listen to a preview from previous show'],
-            ['section' => 'detail_media', 'field' => 'right_image_url', 'label' => 'Detail media right image', 'value' => '/assets/media/festival_city.jpg'],
-            ['section' => 'detail_media', 'field' => 'right_image_caption', 'label' => 'Detail media right caption', 'value' => 'Schedule during the festival'],
-            ['section' => 'detail_media', 'field' => 'preview_title', 'label' => 'Detail preview title', 'value' => 'Winnie De Pooh ground breaking Performance'],
-            ['section' => 'detail_media', 'field' => 'preview_meta', 'label' => 'Detail preview meta', 'value' => '30 seconds • Family-friendly • Great for first-time listeners'],
-            ['section' => 'detail_media', 'field' => 'preview_tip_primary', 'label' => 'Detail preview tip primary', 'value' => 'Ready to book?'],
-            ['section' => 'detail_media', 'field' => 'preview_tip_secondary', 'label' => 'Detail preview tip secondary', 'value' => 'Open the schedule and reserve seats for your preferred language.'],
-            ['section' => 'detail_media', 'field' => 'schedule_intro', 'label' => 'Detail schedule intro', 'value' => 'Winnie de Pooh (4+) • Verhalenhuis Haarlem • Dutch (NL) • €6'],
-            ['section' => 'detail_media', 'field' => 'schedule_day', 'label' => 'Detail schedule day', 'value' => 'THU'],
-            ['section' => 'detail_media', 'field' => 'schedule_time', 'label' => 'Detail schedule time', 'value' => '16:00–17:00'],
-            ['section' => 'detail_media', 'field' => 'schedule_show', 'label' => 'Detail schedule show', 'value' => 'Winnie de Pooh (4+) — Verhalenhuis'],
-            ['section' => 'detail_media', 'field' => 'schedule_lang', 'label' => 'Detail schedule language', 'value' => 'NL'],
-            ['section' => 'detail_media', 'field' => 'schedule_price', 'label' => 'Detail schedule price', 'value' => '€6 p.p'],
-            ['section' => 'detail_media', 'field' => 'schedule_note', 'label' => 'Detail schedule note', 'value' => "This performance is designed for families: toddlers, school-age children and adults can enjoy it together.\nStories are lively but not scary; if your child is around 5 years or older they'll follow everything easily."],
-
-            ['section' => 'detail_highlights', 'field' => 'cards_json', 'label' => 'Detail highlight cards JSON', 'value' => $defaultHighlightCardsJson],
-            ['section' => 'detail_gallery', 'field' => 'images_json', 'label' => 'Detail gallery images JSON', 'value' => $defaultGalleryImagesJson],
-        ];
-
-        foreach ($defaultFields as $field) {
-            $this->storyRepository->ensureTextFieldDefault(
-                (string)$field['section'],
-                (string)$field['field'],
-                (string)$field['label'],
-                (string)$field['value']
+            return new StoryLandingPageViewModel(
+                page: $page,
+                heroTitle: (string)($hero?->title ?? ''),
+                heroSubtitle: (string)($hero?->content ?? ''),
+                heroImage: $this->normalizeImagePath($hero?->image_url),
+                aboutTitle: (string)($about?->title ?? ''),
+                aboutBody: (string)($about?->content ?? ''),
+                aboutImage: $this->normalizeImagePath($about?->image_url),
+                cardsIntroTitle: (string)($cardsIntro?->title ?? ''),
+                cardsIntroBody: (string)($cardsIntro?->content ?? ''),
+                events: $this->normalizeEvents($events),
+                howItWorksSteps: $steps,
             );
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to load Story landing page');
         }
     }
 
-    // update story content based on payload type
-    public function update(StoryUpdatePayload $payload): void
+    // Build typed public Story detail page view model by event slug.
+    public function getDetailPageBySlug(string $slug): ?StoryDetailPageViewModel
     {
-        if ($payload->type === StoryUpdatePayload::TYPE_TEXT_FIELD) {
-            $this->updateTextField($payload);
-            return;
+        $slug = trim($slug);
+        if ($slug === '') {
+            return null;
         }
 
-        if ($payload->type === StoryUpdatePayload::TYPE_HOMEPAGE_CARDS) {
-            $this->updateStoryCards($payload);
-            return;
-        }
+        try {
+            $event = $this->storyRepository->findEventBySlug($slug);
+            if ($event === null || $event->id === null) {
+                return null;
+            }
 
-        if ($payload->type === StoryUpdatePayload::TYPE_HOMEPAGE_CONTENT) {
-            $this->updateHomepageContent($payload);
-            return;
-        }
+            $page = $this->storyRepository->findDetailPageByEventId((int)$event->id);
+            $sections = $page?->id !== null
+                ? $this->storyRepository->findDetailSections((int)$page->id)
+                : [];
 
-        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_CONTENT) {
-            $this->updateDetailContent($payload);
-            return;
-        }
+            $sessions = $this->storyRepository->findSessionsByEventId((int)$event->id);
+            $locations = $this->storyRepository->findLocationsByEventId((int)$event->id);
+            $ticketPrices = $this->storyRepository->findTicketPricesByEventId((int)$event->id);
+            $images = $this->normalizeImages($this->storyRepository->findImagesByEventId((int)$event->id));
 
-        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_HIGHLIGHTS) {
-            $this->updateDetailHighlights($payload);
-            return;
-        }
+            $about = $this->firstSection($sections, 'about_us');
+            $sessionsIntro = $this->firstSection($sections, 'sessions_timing');
+            $pricing = $this->firstSection($sections, 'pricing');
+            $gallery = $this->firstSection($sections, 'gallery');
 
-        if ($payload->type === StoryUpdatePayload::TYPE_DETAIL_GALLERY) {
-            $this->updateDetailGallery($payload);
-            return;
-        }
+            $sessionRows = [];
+            foreach ($sessions as $session) {
+                $sessionRows[] = new StoryDetailSessionViewModel(
+                    day: $this->formatDay($session->session_date),
+                    time: $this->formatTimeRange($session->start_time, $session->end_time),
+                    language: (string)($session->language ?? ''),
+                    location: $this->locationName((int)$session->location_id, $locations),
+                    price: $this->sessionPriceLabel((int)$session->id, $ticketPrices),
+                    remarks: (string)($session->remarks ?? ''),
+                );
+            }
 
-        throw new \Exception('Unknown story update type');
+            $event = new Event(
+                id: $event->id,
+                event_type_id: $event->event_type_id,
+                title: $event->title,
+                slug: $event->slug,
+                description: $event->description,
+                hero_image: $this->normalizeImagePath($event->hero_image),
+                created_by: $event->created_by,
+                created_at: $event->created_at,
+            );
+
+            return new StoryDetailPageViewModel(
+                page: $page,
+                event: $event,
+                introTitle: (string)($about?->title ?? ''),
+                introBody: (string)($about?->content ?? ''),
+                sessionsTitle: (string)($sessionsIntro?->title ?? ''),
+                sessionsBody: (string)($sessionsIntro?->content ?? ''),
+                pricingTitle: (string)($pricing?->title ?? ''),
+                pricingBody: (string)($pricing?->content ?? ''),
+                galleryTitle: (string)($gallery?->title ?? ''),
+                sessions: $sessionRows,
+                images: $images,
+            );
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to load Story detail page');
+        }
     }
 
-    // update story content from raw request data (maps to payload, then updates)
-    public function updateFromRequest(array $postData, array $fileData): void
+    // Build typed Story admin homepage editor view model.
+    public function getAdminHomepage(): StoryAdminHomepageViewModel
     {
-        $payload = $this->storyUpdatePayloadFactory->createFromRequest($postData, $fileData);
-        $this->update($payload);
+        try {
+            $landing = $this->getLandingPage();
+            [$aboutParagraphOne, $aboutParagraphTwo] = $this->splitIntoTwoParagraphs($landing->aboutBody);
+            $firstEvent = $landing->events[0] ?? null;
+
+            return new StoryAdminHomepageViewModel(
+                title: 'Story CMS',
+                css: '/css/story/story_edit.css',
+                csrf: \App\Framework\Csrf::token(),
+                firstEventId: (int)($firstEvent?->id ?? 0),
+                heroEyebrow: '',
+                heroTitle: $landing->heroTitle,
+                heroSubline: '',
+                heroBackgroundImage: (string)($landing->heroImage ?? ''),
+                heroSubtitle: $landing->heroSubtitle,
+                aboutChipLabel: '',
+                aboutTitle: $landing->aboutTitle,
+                aboutMainImage: (string)($landing->aboutImage ?? ''),
+                aboutParagraphOne: $aboutParagraphOne,
+                aboutParagraphTwo: $aboutParagraphTwo,
+                aboutMainImageCaption: '',
+                aboutButtonLabel: '',
+                aboutButtonHref: '',
+                aboutSecondaryButtonLabel: '',
+                aboutSecondaryButtonHref: '',
+                aboutGalleryImage1: '',
+                aboutGalleryImage2: '',
+                aboutGalleryImage3: '',
+                aboutGalleryImage4: '',
+                aboutExpectTitle: '',
+                aboutExpectBody: '',
+                aboutBudgetTitle: '',
+                aboutBudgetBody: '',
+                highlightsTitle: $landing->cardsIntroTitle,
+                highlightsFiltersLabel: '',
+                highlightsFiltersCsv: $landing->cardsIntroBody,
+                promoTitle: '',
+                promoButtonLabel: '',
+                promoButtonHref: '',
+                promoBody: '',
+                storyCards: $this->buildAdminCardsFromEvents($landing->events),
+            );
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to load Story admin homepage');
+        }
     }
 
-    // update a single text field in the story
-    private function updateTextField(StoryUpdatePayload $payload): void
+    // Build typed Story admin detail editor view model for one event.
+    public function getAdminDetail(int $eventId): ?StoryAdminDetailViewModel
     {
-        $normalizedSectionKey = trim((string)($payload->sectionKey ?? ''));
-        $normalizedFieldKey = trim((string)($payload->fieldKey ?? ''));
-        $normalizedFieldValue = trim((string)($payload->value ?? ''));
-        $normalizedFieldLabel = $payload->fieldLabel !== null ? trim($payload->fieldLabel) : null;
-
-        if ($normalizedSectionKey === '' || $normalizedFieldKey === '') {
-            throw new \Exception('Section key and field key are required');
+        if ($eventId <= 0) {
+            return null;
         }
 
-        $this->storyRepository->upsertTextField(
-            $normalizedSectionKey,
-            $normalizedFieldKey,
-            $normalizedFieldLabel,
-            $normalizedFieldValue
+        try {
+            $event = $this->storyRepository->findEventById($eventId);
+            if ($event === null || $event->slug === '') {
+                return null;
+            }
+
+            $detail = $this->getDetailPageBySlug($event->slug);
+            if ($detail === null) {
+                return null;
+            }
+
+            [$paragraphOne, $paragraphTwo, $paragraphThree] = $this->splitIntoThreeParagraphs($detail->introBody);
+
+            return new StoryAdminDetailViewModel(
+                title: 'Story CMS',
+                css: '/css/story/story_edit.css',
+                csrf: \App\Framework\Csrf::token(),
+                eventId: $eventId,
+                detailTitle: $detail->event->title,
+                detailParagraphOne: $paragraphOne,
+                detailParagraphTwo: $paragraphTwo,
+                detailParagraphThree: $paragraphThree,
+                detailImageUrl: (string)($detail->event->hero_image ?? ''),
+                detailInfoLeftTitle: $detail->pricingTitle,
+                detailInfoLeftBody: $detail->pricingBody,
+                detailInfoLeftNote: '',
+                detailInfoRightTitle: $detail->sessionsTitle,
+                detailInfoRightBody: $detail->sessionsBody,
+                detailGalleryTitle: $detail->galleryTitle,
+            );
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to load Story admin detail');
+        }
+    }
+
+    // Save typed Story landing page models.
+    public function updateHomepage(StoryHomepageData $data): void
+    {
+        try {
+            $landingPage = $this->storyRepository->findLandingPage();
+            if ($landingPage === null || $landingPage->id === null || $landingPage->id <= 0) {
+                throw new \Exception('Story landing page not found');
+            }
+
+            $landingPage->title = trim($data->heroTitle);
+            $landingPage->slug = 'stories';
+
+            $this->storyRepository->savePage($landingPage);
+
+            $existingSections = $this->indexSectionsByType($this->storyRepository->findLandingSections((int)$landingPage->id));
+            $sectionsToSave = [
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$landingPage->id,
+                    'hero_banner',
+                    trim($data->heroTitle),
+                    trim($data->heroSubtitle),
+                    $this->denormalizeImagePath($data->heroImage),
+                ),
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$landingPage->id,
+                    'about_section',
+                    trim($data->aboutTitle),
+                    $this->joinParagraphs($data->aboutParagraphOne, $data->aboutParagraphTwo),
+                    $this->denormalizeImagePath($data->aboutImage),
+                ),
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$landingPage->id,
+                    'story_cards',
+                    trim($data->cardsIntroTitle),
+                    trim($data->cardsIntroBody),
+                    null,
+                ),
+            ];
+
+            $this->storyRepository->savePageSections((int)$landingPage->id, $sectionsToSave);
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to update Story homepage');
+        }
+    }
+
+    // Save typed Story detail models for one event id.
+    public function updateDetail(int $eventId, StoryDetailData $data): void
+    {
+        if ($eventId <= 0) {
+            throw new \Exception('Invalid Story event id');
+        }
+
+        try {
+            $event = $this->storyRepository->findEventById($eventId);
+            if ($event === null || $event->id === null || $event->id <= 0) {
+                throw new \Exception('Story event not found');
+            }
+
+            $event->title = trim($data->eventTitle) !== '' ? trim($data->eventTitle) : $event->title;
+            $event->description = trim($data->eventDescription) !== ''
+                ? trim($data->eventDescription)
+                : (string)($event->description ?? '');
+
+            $heroImage = $this->denormalizeImagePath($data->heroImage);
+            if ($heroImage !== null && $heroImage !== '') {
+                $event->hero_image = $heroImage;
+            }
+
+            $this->storyRepository->saveEvent($event);
+
+            $detailPage = $this->storyRepository->findDetailPageByEventId((int)$event->id);
+            if ($detailPage === null || $detailPage->id === null || $detailPage->id <= 0) {
+                throw new \Exception('Story detail page not found');
+            }
+
+            $detailPage->event_id = (int)$event->id;
+            $detailPage->event_type_id = $event->event_type_id;
+            $detailPage->title = $event->title;
+            $detailPage->slug = 'stories-' . $event->slug;
+
+            $this->storyRepository->savePage($detailPage);
+
+            $existingSections = $this->indexSectionsByType($this->storyRepository->findDetailSections((int)$detailPage->id));
+            $sectionsToSave = [
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$detailPage->id,
+                    'about_us',
+                    $event->title,
+                    $this->joinParagraphs($data->eventDescription, $data->aboutParagraphTwo, $data->aboutParagraphThree),
+                    $this->denormalizeImagePath($data->heroImage),
+                ),
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$detailPage->id,
+                    'sessions_timing',
+                    trim($data->sessionsTitle),
+                    trim($data->sessionsBody),
+                    null,
+                ),
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$detailPage->id,
+                    'pricing',
+                    trim($data->pricingTitle),
+                    $this->joinParagraphs($data->pricingBody, $data->pricingNote),
+                    null,
+                ),
+                $this->upsertSection(
+                    $existingSections,
+                    (int)$detailPage->id,
+                    'gallery',
+                    trim($data->galleryTitle),
+                    '',
+                    null,
+                ),
+            ];
+
+            $this->storyRepository->savePageSections((int)$detailPage->id, $sectionsToSave);
+        } catch (\Throwable $exception) {
+            error_log((string)$exception);
+            throw new \Exception('Failed to update Story detail content');
+        }
+    }
+
+    // Find the first section by section type from a section list.
+    private function firstSection(array $sections, string $sectionType): ?PageSection
+    {
+        foreach ($sections as $section) {
+            if ($section->section_type === $sectionType) {
+                return $section;
+            }
+        }
+
+        return null;
+    }
+
+    // Normalize event image paths for public/admin output.
+    private function normalizeEvents(array $events): array
+    {
+        return array_map(
+            fn(Event $event): Event => new Event(
+                id: $event->id,
+                event_type_id: $event->event_type_id,
+                title: $event->title,
+                slug: $event->slug,
+                description: $event->description,
+                hero_image: $this->normalizeImagePath($event->hero_image),
+                created_by: $event->created_by,
+                created_at: $event->created_at,
+            ),
+            $events
         );
     }
 
-    // update the story cards (homepage highlights)
-    private function updateStoryCards(StoryUpdatePayload $payload): void
+    // Normalize image file names into public URLs.
+    private function normalizeImages(array $images): array
     {
-        $storyCards = [];
+        return array_map(
+            fn(Image $image): Image => new Image(
+                id: $image->id,
+                event_id: $image->event_id,
+                file_name: $this->normalizeImagePath($image->file_name) ?? '',
+                image_type: $image->image_type,
+            ),
+            $images
+        );
+    }
 
-        foreach ($payload->cards as $cardUpdate) {
-            $title = trim((string)($cardUpdate['title'] ?? ''));
-            $meta = trim((string)($cardUpdate['meta'] ?? ''));
-            $price = trim((string)($cardUpdate['price'] ?? ''));
-            $time = trim((string)($cardUpdate['time'] ?? ''));
-            $location = trim((string)($cardUpdate['location'] ?? ''));
-            $href = trim((string)($cardUpdate['href'] ?? ''));
-            $currentImage = trim((string)($cardUpdate['image'] ?? ''));
+    // Convert one image value to public URL format.
+    private function normalizeImagePath(?string $value): ?string
+    {
+        $trimmed = trim((string)($value ?? ''));
+        if ($trimmed === '') {
+            return null;
+        }
 
-            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $cardUpdate['uploadKey'] ?? null));
-            $imagePath = $uploadedImagePath ?? $currentImage;
+        if (str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
 
-            $isCompletelyEmpty = $title === ''
-                && $meta === ''
-                && $price === ''
-                && $time === ''
-                && $location === ''
-                && $imagePath === '';
+        return '/assets/media/' . $trimmed;
+    }
 
-            if ($isCompletelyEmpty) {
+    // Convert one public URL back to stored media file name/path.
+    private function denormalizeImagePath(?string $value): ?string
+    {
+        $trimmed = trim((string)($value ?? ''));
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (str_starts_with($trimmed, '/assets/media/')) {
+            return substr($trimmed, strlen('/assets/media/')) ?: null;
+        }
+
+        return $trimmed;
+    }
+
+    // Format session date into short weekday label.
+    private function formatDay(string $date): string
+    {
+        $timestamp = strtotime($date);
+        if ($timestamp === false) {
+            return '';
+        }
+
+        return strtoupper((string)date('D', $timestamp));
+    }
+
+    // Format start/end time into one compact range.
+    private function formatTimeRange(string $startTime, string $endTime): string
+    {
+        if ($startTime === '' && $endTime === '') {
+            return '';
+        }
+
+        if ($endTime === '') {
+            return substr($startTime, 0, 5);
+        }
+
+        return substr($startTime, 0, 5) . '–' . substr($endTime, 0, 5);
+    }
+
+    // Resolve location name for one location id.
+    private function locationName(int $locationId, array $locations): string
+    {
+        foreach ($locations as $location) {
+            if ((int)($location->id ?? 0) === $locationId) {
+                return $location->name;
+            }
+        }
+
+        return '';
+    }
+
+    // Pick the Story ticket label for one session.
+    private function sessionPriceLabel(int $sessionId, array $ticketPrices): string
+    {
+        $regularPrice = null;
+        $fallbackPrice = null;
+
+        foreach ($ticketPrices as $ticketPrice) {
+            if ((int)$ticketPrice->session_id !== $sessionId) {
                 continue;
             }
 
-            if ($title === '') {
-                $title = 'Story card';
+            $currentPrice = (float)$ticketPrice->price;
+            if ((int)$ticketPrice->ticket_type_id === 1) {
+                $regularPrice = $currentPrice;
+                break;
             }
 
-            if ($href === '') {
-                $href = '/events/stories/detail';
+            if ($fallbackPrice === null || $currentPrice < $fallbackPrice) {
+                $fallbackPrice = $currentPrice;
             }
-
-            $storyCards[] = [
-                'title' => $title,
-                'meta' => $meta,
-                'price' => $price,
-                'time' => $time,
-                'location' => $location,
-                'image' => $imagePath,
-                'href' => $href,
-            ];
         }
 
-        $cardsJson = json_encode($storyCards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($cardsJson === false) {
-            throw new \Exception('Unable to encode story cards');
+        $price = $regularPrice ?? $fallbackPrice;
+
+        if ($price === null) {
+            return '';
         }
 
-        $this->storyRepository->upsertTextField('highlights', 'cards_json', 'Story cards JSON', $cardsJson);
+        if ($price <= 0) {
+            return 'Pay as you like';
+        }
+
+        return '€' . number_format($price, 2);
     }
 
-    // update homepage content fields and images
-    private function updateHomepageContent(StoryUpdatePayload $payload): void
+    // Split one rich paragraph string into two text blocks.
+    private function splitIntoTwoParagraphs(string $value): array
     {
-        foreach ($payload->fields as $fieldUpdate) {
-            $this->storyRepository->upsertTextField(
-                (string)($fieldUpdate['sectionKey'] ?? ''),
-                (string)($fieldUpdate['fieldKey'] ?? ''),
-                (string)($fieldUpdate['fieldLabel'] ?? ''),
-                trim((string)($fieldUpdate['value'] ?? ''))
-            );
-        }
-
-        $heroBackgroundUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_HERO_BACKGROUND));
-        if ($heroBackgroundUpload !== null) {
-            $this->storyRepository->upsertTextField('hero', 'background_image_url', 'Hero background image URL', $heroBackgroundUpload);
-        }
-
-        $aboutMainImageUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_MAIN));
-        if ($aboutMainImageUpload !== null) {
-            $this->storyRepository->upsertTextField('about', 'main_image_url', 'About main image URL', $aboutMainImageUpload);
-        }
-
-        $aboutGalleryImageOneUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_1));
-        if ($aboutGalleryImageOneUpload !== null) {
-            $this->storyRepository->upsertTextField('about', 'gallery_image_1_url', 'About gallery image 1 URL', $aboutGalleryImageOneUpload);
-        }
-
-        $aboutGalleryImageTwoUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_2));
-        if ($aboutGalleryImageTwoUpload !== null) {
-            $this->storyRepository->upsertTextField('about', 'gallery_image_2_url', 'About gallery image 2 URL', $aboutGalleryImageTwoUpload);
-        }
-
-        $aboutGalleryImageThreeUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_3));
-        if ($aboutGalleryImageThreeUpload !== null) {
-            $this->storyRepository->upsertTextField('about', 'gallery_image_3_url', 'About gallery image 3 URL', $aboutGalleryImageThreeUpload);
-        }
-
-        $aboutGalleryImageFourUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_ABOUT_GALLERY_4));
-        if ($aboutGalleryImageFourUpload !== null) {
-            $this->storyRepository->upsertTextField('about', 'gallery_image_4_url', 'About gallery image 4 URL', $aboutGalleryImageFourUpload);
-        }
+        $parts = preg_split('/\R\R+/', trim($value)) ?: [];
+        return [
+            (string)($parts[0] ?? ''),
+            (string)($parts[1] ?? ''),
+        ];
     }
 
-    // update detail content fields and hero/media images
-    private function updateDetailContent(StoryUpdatePayload $payload): void
+    // Split one rich paragraph string into three text blocks.
+    private function splitIntoThreeParagraphs(string $value): array
     {
-        foreach ($payload->fields as $fieldUpdate) {
-            $this->storyRepository->upsertTextField(
-                (string)($fieldUpdate['sectionKey'] ?? ''),
-                (string)($fieldUpdate['fieldKey'] ?? ''),
-                (string)($fieldUpdate['fieldLabel'] ?? ''),
-                trim((string)($fieldUpdate['value'] ?? ''))
-            );
-        }
-
-        $detailImageUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_HERO));
-        if ($detailImageUpload !== null) {
-            $this->storyRepository->upsertTextField('detail_top', 'image_url', 'Detail hero image URL', $detailImageUpload);
-        }
-
-        $detailMediaLeftUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_MEDIA_LEFT));
-        if ($detailMediaLeftUpload !== null) {
-            $this->storyRepository->upsertTextField('detail_media', 'left_image_url', 'Detail media left image', $detailMediaLeftUpload);
-        }
-
-        $detailMediaRightUpload = $this->storeImageUpload($this->resolveUpload($payload, StoryUpdatePayload::UPLOAD_DETAIL_MEDIA_RIGHT));
-        if ($detailMediaRightUpload !== null) {
-            $this->storyRepository->upsertTextField('detail_media', 'right_image_url', 'Detail media right image', $detailMediaRightUpload);
-        }
+        $parts = preg_split('/\R\R+/', trim($value)) ?: [];
+        return [
+            (string)($parts[0] ?? ''),
+            (string)($parts[1] ?? ''),
+            (string)($parts[2] ?? ''),
+        ];
     }
 
-    // update detail highlights (cards with images)
-    private function updateDetailHighlights(StoryUpdatePayload $payload): void
+    // Build admin card view models from Story events.
+    private function buildAdminCardsFromEvents(array $events): array
     {
         $cards = [];
 
-        foreach ($payload->highlights as $highlightUpdate) {
-            $title = trim((string)($highlightUpdate['title'] ?? ''));
-            $body = trim((string)($highlightUpdate['body'] ?? ''));
-            $image = trim((string)($highlightUpdate['image'] ?? ''));
-
-            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $highlightUpdate['uploadKey'] ?? null));
-            if ($uploadedImagePath !== null) {
-                $image = $uploadedImagePath;
-            }
-
-            if ($title === '' && $body === '' && $image === '') {
+        foreach ($events as $event) {
+            if (!$event instanceof Event || $event->id === null || $event->id <= 0) {
                 continue;
             }
 
-            if ($title === '') {
-                $title = 'Story highlight';
-            }
+            $sessions = $this->storyRepository->findSessionsByEventId((int)$event->id);
+            $locations = $this->storyRepository->findLocationsByEventId((int)$event->id);
+            $ticketPrices = $this->storyRepository->findTicketPricesByEventId((int)$event->id);
+            $firstSession = isset($sessions[0]) ? $sessions[0] : null;
 
-            $cards[] = [
-                'title' => $title,
-                'body' => $body,
-                'image' => $image,
-            ];
+            $cards[] = new StoryAdminCardViewModel(
+                title: $event->title,
+                meta: (string)($event->description ?? ''),
+                price: $firstSession instanceof Session
+                    ? $this->sessionPriceLabel((int)$firstSession->id, $ticketPrices)
+                    : '',
+                time: $firstSession instanceof Session
+                    ? $this->formatTimeRange($firstSession->start_time, $firstSession->end_time)
+                    : '',
+                location: $firstSession instanceof Session
+                    ? $this->locationName((int)$firstSession->location_id, $locations)
+                    : '',
+                image: (string)($this->normalizeImagePath($event->hero_image) ?? ''),
+                href: '/events/stories/' . $event->slug,
+            );
         }
 
-        $cardsJson = json_encode($cards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($cardsJson === false) {
-            throw new \Exception('Unable to encode detail highlight cards');
-        }
-
-        $this->storyRepository->upsertTextField('detail_highlights', 'cards_json', 'Detail highlight cards JSON', $cardsJson);
+        return $cards;
     }
 
-    // update detail gallery (images + captions)
-    private function updateDetailGallery(StoryUpdatePayload $payload): void
+    // Index page sections by section type.
+    private function indexSectionsByType(array $sections): array
     {
-        $galleryItems = [];
-
-        foreach ($payload->gallery as $galleryUpdate) {
-            $image = trim((string)($galleryUpdate['image'] ?? ''));
-            $caption = trim((string)($galleryUpdate['caption'] ?? ''));
-
-            $uploadedImagePath = $this->storeCardUpload($this->resolveUpload($payload, $galleryUpdate['uploadKey'] ?? null));
-            if ($uploadedImagePath !== null) {
-                $image = $uploadedImagePath;
-            }
-
-            if ($image === '') {
+        $indexed = [];
+        foreach ($sections as $section) {
+            if (!$section instanceof PageSection) {
                 continue;
             }
 
-            $galleryItems[] = [
-                'image' => $image,
-                'caption' => $caption,
-            ];
+            if (!isset($indexed[$section->section_type])) {
+                $indexed[$section->section_type] = $section;
+            }
         }
 
-        $galleryJson = json_encode($galleryItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($galleryJson === false) {
-            throw new \Exception('Unable to encode detail gallery items');
-        }
-
-        $this->storyRepository->upsertTextField('detail_gallery', 'images_json', 'Detail gallery images JSON', $galleryJson);
+        return $indexed;
     }
 
-    // get a specific upload from the payload by key
-    private function resolveUpload(StoryUpdatePayload $payload, mixed $uploadKey): ?StoryUpload
-    {
-        if (!is_string($uploadKey) || $uploadKey === '') {
-            return null;
-        }
+    // Create or update one page section while preserving section id.
+    private function upsertSection(
+        array $existingSections,
+        int $pageId,
+        string $sectionType,
+        string $title,
+        string $content,
+        ?string $imageUrl,
+    ): PageSection {
+        $existing = $existingSections[$sectionType] ?? null;
 
-        return $payload->uploads[$uploadKey] ?? null;
-    }
-
-    // resolve the value for a field based on its type
-    private function resolveFieldValue(object $field): mixed
-    {
-        return match ($field->field_type) {
-            'number' => $field->number_value,
-            'boolean' => $field->boolean_value,
-            'media' => $field->media_id ? $this->storyRepository->findMediaPathById((int)$field->media_id) : null,
-            default => $field->text_value,
-        };
-    }
-
-    // store a card image upload and return its path
-    private function storeCardUpload(?StoryUpload $upload): ?string
-    {
-        return $this->storeUpload(
-            $upload,
-            'Card image upload failed',
-            'Card image too large (max 3MB)',
-            'Invalid card image upload',
-            'Only JPG/PNG/WEBP allowed for card images',
-            'Failed to store card image'
+        return new PageSection(
+            id: $existing?->id,
+            page_id: $pageId,
+            section_type: $sectionType,
+            title: $title !== '' ? $title : null,
+            content: $content !== '' ? $content : null,
+            image_url: $imageUrl,
         );
     }
 
-    // store a general image upload and return its path
-    private function storeImageUpload(?StoryUpload $upload): ?string
+    // Join multiple text values into paragraph-separated body content.
+    private function joinParagraphs(string ...$values): string
     {
-        return $this->storeUpload(
-            $upload,
-            'Image upload failed',
-            'Image too large (max 3MB)',
-            'Invalid image upload',
-            'Only JPG/PNG/WEBP allowed for images',
-            'Failed to store image'
-        );
+        $parts = array_filter($values, static fn(string $value): bool => trim($value) !== '');
+        return implode("\n\n", $parts);
     }
 
-    // handle the actual file upload logic (validates, moves, returns path)
-    private function storeUpload(
-        ?StoryUpload $upload,
-        string $uploadFailedMessage,
-        string $tooLargeMessage,
-        string $invalidUploadMessage,
-        string $invalidMimeMessage,
-        string $storeFailedMessage,
-    ): ?string {
-        if ($upload === null) {
-            return null;
-        }
-
-        $uploadError = $upload->error;
-        if ($uploadError === UPLOAD_ERR_NO_FILE) {
-            return null;
-        }
-
-        if ($uploadError !== UPLOAD_ERR_OK) {
-            throw new \Exception($uploadFailedMessage);
-        }
-
-        $sizeInBytes = $upload->size;
-        if ($sizeInBytes > 3_000_000) {
-            throw new \Exception($tooLargeMessage);
-        }
-
-        $temporaryPath = $upload->tmpName;
-        if ($temporaryPath === '' || !is_uploaded_file($temporaryPath)) {
-            throw new \Exception($invalidUploadMessage);
-        }
-
-        $mimeType = mime_content_type($temporaryPath) ?: '';
-        $extensionByMimeType = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-        ];
-        $fileExtension = $extensionByMimeType[$mimeType] ?? null;
-        if ($fileExtension === null) {
-            throw new \Exception($invalidMimeMessage);
-        }
-
-        $uploadDirectory = __DIR__ . '/../../public/uploads';
-        if (!is_dir($uploadDirectory)) {
-            mkdir($uploadDirectory, 0775, true);
-        }
-
-        $fileName = bin2hex(random_bytes(16)) . '.' . $fileExtension;
-        $targetPath = $uploadDirectory . '/' . $fileName;
-        if (!move_uploaded_file($temporaryPath, $targetPath)) {
-            throw new \Exception($storeFailedMessage);
-        }
-
-        return '/uploads/' . $fileName;
-    }
 }
