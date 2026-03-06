@@ -2,8 +2,8 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Repository\IUserRepository;
-use App\Repository\UserRepository;
+use App\Repositories\IUserRepository;
+use App\Repositories\UserRepository;
 
 final class AuthService implements IAuthService
 {

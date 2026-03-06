@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\Homepage;
-use App\Repository\HomepageRepository;
-use App\Repository\IHomepageRepository;
+use App\Repositories\HomepageRepository;
+use App\Repositories\IHomepageRepository;
 
 final class HomepageService implements IHomepageService
 {
