@@ -1,0 +1,7 @@
+TABLE	ROW_COUNT	CHECKSUM
+cms_fields	144	333240195
+cms_media	1	736315468
+cms_pages	2	4223376396
+cms_sections	24	1386731816
+phinxlog	3	2779419367
+users	5	1588049994
