@@ -68,6 +68,11 @@ try {
         // -------------------------
         $r->addRoute('GET',  '/events/stories', ['App\\Controllers\\StoryController', 'index']);
         $r->addRoute('GET',  '/events/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
+        // Backward-compatible aliases for legacy singular URLs
+        $r->addRoute('GET',  '/events/story', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/events/story/homepage', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/events/story/detail', ['App\\Controllers\\StoryController', 'detail']);
+        $r->addRoute('GET',  '/events/story/detailpage', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/admin/story',    ['App\\Controllers\\StoryController', 'editStory']);
         $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
