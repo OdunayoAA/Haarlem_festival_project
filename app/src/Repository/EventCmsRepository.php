@@ -9,18 +9,38 @@ use App\Models\CmsSection;
 
 abstract class EventCmsRepository extends BaseRepository
 {
-    // Reusable for all event repositories: finds a CMS page id by event_name.
+    private const FIELD_TITLE_PREFIX = '__field__:';
+
+    // Reusable for all event repositories: finds a page id by logical event name.
     protected function findPageIdByEventName(string $eventName): ?int
     {
+        $normalizedEventName = $this->normalizeEventName($eventName);
+
+        if ($normalizedEventName === 'homepage') {
+            $row = $this->fetchOne(
+                'SELECT id FROM pages WHERE slug IN (\'home\', \'homepage\') ORDER BY id ASC LIMIT 1'
+            );
+
+            return $row ? (int)$row['id'] : null;
+        }
+
+        $eventTypeCandidates = $this->eventTypeCandidates($normalizedEventName);
+        $placeholders = implode(', ', array_fill(0, count($eventTypeCandidates), '?'));
+
         $row = $this->fetchOne(
-            'SELECT id FROM cms_pages WHERE event_name = ? ORDER BY id ASC LIMIT 1',
-            [$eventName]
+            "SELECT p.id
+             FROM pages p
+             INNER JOIN event_types et ON et.id = p.event_type_id
+             WHERE LOWER(et.name) IN ($placeholders)
+             ORDER BY p.id ASC
+             LIMIT 1",
+            $eventTypeCandidates
         );
 
         return $row ? (int)$row['id'] : null;
     }
 
-    // Reusable for all event repositories: ensures the event page exists and returns page id.
+    // Reusable for all event repositories: ensures the page exists and returns page id.
     protected function ensureEventPageId(string $slug, string $eventName, string $displayName): int
     {
         $existingPageId = $this->findPageIdByEventName($eventName);
@@ -28,18 +48,28 @@ abstract class EventCmsRepository extends BaseRepository
             return $existingPageId;
         }
 
+        $normalizedEventName = $this->normalizeEventName($eventName);
+        $resolvedSlug = $this->resolvePageSlug($slug, $normalizedEventName);
+
+        $existingSlugPage = $this->fetchOne('SELECT id FROM pages WHERE slug = ? LIMIT 1', [$resolvedSlug]);
+        if ($existingSlugPage) {
+            return (int)$existingSlugPage['id'];
+        }
+
+        $eventTypeId = $this->resolveEventTypeId($normalizedEventName);
+
         return $this->insertId(
-            'INSERT INTO cms_pages (slug, display_name, event_name, publication_status, created_at, updated_at)
-             VALUES (?, ?, ?, \'draft\', NOW(), NOW())',
-            [$slug, $displayName, $eventName]
+            'INSERT INTO pages (event_id, event_type_id, title, slug, created_by)
+             VALUES (NULL, ?, ?, ?, 1)',
+            [$eventTypeId, $displayName, $resolvedSlug]
         );
     }
 
-    // Reusable for all event repositories: ensures section exists for a page and returns section id.
+    // Reusable for all event repositories: ensures section exists for a page and returns section row id.
     protected function ensureSectionId(int $pageId, string $sectionKey, ?string $sectionTitle = null): int
     {
         $existingSection = $this->fetchOne(
-            'SELECT id FROM cms_sections WHERE page_id = ? AND section_key = ? LIMIT 1',
+            'SELECT id FROM page_sections WHERE page_id = ? AND section_type = ? ORDER BY id ASC LIMIT 1',
             [$pageId, $sectionKey]
         );
 
@@ -50,24 +80,33 @@ abstract class EventCmsRepository extends BaseRepository
         $resolvedSectionTitle = $sectionTitle ?? ucwords(str_replace('_', ' ', $sectionKey));
 
         return $this->insertId(
-            'INSERT INTO cms_sections (page_id, section_key, section_title, display_order, is_enabled, created_at, updated_at)
-             VALUES (?, ?, ?, 1, 1, NOW(), NOW())',
+            'INSERT INTO page_sections (page_id, section_type, title, content, image_url)
+             VALUES (?, ?, ?, NULL, NULL)',
             [$pageId, $sectionKey, $resolvedSectionTitle]
         );
     }
 
-    // Reusable for all event repositories: returns an existing field id for a section/field key pair.
+    // Reusable for all event repositories: returns an existing row id for a section/field key pair.
     protected function findFieldId(int $sectionId, string $fieldKey): ?int
     {
+        $section = $this->fetchOne(
+            'SELECT page_id, section_type FROM page_sections WHERE id = ? LIMIT 1',
+            [$sectionId]
+        );
+
+        if (!$section) {
+            return null;
+        }
+
         $existingField = $this->fetchOne(
-            'SELECT id FROM cms_fields WHERE section_id = ? AND field_key = ? LIMIT 1',
-            [$sectionId, $fieldKey]
+            'SELECT id FROM page_sections WHERE page_id = ? AND section_type = ? AND title IN (?, ?) ORDER BY id ASC LIMIT 1',
+            [(int)$section['page_id'], (string)$section['section_type'], $this->encodeFieldTitle($fieldKey), trim($fieldKey)]
         );
 
         return $existingField ? (int)$existingField['id'] : null;
     }
 
-    // Reusable for all event repositories: updates or inserts a field value with proper type columns.
+    // Reusable for all event repositories: updates or inserts a field value in page_sections.
     protected function upsertFieldValue(
         int $pageId,
         string $sectionKey,
@@ -80,21 +119,22 @@ abstract class EventCmsRepository extends BaseRepository
         $sectionId = $this->ensureSectionId($pageId, $sectionKey, $sectionTitle);
         $fieldId = $this->findFieldId($sectionId, $fieldKey);
         [$textValue, $numberValue] = $this->splitValueByFieldType($fieldType, $value);
+        $resolvedValue = $fieldType === 'number' ? (string)$numberValue : $textValue;
 
         if ($fieldId !== null) {
             $this->exec(
-                'UPDATE cms_fields
-                 SET field_label = ?, field_type = ?, text_value = ?, number_value = ?, boolean_value = NULL, media_id = NULL, updated_at = NOW()
+                'UPDATE page_sections
+                 SET content = ?
                  WHERE id = ?',
-                [$fieldLabel, $fieldType, $textValue, $numberValue, $fieldId]
+                [$resolvedValue, $fieldId]
             );
             return;
         }
 
         $this->exec(
-            'INSERT INTO cms_fields (section_id, field_key, field_label, field_type, text_value, number_value, boolean_value, media_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NOW(), NOW())',
-            [$sectionId, $fieldKey, $fieldLabel, $fieldType, $textValue, $numberValue]
+            'INSERT INTO page_sections (page_id, section_type, title, content, image_url)
+             VALUES (?, ?, ?, ?, NULL)',
+            [$pageId, $sectionKey, $this->encodeFieldTitle($fieldKey), $resolvedValue]
         );
     }
 
@@ -114,11 +154,12 @@ abstract class EventCmsRepository extends BaseRepository
         }
 
         [$textValue, $numberValue] = $this->splitValueByFieldType($fieldType, $defaultValue);
+        $resolvedValue = $fieldType === 'number' ? (string)$numberValue : $textValue;
 
         $this->exec(
-            'INSERT INTO cms_fields (section_id, field_key, field_label, field_type, text_value, number_value, boolean_value, media_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NOW(), NOW())',
-            [$sectionId, $fieldKey, $fieldLabel, $fieldType, $textValue, $numberValue]
+            'INSERT INTO page_sections (page_id, section_type, title, content, image_url)
+             VALUES (?, ?, ?, ?, NULL)',
+            [$pageId, $sectionKey, $this->encodeFieldTitle($fieldKey), $resolvedValue]
         );
     }
 
@@ -142,58 +183,148 @@ abstract class EventCmsRepository extends BaseRepository
         $fieldType = (string)($row['field_type'] ?? 'text');
 
         if ($fieldType === 'number') {
-            return isset($row['number_value']) ? (int)$row['number_value'] : 0;
+            if (isset($row['number_value'])) {
+                return (int)$row['number_value'];
+            }
+
+            return isset($row['text_value']) ? (int)$row['text_value'] : 0;
         }
 
-        return $row['text_value'] ?? null;
+        if (array_key_exists('text_value', $row)) {
+            return $row['text_value'];
+        }
+
+        return $row['content'] ?? null;
     }
 
-    // Reusable for all event repositories: maps a cms_pages database row into a CmsPage model.
+    // Reusable for all event repositories: maps a pages row into a CmsPage model.
     protected function mapCmsPageRow(array $row, string $defaultEventName): CmsPage
     {
         return new CmsPage(
             (int)($row['id'] ?? 0),
             (string)($row['slug'] ?? ''),
-            (string)($row['display_name'] ?? ''),
-            (string)($row['event_name'] ?? $defaultEventName),
-            (string)($row['publication_status'] ?? 'draft'),
-            $row['published_at'] ?? null,
-            isset($row['updated_by_user_id']) ? (int)$row['updated_by_user_id'] : null,
+            (string)($row['title'] ?? ''),
+            $this->normalizeEventName($defaultEventName),
+            'published',
+            null,
+            null,
             $row['created_at'] ?? null,
-            $row['updated_at'] ?? null,
+            $row['created_at'] ?? null,
         );
     }
 
-    // Reusable for all event repositories: maps a cms_sections database row into a CmsSection model.
+    // Reusable for all event repositories: maps a page_sections row into a CmsSection model.
     protected function mapCmsSectionRow(array $row): CmsSection
     {
         return new CmsSection(
             (int)($row['id'] ?? 0),
             (int)($row['page_id'] ?? 0),
-            (string)($row['section_key'] ?? ''),
-            $row['section_title'] ?? null,
-            (int)($row['display_order'] ?? 1),
-            (bool)($row['is_enabled'] ?? true),
+            (string)($row['section_type'] ?? ''),
+            $row['title'] ?? null,
+            (int)($row['id'] ?? 1),
+            true,
             $row['created_at'] ?? null,
             $row['updated_at'] ?? null,
         );
     }
 
-    // Reusable for all event repositories: maps a cms_fields database row into a CmsField model.
+    // Reusable for all event repositories: maps a page_sections row into a CmsField model.
     protected function mapCmsFieldRow(array $row): CmsField
     {
+        $fieldType = (string)($row['field_type'] ?? 'text');
+        $textValue = $row['text_value'] ?? ($row['content'] ?? null);
+        $numberValue = null;
+
+        if ($fieldType === 'number' && $textValue !== null && is_numeric((string)$textValue)) {
+            $numberValue = (float)$textValue;
+        }
+
         return new CmsField(
             (int)($row['id'] ?? 0),
-            (int)($row['section_id'] ?? 0),
-            (string)($row['field_key'] ?? ''),
+            (int)($row['section_id'] ?? $row['page_id'] ?? 0),
+            $this->decodeFieldKey((string)($row['field_key'] ?? $row['title'] ?? '')),
             $row['field_label'] ?? null,
-            (string)($row['field_type'] ?? 'text'),
-            $row['text_value'] ?? null,
-            isset($row['number_value']) ? (float)$row['number_value'] : null,
+            $fieldType,
+            $textValue !== null ? (string)$textValue : null,
+            $numberValue,
             isset($row['boolean_value']) ? (bool)$row['boolean_value'] : null,
             isset($row['media_id']) ? (int)$row['media_id'] : null,
             $row['created_at'] ?? null,
             $row['updated_at'] ?? null,
         );
+    }
+
+    private function normalizeEventName(string $eventName): string
+    {
+        return strtolower(trim($eventName));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function eventTypeCandidates(string $normalizedEventName): array
+    {
+        if ($normalizedEventName === 'story') {
+            return ['stories', 'story'];
+        }
+
+        if (str_ends_with($normalizedEventName, 'ies')) {
+            return [$normalizedEventName, substr($normalizedEventName, 0, -3) . 'y'];
+        }
+
+        if (str_ends_with($normalizedEventName, 's')) {
+            return [$normalizedEventName, rtrim($normalizedEventName, 's')];
+        }
+
+        return [$normalizedEventName, $normalizedEventName . 's'];
+    }
+
+    private function resolvePageSlug(string $slug, string $normalizedEventName): string
+    {
+        if ($normalizedEventName === 'homepage') {
+            return 'home';
+        }
+
+        if ($normalizedEventName === 'story') {
+            return 'stories';
+        }
+
+        return $slug;
+    }
+
+    private function resolveEventTypeId(string $normalizedEventName): ?int
+    {
+        if ($normalizedEventName === 'homepage') {
+            return null;
+        }
+
+        $eventTypeCandidates = $this->eventTypeCandidates($normalizedEventName);
+        $placeholders = implode(', ', array_fill(0, count($eventTypeCandidates), '?'));
+
+        $row = $this->fetchOne(
+            "SELECT id FROM event_types WHERE LOWER(name) IN ($placeholders) ORDER BY id ASC LIMIT 1",
+            $eventTypeCandidates
+        );
+
+        return $row ? (int)$row['id'] : null;
+    }
+
+    protected function fieldTitlePrefix(): string
+    {
+        return self::FIELD_TITLE_PREFIX;
+    }
+
+    protected function encodeFieldTitle(string $fieldKey): string
+    {
+        return self::FIELD_TITLE_PREFIX . trim($fieldKey);
+    }
+
+    protected function decodeFieldKey(string $storedTitle): string
+    {
+        if (str_starts_with($storedTitle, self::FIELD_TITLE_PREFIX)) {
+            return substr($storedTitle, strlen(self::FIELD_TITLE_PREFIX));
+        }
+
+        return $storedTitle;
     }
 }

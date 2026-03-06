@@ -11,19 +11,23 @@ final class HomepageRepository extends EventCmsRepository implements IHomepageRe
     public function get(): Homepage
     {
         $pageId = $this->ensureHomepagePageId();
-        $this->ensureHomepageStructure($pageId);
 
         $rows = $this->fetchAll(
-            "SELECT s.section_key, f.field_key, f.field_type, f.text_value, f.number_value
-             FROM cms_sections s
-             INNER JOIN cms_fields f ON f.section_id = s.id
-             WHERE s.page_id = ?",
+            "SELECT section_type AS section_key,
+                    title AS field_key,
+                    'text' AS field_type,
+                    content AS text_value,
+                    NULL AS number_value
+             FROM page_sections
+             WHERE page_id = ?
+               AND title IS NOT NULL",
             [$pageId]
         );
 
         $storedValuesByField = [];
         foreach ($rows as $row) {
-            $fieldMapKey = $this->buildFieldMapKey((string)$row['section_key'], (string)$row['field_key']);
+            $fieldKey = $this->decodeFieldKey((string)$row['field_key']);
+            $fieldMapKey = $this->buildFieldMapKey((string)$row['section_key'], $fieldKey);
             $storedValuesByField[$fieldMapKey] = $this->extractStoredFieldValue($row);
         }
 
@@ -33,7 +37,6 @@ final class HomepageRepository extends EventCmsRepository implements IHomepageRe
     public function update(Homepage $homepage): void
     {
         $pageId = $this->ensureHomepagePageId();
-        $this->ensureHomepageStructure($pageId);
 
         foreach ($this->homepageFieldDefinitions() as $definition) {
             $propertyName = $definition['property'];
@@ -58,7 +61,6 @@ final class HomepageRepository extends EventCmsRepository implements IHomepageRe
         }
 
         $pageId = $this->ensureHomepagePageId();
-        $this->ensureHomepageStructure($pageId);
 
         $this->upsertFieldValue(
             $pageId,
@@ -108,26 +110,18 @@ final class HomepageRepository extends EventCmsRepository implements IHomepageRe
     private function ensureHomepageStructure(int $pageId): void
     {
         foreach ($this->homepageFieldDefinitions() as $definition) {
-            $sectionId = $this->ensureSectionId($pageId, $definition['section']);
-            $this->ensureFieldExists($sectionId, $definition);
+            $defaultHomepage = new Homepage();
+            $defaultValue = $defaultHomepage->{$definition['property']};
+
+            $this->ensureFieldDefault(
+                $pageId,
+                (string)$definition['section'],
+                (string)$definition['field'],
+                (string)$definition['type'],
+                (string)$definition['label'],
+                $defaultValue
+            );
         }
-    }
-
-    private function ensureFieldExists(int $sectionId, array $definition): void
-    {
-        if ($this->findFieldId($sectionId, (string)$definition['field']) !== null) {
-            return;
-        }
-
-        $defaultHomepage = new Homepage();
-        $defaultValue = $defaultHomepage->{$definition['property']};
-        [$textValue, $numberValue] = $this->splitValueByFieldType($definition['type'], $defaultValue);
-
-        $this->exec(
-            'INSERT INTO cms_fields (section_id, field_key, field_label, field_type, text_value, number_value, boolean_value, media_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NOW(), NOW())',
-            [$sectionId, $definition['field'], $definition['label'], $definition['type'], $textValue, $numberValue]
-        );
     }
 
     private function findDefinitionByProperty(string $propertyName): ?array

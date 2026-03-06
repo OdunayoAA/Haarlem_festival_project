@@ -27,9 +27,22 @@ final class StoryService implements IStoryService
     // get all story content (sections, fields, values)
     public function getStoryContent(): Story
     {
-        $this->ensureDetailDefaults();
-
         $page = $this->storyRepository->getStoryPage();
+        $sections = $this->loadStorySections();
+
+        if (!$this->hasMappedStoryData($sections)) {
+            $this->ensureDetailDefaults();
+            $sections = $this->loadStorySections();
+        }
+
+        return new Story($page, $sections);
+    }
+
+    /**
+     * @return array<string,array{section:mixed,fields:array<string,mixed>}>
+     */
+    private function loadStorySections(): array
+    {
         $sections = [];
 
         foreach ($this->storyRepository->getStorySections() as $section) {
@@ -45,7 +58,27 @@ final class StoryService implements IStoryService
             ];
         }
 
-        return new Story($page, $sections);
+        return $sections;
+    }
+
+    /**
+     * @param array<string,array{section:mixed,fields:array<string,mixed>}> $sections
+     */
+    private function hasMappedStoryData(array $sections): bool
+    {
+        $expectedKeys = ['hero', 'about', 'highlights', 'promo'];
+
+        foreach ($expectedKeys as $expectedKey) {
+            if (!isset($sections[$expectedKey])) {
+                return false;
+            }
+
+            if (($sections[$expectedKey]['fields'] ?? []) === []) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // ensure all default detail fields exist in the DB (runs before fetching story)
