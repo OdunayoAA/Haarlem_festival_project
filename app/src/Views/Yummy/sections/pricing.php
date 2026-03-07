@@ -1,5 +1,5 @@
 <?php
-// Expects $data['prices'] (ticket_type, price, discount) and $data['images']
+// Expects $data['prices'] (TicketPrice[] or arrays) and $data['images'] (Image[] or arrays)
 $prices = $data['prices'] ?? [];
 $images = $data['images'] ?? [];
 ?>
@@ -16,14 +16,19 @@ $images = $data['images'] ?? [];
                 <?php else: ?>
                     <div class="list-group shadow-sm">
                         <?php foreach ($prices as $p): ?>
+                            <?php
+                                $type     = $p instanceof \App\Models\TicketPrice ? $p->ticketType : ($p['ticket_type'] ?? '');
+                                $price    = $p instanceof \App\Models\TicketPrice ? $p->price      : ($p['price'] ?? 0);
+                                $discount = $p instanceof \App\Models\TicketPrice ? $p->discount   : ($p['discount'] ?? 0);
+                            ?>
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="fw-semibold"><?php echo htmlspecialchars($p['ticket_type']); ?></div>
-                                    <?php if (!empty($p['discount'])): ?>
-                                        <div class="text-success small">Discount: <?php echo htmlspecialchars($p['discount']); ?></div>
+                                    <div class="fw-semibold"><?php echo htmlspecialchars($type); ?></div>
+                                    <?php if (!empty($discount)): ?>
+                                        <div class="text-success small">Discount: <?php echo htmlspecialchars($discount); ?></div>
                                     <?php endif; ?>
                                 </div>
-                                <div class="fs-5 fw-bold">€<?php echo number_format((float)$p['price'], 2); ?></div>
+                                <div class="fs-5 fw-bold">€<?php echo number_format((float)$price, 2); ?></div>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -35,7 +40,11 @@ $images = $data['images'] ?? [];
                     <div class="row g-3">
                         <?php foreach ($images as $img): ?>
                             <div class="col-6">
-                                <img class="img-fluid rounded-4 shadow-sm" src="/assets/yummy/<?php echo htmlspecialchars($img['file_name']); ?>" alt="<?php echo htmlspecialchars($img['image_type']); ?>">
+                                <?php
+                                    $file = $img instanceof \App\Models\Image ? $img->fileName : ($img['file_name'] ?? '');
+                                    $type = $img instanceof \App\Models\Image ? $img->imageType : ($img['image_type'] ?? '');
+                                ?>
+                                <img class="img-fluid rounded-4 shadow-sm" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>

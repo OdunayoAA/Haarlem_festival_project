@@ -1,5 +1,5 @@
 <?php
-// Expects $data['images'] with file_name, image_type
+// Expects $data['images'] as Image[] or associative arrays
 $images = $data['images'] ?? [];
 ?>
 
@@ -13,7 +13,11 @@ $images = $data['images'] ?? [];
             <div class="row g-3">
                 <?php foreach ($images as $img): ?>
                     <div class="col-6 col-md-3">
-                        <img class="img-fluid rounded-4 shadow-sm" src="/assets/yummy/<?php echo htmlspecialchars($img['file_name']); ?>" alt="<?php echo htmlspecialchars($img['image_type']); ?>">
+                        <?php
+                            $file = $img instanceof \App\Models\Image ? $img->fileName : ($img['file_name'] ?? '');
+                            $type = $img instanceof \App\Models\Image ? $img->imageType : ($img['image_type'] ?? '');
+                        ?>
+                        <img class="img-fluid rounded-4 shadow-sm" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
                     </div>
                 <?php endforeach; ?>
             </div>
