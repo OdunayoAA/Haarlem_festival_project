@@ -5,6 +5,10 @@ This README documents the latest implementation and what each teammate can reuse
 ## 1) Quick Start
 
 
+## To import database from root(you need to do thius or else it wont work). copy the command below and paste it in your terminal
+
+Get-Content -Raw -LiteralPath ".\Haarlem_festival.sql" | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
+
 
 
 ### URLs

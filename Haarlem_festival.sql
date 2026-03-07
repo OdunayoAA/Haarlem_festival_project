@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 06, 2026 at 11:43 AM
+-- Generation Time: Mar 07, 2026 at 09:40 AM
 -- Server version: 12.0.2-MariaDB-ubu2404
 -- PHP Version: 8.3.27
 
@@ -269,7 +269,7 @@ CREATE TABLE `pages` (
 --
 
 INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `created_by`) VALUES
-(17, NULL, 4, 'Stories in Haarlem', 'stories', 1),
+(17, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
 (18, 21, NULL, NULL, NULL, 1),
 (19, 22, NULL, NULL, NULL, 1),
 (20, 23, NULL, NULL, NULL, 1),
@@ -282,7 +282,8 @@ INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `create
 (27, 30, NULL, NULL, NULL, 1),
 (28, 31, NULL, NULL, NULL, 1),
 (29, 32, NULL, NULL, NULL, 1),
-(30, 33, NULL, NULL, NULL, 1);
+(30, 33, NULL, NULL, NULL, 1),
+(33, NULL, NULL, 'Homepage CMS', 'home', 1);
 
 -- --------------------------------------------------------
 
@@ -304,12 +305,12 @@ CREATE TABLE `page_sections` (
 --
 
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`) VALUES
-(82, 17, 'hero_banner', 'STORIES IN HAARLEM', 'Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.', 'stories_hero.jpg'),
-(83, 17, 'about_section', 'The Stories Experience', 'Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.', 'stories_about.jpg'),
+(82, 17, 'hero_banner', 'STORIES IN HAARLEM', 'Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.', '/uploads/1217159c2bc7c1369997115ebba6d5e9.jpg'),
+(83, 17, 'about_section', 'The Stories Experience', 'Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.', '/uploads/1ffc5b189dafd1e9c717229cb260e7f5.jpg'),
 (84, 17, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png'),
 (85, 17, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png'),
 (86, 17, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png'),
-(87, 17, 'story_cards', 'Our Story Events', 'Explore all Story performances, podcasts, and impact sessions.', NULL),
+(87, 17, 'story_cards', NULL, NULL, NULL),
 (88, 18, 'hero', NULL, NULL, NULL),
 (89, 19, 'hero', NULL, NULL, NULL),
 (90, 20, 'hero', NULL, NULL, NULL),
@@ -349,19 +350,19 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (128, 28, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
 (129, 29, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
 (130, 30, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(133, 18, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(134, 19, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(135, 20, 'pricing', 'Available Tickets & Pricing', 'This session is pay as you like. Reservation is still required to guarantee entry.', NULL),
-(136, 21, 'pricing', 'Available Tickets & Pricing', 'This session is pay as you like. Reservation is still required to guarantee entry.', NULL),
-(137, 22, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(138, 23, 'pricing', 'Available Tickets & Pricing', 'This session is pay as you like. Reservation is still required to guarantee entry.', NULL),
-(139, 24, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(140, 25, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(141, 26, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(142, 27, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
-(143, 28, 'pricing', 'Available Tickets & Pricing', 'This session is pay as you like. Reservation is still required to guarantee entry.', NULL),
-(144, 29, 'pricing', 'Available Tickets & Pricing', 'This session is pay as you like. Reservation is still required to guarantee entry.', NULL),
-(145, 30, 'pricing', 'Available Tickets & Pricing', 'Standard ticket pricing applies. People with the HaarlemPas get 25% discount on Stories in Haarlem events.', NULL),
+(133, 18, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(134, 19, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(135, 20, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(136, 21, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(137, 22, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(138, 23, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(139, 24, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(140, 25, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(141, 26, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(142, 27, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(143, 28, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(144, 29, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(145, 30, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
 (148, 18, 'gallery', 'Gallery', NULL, NULL),
 (149, 19, 'gallery', 'Gallery', NULL, NULL),
 (150, 20, 'gallery', 'Gallery', NULL, NULL),
@@ -374,7 +375,21 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (157, 27, 'gallery', 'Gallery', NULL, NULL),
 (158, 28, 'gallery', 'Gallery', NULL, NULL),
 (159, 29, 'gallery', 'Gallery', NULL, NULL),
-(160, 30, 'gallery', 'Gallery', NULL, NULL);
+(160, 30, 'gallery', 'Gallery', NULL, NULL),
+(326, 33, 'hero', 'Experience Haarlem', '{\"kicker\": \"Haarlem Festival\", \"subtitle\": \"Four days of music, taste, stories, dance, and history in the heart of the city\"}', '/assets/media/festival_hero.jpg'),
+(327, 33, 'stats', '20+', '{\"days\": 4, \"eventCount\": 45, \"imageLeftPath\": \"/assets/media/festival_city.jpg\", \"imageRightPath\": \"/assets/media/festival_crowd.jpg\"}', NULL),
+(328, 33, 'about', 'Discover the spirit of Haarlem Festival', '{\"kicker\": \"About\", \"bodyHtml\": \"<p>Haarlem Festival transforms the city into a shared stage for culture, creativity, and connection. Over four vibrant days, visitors can experience live music, exceptional dining, storytelling, dance, and history in some of Haarlem\'s most remarkable locations.</p><p>Each programme invites you to explore the city in a different way ? through atmosphere, flavour, movement, memory, and performance. Together, these experiences create a festival that feels both local and unforgettable.</p>\"}', NULL),
+(329, 33, 'explore', 'See the city<br>through every festival experience', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>From historic spaces and intimate venues to lively restaurants and evening performances, the festival invites you to discover Haarlem from many perspectives. Build your own route and enjoy a programme that moves with your curiosity.</p>\", \"buttonLabel\": \"Explore the locations\", \"buttonHref\": \"/locations\"}', NULL),
+(330, 33, 'explore_tile_a', 'image', 'Live moments in unforgettable locations', '/assets/media/festival_music.jpg'),
+(331, 33, 'explore_tile_b', 'text', 'Wander through Haarlem and encounter performances, flavours, and stories in places that reveal the city\'s unique character.', NULL),
+(332, 33, 'explore_tile_c', 'text', 'Create your own festival rhythm: a historical walk by day, dinner at dusk, and music or dance after dark.', NULL),
+(333, 33, 'explore_tile_d', 'image', 'Culture, atmosphere, and discovery', '/assets/media/festival_food.jpg'),
+(334, 33, 'history', 'Step into Haarlem\'s past', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Discover the people, places, and events that shaped Haarlem. Through guided experiences and remarkable locations, the History programme offers a thoughtful journey into the city\'s rich and layered past.</p>\", \"buttonLabel\": \"Explore History\", \"buttonHref\": \"/history\"}', '/assets/media/festival_city.jpg'),
+(335, 33, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination, memory, and voice. From family performances to powerful personal narratives, each session offers a different way to listen, reflect, and connect with the city and with one another.</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png'),
+(336, 33, 'promo_jazz', 'Let Haarlem Jazz set the tone', '{\"tag\": \"Explore\", \"body\": \"Enjoy a programme filled with atmosphere, improvisation, and live energy as jazz musicians bring Haarlem\'s venues and evenings to life.\", \"buttonLabel\": \"Explore More\", \"buttonHref\": \"/jazz\"}', '/assets/media/festival_music.jpg'),
+(337, 33, 'promo_late', 'Discover movement after dark', '{\"tag\": \"Explore\", \"body\": \"From expressive performances to vibrant late-night energy, the Dance programme invites you to experience Haarlem through rhythm, movement, and presence.\", \"buttonLabel\": \"Explore More\", \"buttonHref\": \"/dance\"}', '/assets/media/festival_art.jpg'),
+(338, 33, 'food', 'Yummy Experience', '{\"bgWord\": \"FOOD FOOD FOOD FOOD FOOD FOOD\", \"subtitle\": \"Taste the creative side of Haarlem\", \"bodyHtml\": \"<p>The Yummy Experience celebrates Haarlem through flavour. Discover special menus, inviting restaurants, and memorable dining moments that showcase the city\'s culinary scene during the festival.</p>\", \"buttonLabel\": \"Explore Restaurants\", \"buttonHref\": \"/yummy\", \"imageLeftPath\": \"/assets/media/festival_food.jpg\", \"imageRightPath\": \"/assets/media/festival_family.jpg\"}', NULL),
+(339, 33, 'locations', 'Check locations', '{\"subtitle\": \"Filter by Event Type\", \"filterTitle\": \"Filter by Event Type\", \"filterHelp\": \"Select the experiences you would like to explore across Haarlem\", \"filterShowAllLabel\": \"Show all events\", \"filterFoodLabel\": \"?? Food\", \"filterMusicLabel\": \"?? Music\", \"filterJazzLabel\": \"?? Jazz\", \"filterStoryLabel\": \"?? Story Telling\", \"filterHistoryLabel\": \"?? History\", \"filterDanceLabel\": \"?? Dance\", \"bodyHtml\": \"<p>Festival events take place throughout Haarlem in theatres, restaurants, churches, historic buildings, and public spaces. Use the filters to discover where each programme happens and create your own route through the city.</p>\"}', '/assets/media/festival_city.jpg');
 
 -- --------------------------------------------------------
 
@@ -784,13 +799,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=163;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=340;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -808,7 +823,7 @@ ALTER TABLE `sessions`
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
