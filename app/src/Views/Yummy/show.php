@@ -12,10 +12,13 @@ require __DIR__ . '/../partials/navbar.php';
 <main class="flex-grow-1" id="mainContent" tabindex="-1">
 <?php foreach ($page->sections as $section): ?>
     <?php
-    $type = $section->sectionType;
-    $view = __DIR__ . "/sections/{$type}.php";
-    if (is_file($view)) {
-        $data = $section->data; // shortcut for partials
+    $yummyView  = __DIR__ . "/sections/{$section->sectionType}.php";
+    $sharedView = __DIR__ . "/../partials/sections/{$section->sectionType}.php";
+
+    $view = is_file($yummyView) ? $yummyView : (is_file($sharedView) ? $sharedView : null);
+
+    if ($view) {
+        $data = $section->data;
         include $view;
     }
     ?>

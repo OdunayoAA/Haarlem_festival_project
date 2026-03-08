@@ -1,49 +1,55 @@
 <?php
-
+// App/Services/Yummy/YummyService.php
 namespace App\Services\Yummy;
 
+use App\Repository\Image\IImageRepository;
+use App\Repository\Image\ImageRepository;
 use App\Repository\Yummy\IYummyRepository;
 use App\Repository\Yummy\YummyRepository;
+use App\Models\Yummy\YummyRestaurant;
 
 class YummyService implements IYummyService
 {
     public static function createDefault(): self
     {
-        return new self(YummyRepository::createDefault());
+        return new self(
+            YummyRepository::createDefault(),
+            ImageRepository::createDefault(),
+        );
     }
 
-    public function __construct(private IYummyRepository $repo) {}
+    public function __construct(
+        private IYummyRepository $repo,
+        private IImageRepository $imageRepo,
+    ) {}
 
     public function getSectionData(string $sectionType, int $eventId): array
     {
         return match($sectionType) {
-
-            'hero' =>
-                $this->repo->getHero($eventId),
-
-            'about_us' =>
-                [],
-
-            'sessions_timing' => [
-                'sessions' => $this->repo->getSessions($eventId),
-            ],
-
-            'pricing' => [
+            'hero'             => ['hero'          => $this->repo->getHero($eventId)],
+            'sessions_timing'  => ['sessions'      => $this->repo->getSessions($eventId)],
+            'pricing'          => [
                 'prices' => $this->repo->getPricing($eventId),
-                'images' => $this->repo->getPricingImages($eventId),
+                'images' => $this->imageRepo->findByEventAndTypes($eventId, [
+                    'pricing_section_img_1',
+                    'pricing_section_img_2',
+                    'pricing_section_img_3',
+                ]),
             ],
-
-            'chef' =>
-                [],
-
-            'gallery' => [
-                'images' => $this->repo->getGallery($eventId),
+            'restaurant_cards' => ['restaurants'   => $this->getRestaurants()],
+            'gallery'          => [
+                'images' => $this->imageRepo->findByEventAndTypes($eventId, [
+                    'restaurant_entrance',
+                    'interior_seating_area',
+                    'decoration',
+                    'dish',
+                ]),
             ],
-
-            default => []
+            default => [],
         };
     }
 
+    /** @return YummyRestaurant[] */
     public function getRestaurants(): array
     {
         return $this->repo->getRestaurants();

@@ -1,29 +1,30 @@
 <?php
-
+// App/Controllers/YummyController.php
 namespace App\Controllers;
 
 use App\Framework\Controller;
-use App\Services\Yummy\YummyService;
-use App\Services\Yummy\IYummyService;
+use App\Services\Page\IPageService;
+use App\Services\Page\PageService;
 
 final class YummyController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(YummyService::createDefault());
+        return new self(PageService::createDefault());
     }
 
-    public function __construct(private ?IYummyService $service = null)
+    public function __construct(private ?IPageService $pageService = null)
     {
-        $this->service = $service ?? YummyService::createDefault();
+        $this->pageService = $pageService ?? PageService::createDefault();
     }
 
-    public function HomePage(array $vars = []): void
+    public function homePage(array $vars = []): void
     {
-        $restaurants = $this->service->getRestaurants();
+        $page = $this->pageService->getPage('yummy');
+
         $this->view('Yummy/landing', [
-            'restaurants' => $restaurants,
-            'user'        => $_SESSION['user'] ?? null,
+            'page' => $page,
+            'user' => $_SESSION['user'] ?? null,
         ]);
     }
 }
