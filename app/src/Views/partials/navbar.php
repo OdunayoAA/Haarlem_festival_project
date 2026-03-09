@@ -7,7 +7,7 @@ $menuItem = [
       '/food' => 'HISTORY',
       '/jazz' => 'JAZZ',
       '/dance' => 'DANCE',
-      '/stories' => 'STORY',
+      '/events/stories' => 'STORY',
 ];
 
 $language = [

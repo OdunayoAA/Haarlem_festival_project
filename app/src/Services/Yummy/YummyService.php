@@ -25,7 +25,7 @@ class YummyService implements IYummyService
 
     public function getSectionData(string $sectionType, int $eventId): array
     {
-        return match($sectionType) {
+        return match ($sectionType) {
             'hero'             => ['hero'          => $this->repo->getHero($eventId)],
             'sessions_timing'  => ['sessions'      => $this->repo->getSessions($eventId)],
             'pricing'          => [

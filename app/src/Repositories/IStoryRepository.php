@@ -51,26 +51,4 @@ interface IStoryRepository
     // Find gallery images for one Story event.
     /** @return Image[] */
     public function findImagesByEventId(int $eventId): array;
-
-    // Save one page.
-    public function savePage(Page $page): void;
-
-    // Save one or more sections for a page.
-    /** @param PageSection[] $sections */
-    public function savePageSections(int $pageId, array $sections): void;
-
-    // Save one event.
-    public function saveEvent(Event $event): void;
-
-    // Replace all sessions for one event.
-    /** @param Session[] $sessions */
-    public function replaceSessions(int $eventId, array $sessions): void;
-
-    // Replace all ticket prices for one event.
-    /** @param TicketPrice[] $ticketPrices */
-    public function replaceTicketPrices(int $eventId, array $ticketPrices): void;
-
-    // Replace all images for one event.
-    /** @param Image[] $images */
-    public function replaceImages(int $eventId, array $images): void;
 }

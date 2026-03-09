@@ -6,6 +6,8 @@ use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Framework\Csrf;
 use App\Mappers\StoryRequestMapper;
+use App\Services\Cms\IStoryCmsService;
+use App\Services\Cms\StoryCmsService;
 use App\Services\ImageUploadService;
 use App\Services\IStoryService;
 use App\Services\StoryService;
@@ -16,12 +18,14 @@ use App\ViewModels\Story\StoryLandingPageViewModel;
 final class StoryController extends Controller
 {
     private IStoryService $storyService;
+    private IStoryCmsService $storyCmsService;
     private StoryRequestMapper $storyRequestMapper;
 
     // Constructor method: initialize the story service used by this controller.
     public function __construct()
     {
         $this->storyService = StoryService::createDefault();
+        $this->storyCmsService = StoryCmsService::createDefault();
         $this->storyRequestMapper = new StoryRequestMapper(new ImageUploadService());
     }
 
@@ -137,14 +141,14 @@ final class StoryController extends Controller
             $mode = $this->storyRequestMapper->mode($_POST);
 
             if ($mode === 'homepage_content') {
-                $this->storyService->updateHomepage($this->storyRequestMapper->mapHomepage($_POST, $_FILES));
+                $this->storyCmsService->updateHomepage($this->storyRequestMapper->mapHomepage($_POST, $_FILES));
             } elseif ($mode === 'detail_content') {
                 $eventId = (int)($_POST['event_id'] ?? 0);
                 if ($eventId <= 0) {
                     throw new \Exception('Missing story event id');
                 }
 
-                $this->storyService->updateDetail($eventId, $this->storyRequestMapper->mapDetail($_POST, $_FILES));
+                $this->storyCmsService->updateDetail($eventId, $this->storyRequestMapper->mapDetail($_POST, $_FILES));
             } else {
                 throw new \Exception('Invalid story update mode');
             }

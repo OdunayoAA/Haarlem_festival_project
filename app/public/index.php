@@ -66,6 +66,11 @@ try {
         // -------------------------
         // Story Event + Story CMS
         // -------------------------
+        // Public aliases used by navbar/footer links
+        $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
+        $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
+
         $r->addRoute('GET',  '/events/stories', ['App\\Controllers\\StoryController', 'index']);
         $r->addRoute('GET',  '/events/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/events/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);

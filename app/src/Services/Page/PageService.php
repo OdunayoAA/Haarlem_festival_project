@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Page;
 
 use App\Services\Factory\EventServiceFactory;

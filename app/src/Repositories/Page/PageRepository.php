@@ -46,4 +46,3 @@ class PageRepository extends BaseRepository implements IPageRepository
         return array_map(fn($row) => PageSection::fromRow($row), $rows);
     }
 }
-

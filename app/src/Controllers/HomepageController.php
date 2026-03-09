@@ -6,6 +6,8 @@ use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Framework\Csrf;
 use App\Mappers\HomepageRequestMapper;
+use App\Services\Cms\HomepageCmsService;
+use App\Services\Cms\IHomepageCmsService;
 use App\Services\HomepageService;
 use App\Services\ImageUploadService;
 use App\Services\IHomepageService;
@@ -14,12 +16,14 @@ use App\ViewModels\HomepageViewModel;
 final class HomepageController extends Controller
 {
     private IHomepageService $homepageService;
+    private IHomepageCmsService $homepageCmsService;
     private HomepageRequestMapper $homepageRequestMapper;
 
     // Initialize the homepage service used by this controller.
     public function __construct()
     {
         $this->homepageService = HomepageService::createDefault();
+        $this->homepageCmsService = HomepageCmsService::createDefault();
         $this->homepageRequestMapper = new HomepageRequestMapper(new ImageUploadService());
     }
 
@@ -78,7 +82,7 @@ final class HomepageController extends Controller
             $this->verifyCsrf();
             $existingSections = $this->homepageService->getSections();
             $data = $this->homepageRequestMapper->map($_POST, $_FILES, $existingSections);
-            $this->homepageService->update($data);
+            $this->homepageCmsService->update($data);
             $this->ok('/admin/homepage', 'Homepage CMS updated successfully');
         }
         // catch validation and expected errors to provide user feedback (this includes validation errors from HomepageService)
