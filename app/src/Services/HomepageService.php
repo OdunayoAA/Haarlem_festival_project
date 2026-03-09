@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Dto\Homepage\HomepageData;
 use App\Models\Page;
 use App\Models\PageSection;
-use App\Repository\HomepageRepository;
-use App\Repository\IHomepageRepository;
+use App\Repositories\HomepageRepository;
+use App\Repositories\IHomepageRepository;
 
 final class HomepageService implements IHomepageService
 {
@@ -242,8 +242,7 @@ final class HomepageService implements IHomepageService
         ?string $title = null,
         ?string $content = null,
         ?string $imageUrl = null,
-    ): PageSection
-    {
+    ): PageSection {
         return new PageSection(
             id: null,
             page_id: $pageId,

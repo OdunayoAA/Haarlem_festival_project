@@ -1,3 +1,20 @@
+<?php
+$menuItemFooter = [
+    "/yummy" => "Yummy",
+    "/food" => "History",
+    "/jazz" => "Jazz",
+    "/dance" => "Dance",
+    "/stories" => "Story"
+];
+
+$agenda = [
+    "/agenda/thursday" => "Thursday",
+    "/agenda/friday" => "Friday",
+    "/agenda/saturday" => "Saturday",
+    "/agenda/sunday" => "Sunday"
+];
+
+?>
 <footer class="site-footer">
       <div class="site-footer__inner">
 
@@ -19,21 +36,18 @@
                   <section class="footer-col" aria-label="Events">
                         <h3 class="footer-col__title">EVENTS</h3>
                         <div class="footer-col__links">
-                              <a class="footer-link" href="/events/jazz">Jazz</a>
-                              <a class="footer-link" href="/events/stories">Stories</a>
-                              <a class="footer-link" href="/yummy">Yummy</a>
-                              <a class="footer-link" href="/events/dance">Dance</a>
-                              <a class="footer-link" href="/events/history">History</a>
+                              <?php foreach($menuItemFooter as $link => $label):?>
+                              <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
+                              <?php endforeach  ?>
                         </div>
                   </section>
 
                   <section class="footer-col" aria-label="Agenda">
                         <h3 class="footer-col__title">AGENDA</h3>
                         <div class="footer-col__links">
-                              <a class="footer-link" href="/agenda/thursday">Thursday</a>
-                              <a class="footer-link" href="/agenda/friday">Friday</a>
-                              <a class="footer-link" href="/agenda/saturday">Saturday</a>
-                              <a class="footer-link" href="/agenda/sunday">Sunday</a>
+                              <?php foreach($agenda as $link => $label) : ?>
+                              <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
+                              <?php endforeach ?>
                         </div>
                   </section>
 

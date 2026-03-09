@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Enum\UserRole;
 use App\Framework\Validator;
 use App\Models\User;
-use App\Repository\IUserRepository;
-use App\Repository\UserRepository;
+use App\Repositories\IUserRepository;
+use App\Repositories\UserRepository;
 
 final class UserService implements IUserService
 {

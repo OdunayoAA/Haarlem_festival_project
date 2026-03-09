@@ -2,6 +2,20 @@
 
 use App\Enum\UserRole;
 
+$menuItem = [
+      '/yummy' => 'YUMMY',
+      '/food' => 'HISTORY',
+      '/jazz' => 'JAZZ',
+      '/dance' => 'DANCE',
+      '/stories' => 'STORY',
+];
+
+$language = [
+      '/lang/en' => 'ENG',
+      '/lang/nl' => 'NL',
+      '/lang/ua' => 'UA',
+];
+
 $authUser = $_SESSION['user'] ?? null;
 $authRole = $authUser['role'] ?? null;
 
@@ -44,7 +58,6 @@ $displayName = (string)($authUser['name'] ?? '') ?: (string)($authUser['email'] 
 $avatarText = initials($displayName);
 $roleText = strtoupper((string)$authRole);
 ?>
-
 <div class="nav">
       <div class="nav__inner">
 
@@ -52,7 +65,7 @@ $roleText = strtoupper((string)$authRole);
                   <div class="whole-logo">
                         <div class="logo-background-bulb">
                               <div class="logo-area">
-                                    <img class="sword" src="/assets/media/logo.svg" alt="F1 Info Hub logo">
+                                    <img class="sword" src="/assets/media/logo.svg">
                               </div>
                         </div>
                         <div class="logo-text">The Festival</div>
@@ -70,15 +83,13 @@ $roleText = strtoupper((string)$authRole);
                                     Events <span class="dropdown__caret" aria-hidden="true">▾</span>
                               </button>
 
+                              <!-- Menu items dropdown -->
                               <div class="dropdown-content" aria-label="Events">
-                                    <a class="dropdown__item" href="/yummy">YUMMY</a>
-                                    <a class="dropdown__item" href="/food">HISTORY</a>
-                                    <a class="dropdown__item" href="/events/jazz">JAZZ</a>
-                                    <a class="dropdown__item" href="/events/dance">DANCE</a>
-                                    <a class="dropdown__item" href="/events/stories">STORY</a>
+                                    <?php foreach ($menuItem as $link => $label): ?>
+                                          <a class="dropdown__item" href="<?= $link ?>"><?= $label ?></a>
+                                    <?php endforeach; ?>
                               </div>
                         </div>
-
 
                         <div class="dropdown">
                               <button class="dropdown__btn">
@@ -86,11 +97,10 @@ $roleText = strtoupper((string)$authRole);
                                     <?= htmlspecialchars($currentLang ?? 'ENG') ?>
                                     <span class="dropdown__caret" aria-hidden="true">▾</span>
                               </button>
-
                               <div class="dropdown-content" aria-label="Language">
-                                    <a class="dropdown__item" href="/lang/eng">ENG</a>
-                                    <a class="dropdown__item" href="/lang/nl">NL</a>
-                                    <a class="dropdown__item" href="/lang/ua">UA</a>
+                                    <?php foreach ($language as $link => $label): ?>
+                                          <a class="dropdown__item" href="<?= $link ?>"><?= $label ?></a>
+                                    <?php endforeach; ?>
                               </div>
                         </div>
 

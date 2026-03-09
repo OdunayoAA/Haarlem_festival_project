@@ -14,4 +14,18 @@ final class Event
         public int $created_by = 0,
         public ?string $created_at = null,
     ) {}
+
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id: isset($row['id']) ? (int)$row['id'] : null,
+            event_type_id: (int)($row['event_type_id'] ?? 0),
+            title: (string)($row['title'] ?? ''),
+            slug: (string)($row['slug'] ?? ''),
+            description: isset($row['description']) ? (string)$row['description'] : null,
+            hero_image: isset($row['hero_image']) ? (string)$row['hero_image'] : null,
+            created_by: (int)($row['created_by'] ?? 0),
+            created_at: isset($row['created_at']) ? (string)$row['created_at'] : null,
+        );
+    }
 }

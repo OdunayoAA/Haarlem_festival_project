@@ -60,8 +60,8 @@ try {
         //--------------------------
         // Yummy Festival
         // -------------------------
-
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
 
         // -------------------------
         // Story Event + Story CMS
@@ -79,6 +79,23 @@ try {
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
         $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
         $r->addRoute('POST', '/admin/story',    ['App\\Controllers\\StoryController', 'updateStory']);
+
+        //--------------------------
+        // Jazz
+        // -------------------------
+        $r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
+        $r->addRoute('GET', '/jazz/event', ['App\Controllers\Jazz\JazzController', 'detail']);
+        $r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
+
+        // -------------------------
+        // Admin: Jazz Events CRUD (dashboard)
+        // -------------------------
+        $r->addRoute('GET',  '/admin/jazz',                 ['App\Controllers\Admin\JazzEventsAdminController', 'index']);
+        $r->addRoute('GET',  '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'store']);
+        $r->addRoute('GET',  '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/delete', ['App\Controllers\Admin\JazzEventsAdminController', 'delete']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
