@@ -34,7 +34,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
             'SELECT id, page_id, section_type, title, content, image_url
              FROM page_sections
              WHERE page_id = ?
-               AND section_type IN (\'hero_banner\', \'about_section\', \'how_it_works\', \'story_cards\')
+                             AND section_type IN (\'hero_banner\', \'about_section\', \'story_cards\')
              ORDER BY id ASC',
             [$pageId]
         );

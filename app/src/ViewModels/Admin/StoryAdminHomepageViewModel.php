@@ -35,6 +35,7 @@ final class StoryAdminHomepageViewModel
         public string $aboutBudgetTitle,
         public string $aboutBudgetBody,
         public string $highlightsTitle,
+        public string $highlightsIntroBody,
         public string $highlightsFiltersLabel,
         public string $highlightsFiltersCsv,
         public string $promoTitle,

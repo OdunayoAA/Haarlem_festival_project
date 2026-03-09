@@ -136,6 +136,8 @@ final class StoryController extends Controller
 
             if ($mode === 'homepage_content') {
                 $this->storyCmsService->updateHomepage($this->storyRequestMapper->mapHomepage($_POST, $_FILES));
+            } elseif ($mode === 'story_cards') {
+                $this->storyCmsService->updateCards($this->storyRequestMapper->mapCards($_POST, $_FILES));
             } elseif ($mode === 'detail_content') {
                 $eventId = (int)($_POST['event_id'] ?? 0);
                 if ($eventId <= 0) {

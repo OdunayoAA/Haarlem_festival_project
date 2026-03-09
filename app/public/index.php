@@ -67,7 +67,6 @@ try {
         // Story Event + Story CMS
         // -------------------------
         $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);

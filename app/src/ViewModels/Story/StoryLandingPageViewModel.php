@@ -2,6 +2,7 @@
 
 namespace App\ViewModels\Story;
 
+use App\ViewModels\Admin\StoryAdminCardViewModel;
 use App\Models\Event;
 use App\Models\Page;
 
@@ -9,7 +10,7 @@ final class StoryLandingPageViewModel
 {
     /**
      * @param Event[] $events
-     * @param StoryLandingStepViewModel[] $howItWorksSteps
+     * @param StoryAdminCardViewModel[] $storyCards
      */
     // Build typed Story landing page view data.
     public function __construct(
@@ -47,7 +48,7 @@ final class StoryLandingPageViewModel
         public string $promoButtonHref,
         public string $promoBody,
         public array $events,
-        public array $howItWorksSteps,
+        public array $storyCards,
         public string $title = 'Story - Haarlem Festival',
         public string $css = '/css/story/homePage.css',
     ) {}

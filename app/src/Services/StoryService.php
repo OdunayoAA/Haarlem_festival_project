@@ -14,9 +14,7 @@ use App\ViewModels\Admin\StoryAdminCardViewModel;
 use App\ViewModels\Admin\StoryAdminDetailViewModel;
 use App\ViewModels\Admin\StoryAdminHomepageViewModel;
 use App\ViewModels\Story\StoryDetailPageViewModel;
-use App\ViewModels\Story\StoryDetailSessionViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
-use App\ViewModels\Story\StoryLandingStepViewModel;
 
 final class StoryService implements IStoryService
 {
@@ -47,6 +45,7 @@ final class StoryService implements IStoryService
             $heroPayload = $this->decodePayload($hero?->content);
             $aboutPayload = $this->decodePayload($about?->content);
             $cardsPayload = $this->decodePayload($cardsIntro?->content);
+            $payloadCards = $this->buildCardsFromPayload($cardsPayload['cards'] ?? []);
 
             $aboutParagraphOne = (string)($aboutPayload['paragraphOne'] ?? '');
             $aboutParagraphTwo = (string)($aboutPayload['paragraphTwo'] ?? '');
@@ -54,19 +53,6 @@ final class StoryService implements IStoryService
             if ($aboutBody === '') {
                 $aboutBody = (string)($about?->content ?? '');
                 [$aboutParagraphOne, $aboutParagraphTwo] = $this->splitIntoTwoParagraphs($aboutBody);
-            }
-
-            $steps = [];
-            foreach ($sections as $section) {
-                if ($section->section_type !== 'how_it_works') {
-                    continue;
-                }
-
-                $steps[] = new StoryLandingStepViewModel(
-                    title: (string)($section->title ?? ''),
-                    content: (string)($section->content ?? ''),
-                    imageUrl: $this->normalizeImagePath($section->image_url),
-                );
             }
 
             return new StoryLandingPageViewModel(
@@ -104,7 +90,7 @@ final class StoryService implements IStoryService
                 promoButtonHref: (string)($cardsPayload['promoButtonHref'] ?? ''),
                 promoBody: (string)($cardsPayload['promoBody'] ?? ''),
                 events: $this->normalizeEvents($events),
-                howItWorksSteps: $steps,
+                storyCards: $payloadCards,
             );
         } catch (\Throwable $exception) {
             error_log((string)$exception);
@@ -131,27 +117,25 @@ final class StoryService implements IStoryService
                 ? $this->storyRepository->findDetailSections((int)$page->id)
                 : [];
 
-            $sessions = $this->storyRepository->findSessionsByEventId((int)$event->id);
-            $locations = $this->storyRepository->findLocationsByEventId((int)$event->id);
-            $ticketPrices = $this->storyRepository->findTicketPricesByEventId((int)$event->id);
             $images = $this->normalizeImages($this->storyRepository->findImagesByEventId((int)$event->id));
 
             $about = $this->firstSection($sections, 'about_us');
-            $sessionsIntro = $this->firstSection($sections, 'sessions_timing');
-            $pricing = $this->firstSection($sections, 'pricing');
+            $rightInfo = $this->firstSection($sections, 'sessions_timing');
+            $leftInfo = $this->firstSection($sections, 'pricing');
             $gallery = $this->firstSection($sections, 'gallery');
+            $aboutPayload = $this->decodePayload($about?->content);
+            $leftInfoPayload = $this->decodePayload($leftInfo?->content);
+            $galleryPayload = $this->decodePayload($gallery?->content);
 
-            $sessionRows = [];
-            foreach ($sessions as $session) {
-                $sessionRows[] = new StoryDetailSessionViewModel(
-                    day: $this->formatDay($session->session_date),
-                    time: $this->formatTimeRange($session->start_time, $session->end_time),
-                    language: (string)($session->language ?? ''),
-                    location: $this->locationName((int)$session->location_id, $locations),
-                    price: $this->sessionPriceLabel((int)$session->id, $ticketPrices),
-                    remarks: (string)($session->remarks ?? ''),
-                );
-            }
+            $highlightCards = $this->buildDetailHighlightCards($galleryPayload['highlightCards'] ?? []);
+            $galleryImages = $this->buildDetailGalleryImages(
+                $images,
+                [
+                    (string)($galleryPayload['galleryImage1Caption'] ?? ''),
+                    (string)($galleryPayload['galleryImage2Caption'] ?? ''),
+                    (string)($galleryPayload['galleryImage3Caption'] ?? ''),
+                ]
+            );
 
             $event = new Event(
                 id: $event->id,
@@ -167,15 +151,38 @@ final class StoryService implements IStoryService
             return new StoryDetailPageViewModel(
                 page: $page,
                 event: $event,
-                introTitle: (string)($about?->title ?? ''),
-                introBody: (string)($about?->content ?? ''),
-                sessionsTitle: (string)($sessionsIntro?->title ?? ''),
-                sessionsBody: (string)($sessionsIntro?->content ?? ''),
-                pricingTitle: (string)($pricing?->title ?? ''),
-                pricingBody: (string)($pricing?->content ?? ''),
+                backLabel: (string)($aboutPayload['backLabel'] ?? ''),
+                backHref: (string)($aboutPayload['backHref'] ?? ''),
+                heroParagraphOne: (string)($aboutPayload['paragraphOne'] ?? ''),
+                heroParagraphTwo: (string)($aboutPayload['paragraphTwo'] ?? ''),
+                heroParagraphThree: (string)($aboutPayload['paragraphThree'] ?? ''),
+                heroImageCaption: (string)($aboutPayload['imageCaption'] ?? ''),
+                reserveLabel: (string)($aboutPayload['reserveLabel'] ?? ''),
+                reserveHref: (string)($aboutPayload['reserveHref'] ?? ''),
+                leftInfoTitle: (string)($leftInfo?->title ?? ''),
+                leftInfoBody: (string)($leftInfoPayload['body'] ?? ''),
+                leftInfoNote: (string)($leftInfoPayload['note'] ?? ''),
+                rightInfoTitle: (string)($rightInfo?->title ?? ''),
+                rightInfoBody: (string)($rightInfo?->content ?? ''),
+                highlightsTitle: (string)($galleryPayload['highlightsTitle'] ?? ''),
+                highlightCards: $highlightCards,
+                mediaLeftTitle: (string)($galleryPayload['mediaLeftTitle'] ?? ''),
+                mediaLeftImage: (string)($this->normalizeImagePath((string)($galleryPayload['mediaLeftImage'] ?? '')) ?? ''),
+                previewTitle: (string)($galleryPayload['previewTitle'] ?? ''),
+                previewMeta: (string)($galleryPayload['previewMeta'] ?? ''),
+                previewTipPrimary: (string)($galleryPayload['previewTipPrimary'] ?? ''),
+                previewTipSecondary: (string)($galleryPayload['previewTipSecondary'] ?? ''),
+                mediaRightTitle: (string)($galleryPayload['mediaRightTitle'] ?? ''),
+                mediaRightImage: (string)($this->normalizeImagePath((string)($galleryPayload['mediaRightImage'] ?? '')) ?? ''),
+                scheduleIntro: (string)($galleryPayload['scheduleIntro'] ?? ''),
+                scheduleDay: (string)($galleryPayload['scheduleDay'] ?? ''),
+                scheduleTime: (string)($galleryPayload['scheduleTime'] ?? ''),
+                scheduleShow: (string)($galleryPayload['scheduleShow'] ?? ''),
+                scheduleLang: (string)($galleryPayload['scheduleLang'] ?? ''),
+                schedulePrice: (string)($galleryPayload['schedulePrice'] ?? ''),
+                scheduleNote: (string)($galleryPayload['scheduleNote'] ?? ''),
                 galleryTitle: (string)($gallery?->title ?? ''),
-                sessions: $sessionRows,
-                images: $images,
+                galleryImages: $galleryImages,
             );
         } catch (\Throwable $exception) {
             error_log((string)$exception);
@@ -219,13 +226,14 @@ final class StoryService implements IStoryService
                 aboutBudgetTitle: $landing->aboutBudgetTitle,
                 aboutBudgetBody: $landing->aboutBudgetBody,
                 highlightsTitle: $landing->cardsIntroTitle,
+                highlightsIntroBody: $landing->cardsIntroBody,
                 highlightsFiltersLabel: $landing->highlightsFiltersLabel,
                 highlightsFiltersCsv: $landing->highlightsFiltersCsv,
                 promoTitle: $landing->promoTitle,
                 promoButtonLabel: $landing->promoButtonLabel,
                 promoButtonHref: $landing->promoButtonHref,
                 promoBody: $landing->promoBody,
-                storyCards: $this->buildAdminCardsFromEvents($landing->events),
+                storyCards: $landing->storyCards,
             );
         } catch (\Throwable $exception) {
             error_log((string)$exception);
@@ -251,29 +259,134 @@ final class StoryService implements IStoryService
                 return null;
             }
 
-            [$paragraphOne, $paragraphTwo, $paragraphThree] = $this->splitIntoThreeParagraphs($detail->introBody);
+            $eventOptions = $this->buildAdminDetailEventOptions();
 
             return new StoryAdminDetailViewModel(
                 title: 'Story CMS',
                 css: '/css/story/story_edit.css',
                 csrf: \App\Framework\Csrf::token(),
                 eventId: $eventId,
+                eventOptions: $eventOptions,
+                detailBackLabel: $detail->backLabel,
+                detailBackHref: $detail->backHref,
                 detailTitle: $detail->event->title,
-                detailParagraphOne: $paragraphOne,
-                detailParagraphTwo: $paragraphTwo,
-                detailParagraphThree: $paragraphThree,
+                detailParagraphOne: $detail->heroParagraphOne,
+                detailParagraphTwo: $detail->heroParagraphTwo,
+                detailParagraphThree: $detail->heroParagraphThree,
                 detailImageUrl: (string)($detail->event->hero_image ?? ''),
-                detailInfoLeftTitle: $detail->pricingTitle,
-                detailInfoLeftBody: $detail->pricingBody,
-                detailInfoLeftNote: '',
-                detailInfoRightTitle: $detail->sessionsTitle,
-                detailInfoRightBody: $detail->sessionsBody,
+                detailImageCaption: $detail->heroImageCaption,
+                detailReserveLabel: $detail->reserveLabel,
+                detailReserveHref: $detail->reserveHref,
+                detailInfoLeftTitle: $detail->leftInfoTitle,
+                detailInfoLeftBody: $detail->leftInfoBody,
+                detailInfoLeftNote: $detail->leftInfoNote,
+                detailInfoRightTitle: $detail->rightInfoTitle,
+                detailInfoRightBody: $detail->rightInfoBody,
+                detailHighlightsTitle: $detail->highlightsTitle,
+                detailHighlightCard1Title: (string)($detail->highlightCards[0]['title'] ?? ''),
+                detailHighlightCard1Body: (string)($detail->highlightCards[0]['body'] ?? ''),
+                detailHighlightCard1Image: (string)($detail->highlightCards[0]['image'] ?? ''),
+                detailHighlightCard2Title: (string)($detail->highlightCards[1]['title'] ?? ''),
+                detailHighlightCard2Body: (string)($detail->highlightCards[1]['body'] ?? ''),
+                detailHighlightCard2Image: (string)($detail->highlightCards[1]['image'] ?? ''),
+                detailHighlightCard3Title: (string)($detail->highlightCards[2]['title'] ?? ''),
+                detailHighlightCard3Body: (string)($detail->highlightCards[2]['body'] ?? ''),
+                detailHighlightCard3Image: (string)($detail->highlightCards[2]['image'] ?? ''),
+                detailMediaLeftTitle: $detail->mediaLeftTitle,
+                detailMediaLeftImage: $detail->mediaLeftImage,
+                detailPreviewTitle: $detail->previewTitle,
+                detailPreviewMeta: $detail->previewMeta,
+                detailPreviewTipPrimary: $detail->previewTipPrimary,
+                detailPreviewTipSecondary: $detail->previewTipSecondary,
+                detailMediaRightTitle: $detail->mediaRightTitle,
+                detailMediaRightImage: $detail->mediaRightImage,
+                detailScheduleIntro: $detail->scheduleIntro,
+                detailScheduleDay: $detail->scheduleDay,
+                detailScheduleTime: $detail->scheduleTime,
+                detailScheduleShow: $detail->scheduleShow,
+                detailScheduleLang: $detail->scheduleLang,
+                detailSchedulePrice: $detail->schedulePrice,
+                detailScheduleNote: $detail->scheduleNote,
                 detailGalleryTitle: $detail->galleryTitle,
+                detailGalleryImage1Caption: (string)($detail->galleryImages[0]['caption'] ?? ''),
+                detailGalleryImage2Caption: (string)($detail->galleryImages[1]['caption'] ?? ''),
+                detailGalleryImage3Caption: (string)($detail->galleryImages[2]['caption'] ?? ''),
             );
         } catch (\Throwable $exception) {
             error_log((string)$exception);
             throw new \Exception('Failed to load Story admin detail');
         }
+    }
+
+    // Build Story event options used by detail CMS event selector.
+    private function buildAdminDetailEventOptions(): array
+    {
+        $events = $this->storyRepository->findLandingEvents();
+        $result = [];
+
+        foreach ($events as $event) {
+            if (!$event instanceof Event || $event->id === null || $event->id <= 0) {
+                continue;
+            }
+
+            $result[] = [
+                'id' => (int)$event->id,
+                'title' => trim((string)$event->title),
+            ];
+        }
+
+        return $result;
+    }
+
+    // Build highlight cards used in Story detail page.
+    private function buildDetailHighlightCards(mixed $cards): array
+    {
+        if (!is_array($cards)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($cards as $card) {
+            if (!is_array($card)) {
+                continue;
+            }
+
+            $image = (string)($this->normalizeImagePath((string)($card['image'] ?? '')) ?? '');
+            $title = trim((string)($card['title'] ?? ''));
+            $body = trim((string)($card['body'] ?? ''));
+
+            if ($image === '' && $title === '' && $body === '') {
+                continue;
+            }
+
+            $result[] = [
+                'image' => $image,
+                'title' => $title,
+                'body' => $body,
+            ];
+        }
+
+        return $result;
+    }
+
+    // Build gallery image list with captions for Story detail page.
+    private function buildDetailGalleryImages(array $images, array $captions): array
+    {
+        $result = [];
+
+        for ($index = 0; $index < 3; $index++) {
+            $image = $images[$index] ?? null;
+            if (!$image instanceof Image || trim((string)$image->file_name) === '') {
+                continue;
+            }
+
+            $result[] = [
+                'image' => (string)$image->file_name,
+                'caption' => trim((string)($captions[$index] ?? '')),
+            ];
+        }
+
+        return $result;
     }
 
     // Find the first section by section type from a section list.
@@ -333,17 +446,6 @@ final class StoryService implements IStoryService
         }
 
         return '/assets/media/' . $trimmed;
-    }
-
-    // Format session date into short weekday label.
-    private function formatDay(string $date): string
-    {
-        $timestamp = strtotime($date);
-        if ($timestamp === false) {
-            return '';
-        }
-
-        return strtoupper((string)date('D', $timestamp));
     }
 
     // Format start/end time into one compact range.
@@ -417,17 +519,6 @@ final class StoryService implements IStoryService
         ];
     }
 
-    // Split one rich paragraph string into three text blocks.
-    private function splitIntoThreeParagraphs(string $value): array
-    {
-        $parts = preg_split('/\R\R+/', trim($value)) ?: [];
-        return [
-            (string)($parts[0] ?? ''),
-            (string)($parts[1] ?? ''),
-            (string)($parts[2] ?? ''),
-        ];
-    }
-
     // Decode optional JSON payload stored in page_sections.content.
     private function decodePayload(?string $content): array
     {
@@ -480,5 +571,44 @@ final class StoryService implements IStoryService
         }
 
         return $cards;
+    }
+
+    // Build card view models from JSON payload rows in page_sections.content.
+    private function buildCardsFromPayload(mixed $cards): array
+    {
+        if (!is_array($cards)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($cards as $card) {
+            if (!is_array($card)) {
+                continue;
+            }
+
+            $title = trim((string)($card['title'] ?? ''));
+            $meta = trim((string)($card['meta'] ?? ''));
+            $price = trim((string)($card['price'] ?? ''));
+            $time = trim((string)($card['time'] ?? ''));
+            $location = trim((string)($card['location'] ?? ''));
+            $href = trim((string)($card['href'] ?? ''));
+
+            $image = $this->normalizeImagePath((string)($card['image'] ?? ''));
+            if ($title === '' && $meta === '' && $price === '' && $time === '' && $location === '' && ($image === null || $image === '')) {
+                continue;
+            }
+
+            $result[] = new StoryAdminCardViewModel(
+                title: $title,
+                meta: $meta,
+                price: $price,
+                time: $time,
+                location: $location,
+                image: (string)($image ?? ''),
+                href: $href,
+            );
+        }
+
+        return $result;
     }
 }
