@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 07, 2026 at 09:40 AM
+-- Generation Time: Mar 09, 2026 at 08:53 PM
 -- Server version: 12.0.2-MariaDB-ubu2404
 -- PHP Version: 8.3.27
 
@@ -121,14 +121,14 @@ CREATE TABLE `events` (
 --
 
 INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`) VALUES
-(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45'),
+(1, 2, 'Caf?? de Roemer', 'cafe-de-roemer', 'Experience fine dining at Caf?? de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45'),
 (2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45'),
 (3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45'),
 (4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45'),
 (5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45'),
 (6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45'),
 (7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45'),
-(21, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', 'Family storytelling session for children and families.', 'winnie_story_hero.jpg', 1, '2026-03-06 11:32:34'),
+(21, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', '', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, '2026-03-06 11:32:34'),
 (22, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 1, '2026-03-06 11:32:34'),
 (23, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 1, '2026-03-06 11:32:34'),
 (24, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg', 1, '2026-03-06 11:32:34'),
@@ -208,7 +208,7 @@ CREATE TABLE `locations` (
 --
 
 INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
-(1, 'Café de Roemer', 'Botermarkt 17, 2011 XL', 'Haarlem'),
+(1, 'Caf?? de Roemer', 'Botermarkt 17, 2011 XL', 'Haarlem'),
 (2, 'Ratatouille', 'Spaarne 96, 2011 CL', 'Haarlem'),
 (3, 'Restaurant ML', 'Kleine Houtstraat 70, 2011 DR', 'Haarlem'),
 (4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG', 'Haarlem'),
@@ -217,7 +217,7 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem'),
 (13, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem'),
 (14, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
-(15, 'Kweekcafé', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
+(15, 'Kweekcaf??', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
 (16, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
 (17, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen');
 
@@ -270,7 +270,7 @@ CREATE TABLE `pages` (
 
 INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `created_by`) VALUES
 (17, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
-(18, 21, NULL, NULL, NULL, 1),
+(18, 21, 4, 'Winnie de Poeh (4+)', 'stories-winnie-de-poeh-4plus', 1),
 (19, 22, NULL, NULL, NULL, 1),
 (20, 23, NULL, NULL, NULL, 1),
 (21, 24, NULL, NULL, NULL, 1),
@@ -305,12 +305,12 @@ CREATE TABLE `page_sections` (
 --
 
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`) VALUES
-(82, 17, 'hero_banner', 'STORIES IN HAARLEM', 'Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.', '/uploads/1217159c2bc7c1369997115ebba6d5e9.jpg'),
-(83, 17, 'about_section', 'The Stories Experience', 'Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.', '/uploads/1ffc5b189dafd1e9c717229cb260e7f5.jpg'),
+(82, 17, 'hero_banner', 'STORIES IN HAARLEM', '{\"subtitle\":\"Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.\",\"eyebrow\":\"TELLING\",\"subline\":\"IN HAARLEM\"}', '/uploads/841f34f77fe575fe595b94e000537aee.jpg'),
+(83, 17, 'about_section', 'The Stories Experience', '{\"chipLabel\":\"About\",\"paragraphOne\":\"Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.\",\"paragraphTwo\":\"it is all about life and flex\",\"mainImageCaption\":\"The city as a stage\",\"buttonLabel\":\"View story highlights\",\"buttonHref\":\"/events/stories/detail\",\"secondaryButtonLabel\":\"View all story schedules\",\"secondaryButtonHref\":\"/events/stories/detail\",\"galleryImage1\":\"/uploads/03a402ddfc9a7d6531a08aef26cb3205.jpg\",\"galleryImage2\":\"/uploads/19a1080cf0f3cd7d18b0c6d9648cdcce.jpg\",\"galleryImage3\":\"/uploads/49d254d7683c132fbc1cb8c580bf3df3.png\",\"galleryImage4\":\"/uploads/af1deca12194cad2491cd381c3a4cc7b.jpg\",\"expectTitle\":\"WHAT TO EXPECT\",\"expectBody\":\"here in haarlem it will be fun to deal with this things\",\"budgetTitle\":\"BUDGET FRIENDLY\",\"budgetBody\":\"so much for free\"}', '/uploads/e41b295a6883ca4dbd628771ff36900f.jpg'),
 (84, 17, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png'),
 (85, 17, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png'),
 (86, 17, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png'),
-(87, 17, 'story_cards', NULL, NULL, NULL),
+(87, 17, 'story_cards', 'Story Highlights', '{\"introBody\":\"\",\"filtersLabel\":\"\",\"filtersCsv\":\"\",\"promoTitle\":\"\",\"promoButtonLabel\":\"\",\"promoButtonHref\":\"\",\"promoBody\":\"\",\"cards\":[{\"title\":\"Winnie de Poeh (4+)\",\"meta\":\"Family storytelling session for children and families.\",\"price\":\"€6.00\",\"time\":\"16:00–17:00\",\"location\":\"Verhalenhuis Haarlem\",\"image\":\"/uploads/36679b19c9baf35ce04dc18b4ddfb503.jpg\",\"href\":\"/stories/winnie-de-poeh-4plus\"},{\"title\":\"Omdenken Podcast\",\"meta\":\"Live podcast recording with audience.\",\"price\":\"€12.50\",\"time\":\"19:00–20:15\",\"location\":\"De Schuur\",\"image\":\"/uploads/ac15dacb948efe0c5644e05af317a0da.jpg\",\"href\":\"/stories/omdenken-podcast\"},{\"title\":\"The story of Buurderij Haarlem\",\"meta\":\"An impact story session connected to Haarlem community life.\",\"price\":\"Pay as you like\",\"time\":\"20:30–21:45\",\"location\":\"Kweekcaf??\",\"image\":\"/uploads/296614aa68eb616afc978c93a4625f47.jpg\",\"href\":\"/stories/the-story-of-buurderij-haarlem\"},{\"title\":\"Corrie voor kinderen\",\"meta\":\"A family-oriented storytelling event.\",\"price\":\"Pay as you like\",\"time\":\"16:00–17:00\",\"location\":\"Corrie ten Boom huis\",\"image\":\"/uploads/6662937891fa230174b768619afa70e6.jpg\",\"href\":\"/stories/corrie-voor-kinderen\"},{\"title\":\"Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem\",\"meta\":\"Best-of storytelling event. The contest will be organized in June.\",\"price\":\"€12.50\",\"time\":\"19:00–20:30\",\"location\":\"Verhalenhuis Haarlem\",\"image\":\"/uploads/a897085e32abc756e15d14d36bd38b1a.jpg\",\"href\":\"/stories/winnaars-van-verhalenvertel-wedstrijd\"},{\"title\":\"Het verhaal van de Oeserzwammerij\",\"meta\":\"A story with impact session.\",\"price\":\"Pay as you like\",\"time\":\"19:00–20:15\",\"location\":\"Kweekcaf??\",\"image\":\"/uploads/854f90190de087c1c9eac78793297d75.jpg\",\"href\":\"/stories/het-verhaal-van-de-oeserzwammerij\"},{\"title\":\"Flip Thinking Podcast\",\"meta\":\"Live podcast recording with audience.\",\"price\":\"€12.50\",\"time\":\"20:30–21:45\",\"location\":\"De Schuur\",\"image\":\"/uploads/128b3e5e29993172f4193c736de0d5b1.jpg\",\"href\":\"/stories/flip-thinking-podcast\"},{\"title\":\"Meneer Anansi\",\"meta\":\"Storytelling session for the whole family.\",\"price\":\"€10.00\",\"time\":\"10:00–11:00\",\"location\":\"Theater Elswout\",\"image\":\"/uploads/2a96c25dc48405913ddd0c66248a7d45.jpg\",\"href\":\"/stories/meneer-anansi\"},{\"title\":\"Mister Anansi\",\"meta\":\"English family storytelling session.\",\"price\":\"€10.00\",\"time\":\"15:00–16:00\",\"location\":\"Theater Elswout\",\"image\":\"/uploads/e53c61f05a792401bcdb4c56c620de91.jpg\",\"href\":\"/stories/mister-anansi\"},{\"title\":\"Podcastlast Haarlem Special\",\"meta\":\"Special live podcast session with audience.\",\"price\":\"€12.50\",\"time\":\"14:00–15:15\",\"location\":\"De Schuur\",\"image\":\"/uploads/15b0fc62912c21e682eabf4c15f9f56c.jpg\",\"href\":\"/stories/podcastlast-haarlem-special\"},{\"title\":\"De geschiedenis van familie ten Boom\",\"meta\":\"Dutch historical story session with impact.\",\"price\":\"Pay as you like\",\"time\":\"13:00–14:30\",\"location\":\"Corrie ten Boom huis\",\"image\":\"/uploads/1eb74a3792c165f456673404d2783290.jpg\",\"href\":\"/stories/de-geschiedenis-van-familie-ten-boom\"},{\"title\":\"The history of the Ten Boom Family\",\"meta\":\"English historical story session with impact.\",\"price\":\"Pay as you like\",\"time\":\"13:00–14:30\",\"location\":\"Corrie ten Boom huis\",\"image\":\"/uploads/a682bf43f8a1172e1c580ae1e3bb039f.jpg\",\"href\":\"/stories/the-history-of-the-ten-boom-family\"},{\"title\":\"Winners of story telling competition, stories for Haarlem\",\"meta\":\"English best-of storytelling event. The contest will be organized in June.\",\"price\":\"€12.50\",\"time\":\"16:00–17:30\",\"location\":\"Verhalenhuis Haarlem\",\"image\":\"/uploads/1798e8351fafa701de1faff820cf7fb8.jpg\",\"href\":\"/stories/winners-of-story-telling-competition\"},{\"title\":\"\",\"meta\":\"\",\"price\":\"\",\"time\":\"\",\"location\":\"\",\"image\":\"/uploads/7c6dfd802bce23dbcc043fac360f47b0.jpg\",\"href\":\"/stories/detail\"},{\"title\":\"\",\"meta\":\"\",\"price\":\"\",\"time\":\"\",\"location\":\"\",\"image\":\"/uploads/9b9e44458c94d3874ee43ae4f461c8f7.jpg\",\"href\":\"\"},{\"title\":\"\",\"meta\":\"\",\"price\":\"\",\"time\":\"\",\"location\":\"\",\"image\":\"/uploads/a0b2c0d5ccc9993e66d67ca75e63b6b8.jpg\",\"href\":\"\"}]}', NULL),
 (88, 18, 'hero', NULL, NULL, NULL),
 (89, 19, 'hero', NULL, NULL, NULL),
 (90, 20, 'hero', NULL, NULL, NULL),
@@ -324,7 +324,7 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (98, 28, 'hero', NULL, NULL, NULL),
 (99, 29, 'hero', NULL, NULL, NULL),
 (100, 30, 'hero', NULL, NULL, NULL),
-(103, 18, 'about_us', 'About us', 'Family storytelling session for children and families.', 'winnie_story_hero.jpg'),
+(103, 18, 'about_us', 'Winnie de Poeh (4+)', '{\"backLabel\":\"Back\",\"backHref\":\"/events/stories\",\"paragraphOne\":\"\",\"paragraphTwo\":\"\",\"paragraphThree\":\"Winnie the Pooh brings a beloved classic to Haarlem: A.A. Milne’s gentle bear from the Hundred Acre Wood. With Christopher Robin by, the woods feel safe and full of wonder.\\r\\n\\r\\nIn this family performance, Pooh, Piglet, Eeyore and Tigger guide the audience through small adventures full of warmth, simple humor and honey-sweet surprises.\\r\\n\\r\\nChildren follow the playful voices, songs and cozy moments, while adults notice the quiet themes of friendship, patience and finding courage in everyday worries. The story shifts between laughter and calm pauses, giving everyone from little ones to grandparents room to relax, imagine and share the magic together.\",\"imageCaption\":\"Pooh performing\",\"reserveLabel\":\"Reserve your seat\",\"reserveHref\":\"/events/stories\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg'),
 (104, 19, 'about_us', 'About us', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg'),
 (105, 20, 'about_us', 'About us', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg'),
 (106, 21, 'about_us', 'About us', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg'),
@@ -350,7 +350,7 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (128, 28, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
 (129, 29, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
 (130, 30, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(133, 18, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
+(133, 18, 'pricing', 'Available Tickets & Pricing', '{\"body\":\"keep it cming\",\"note\":\"Reservation is recommended choose a time slot in the schedule below.\"}', NULL),
 (134, 19, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
 (135, 20, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
 (136, 21, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
@@ -363,7 +363,7 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (143, 28, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
 (144, 29, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
 (145, 30, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(148, 18, 'gallery', 'Gallery', NULL, NULL),
+(148, 18, 'gallery', 'Gallery', '{\"highlightsTitle\":\"\",\"highlightCards\":[{\"title\":\"\",\"body\":\"Pooh’s honey craving becomes a sticky beehive adventure, but his “clever plan” got him trapped; friends step in, and he laughs it off safe at end.\",\"image\":\"/uploads/35fb42c7b7c314a4d23304f4259c8840.jpg\"},{\"title\":\"\",\"body\":\"Just like the icelandic bears, Winnie the Bear brings it’s icy self into the performance stage showing audience how bears survive in drastic weathers.\",\"image\":\"/uploads/13030453f660103d5078afb596716941.jpg\"},{\"title\":\"\",\"body\":\"When Eeyore’s tail disappears, the Hundred Acre Wood teams up to find it, proving small kindness and attention can lift anyone’s day today, quietly.\",\"image\":\"/uploads/fa7ddf8153e231a787c1018c45fbfbed.jpg\"}],\"mediaLeftTitle\":\"This s grund of entering\",\"mediaLeftImage\":\"festival_music.jpg\",\"previewTitle\":\"Winnie De Pooh ground breaking Performance\",\"previewMeta\":\"30 seconds • Family-friendly • Great for first-time listeners\",\"previewTipPrimary\":\"Ready to book?\",\"previewTipSecondary\":\"Open the schedule and reserve seats for your preferred language.\",\"mediaRightTitle\":\"welcome\",\"mediaRightImage\":\"festival_city.jpg\",\"scheduleIntro\":\"Winnie de Pooh (4+) • Verhalenhuis Haarlem • Dutch (NL) • €6\",\"scheduleDay\":\"THU\",\"scheduleTime\":\"16:00–17:00\",\"scheduleShow\":\"Winnie de Pooh (4+) — Verhalenhuis\",\"scheduleLang\":\"NL\",\"schedulePrice\":\"€6 p.p\",\"scheduleNote\":\"it is important to come here\",\"galleryImage1Caption\":\"\",\"galleryImage2Caption\":\"\",\"galleryImage3Caption\":\"\"}', NULL),
 (149, 19, 'gallery', 'Gallery', NULL, NULL),
 (150, 20, 'gallery', 'Gallery', NULL, NULL),
 (151, 21, 'gallery', 'Gallery', NULL, NULL),
@@ -549,7 +549,7 @@ INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
-  `role` enum('admin','visitor') NOT NULL DEFAULT 'visitor',
+  `role` enum('admin','visitor','customer','employee') NOT NULL DEFAULT 'visitor',
   `name` varchar(120) NOT NULL,
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
@@ -835,7 +835,7 @@ ALTER TABLE `ticket_types`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Constraints for dumped tables

@@ -33,8 +33,7 @@ final class UserService implements IUserService
     public function create(array $post): void
     {
         [$roleValue, $name, $email, $plainPassword] = Validator::userCreate($post);
-        $role = UserRole::tryFrom($roleValue);
-        if (!$role) throw new \Exception('Invalid role');
+        if (!UserRole::tryFrom($roleValue)) throw new \Exception('Invalid role');
 
         // normalize email + prevent duplicates
         $email = strtolower(trim($email));
@@ -42,7 +41,7 @@ final class UserService implements IUserService
             throw new \Exception('Email already exists');
         }
 
-        $this->users->create($this->buildCreatedUser($role->value, $name, $email, $plainPassword, $post));
+        $this->users->create($this->buildCreatedUser($roleValue, $name, $email, $plainPassword, $post));
     }
 
     // Admin edit user
@@ -51,8 +50,7 @@ final class UserService implements IUserService
         if ($id <= 0) throw new \Exception('Invalid user');
 
         [$roleValue, $name, $email] = Validator::userEdit($post);
-        $role = UserRole::tryFrom($roleValue);
-        if (!$role) throw new \Exception('Invalid role');
+        if (!UserRole::tryFrom($roleValue)) throw new \Exception('Invalid role');
 
         $email = strtolower(trim($email));
 
@@ -62,7 +60,7 @@ final class UserService implements IUserService
             throw new \Exception('Email already exists');
         }
 
-        $this->users->update($id, $this->buildUpdatedUser($id, $role->value, $name, $email, $post));
+        $this->users->update($id, $this->buildUpdatedUser($id, $roleValue, $name, $email, $post));
     }
 
     public function delete(int $id): void
@@ -86,7 +84,12 @@ final class UserService implements IUserService
         //    (because login requires email_verified_at not null)
         $verifiedAt = date('Y-m-d H:i:s');
 
-        return new User(0,$role,$name,$email,password_hash($plainPassword, PASSWORD_DEFAULT),
+        return new User(
+            0,
+            $role,
+            $name,
+            $email,
+            password_hash($plainPassword, PASSWORD_DEFAULT),
             $this->optionalField($input, 'phone'),
             $this->optionalField($input, 'address'),
             null,
@@ -105,7 +108,12 @@ final class UserService implements IUserService
         $existing   = $this->requireUserById($id);
         $verifiedAt = $existing->email_verified_at ?? null;
 
-        return new User($id,$role,$name,$email, '', // empty means "don’t update password"
+        return new User(
+            $id,
+            $role,
+            $name,
+            $email,
+            '', // empty means "don’t update password"
             $this->optionalField($input, 'phone'),
             $this->optionalField($input, 'address'),
             null,

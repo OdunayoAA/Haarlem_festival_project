@@ -4,7 +4,7 @@ $menuItemFooter = [
       "/food" => "History",
       "/jazz" => "Jazz",
       "/dance" => "Dance",
-      "/events/stories" => "Story"
+      "/stories" => "Story"
 ];
 
 $agenda = [

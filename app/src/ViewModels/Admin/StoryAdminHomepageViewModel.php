@@ -5,6 +5,7 @@ namespace App\ViewModels\Admin;
 final class StoryAdminHomepageViewModel
 {
     /** @param StoryAdminCardViewModel[] $storyCards */
+    // Build typed Story admin homepage editor view data.
     public function __construct(
         public string $title,
         public string $css,
@@ -34,6 +35,7 @@ final class StoryAdminHomepageViewModel
         public string $aboutBudgetTitle,
         public string $aboutBudgetBody,
         public string $highlightsTitle,
+        public string $highlightsIntroBody,
         public string $highlightsFiltersLabel,
         public string $highlightsFiltersCsv,
         public string $promoTitle,
