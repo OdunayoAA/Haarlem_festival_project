@@ -1,10 +1,11 @@
 <?php
+
 namespace App\Services\Page;
 
 use App\Services\Factory\EventServiceFactory;
 use App\Models\Page;
-use App\Repository\Page\IPageRepository;
-use App\Repository\Page\PageRepository;
+use App\Repositories\Page\IPageRepository;
+use App\Repositories\Page\PageRepository;
 
 class PageService implements IPageService
 {

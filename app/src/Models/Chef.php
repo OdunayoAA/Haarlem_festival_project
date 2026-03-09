@@ -2,9 +2,18 @@
 
 namespace App\Models;
 
-class Chef {
+final class Chef
+{
     public function __construct(
-        public readonly int     $id,
-        public readonly string  $name,
+        public ?int $id = null,
+        public string $name = '',
     ) {}
+
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id: isset($row['id']) ? (int)$row['id'] : null,
+            name: (string)($row['name'] ?? ''),
+        );
+    }
 }

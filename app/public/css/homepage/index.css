@@ -1,0 +1,4 @@
+/* Homepage stylesheet composition.
+	this file serves as the single entrypoint used in HomeViewModel to embbed all home stylesheet instead of calling all the home styles individually and split concerns into focused modules. */
+@import url('./base.css');
+@import url('./sections.css');

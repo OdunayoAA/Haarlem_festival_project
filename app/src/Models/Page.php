@@ -1,26 +1,41 @@
 <?php
-// App/Models/Page.php
+
 namespace App\Models;
 
-class Page {
-    public function __construct(
-        public readonly int     $id,
-        public readonly ?int    $eventId,
-        public readonly ?int    $eventTypeId,
-        public readonly string  $title,
-        public readonly string  $slug,
-        public readonly string  $eventType,
-        public array            $sections = [],   // ← must have default []
-    ) {}
+final class Page
+{
+    public ?int $eventId;
+    public ?int $eventTypeId;
+    public string $eventType;
+    public array $sections;
 
-    public static function fromRow(array $row): self {
+    public function __construct(
+        public ?int $id = null,
+        public ?int $event_id = null,
+        public ?int $event_type_id = null,
+        public ?string $title = null,
+        public ?string $slug = null,
+        public int $created_by = 0,
+        ?string $event_type = null,
+        array $sections = [],
+    ) {
+        // Legacy aliases used by existing page/yummy services.
+        $this->eventId = $this->event_id;
+        $this->eventTypeId = $this->event_type_id;
+        $this->eventType = (string)($event_type ?? '');
+        $this->sections = $sections;
+    }
+
+    public static function fromRow(array $row): self
+    {
         return new self(
-            id:          (int) $row['id'],
-            eventId:     isset($row['event_id'])      ? (int) $row['event_id']      : null,
-            eventTypeId: isset($row['event_type_id']) ? (int) $row['event_type_id'] : null,
-            title:       $row['title'],
-            slug:        $row['slug'],
-            eventType:   $row['event_type'],
+            id: isset($row['id']) ? (int)$row['id'] : (isset($row['page_id']) ? (int)$row['page_id'] : null),
+            event_id: isset($row['event_id']) ? (int)$row['event_id'] : null,
+            event_type_id: isset($row['event_type_id']) ? (int)$row['event_type_id'] : null,
+            title: isset($row['title']) ? (string)$row['title'] : null,
+            slug: isset($row['slug']) ? (string)$row['slug'] : null,
+            created_by: (int)($row['created_by'] ?? 0),
+            event_type: isset($row['event_type']) ? (string)$row['event_type'] : null,
         );
     }
 }

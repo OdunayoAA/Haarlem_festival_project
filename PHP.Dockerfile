@@ -11,6 +11,14 @@ RUN apt-get update \
 
 WORKDIR /app
 
+RUN printf "%s\n" \
+        "upload_max_filesize=512M" \
+        "post_max_size=512M" \
+        "memory_limit=1024M" \
+        "max_execution_time=300" \
+        "max_input_time=300" \
+        > /usr/local/etc/php/conf.d/uploads.ini
+
 # Allow running Composer as root within the container
 ENV COMPOSER_ALLOW_SUPERUSER=1
 

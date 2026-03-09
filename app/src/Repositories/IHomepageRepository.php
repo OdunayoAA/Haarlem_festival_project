@@ -2,11 +2,15 @@
 
 namespace App\Repositories;
 
-use App\Models\Homepage;
+use App\Models\Page;
+use App\Models\PageSection;
 
 interface IHomepageRepository
 {
-    public function get(): Homepage;
-    public function update(Homepage $h): void;
-    public function updateImage(string $column, string $path): void;
+    // Load the homepage page record.
+    public function findHomepagePage(): ?Page;
+
+    /** @return PageSection[] */
+    // Load all section rows for one homepage page id.
+    public function findHomepageSections(int $pageId): array;
 }
