@@ -5,8 +5,8 @@
 $title = $vm->title;
 $css   = $vm->css;
 
-require __DIR__ . '/../../partials/head.php';
-require __DIR__ . '/../../partials/navbar.php';
+require __DIR__ . '/../partials/head.php';
+require __DIR__ . '/../partials/navbar.php';
 ?>
 
 <main class="story-detail-page flex-grow-1">
@@ -91,4 +91,4 @@ require __DIR__ . '/../../partials/navbar.php';
     </section>
 </main>
 
-<?php require __DIR__ . '/../../partials/footer.php'; ?>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

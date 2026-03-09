@@ -4,6 +4,7 @@ namespace App\ViewModels\Admin;
 
 final class StoryAdminDetailViewModel
 {
+    // Build typed Story admin detail editor view data.
     public function __construct(
         public string $title,
         public string $css,

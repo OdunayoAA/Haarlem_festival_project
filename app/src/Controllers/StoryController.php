@@ -33,7 +33,7 @@ final class StoryController extends Controller
     public function index(array $vars = []): void
     {
         try {
-            $this->view('events/Story/HomePage', ['vm' => $this->buildLandingPageViewModel()]);
+            $this->view('story/HomePage', ['vm' => $this->buildLandingPageViewModel()]);
         } catch (\Exception $exception) {
             $this->renderInternalError($this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story page right now. Please try again.'));
         } catch (\Throwable $exception) {
@@ -55,7 +55,7 @@ final class StoryController extends Controller
                     return;
                 }
 
-                header('Location: /events/stories/' . rawurlencode($slug));
+                header('Location: /stories/' . rawurlencode($slug));
                 exit;
             }
 
@@ -65,19 +65,13 @@ final class StoryController extends Controller
                 return;
             }
 
-            $this->view('events/Story/DetailPage', ['vm' => $detailViewModel]);
+            $this->view('story/DetailPage', ['vm' => $detailViewModel]);
         } catch (\Exception $exception) {
             $this->renderInternalError($this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story detail right now. Please try again.'));
         } catch (\Throwable $exception) {
             error_log((string)$exception);
             $this->renderInternalError('Unable to load story detail right now. Please try again.');
         }
-    }
-
-    // GET method: keep backward compatibility for /admin/story by forwarding to the homepage editor.
-    public function editStory(array $vars = []): void
-    {
-        $this->editStoryHomepage($vars);
     }
 
     // GET method: render the admin story homepage CMS editor and enforce admin-only access.
@@ -190,7 +184,7 @@ final class StoryController extends Controller
     private function resolveReturnToPath(): string
     {
         $requestedReturnPath = (string)($_POST['return_to'] ?? '/admin/story/homepage');
-        if ($requestedReturnPath === '/admin/story' || $requestedReturnPath === '/admin/story/homepage') {
+        if ($requestedReturnPath === '/admin/story/homepage') {
             return $requestedReturnPath;
         }
 

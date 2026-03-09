@@ -12,6 +12,7 @@ final class StoryDetailPageViewModel
      * @param StoryDetailSessionViewModel[] $sessions
      * @param Image[] $images
      */
+    // Build typed Story detail page view data.
     public function __construct(
         public ?Page $page,
         public Event $event,
@@ -25,7 +26,7 @@ final class StoryDetailPageViewModel
         public array $sessions,
         public array $images,
         public string $backLabel = 'Back',
-        public string $backHref = '/events/stories',
+        public string $backHref = '/stories',
         public string $title = 'Story Detail - Haarlem Festival',
         public string $css = '/css/story/detailPage.css',
     ) {}

@@ -34,7 +34,7 @@ require __DIR__ . '/../partials/navbar.php';
             <div class="text-secondary small">Admin only</div>
         </div>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary btn-sm" href="/events/stories">View story page</a>
+            <a class="btn btn-outline-secondary btn-sm" href="/stories">View story page</a>
             <a class="btn btn-outline-secondary btn-sm" href="<?= escapeHtml($detailEditorHref) ?>">Edit detail page</a>
         </div>
     </div>
@@ -49,6 +49,27 @@ require __DIR__ . '/../partials/navbar.php';
         <input type="hidden" name="csrf" value="<?= escapeHtml($csrfToken) ?>">
         <input type="hidden" name="form_mode" value="homepage_content">
         <input type="hidden" name="return_to" value="/admin/story/homepage">
+        <input type="hidden" name="highlights_title" value="<?= escapeNullableText($viewModel->highlightsTitle) ?>">
+        <input type="hidden" name="highlights_filters_label"
+            value="<?= escapeNullableText($viewModel->highlightsFiltersLabel) ?>">
+        <input type="hidden" name="highlights_filters_csv"
+            value="<?= escapeNullableText($viewModel->highlightsFiltersCsv) ?>">
+        <input type="hidden" name="promo_title" value="<?= escapeNullableText($viewModel->promoTitle) ?>">
+        <input type="hidden" name="promo_button_label" value="<?= escapeNullableText($viewModel->promoButtonLabel) ?>">
+        <input type="hidden" name="promo_button_href" value="<?= escapeNullableText($viewModel->promoButtonHref) ?>">
+        <input type="hidden" name="promo_body" value="<?= escapeNullableText($viewModel->promoBody) ?>">
+        <input type="hidden" name="hero_current_image"
+            value="<?= escapeNullableText($viewModel->heroBackgroundImage) ?>">
+        <input type="hidden" name="about_main_current_image"
+            value="<?= escapeNullableText($viewModel->aboutMainImage) ?>">
+        <input type="hidden" name="about_gallery_image_1_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage1) ?>">
+        <input type="hidden" name="about_gallery_image_2_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage2) ?>">
+        <input type="hidden" name="about_gallery_image_3_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage3) ?>">
+        <input type="hidden" name="about_gallery_image_4_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage4) ?>">
 
         <div class="row g-3 mb-4 cms-section cms-sec-hero">
             <div class="col-md-3">
@@ -58,8 +79,7 @@ require __DIR__ . '/../partials/navbar.php';
             </div>
             <div class="col-md-3">
                 <label class="form-label">Hero title</label>
-                <input class="form-control" name="hero_title"
-                    value="<?= escapeNullableText($viewModel->heroTitle) ?>">
+                <input class="form-control" name="hero_title" value="<?= escapeNullableText($viewModel->heroTitle) ?>">
             </div>
             <div class="col-md-3">
                 <label class="form-label">Hero subline</label>
@@ -197,6 +217,40 @@ require __DIR__ . '/../partials/navbar.php';
         <input type="hidden" name="csrf" value="<?= escapeHtml($csrfToken) ?>">
         <input type="hidden" name="form_mode" value="homepage_content">
         <input type="hidden" name="return_to" value="/admin/story/homepage">
+        <input type="hidden" name="hero_title" value="<?= escapeNullableText($viewModel->heroTitle) ?>">
+        <input type="hidden" name="hero_eyebrow" value="<?= escapeNullableText($viewModel->heroEyebrow) ?>">
+        <input type="hidden" name="hero_subline" value="<?= escapeNullableText($viewModel->heroSubline) ?>">
+        <input type="hidden" name="hero_subtitle" value="<?= escapeNullableText($viewModel->heroSubtitle) ?>">
+        <input type="hidden" name="about_chip_label" value="<?= escapeNullableText($viewModel->aboutChipLabel) ?>">
+        <input type="hidden" name="about_title" value="<?= escapeNullableText($viewModel->aboutTitle) ?>">
+        <input type="hidden" name="about_paragraph_one"
+            value="<?= escapeNullableText($viewModel->aboutParagraphOne) ?>">
+        <input type="hidden" name="about_paragraph_two"
+            value="<?= escapeNullableText($viewModel->aboutParagraphTwo) ?>">
+        <input type="hidden" name="about_main_image_caption"
+            value="<?= escapeNullableText($viewModel->aboutMainImageCaption) ?>">
+        <input type="hidden" name="about_button_label" value="<?= escapeNullableText($viewModel->aboutButtonLabel) ?>">
+        <input type="hidden" name="about_button_href" value="<?= escapeNullableText($viewModel->aboutButtonHref) ?>">
+        <input type="hidden" name="about_secondary_button_label"
+            value="<?= escapeNullableText($viewModel->aboutSecondaryButtonLabel) ?>">
+        <input type="hidden" name="about_secondary_button_href"
+            value="<?= escapeNullableText($viewModel->aboutSecondaryButtonHref) ?>">
+        <input type="hidden" name="about_expect_title" value="<?= escapeNullableText($viewModel->aboutExpectTitle) ?>">
+        <input type="hidden" name="about_expect_body" value="<?= escapeNullableText($viewModel->aboutExpectBody) ?>">
+        <input type="hidden" name="about_budget_title" value="<?= escapeNullableText($viewModel->aboutBudgetTitle) ?>">
+        <input type="hidden" name="about_budget_body" value="<?= escapeNullableText($viewModel->aboutBudgetBody) ?>">
+        <input type="hidden" name="hero_current_image"
+            value="<?= escapeNullableText($viewModel->heroBackgroundImage) ?>">
+        <input type="hidden" name="about_main_current_image"
+            value="<?= escapeNullableText($viewModel->aboutMainImage) ?>">
+        <input type="hidden" name="about_gallery_image_1_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage1) ?>">
+        <input type="hidden" name="about_gallery_image_2_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage2) ?>">
+        <input type="hidden" name="about_gallery_image_3_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage3) ?>">
+        <input type="hidden" name="about_gallery_image_4_current"
+            value="<?= escapeNullableText($viewModel->aboutGalleryImage4) ?>">
 
         <div class="row g-3 cms-section cms-sec-explore">
             <div class="col-md-6">

@@ -4,6 +4,7 @@ namespace App\Dto\Story;
 
 final class StoryDetailData
 {
+    // Build typed Story detail payload from CMS form data.
     public function __construct(
         public string $eventTitle,
         public string $eventDescription,

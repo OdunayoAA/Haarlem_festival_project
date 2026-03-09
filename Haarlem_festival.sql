@@ -1,4 +1,4 @@
--- phpMyAdmin SQL Dump
+it end-- phpMyAdmin SQL Dump
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
@@ -549,7 +549,7 @@ INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
-  `role` enum('admin','visitor') NOT NULL DEFAULT 'visitor',
+  `role` enum('admin','visitor','customer','employee') NOT NULL DEFAULT 'visitor',
   `name` varchar(120) NOT NULL,
   `email` varchar(190) NOT NULL,
   `password_hash` varchar(255) NOT NULL,

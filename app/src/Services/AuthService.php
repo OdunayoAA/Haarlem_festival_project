@@ -253,12 +253,12 @@ final class AuthService implements IAuthService
         return [$tokenValue, $password];
     }
 
-    // This method creates a new User object with the provided registration details, setting the role to 'enum Customer' and leaving email verification fields null.
+    // Build a new unverified visitor user from registration fields.
     private function newUser(string $name, string $email, string $pass, string $phone, string $address): User
     {
         return new User(
             0,
-            UserRole::Customer->value,
+            UserRole::Visitor->value,
             $name,
             $email,
             password_hash($pass, PASSWORD_DEFAULT),

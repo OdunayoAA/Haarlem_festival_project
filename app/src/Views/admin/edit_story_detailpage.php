@@ -46,7 +46,7 @@ require __DIR__ . '/../partials/navbar.php';
             <div class="text-secondary small">Admin only</div>
         </div>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary btn-sm" href="/events/stories/detail">View story detail</a>
+            <a class="btn btn-outline-secondary btn-sm" href="/stories/detail">View story detail</a>
             <a class="btn btn-outline-secondary btn-sm" href="/admin/story/homepage">Edit homepage</a>
         </div>
     </div>

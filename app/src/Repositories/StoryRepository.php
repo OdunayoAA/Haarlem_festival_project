@@ -13,6 +13,7 @@ use App\Models\TicketPrice;
 
 final class StoryRepository extends BaseRepository implements IStoryRepository
 {
+    // Find Story landing page by canonical stories slug.
     public function findLandingPage(): ?Page
     {
         $row = $this->fetchOne(
@@ -26,6 +27,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return $row ? $this->mapPage($row) : null;
     }
 
+    // Find Story landing sections for one page id.
     public function findLandingSections(int $pageId): array
     {
         $rows = $this->fetchAll(
@@ -40,6 +42,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return array_map(fn(array $row): PageSection => $this->mapPageSection($row), $rows);
     }
 
+    // Find Story events used by landing page cards.
     public function findLandingEvents(): array
     {
         $rows = $this->fetchAll(
@@ -53,6 +56,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return array_map(fn(array $row): Event => $this->mapEvent($row), $rows);
     }
 
+    // Find one Story event by public slug.
     public function findEventBySlug(string $slug): ?Event
     {
         $row = $this->fetchOne(
@@ -68,6 +72,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return $row ? $this->mapEvent($row) : null;
     }
 
+    // Find one Story event by numeric id.
     public function findEventById(int $eventId): ?Event
     {
         $row = $this->fetchOne(
@@ -83,6 +88,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return $row ? $this->mapEvent($row) : null;
     }
 
+    // Find Story detail page by event id.
     public function findDetailPageByEventId(int $eventId): ?Page
     {
         $row = $this->fetchOne(
@@ -96,6 +102,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return $row ? $this->mapPage($row) : null;
     }
 
+    // Find Story detail sections for one detail page id.
     public function findDetailSections(int $pageId): array
     {
         $rows = $this->fetchAll(
@@ -110,6 +117,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return array_map(fn(array $row): PageSection => $this->mapPageSection($row), $rows);
     }
 
+    // Find all sessions linked to one Story event.
     public function findSessionsByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -124,6 +132,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         return array_map(fn(array $row): Session => $this->mapSession($row), $rows);
     }
 
+    // Find all locations linked through Story event sessions.
     public function findLocationsByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -146,6 +155,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Find all ticket prices linked through Story event sessions.
     public function findTicketPricesByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -169,6 +179,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Find all gallery images for one Story event.
     public function findImagesByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -190,6 +201,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Map one database row to Event model.
     private function mapEvent(array $row): Event
     {
         return new Event(
@@ -204,6 +216,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Map one database row to Page model.
     private function mapPage(array $row): Page
     {
         return new Page(
@@ -216,6 +229,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Map one database row to PageSection model.
     private function mapPageSection(array $row): PageSection
     {
         return new PageSection(
@@ -228,6 +242,7 @@ final class StoryRepository extends BaseRepository implements IStoryRepository
         );
     }
 
+    // Map one database row to Session model.
     private function mapSession(array $row): Session
     {
         return new Session(

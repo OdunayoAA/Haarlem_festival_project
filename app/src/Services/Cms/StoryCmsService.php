@@ -21,6 +21,7 @@ final class StoryCmsService implements IStoryCmsService
         );
     }
 
+    // Inject Story read/write repository dependencies.
     public function __construct(
         private IStoryRepository $storyReadRepository,
         private IStoryCmsRepository $storyCmsRepository,
@@ -47,7 +48,11 @@ final class StoryCmsService implements IStoryCmsService
                     (int)$landingPage->id,
                     'hero_banner',
                     trim($data->heroTitle),
-                    trim($data->heroSubtitle),
+                    $this->encodePayload([
+                        'subtitle' => trim($data->heroSubtitle),
+                        'eyebrow' => trim($data->heroEyebrow),
+                        'subline' => trim($data->heroSubline),
+                    ]),
                     $this->denormalizeImagePath($data->heroImage),
                 ),
                 $this->upsertSection(
@@ -55,7 +60,24 @@ final class StoryCmsService implements IStoryCmsService
                     (int)$landingPage->id,
                     'about_section',
                     trim($data->aboutTitle),
-                    $this->joinParagraphs($data->aboutParagraphOne, $data->aboutParagraphTwo),
+                    $this->encodePayload([
+                        'chipLabel' => trim($data->aboutChipLabel),
+                        'paragraphOne' => trim($data->aboutParagraphOne),
+                        'paragraphTwo' => trim($data->aboutParagraphTwo),
+                        'mainImageCaption' => trim($data->aboutMainImageCaption),
+                        'buttonLabel' => trim($data->aboutButtonLabel),
+                        'buttonHref' => trim($data->aboutButtonHref),
+                        'secondaryButtonLabel' => trim($data->aboutSecondaryButtonLabel),
+                        'secondaryButtonHref' => trim($data->aboutSecondaryButtonHref),
+                        'galleryImage1' => $this->denormalizeImagePath($data->aboutGalleryImage1),
+                        'galleryImage2' => $this->denormalizeImagePath($data->aboutGalleryImage2),
+                        'galleryImage3' => $this->denormalizeImagePath($data->aboutGalleryImage3),
+                        'galleryImage4' => $this->denormalizeImagePath($data->aboutGalleryImage4),
+                        'expectTitle' => trim($data->aboutExpectTitle),
+                        'expectBody' => trim($data->aboutExpectBody),
+                        'budgetTitle' => trim($data->aboutBudgetTitle),
+                        'budgetBody' => trim($data->aboutBudgetBody),
+                    ]),
                     $this->denormalizeImagePath($data->aboutImage),
                 ),
                 $this->upsertSection(
@@ -63,7 +85,15 @@ final class StoryCmsService implements IStoryCmsService
                     (int)$landingPage->id,
                     'story_cards',
                     trim($data->cardsIntroTitle),
-                    trim($data->cardsIntroBody),
+                    $this->encodePayload([
+                        'introBody' => trim($data->cardsIntroBody),
+                        'filtersLabel' => trim($data->highlightsFiltersLabel),
+                        'filtersCsv' => trim($data->highlightsFiltersCsv),
+                        'promoTitle' => trim($data->promoTitle),
+                        'promoButtonLabel' => trim($data->promoButtonLabel),
+                        'promoButtonHref' => trim($data->promoButtonHref),
+                        'promoBody' => trim($data->promoBody),
+                    ]),
                     null,
                 ),
             ];
@@ -213,5 +243,11 @@ final class StoryCmsService implements IStoryCmsService
     {
         $parts = array_filter($values, static fn(string $value): bool => trim($value) !== '');
         return implode("\n\n", $parts);
+    }
+
+    // Encode one section payload to JSON for consistent storage.
+    private function encodePayload(array $payload): string
+    {
+        return (string)json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }

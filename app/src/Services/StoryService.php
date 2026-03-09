@@ -44,6 +44,17 @@ final class StoryService implements IStoryService
             $hero = $this->firstSection($sections, 'hero_banner');
             $about = $this->firstSection($sections, 'about_section');
             $cardsIntro = $this->firstSection($sections, 'story_cards');
+            $heroPayload = $this->decodePayload($hero?->content);
+            $aboutPayload = $this->decodePayload($about?->content);
+            $cardsPayload = $this->decodePayload($cardsIntro?->content);
+
+            $aboutParagraphOne = (string)($aboutPayload['paragraphOne'] ?? '');
+            $aboutParagraphTwo = (string)($aboutPayload['paragraphTwo'] ?? '');
+            $aboutBody = $this->joinParagraphs($aboutParagraphOne, $aboutParagraphTwo);
+            if ($aboutBody === '') {
+                $aboutBody = (string)($about?->content ?? '');
+                [$aboutParagraphOne, $aboutParagraphTwo] = $this->splitIntoTwoParagraphs($aboutBody);
+            }
 
             $steps = [];
             foreach ($sections as $section) {
@@ -60,14 +71,38 @@ final class StoryService implements IStoryService
 
             return new StoryLandingPageViewModel(
                 page: $page,
+                heroEyebrow: (string)($heroPayload['eyebrow'] ?? ''),
                 heroTitle: (string)($hero?->title ?? ''),
-                heroSubtitle: (string)($hero?->content ?? ''),
+                heroSubline: (string)($heroPayload['subline'] ?? ''),
+                heroSubtitle: (string)($heroPayload['subtitle'] ?? $hero?->content ?? ''),
                 heroImage: $this->normalizeImagePath($hero?->image_url),
+                aboutChipLabel: (string)($aboutPayload['chipLabel'] ?? ''),
                 aboutTitle: (string)($about?->title ?? ''),
-                aboutBody: (string)($about?->content ?? ''),
+                aboutBody: $aboutBody,
+                aboutParagraphOne: $aboutParagraphOne,
+                aboutParagraphTwo: $aboutParagraphTwo,
                 aboutImage: $this->normalizeImagePath($about?->image_url),
+                aboutMainImageCaption: (string)($aboutPayload['mainImageCaption'] ?? ''),
+                aboutButtonLabel: (string)($aboutPayload['buttonLabel'] ?? ''),
+                aboutButtonHref: (string)($aboutPayload['buttonHref'] ?? ''),
+                aboutSecondaryButtonLabel: (string)($aboutPayload['secondaryButtonLabel'] ?? ''),
+                aboutSecondaryButtonHref: (string)($aboutPayload['secondaryButtonHref'] ?? ''),
+                aboutGalleryImage1: $this->normalizeImagePath((string)($aboutPayload['galleryImage1'] ?? '')),
+                aboutGalleryImage2: $this->normalizeImagePath((string)($aboutPayload['galleryImage2'] ?? '')),
+                aboutGalleryImage3: $this->normalizeImagePath((string)($aboutPayload['galleryImage3'] ?? '')),
+                aboutGalleryImage4: $this->normalizeImagePath((string)($aboutPayload['galleryImage4'] ?? '')),
+                aboutExpectTitle: (string)($aboutPayload['expectTitle'] ?? ''),
+                aboutExpectBody: (string)($aboutPayload['expectBody'] ?? ''),
+                aboutBudgetTitle: (string)($aboutPayload['budgetTitle'] ?? ''),
+                aboutBudgetBody: (string)($aboutPayload['budgetBody'] ?? ''),
                 cardsIntroTitle: (string)($cardsIntro?->title ?? ''),
-                cardsIntroBody: (string)($cardsIntro?->content ?? ''),
+                cardsIntroBody: (string)($cardsPayload['introBody'] ?? $cardsIntro?->content ?? ''),
+                highlightsFiltersLabel: (string)($cardsPayload['filtersLabel'] ?? ''),
+                highlightsFiltersCsv: (string)($cardsPayload['filtersCsv'] ?? ''),
+                promoTitle: (string)($cardsPayload['promoTitle'] ?? ''),
+                promoButtonLabel: (string)($cardsPayload['promoButtonLabel'] ?? ''),
+                promoButtonHref: (string)($cardsPayload['promoButtonHref'] ?? ''),
+                promoBody: (string)($cardsPayload['promoBody'] ?? ''),
                 events: $this->normalizeEvents($events),
                 howItWorksSteps: $steps,
             );
@@ -153,7 +188,6 @@ final class StoryService implements IStoryService
     {
         try {
             $landing = $this->getLandingPage();
-            [$aboutParagraphOne, $aboutParagraphTwo] = $this->splitIntoTwoParagraphs($landing->aboutBody);
             $firstEvent = $landing->events[0] ?? null;
 
             return new StoryAdminHomepageViewModel(
@@ -161,36 +195,36 @@ final class StoryService implements IStoryService
                 css: '/css/story/story_edit.css',
                 csrf: \App\Framework\Csrf::token(),
                 firstEventId: (int)($firstEvent?->id ?? 0),
-                heroEyebrow: '',
+                heroEyebrow: $landing->heroEyebrow,
                 heroTitle: $landing->heroTitle,
-                heroSubline: '',
+                heroSubline: $landing->heroSubline,
                 heroBackgroundImage: (string)($landing->heroImage ?? ''),
                 heroSubtitle: $landing->heroSubtitle,
-                aboutChipLabel: '',
+                aboutChipLabel: $landing->aboutChipLabel,
                 aboutTitle: $landing->aboutTitle,
                 aboutMainImage: (string)($landing->aboutImage ?? ''),
-                aboutParagraphOne: $aboutParagraphOne,
-                aboutParagraphTwo: $aboutParagraphTwo,
-                aboutMainImageCaption: '',
-                aboutButtonLabel: '',
-                aboutButtonHref: '',
-                aboutSecondaryButtonLabel: '',
-                aboutSecondaryButtonHref: '',
-                aboutGalleryImage1: '',
-                aboutGalleryImage2: '',
-                aboutGalleryImage3: '',
-                aboutGalleryImage4: '',
-                aboutExpectTitle: '',
-                aboutExpectBody: '',
-                aboutBudgetTitle: '',
-                aboutBudgetBody: '',
+                aboutParagraphOne: $landing->aboutParagraphOne,
+                aboutParagraphTwo: $landing->aboutParagraphTwo,
+                aboutMainImageCaption: $landing->aboutMainImageCaption,
+                aboutButtonLabel: $landing->aboutButtonLabel,
+                aboutButtonHref: $landing->aboutButtonHref,
+                aboutSecondaryButtonLabel: $landing->aboutSecondaryButtonLabel,
+                aboutSecondaryButtonHref: $landing->aboutSecondaryButtonHref,
+                aboutGalleryImage1: (string)($landing->aboutGalleryImage1 ?? ''),
+                aboutGalleryImage2: (string)($landing->aboutGalleryImage2 ?? ''),
+                aboutGalleryImage3: (string)($landing->aboutGalleryImage3 ?? ''),
+                aboutGalleryImage4: (string)($landing->aboutGalleryImage4 ?? ''),
+                aboutExpectTitle: $landing->aboutExpectTitle,
+                aboutExpectBody: $landing->aboutExpectBody,
+                aboutBudgetTitle: $landing->aboutBudgetTitle,
+                aboutBudgetBody: $landing->aboutBudgetBody,
                 highlightsTitle: $landing->cardsIntroTitle,
-                highlightsFiltersLabel: '',
-                highlightsFiltersCsv: $landing->cardsIntroBody,
-                promoTitle: '',
-                promoButtonLabel: '',
-                promoButtonHref: '',
-                promoBody: '',
+                highlightsFiltersLabel: $landing->highlightsFiltersLabel,
+                highlightsFiltersCsv: $landing->highlightsFiltersCsv,
+                promoTitle: $landing->promoTitle,
+                promoButtonLabel: $landing->promoButtonLabel,
+                promoButtonHref: $landing->promoButtonHref,
+                promoBody: $landing->promoBody,
                 storyCards: $this->buildAdminCardsFromEvents($landing->events),
             );
         } catch (\Throwable $exception) {
@@ -394,6 +428,25 @@ final class StoryService implements IStoryService
         ];
     }
 
+    // Decode optional JSON payload stored in page_sections.content.
+    private function decodePayload(?string $content): array
+    {
+        $text = trim((string)($content ?? ''));
+        if ($text === '' || ($text[0] ?? '') !== '{') {
+            return [];
+        }
+
+        $decoded = json_decode($text, true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    // Join non-empty content blocks using paragraph spacing.
+    private function joinParagraphs(string ...$values): string
+    {
+        $parts = array_values(array_filter($values, static fn(string $value): bool => trim($value) !== ''));
+        return implode("\n\n", $parts);
+    }
+
     // Build admin card view models from Story events.
     private function buildAdminCardsFromEvents(array $events): array
     {
@@ -422,7 +475,7 @@ final class StoryService implements IStoryService
                     ? $this->locationName((int)$firstSession->location_id, $locations)
                     : '',
                 image: (string)($this->normalizeImagePath($event->hero_image) ?? ''),
-                href: '/events/stories/' . $event->slug,
+                href: '/stories/' . $event->slug,
             );
         }
 

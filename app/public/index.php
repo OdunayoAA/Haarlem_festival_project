@@ -66,20 +66,9 @@ try {
         // -------------------------
         // Story Event + Story CMS
         // -------------------------
-        // Public aliases used by navbar/footer links
         $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
         $r->addRoute('GET',  '/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
-
-        $r->addRoute('GET',  '/events/stories', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/events/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
-        // Backward-compatible aliases for legacy singular URLs
-        $r->addRoute('GET',  '/events/story', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/story/homepage', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/story/detail', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/events/story/detailpage', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/admin/story',    ['App\\Controllers\\StoryController', 'editStory']);
         $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
         $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);

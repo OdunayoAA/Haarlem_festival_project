@@ -63,18 +63,15 @@ function escapeNullableText(?string $value): string
         <div class="row g-3 mb-4 cms-section cms-sec-hero">
             <div class="col-md-4">
                 <label class="form-label">Kicker</label>
-                <input class="form-control" name="hero_kicker"
-                    value="<?= escapeNullableText($hero->kicker) ?>">
+                <input class="form-control" name="hero_kicker" value="<?= escapeNullableText($hero->kicker) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Title</label>
-                <input class="form-control" name="hero_title"
-                    value="<?= escapeNullableText($hero->title) ?>">
+                <input class="form-control" name="hero_title" value="<?= escapeNullableText($hero->title) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Subtitle</label>
-                <input class="form-control" name="hero_subtitle"
-                    value="<?= escapeNullableText($hero->subtitle) ?>">
+                <input class="form-control" name="hero_subtitle" value="<?= escapeNullableText($hero->subtitle) ?>">
             </div>
 
             <div class="col-md-6">
@@ -104,8 +101,7 @@ function escapeNullableText(?string $value): string
         <div class="row g-3 mb-4 cms-section cms-sec-intro">
             <div class="col-md-4">
                 <label class="form-label">Days</label>
-                <input class="form-control" name="stats_days" type="number" min="1"
-                    value="<?= (int)$stats->days ?>">
+                <input class="form-control" name="stats_days" type="number" min="1" value="<?= (int)$stats->days ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Event count</label>
@@ -132,13 +128,11 @@ function escapeNullableText(?string $value): string
 
             <div class="col-md-4">
                 <label class="form-label">About label</label>
-                <input class="form-control" name="about_kicker"
-                    value="<?= escapeNullableText($about->kicker) ?>">
+                <input class="form-control" name="about_kicker" value="<?= escapeNullableText($about->kicker) ?>">
             </div>
             <div class="col-md-8">
                 <label class="form-label">About title</label>
-                <input class="form-control" name="about_title"
-                    value="<?= escapeNullableText($about->title) ?>">
+                <input class="form-control" name="about_title" value="<?= escapeNullableText($about->title) ?>">
             </div>
 
             <div class="col-12">
@@ -157,13 +151,11 @@ function escapeNullableText(?string $value): string
         <div class="row g-3 mb-4 cms-section cms-sec-explore">
             <div class="col-md-4">
                 <label class="form-label">Label</label>
-                <input class="form-control" name="explore_kicker"
-                    value="<?= escapeNullableText($explore->kicker) ?>">
+                <input class="form-control" name="explore_kicker" value="<?= escapeNullableText($explore->kicker) ?>">
             </div>
             <div class="col-md-8">
                 <label class="form-label">Title (you can use line breaks)</label>
-                <input class="form-control" name="explore_title"
-                    value="<?= escapeNullableText($explore->title) ?>">
+                <input class="form-control" name="explore_title" value="<?= escapeNullableText($explore->title) ?>">
             </div>
 
             <div class="col-12">
@@ -271,14 +263,12 @@ function escapeNullableText(?string $value): string
             </div>
             <div class="col-md-6">
                 <label class="form-label">Label</label>
-                <input class="form-control" name="history_kicker"
-                    value="<?= escapeNullableText($history->kicker) ?>">
+                <input class="form-control" name="history_kicker" value="<?= escapeNullableText($history->kicker) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Title</label>
-                <input class="form-control" name="history_title"
-                    value="<?= escapeNullableText($history->title) ?>">
+                <input class="form-control" name="history_title" value="<?= escapeNullableText($history->title) ?>">
             </div>
 
             <div class="col-12">
@@ -313,14 +303,12 @@ function escapeNullableText(?string $value): string
             </div>
             <div class="col-md-6">
                 <label class="form-label">Label</label>
-                <input class="form-control" name="stories_kicker"
-                    value="<?= escapeNullableText($stories->kicker) ?>">
+                <input class="form-control" name="stories_kicker" value="<?= escapeNullableText($stories->kicker) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Title (you can use line breaks)</label>
-                <input class="form-control" name="stories_title"
-                    value="<?= escapeNullableText($stories->title) ?>">
+                <input class="form-control" name="stories_title" value="<?= escapeNullableText($stories->title) ?>">
             </div>
 
             <div class="col-12">
@@ -435,19 +423,16 @@ function escapeNullableText(?string $value): string
         <div class="row g-3 mb-4 cms-section cms-sec-food">
             <div class="col-md-6">
                 <label class="form-label">Background big word</label>
-                <input class="form-control" name="food_bg_word"
-                    value="<?= escapeNullableText($food->bgWord) ?>">
+                <input class="form-control" name="food_bg_word" value="<?= escapeNullableText($food->bgWord) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Title</label>
-                <input class="form-control" name="food_title"
-                    value="<?= escapeNullableText($food->title) ?>">
+                <input class="form-control" name="food_title" value="<?= escapeNullableText($food->title) ?>">
             </div>
 
             <div class="col-12">
                 <label class="form-label">Subtitle</label>
-                <input class="form-control" name="food_subtitle"
-                    value="<?= escapeNullableText($food->subtitle) ?>">
+                <input class="form-control" name="food_subtitle" value="<?= escapeNullableText($food->subtitle) ?>">
             </div>
 
             <div class="col-12">
@@ -458,13 +443,11 @@ function escapeNullableText(?string $value): string
 
             <div class="col-md-6">
                 <label class="form-label">Button label</label>
-                <input class="form-control" name="food_btn_label"
-                    value="<?= escapeNullableText($food->buttonLabel) ?>">
+                <input class="form-control" name="food_btn_label" value="<?= escapeNullableText($food->buttonLabel) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Button link</label>
-                <input class="form-control" name="food_btn_href"
-                    value="<?= escapeNullableText($food->buttonHref) ?>">
+                <input class="form-control" name="food_btn_href" value="<?= escapeNullableText($food->buttonHref) ?>">
             </div>
 
             <div class="col-md-6">
@@ -488,8 +471,7 @@ function escapeNullableText(?string $value): string
         <div class="row g-3 mb-4 cms-section cms-sec-locations">
             <div class="col-md-6">
                 <label class="form-label">Title</label>
-                <input class="form-control" name="locations_title"
-                    value="<?= escapeNullableText($locations->title) ?>">
+                <input class="form-control" name="locations_title" value="<?= escapeNullableText($locations->title) ?>">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Subtitle</label>
