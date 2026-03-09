@@ -8,11 +8,13 @@ use App\Models\PageSection;
 
 final class HomepageCmsRepository extends BaseRepository implements IHomepageCmsRepository
 {
+    // Create default cms repository instance.
     public static function createDefault(): self
     {
         return new self();
     }
 
+    // Save or update one homepage page row.
     public function savePage(Page $page): void
     {
         if ($page->id !== null && $page->id > 0) {
@@ -49,6 +51,7 @@ final class HomepageCmsRepository extends BaseRepository implements IHomepageCms
     }
 
     /** @param PageSection[] $sections */
+    // Update homepage section rows by section type.
     public function savePageSections(int $pageId, array $sections): void
     {
         if ($pageId <= 0) {

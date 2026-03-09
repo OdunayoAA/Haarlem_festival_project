@@ -11,6 +11,7 @@ use App\Repositories\IHomepageRepository;
 
 final class HomepageCmsService implements IHomepageCmsService
 {
+    // Create default HomepageCmsService instance with concrete dependencies.
     public static function createDefault(): self
     {
         return new self(
@@ -24,6 +25,7 @@ final class HomepageCmsService implements IHomepageCmsService
         private IHomepageCmsRepository $homepageCmsRepository,
     ) {}
 
+    // Update homepage content from one typed payload.
     public function update(HomepageData $data): void
     {
         try {
@@ -53,6 +55,7 @@ final class HomepageCmsService implements IHomepageCmsService
         }
     }
 
+    // Map typed homepage DTO data into persisted section rows.
     private function fromData(HomepageData $data, int $pageId): array
     {
         return [
@@ -209,6 +212,7 @@ final class HomepageCmsService implements IHomepageCmsService
         ];
     }
 
+    // Build one page section entity for persistence.
     private function buildSection(
         int $pageId,
         string $sectionType,
@@ -226,11 +230,13 @@ final class HomepageCmsService implements IHomepageCmsService
         );
     }
 
+    // Encode a section payload into JSON text.
     private function encodePayload(array $payload): string
     {
         return (string)json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
+    // Normalize mixed value into nullable trimmed string.
     private function toNullableString(mixed $value): ?string
     {
         if ($value === null) {

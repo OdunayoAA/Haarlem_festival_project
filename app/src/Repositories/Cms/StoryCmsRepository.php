@@ -12,11 +12,13 @@ use App\Models\TicketPrice;
 
 final class StoryCmsRepository extends BaseRepository implements IStoryCmsRepository
 {
+    // Create default cms repository instance.
     public static function createDefault(): self
     {
         return new self();
     }
 
+    // Save one page.
     public function savePage(Page $page): void
     {
         if ($page->id !== null && $page->id > 0) {
@@ -51,6 +53,7 @@ final class StoryCmsRepository extends BaseRepository implements IStoryCmsReposi
         $page->id = $pageId;
     }
 
+    // Save one or more sections for a page.
     public function savePageSections(int $pageId, array $sections): void
     {
         foreach ($sections as $section) {
@@ -97,6 +100,7 @@ final class StoryCmsRepository extends BaseRepository implements IStoryCmsReposi
         }
     }
 
+    // Save one event.
     public function saveEvent(Event $event): void
     {
         if ($event->id !== null && $event->id > 0) {
@@ -132,6 +136,7 @@ final class StoryCmsRepository extends BaseRepository implements IStoryCmsReposi
         $event->id = $eventId;
     }
 
+    // Replace all sessions for one event.
     public function replaceSessions(int $eventId, array $sessions): void
     {
         $this->exec(
@@ -171,6 +176,7 @@ final class StoryCmsRepository extends BaseRepository implements IStoryCmsReposi
         }
     }
 
+    // Replace all ticket prices for one event.
     public function replaceTicketPrices(int $eventId, array $ticketPrices): void
     {
         $this->exec(
@@ -201,6 +207,7 @@ final class StoryCmsRepository extends BaseRepository implements IStoryCmsReposi
         }
     }
 
+    // Replace all images for one event.
     public function replaceImages(int $eventId, array $images): void
     {
         $this->exec('DELETE FROM images WHERE event_id = ?', [$eventId]);

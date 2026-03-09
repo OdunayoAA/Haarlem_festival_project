@@ -12,6 +12,7 @@ use App\Repositories\StoryRepository;
 
 final class StoryCmsService implements IStoryCmsService
 {
+    // Create default StoryCmsService with concrete repositories.
     public static function createDefault(): self
     {
         return new self(
@@ -25,6 +26,7 @@ final class StoryCmsService implements IStoryCmsService
         private IStoryCmsRepository $storyCmsRepository,
     ) {}
 
+    // Save typed Story landing page models.
     public function updateHomepage(StoryHomepageData $data): void
     {
         try {
@@ -73,6 +75,7 @@ final class StoryCmsService implements IStoryCmsService
         }
     }
 
+    // Save typed Story detail models for one event id.
     public function updateDetail(int $eventId, StoryDetailData $data): void
     {
         if ($eventId <= 0) {
@@ -152,6 +155,7 @@ final class StoryCmsService implements IStoryCmsService
         }
     }
 
+    // Convert one public URL back to stored media file name/path.
     private function denormalizeImagePath(?string $value): ?string
     {
         $trimmed = trim((string)($value ?? ''));
@@ -166,6 +170,7 @@ final class StoryCmsService implements IStoryCmsService
         return $trimmed;
     }
 
+    // Index page sections by section type.
     private function indexSectionsByType(array $sections): array
     {
         $indexed = [];
@@ -182,6 +187,7 @@ final class StoryCmsService implements IStoryCmsService
         return $indexed;
     }
 
+    // Create or update one page section while preserving section id.
     private function upsertSection(
         array $existingSections,
         int $pageId,
@@ -202,6 +208,7 @@ final class StoryCmsService implements IStoryCmsService
         );
     }
 
+    // Join multiple text values into paragraph-separated body content.
     private function joinParagraphs(string ...$values): string
     {
         $parts = array_filter($values, static fn(string $value): bool => trim($value) !== '');
