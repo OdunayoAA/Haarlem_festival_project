@@ -36,10 +36,20 @@ class PageRepository extends BaseRepository implements IPageRepository
     public function findSectionsByPageId(int $pageId): array
     {
         $rows = $this->fetchAll("
-            SELECT id, page_id, section_type, title, content, image_url
+            SELECT
+                id,
+                page_id,
+                section_type,
+                title,
+                content,
+                image_url,
+                sort_order,
+                is_visible,
+                button_text,
+                button_url
             FROM page_sections
             WHERE page_id = ?
-            ORDER BY id ASC
+            ORDER BY sort_order ASC, id ASC
         ", [$pageId]);
 
         return array_map(fn($row) => PageSection::fromRow($row), $rows);
