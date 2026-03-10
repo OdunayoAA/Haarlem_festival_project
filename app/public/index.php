@@ -65,42 +65,8 @@ try {
         //--------------------------
         // Jazz
         // -------------------------
-
-        //updated routes::::::
-        $r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
-        //$r->addRoute('GET', '/jazz/{slug:[a-z0-9-]+}', ['App\Controllers\Jazz\JazzController', 'detail']);
-        $r->addRoute('GET', '/jazz/event', ['App\Controllers\Jazz\JazzController', 'detail']);
-        $r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
-
-
-        // -------------------------
-        // Admin: Jazz Events CRUD (dashboard)
-        // -------------------------
-        $r->addRoute('GET',  '/admin/jazz',                      ['App\Controllers\Admin\JazzEventsAdminController', 'index']);
-        $r->addRoute('GET',  '/admin/jazz/create',               ['App\Controllers\Admin\JazzEventsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/jazz/create',               ['App\Controllers\Admin\JazzEventsAdminController', 'store']);
-
-        $r->addRoute('GET',  '/admin/jazz/{id:\d+}/edit',        ['App\Controllers\Admin\JazzEventsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/jazz/{id:\d+}/edit',        ['App\Controllers\Admin\JazzEventsAdminController', 'update']);
-
-        $r->addRoute('POST', '/admin/jazz/{id:\d+}/delete',      ['App\Controllers\Admin\JazzEventsAdminController', 'delete']);
-
-        //old routes:::::::
-
-        //$r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
-        //$r->addRoute('GET', '/jazz/{slug:[a-z0-9-]+}', ['App\Controllers\Jazz\JazzController', 'detail']);
-        //$r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
-
-        // Admin: Jazz CMS
-        //$r->addRoute('GET',  '/admin/jazz', ['App\Controllers\Admin\JazzCmsController', 'editMain']);
-        //$r->addRoute('POST', '/admin/jazz', ['App\Controllers\Admin\JazzCmsController', 'saveMain']);
-
-        //$r->addRoute('GET',  '/admin/jazz/{id:\d+}', ['App\Controllers\Admin\JazzCmsController', 'editEvent']);
-        //$r->addRoute('POST', '/admin/jazz/{id:\d+}', ['App\Controllers\Admin\JazzCmsController', 'saveEvent']);
-
-        //$r->addRoute('POST', '/admin/jazz/sections/add',    ['App\Controllers\Admin\JazzCmsController', 'addSection']);
-        //$r->addRoute('POST', '/admin/jazz/sections/delete', ['App\Controllers\Admin\JazzCmsController', 'deleteSection']);
-        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/jazz', ['App\Controllers\JazzController', 'homePage']);
+        $r->get('/jazz/{slug}', ['App\Controllers\JazzController', 'detailPage']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
