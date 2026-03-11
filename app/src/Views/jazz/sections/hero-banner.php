@@ -1,4 +1,5 @@
 <?php
+$kickerText = $section->subtitle ?? 'WELCOME TO';
 $titleText  = $section->title ?? 'HAARLEM JAZZ';
 $tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
 $imageUrl   = $section->imageUrl ?? 'header_image.png';
@@ -16,7 +17,8 @@ $buttonUrl  = $section->buttonUrl ?? '#events';
 
       <div class="hero-inner">
             <div class="hero-left">
-                  <p class="hero-kicker">WELCOME TO</p>
+                  <p class="hero-kicker"><?= htmlspecialchars($kickerText) ?></p>
+
                   <h1 class="hero-title"><?= htmlspecialchars($titleText) ?></h1>
 
                   <a class="button button-primary" href="<?= htmlspecialchars($buttonUrl) ?>">
@@ -31,6 +33,6 @@ $buttonUrl  = $section->buttonUrl ?? '#events';
 
       <button class="scroll-down" type="button"
             onclick="document.querySelector('#about')?.scrollIntoView({behavior:'smooth'})">
-            <img src="/assets/jazz/arrow_down_jazz.svg" alt="bottom-arrow">
+            <img src="/assets/jazz/arrow_down_jazz.svg" alt="Scroll down">
       </button>
 </section>

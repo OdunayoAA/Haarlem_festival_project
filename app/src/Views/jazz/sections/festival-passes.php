@@ -1,5 +1,8 @@
 <?php
 $passes = $data['passes'] ?? [];
+$titleText = $section->title ?? '/ All-Access pass';
+$introText = $section->content ?? '';
+$emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
 ?>
 
 <section class="jazz-section jazz-pass">
@@ -8,8 +11,8 @@ $passes = $data['passes'] ?? [];
                   <img class="pass-header__icon" src="/assets/jazz/microphone.png" alt="Microphone">
 
                   <div class="pass-header__text">
-                        <h2><?= htmlspecialchars($section->title ?? '/ All-Access pass') ?></h2>
-                        <p><?= nl2br(htmlspecialchars($section->content ?? '')) ?></p>
+                        <h2><?= htmlspecialchars($titleText) ?></h2>
+                        <p><?= nl2br(htmlspecialchars($introText)) ?></p>
                   </div>
             </div>
       </div>
@@ -17,7 +20,7 @@ $passes = $data['passes'] ?? [];
       <div class="container-all-access-passes">
             <div class="pass-grid">
                   <?php if (empty($passes)): ?>
-                  <p class="text-light">Passes will appear here once they are added in the CMS.</p>
+                  <p class="text-light"><?= htmlspecialchars($emptyText) ?></p>
                   <?php else: ?>
                   <?php foreach ($passes as $pass): ?>
                   <?php
@@ -26,7 +29,9 @@ $passes = $data['passes'] ?? [];
 
                         $title = $pass['title'] ?? 'Pass';
                         $subtitle = $pass['subtitle'] ?? null;
-                        $price = isset($pass['price']) ? '€' . number_format((float)$pass['price'], 2) : 'Coming soon';
+                        $price = isset($pass['price'])
+                            ? '€' . number_format((float)$pass['price'], 2)
+                            : 'Coming soon';
                         $badge = $pass['badge_text'] ?? null;
                         $disclaimer = $pass['disclaimer'] ?? null;
                         $buttonText = $pass['button_text'] ?? 'BUY A PASS';

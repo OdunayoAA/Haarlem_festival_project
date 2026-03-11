@@ -2,6 +2,8 @@
 $titleText = $section->title ?? 'The Jazz Experience';
 $content   = $section->content ?? '';
 $imageUrl  = $section->imageUrl ?? 'taste-of-true-jazz.jpg';
+$labelText = $section->labelText ?? '';
+$subtitle  = $section->subtitle ?? '';
 ?>
 
 <section id="about" class="about-section">
@@ -11,10 +13,17 @@ $imageUrl  = $section->imageUrl ?? 'taste-of-true-jazz.jpg';
                         <img class="taste-card__img" src="/assets/jazz/<?= htmlspecialchars($imageUrl) ?>"
                               alt="<?= htmlspecialchars($titleText) ?>">
 
+                        <?php if ($labelText || $subtitle): ?>
                         <div class="card__label">
-                              <small>Where love meets adventure</small>
-                              <strong>A Taste of True Jazz</strong>
+                              <?php if ($labelText): ?>
+                              <small><?= htmlspecialchars($labelText) ?></small>
+                              <?php endif; ?>
+
+                              <?php if ($subtitle): ?>
+                              <strong><?= htmlspecialchars($subtitle) ?></strong>
+                              <?php endif; ?>
                         </div>
+                        <?php endif; ?>
                   </div>
             </div>
 
