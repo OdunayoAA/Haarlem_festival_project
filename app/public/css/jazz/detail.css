@@ -24,6 +24,26 @@ a {
   margin: 0 auto;
 }
 
+.jazz-event-description__content {
+  display: grid;
+  gap: 18px;
+}
+
+.jazz-event-description__content p {
+  margin: 0;
+  line-height: 1.75;
+}
+
+.jazz-event-description__content ul,
+.jazz-event-description__content ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.jazz-event-description__content strong {
+  color: #fff;
+}
+
 .jazz-detail h1,
 .jazz-detail h2,
 .jazz-detail h3 {
