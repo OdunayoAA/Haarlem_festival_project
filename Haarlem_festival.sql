@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 11, 2026 at 08:29 PM
+-- Generation Time: Mar 11, 2026 at 09:39 PM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -38,7 +38,20 @@ CREATE TABLE `artists` (
 --
 
 INSERT INTO `artists` (`id`, `name`, `type`) VALUES
-(1, 'Gare du Nord', 'Band');
+(1, 'Gare du Nord', 'Band'),
+(2, 'Winnie de Poeh (4+)', 'Story'),
+(3, 'Omdenken Podcast', 'Podcast'),
+(4, 'The story of Buurderij Haarlem', 'Story'),
+(5, 'Corrie voor kinderen', 'Story'),
+(6, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'Story'),
+(7, 'Het verhaal van de Oeserzwammerij', 'Story'),
+(8, 'Flip Thinking Podcast', 'Podcast'),
+(9, 'Meneer Anansi', 'Story'),
+(10, 'Mister Anansi', 'Story'),
+(11, 'Podcastlast Haarlem Special', 'Podcast'),
+(12, 'De geschiedenis van familie ten Boom', 'Story'),
+(13, 'The history of the Ten Boom Family', 'Story'),
+(14, 'Winners of story telling competition, stories for Haarlem', 'Story');
 
 -- --------------------------------------------------------
 
@@ -144,7 +157,20 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
 (6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
 (7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
-(8, 1, 'Gare du Nord', 'gare-du-nord', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', 'gare-du-nord-card.png', 1, '2026-03-09 12:34:04', NULL, NULL);
+(8, 1, 'Gare du Nord', 'gare-du-nord', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', 'gare-du-nord-card.png', 1, '2026-03-09 12:34:04', NULL, NULL),
+(9, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', '', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(10, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(11, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(12, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd', 'Best-of storytelling event. The contest will be organized in June.', 'story_competition_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(14, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 'A story with impact session.', 'oeserzwammerij_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(15, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 'Live podcast recording with audience.', 'flip_thinking_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(16, 4, 'Meneer Anansi', 'meneer-anansi', 'Storytelling session for the whole family.', 'meneer_anansi_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(17, 4, 'Mister Anansi', 'mister-anansi', 'English family storytelling session.', 'mister_anansi_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(19, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 'Dutch historical story session with impact.', 'ten_boom_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -344,7 +370,12 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem'),
 (6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem'),
 (7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem'),
-(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem');
+(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem'),
+(9, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem'),
+(10, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
+(11, 'Kweekcafé', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
+(12, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
+(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen');
 
 -- --------------------------------------------------------
 
@@ -404,7 +435,21 @@ INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `create
 (8, 6, NULL, NULL, NULL, 1),
 (9, 7, NULL, NULL, NULL, 1),
 (10, NULL, 1, 'Haarlem Jazz', 'jazz', 1),
-(11, 8, NULL, NULL, NULL, 1);
+(11, 8, NULL, NULL, NULL, 1),
+(100, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
+(101, 9, 4, 'Winnie de Poeh (4+)', 'stories-winnie-de-poeh-4plus', 1),
+(102, 10, NULL, NULL, NULL, 1),
+(103, 11, NULL, NULL, NULL, 1),
+(104, 12, NULL, NULL, NULL, 1),
+(105, 13, NULL, NULL, NULL, 1),
+(106, 14, NULL, NULL, NULL, 1),
+(107, 15, NULL, NULL, NULL, 1),
+(108, 16, NULL, NULL, NULL, 1),
+(109, 17, NULL, NULL, NULL, 1),
+(110, 18, NULL, NULL, NULL, 1),
+(111, 19, NULL, NULL, NULL, 1),
+(112, 20, NULL, NULL, NULL, 1),
+(113, 21, NULL, NULL, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -495,7 +540,39 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (61, 11, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
 (62, 11, 'event_description', 'About this performance', 'Formed in 2001 as the Dutch-Belgian duo Doc (Ferdi Lancee) and Inca (Barend Fransen), Gare du Nord broke through with (In Search Of) Excellounge - a debut whose warm, lounge-jazz signature helped set the tone for everything that followed. After the original duo split in 2013, the project continued to tour and perform with a new live line-up, keeping that unmistakable “after-hours club” atmosphere at the center.\r\n\r\nMusically, Gare du Nord lives in the sweet spot between downtempo lounge, funky jazz, and soulful songwriting - where the rhythm section stays smooth and steady, keys add a velvet glow, and sax lines drift through the mix like perfume in the air. The arrangements feel polished but never sterile: grooves breathe, melodies linger, and the whole sound is built for mood - whether it’s a candlelit room, a night drive, or a packed venue moving in slow motion.\r\n\r\nTheir catalogue moves through stylish, theme-driven eras - from the early lounge identity of Excellounge and Kind of Cool to the more song-forward “love trilogy” period around Sex ’n’ Jazz and Love for Lunch. And beyond albums, their music has popped up in mainstream culture too (including placements in Six Feet Under).\r\nLive, Gare du Nord leans into the club band feel: elegant grooves, big dynamic swells, and a strong vocalist presence - the kind of set that’s equally perfect for leaning back and soaking it in, or locking into the rhythm and letting it carry you.\r\n\r\nLine-up: Vocals / Guitar - Aron Raams | Lead Vocals - Leona Philippo | Keys - Ferry Lagendijk | Bass - Sven Happel | Drums - Marc Schenk | Sax / EWI - Miguel Boelens', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (63, 11, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
-(64, 11, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL);
+(64, 11, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(97, 100, 'hero_banner', 'STORIES IN HAARLEM', '{\"subtitle\":\"Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.\",\"eyebrow\":\"TELLING\",\"subline\":\"IN HAARLEM\"}', '/uploads/841f34f77fe575fe595b94e000537aee.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(98, 100, 'about_section', 'The Stories Experience', '{\"chipLabel\":\"About\",\"paragraphOne\":\"Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.\",\"paragraphTwo\":\"it is all about life and flex\",\"mainImageCaption\":\"The city as a stage\",\"buttonLabel\":\"View story highlights\",\"buttonHref\":\"/events/stories/detail\",\"secondaryButtonLabel\":\"View all story schedules\",\"secondaryButtonHref\":\"/events/stories/detail\",\"galleryImage1\":\"/uploads/03a402ddfc9a7d6531a08aef26cb3205.jpg\",\"galleryImage2\":\"/uploads/19a1080cf0f3cd7d18b0c6d9648cdcce.jpg\",\"galleryImage3\":\"/uploads/49d254d7683c132fbc1cb8c580bf3df3.png\",\"galleryImage4\":\"/uploads/af1deca12194cad2491cd381c3a4cc7b.jpg\",\"expectTitle\":\"WHAT TO EXPECT\",\"expectBody\":\"here in haarlem it will be fun to deal with this things\",\"budgetTitle\":\"BUDGET FRIENDLY\",\"budgetBody\":\"so much for free\"}', '/uploads/e41b295a6883ca4dbd628771ff36900f.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(99, 100, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
+(100, 100, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png', 0, 1, NULL, NULL, NULL, NULL),
+(101, 100, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png', 0, 1, NULL, NULL, NULL, NULL),
+(102, 100, 'story_cards', 'Story Highlights', '{\"introBody\":\"\",\"filtersLabel\":\"\",\"filtersCsv\":\"\",\"promoTitle\":\"\",\"promoButtonLabel\":\"\",\"promoButtonHref\":\"\",\"promoBody\":\"\",\"cards\":[{\"title\":\"Winnie de Poeh (4+)\",\"meta\":\"Family storytelling session for children and families.\",\"price\":\"€6.00\",\"time\":\"16:00–17:00\",\"location\":\"Verhalenhuis Haarlem\",\"image\":\"/uploads/36679b19c9baf35ce04dc18b4ddfb503.jpg\",\"href\":\"/stories/winnie-de-poeh-4plus\"}]}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(103, 101, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(104, 102, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(105, 103, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(106, 104, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(107, 105, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(108, 106, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(109, 107, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(110, 108, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(111, 109, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(112, 110, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(113, 111, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(114, 112, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(115, 113, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(116, 101, 'about_us', 'Winnie de Poeh (4+)', '{\"backLabel\":\"Back\",\"backHref\":\"/events/stories\",\"paragraphThree\":\"Winnie the Pooh brings a beloved classic to Haarlem...\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(117, 102, 'about_us', 'About us', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(118, 103, 'about_us', 'About us', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(119, 1, 'hero', 'Experience Haarlem', '{\"kicker\": \"Haarlem Festival\", \"subtitle\": \"Four days of music, taste, stories, dance, and history in the heart of the city\"}', '/assets/media/festival_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(120, 1, 'stats', '20+', '{\"days\": 4, \"eventCount\": 45, \"imageLeftPath\": \"/assets/media/festival_city.jpg\", \"imageRightPath\": \"/assets/media/festival_crowd.jpg\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(121, 1, 'about', 'Discover the spirit of Haarlem Festival', '{\"kicker\": \"About\", \"bodyHtml\": \"<p>Haarlem Festival transforms the city...</p>\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(122, 1, 'explore', 'See the city<br>through every festival experience', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>From historic spaces and intimate venues...</p>\", \"buttonLabel\": \"Explore the locations\", \"buttonHref\": \"/locations\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(123, 1, 'explore_tile_a', 'image', 'Live moments in unforgettable locations', '/assets/media/festival_music.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(124, 1, 'explore_tile_b', 'text', 'Wander through Haarlem and encounter performances, flavours, and stories...', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(125, 1, 'explore_tile_c', 'text', 'Create your own festival rhythm...', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(126, 1, 'explore_tile_d', 'image', 'Culture, atmosphere, and discovery', '/assets/media/festival_food.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(127, 1, 'history', 'Step into Haarlem\'s past', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Discover the people, places, and events...</p>\", \"buttonLabel\": \"Explore History\", \"buttonHref\": \"/history\"}', '/assets/media/festival_city.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(128, 1, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination...</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png', 0, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -900,7 +977,7 @@ ALTER TABLE `yummy_cuisines`
 -- AUTO_INCREMENT for table `artists`
 --
 ALTER TABLE `artists`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `artist_albums`
@@ -924,7 +1001,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -954,7 +1031,7 @@ ALTER TABLE `images`
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -972,13 +1049,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
 
 --
 -- AUTO_INCREMENT for table `payments`
