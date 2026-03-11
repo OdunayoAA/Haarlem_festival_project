@@ -5,6 +5,7 @@ namespace App\Repositories\Yummy;
 use App\Models\Session;
 use App\Models\TicketPrice;
 use App\Models\Yummy\YummyHero;
+use App\Models\Yummy\YummyFilter;
 use App\Models\Yummy\YummyRestaurant;
 
 interface IYummyRepository
@@ -19,4 +20,7 @@ interface IYummyRepository
 
     /** @return YummyRestaurant[] */
     public function getRestaurants(): array;
+
+    /** Get filter data bundle (cuisines, prices) */
+    public function getFilters(): YummyFilter;
 }
