@@ -1,44 +1,48 @@
 <?php
 // Expects $data['sessions'] as Session[] or associative arrays.
 $sessions = $data['sessions'] ?? [];
+$image    = $data['image']    ?? null; // Image model or null
 ?>
 
 <section id="sessions" class="py-5 bg-white">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Sessions</h2>
-            <span class="text-muted small">Available / Total</span>
-        </div>
+        <div class="row align-items-start g-4">
 
-        <?php if (empty($sessions)): ?>
-            <p class="text-muted">No sessions scheduled yet.</p>
-        <?php else: ?>
-            <div class="row g-3">
-                <?php foreach ($sessions as $s): ?>
-                    <?php
-                        $start = $s instanceof \App\Models\Session ? $s->startTime      : ($s['start_time']      ?? '');
-                        $end   = $s instanceof \App\Models\Session ? $s->endTime        : ($s['end_time']        ?? '');
-                        $avail = $s instanceof \App\Models\Session ? $s->availableSeats : ($s['available_seats'] ?? 0);
-                        $total = $s instanceof \App\Models\Session ? $s->totalSeats     : ($s['total_seats']     ?? 0);
-                    ?>
-                    <div class="col-md-6">
-                        <div class="card shadow-sm border-0 h-100">
-                            <div class="card-body d-flex flex-column gap-2">
-                                <div class="d-flex justify-content-between">
-                                    <span class="fw-semibold"><?php echo date('M j, H:i', strtotime($start)); ?></span>
-                                    <span class="text-muted small">to <?php echo date('H:i', strtotime($end)); ?></span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="text-success fw-semibold">
-                                        <?php echo (int)$avail; ?> / <?php echo (int)$total; ?> seats
-                                    </span>
-                                    <button class="btn btn-brand btn-sm">Book</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+        
+            <div class="col-lg-7">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="fw-bold mb-0"><?= htmlspecialchars($section->title ?? 'Sessions'); ?></h2>
+                    <span class="text-muted small">Available / Total</span>
+                </div>
+                <?php if (!empty($section->content)): ?>
+                    <p class="text-muted mb-4"><?= htmlspecialchars($section->content); ?></p>
+                <?php endif; ?>
+
+                <?php if (empty($sessions)): ?>
+                    <p class="text-muted">No sessions scheduled yet.</p>
+                <?php else: ?>
+                    <ul class="list-unstyled mb-0">
+                        <?php foreach ($sessions as $idx => $s): ?>
+                            <?php
+                                $start = $s instanceof \App\Models\Session ? $s->startTime : ($s['start_time'] ?? '');
+                                $end   = $s instanceof \App\Models\Session ? $s->endTime   : ($s['end_time']   ?? '');
+                                $label = 'Session ' . ($idx + 1) . ' : ' . date('H:i', strtotime($start)) . ' - ' . date('H:i', strtotime($end));
+                            ?>
+                            <li class="py-2 border-bottom">
+                                <span class="fw-semibold"><?= htmlspecialchars($label); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+
+            <?php if ($image): ?>
+                <div class="col-lg-5">
+                    <div class="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm">
+                        <img src="/assets/yummy/<?= htmlspecialchars($image->fileName); ?>" alt="<?= htmlspecialchars($section->title ?? 'Sessions'); ?>" class="img-fluid object-fit-cover">
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 </section>
