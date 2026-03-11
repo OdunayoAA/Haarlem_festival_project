@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repository\Page;
+namespace App\Repositories\Page;
 
 use App\Models\Page;
 use App\Models\PageSection;
