@@ -35,4 +35,9 @@ abstract class BaseRepository
         $this->exec($sql, $params);
         return (int)$this->pdo()->lastInsertId();
     }
+
+    public function lastInsertId(): string
+    {
+        return $this->pdo()->lastInsertId();
+    }
 }
