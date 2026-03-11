@@ -15,6 +15,8 @@ class PageSection
         public readonly bool $isVisible,
         public readonly ?string $buttonText,
         public readonly ?string $buttonUrl,
+        public readonly ?string $subtitle,
+        public readonly ?string $labelText,
         public mixed $data = [],
     ) {}
 
@@ -31,6 +33,8 @@ class PageSection
             isVisible:   isset($row['is_visible']) ? (bool) $row['is_visible'] : true,
             buttonText:  $row['button_text'] ?? null,
             buttonUrl:   $row['button_url'] ?? null,
+            subtitle:  $row['subtitle'] ?? null,
+            labelText:   $row['label_text'] ?? null,
         );
     }
 }
