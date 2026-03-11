@@ -173,6 +173,156 @@ img {
   color: #111;
 }
 
+/* =========================
+   ABOUT
+========================= */
+
+.jazz-about {
+  padding: 60px 0;
+}
+
+.jazz-about__inner {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.jazz-about__media {
+  flex: 1 1 45%;
+  max-width: 520px;
+}
+
+.jazz-about__image-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.jazz-about__image {
+  width: 100%;
+  height: 620px;
+  object-fit: cover;
+  display: block;
+  border-radius: 24px;
+}
+
+.jazz-about__image-frame {
+  position: absolute;
+  top: 40px;
+  left: 25px;
+  width: calc(100% - 50px);
+  height: calc(100% - 62px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.jazz-about__image-card {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.jazz-about__image-label {
+  margin: 0 0 12px;
+  font-family: "Urbanist", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.jazz-about__image-title {
+  margin: 0;
+  font-family: "Urbanist", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.jazz-about__content {
+  flex: 1 1 50%;
+  max-width: 600px;
+  padding-top: 10px;
+}
+
+.jazz-about__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  font-family: "Urbanist", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.jazz-about__title {
+  margin: 0 0 28px;
+  font-family: "Inter", sans-serif;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.jazz-about__title span {
+  color: #3ed0d0;
+}
+
+.jazz-about__text p {
+  margin: 0 0 24px;
+  font-family: "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #edfdff;
+}
+
+.jazz-about__text p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 992px) {
+  .jazz-about__inner {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .jazz-about__media,
+  .jazz-about__content {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .jazz-about__image {
+    height: 500px;
+  }
+
+  .jazz-about__title {
+    font-size: 44px;
+  }
+
+  .jazz-about__text p {
+    font-size: 18px;
+  }
+}
+
 /* ==========================
 HERO -> DONE
 ========================== */
@@ -316,6 +466,7 @@ HERO -> DONE
 }
 
 /* EVENTS NAV */
+/*
 .events-nav {
   display: flex;
   gap: 14px;
@@ -338,11 +489,134 @@ HERO -> DONE
 .pill--active {
   background: rgba(0, 0, 0, 0.45);
 }
+  */
+
+.events-nav {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+
+.pill {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+}
+
+.pill--active {
+  color: #fff;
+}
+
+.events-filter__highlight {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  transform: translateY(-50%);
+  height: 42px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    left 0.25s ease,
+    width 0.25s ease;
+}
+
+.jazz-event-card.is-hidden {
+  display: none;
+}
 
 .jazz-events-section {
   max-width: 1596px;
   margin: auto auto 96px auto;
 }
+
+/*
+.events-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 34px;
+  padding: 6px 0;
+}
+
+.events-filter__item {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #f5f1ea;
+  font-family: Oswald, sans-serif;
+  font-size: clamp(22px, 2vw, 34px);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.92;
+}
+
+.events-filter__item span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 0 34px;
+  border-radius: 999px;
+}
+
+.events-filter__item:hover {
+  opacity: 1;
+}
+
+.events-filter__item.is-active {
+  color: #fff;
+}
+
+.events-filter__highlight {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  height: 58px;
+  border: 4px solid #fff;
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    left 0.28s ease,
+    width 0.28s ease;
+}
+
+.jazz-event-card.is-hidden {
+  display: none;
+}
+  */
 
 .events-container {
 }
@@ -475,50 +749,40 @@ HERO -> DONE
 }
 
 /* DATE BOX (exact) */
-.jazz-event-card__datebox {
-  display: inline-grid;
-  row-gap: 4px;
-  column-gap: 22px;
-  grid-template-rows: 28.64px fit-content(100%);
-  grid-template-columns: repeat(2, fit-content(100%));
-}
 
 /* DATE (exact) */
-.jazz-event-card__date {
+.jazz-event-card__datebox {
   display: flex;
-  width: 107.473px;
-  height: 28.636px;
   flex-direction: column;
-  justify-content: center;
-
-  grid-row: 2 / span 1;
-  grid-column: 1 / span 1;
-
-  color: #fff;
-  font-family: Oswald, sans-serif;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
+  gap: 12px;
 }
 
-/* TIME (same styling per your note) */
+.jazz-event-card__session {
+  display: grid;
+  grid-template-columns: 150px max-content;
+  column-gap: 28px;
+  align-items: center;
+}
+
+.jazz-event-card__date,
 .jazz-event-card__time {
-  display: flex;
-  width: 107.473px;
-  height: 28.636px;
-  flex-direction: column;
-  justify-content: center;
-
-  grid-row: 2 / span 1;
-  grid-column: 2 / span 1;
-
+  display: block;
+  margin: 0;
   color: #fff;
   font-family: Oswald, sans-serif;
   font-size: 16px;
   font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jazz-event-card__date {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.jazz-event-card__time {
   font-weight: 400;
-  line-height: normal;
 }
 
 /* BUTTON (exact) */
