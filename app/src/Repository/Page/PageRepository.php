@@ -46,7 +46,9 @@ class PageRepository extends BaseRepository implements IPageRepository
                 sort_order,
                 is_visible,
                 button_text,
-                button_url
+                button_url,
+                subtitle,
+                label_text
             FROM page_sections
             WHERE page_id = ?
             ORDER BY sort_order ASC, id ASC

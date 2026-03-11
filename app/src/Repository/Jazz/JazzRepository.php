@@ -206,7 +206,8 @@ class JazzRepository extends BaseRepository implements IJazzRepository
                         aa.cover_image,
                         aa.listen_url,
                         a.name AS artist_name,
-                        aa.sort_order
+                        aa.sort_order,
+                        aa.button_text
                   FROM artist_albums aa
                   JOIN artists a
                         ON a.id = aa.artist_id
