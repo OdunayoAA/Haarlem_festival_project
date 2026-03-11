@@ -22,7 +22,7 @@ $buttonUrl  = $section->buttonUrl ?? '#';
                         ?>
                         <div class="jazz-event-meta__item">
                               <div class="jazz-event-meta__date">
-                                    <?= htmlspecialchars((string)$session['session_date']) ?>
+                                    <?= (new DateTime((string)$session['session_date']))->format('l d F Y'); ?>
                               </div>
 
                               <div class="jazz-event-meta__time">

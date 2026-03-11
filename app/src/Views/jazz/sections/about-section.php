@@ -6,33 +6,35 @@ $labelText = $section->labelText ?? '';
 $subtitle  = $section->subtitle ?? '';
 ?>
 
-<section id="about" class="about-section">
-      <div class="about-container">
-            <div class="about__media">
-                  <div class="taste-card">
-                        <img class="taste-card__img" src="/assets/jazz/<?= htmlspecialchars($imageUrl) ?>"
+<section id="about" class="jazz-about">
+      <div class="jazz-about__inner">
+            <div class="jazz-about__media">
+                  <div class="jazz-about__image-wrap">
+                        <img class="jazz-about__image" src="/assets/jazz/<?= htmlspecialchars($imageUrl) ?>"
                               alt="<?= htmlspecialchars($titleText) ?>">
 
                         <?php if ($labelText || $subtitle): ?>
-                        <div class="card__label">
-                              <?php if ($labelText): ?>
-                              <small><?= htmlspecialchars($labelText) ?></small>
+                        <div class="jazz-about__image-card">
+                              <?php if ($subtitle): ?>
+                              <strong class="jazz-about__image-title"><?= htmlspecialchars($subtitle) ?></strong>
                               <?php endif; ?>
 
-                              <?php if ($subtitle): ?>
-                              <strong><?= htmlspecialchars($subtitle) ?></strong>
+                              <?php if ($labelText): ?>
+                              <small class="jazz-about__image-label"><?= htmlspecialchars($labelText) ?></small>
                               <?php endif; ?>
                         </div>
                         <?php endif; ?>
                   </div>
             </div>
 
-            <div class="about__text">
-                  <div class="section-title">
-                        <h2><?= nl2br(htmlspecialchars($titleText)) ?></h2>
-                  </div>
+            <div class="jazz-about__content">
+                  <span class="jazz-about__label">About</span>
 
-                  <p><?= nl2br(htmlspecialchars($content)) ?></p>
+                  <h2 class="jazz-about__title"><?= nl2br(htmlspecialchars($titleText)) ?></h2>
+
+                  <div class="jazz-about__text">
+                        <p><?= nl2br(htmlspecialchars($content)) ?></p>
+                  </div>
             </div>
       </div>
 </section>

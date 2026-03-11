@@ -77,6 +77,7 @@ $agenda = [
 
 <!-- JS of the login form pop up and nav burger. -->
 <script src="/js/nav.js" defer></script>
+<script src="/js/jazz.js" defer></script>
 <!-- <script src="/assets/js/login-modal.js" defer></script> -->
 </div>
 </body>

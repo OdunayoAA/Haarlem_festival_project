@@ -6,12 +6,25 @@ $buttonText = $section->buttonText ?? 'Add to program';
 
 <section id="events" class="jazz-events-section">
       <div class="events-container">
-            <div class="events-nav">
-                  <a class="pill pill--active" href="#all">ALL EVENTS</a>
-                  <a class="pill" href="#thu">THURSDAY</a>
-                  <a class="pill" href="#fri">FRIDAY</a>
-                  <a class="pill" href="#sat">SATURDAY</a>
-                  <a class="pill" href="#sun">SUNDAY</a>
+
+            <div class="events-nav" id="eventsFilter">
+                  <button class="pill pill--active" type="button" data-filter="all">
+                        <span>ALL EVENTS</span>
+                  </button>
+                  <button class="pill" type="button" data-filter="thu">
+                        <span>THURSDAY</span>
+                  </button>
+                  <button class="pill" type="button" data-filter="fri">
+                        <span>FRIDAY</span>
+                  </button>
+                  <button class="pill" type="button" data-filter="sat">
+                        <span>SATURDAY</span>
+                  </button>
+                  <button class="pill" type="button" data-filter="sun">
+                        <span>SUNDAY</span>
+                  </button>
+
+                  <span class="events-filter__highlight" aria-hidden="true"></span>
             </div>
 
             <div class="events-grid">
@@ -31,9 +44,20 @@ $buttonText = $section->buttonText ?? 'Add to program';
 
                         $detailHref  = '/jazz/' . urlencode($event['slug'] ?? '');
                         $programHref = '/program/add/' . urlencode($event['id'] ?? '');
+
+                        $sessionDays = [];
+
+                        foreach ($sessions as $session) {
+                              $sessionDate = new DateTime((string)$session['session_date']);
+                              $sessionDays[] = strtolower($sessionDate->format('D')); // thu, fri, sat, sun
+                        }
+
+                        $sessionDays = array_unique($sessionDays);
+                        $sessionDaysAttr = implode(' ', $sessionDays);
                     ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
+                        data-day="<?= htmlspecialchars($sessionDaysAttr) ?>"
                         onclick="window.location.href='<?= htmlspecialchars($detailHref) ?>'"
                         onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='<?= htmlspecialchars($detailHref) ?>'; }"
                         tabindex="0" role="link"
@@ -54,14 +78,15 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               <div class="jazz-event-card__bottom">
                                     <div class="jazz-event-card__datebox">
                                           <?php foreach ($sessions as $session): ?>
+                                          <?php $date = new DateTime((string)$session['session_date']); ?>
                                           <div class="jazz-event-card__session">
                                                 <span class="jazz-event-card__date">
-                                                      <?= htmlspecialchars((string)$session['session_date']) ?>
+                                                      <?= strtoupper($date->format('D d M')) ?>
                                                 </span>
                                                 <span class="jazz-event-card__time">
-                                                      <?= htmlspecialchars((string)$session['start_time']) ?>
+                                                      <?= htmlspecialchars(substr((string)$session['start_time'], 0, 5)) ?>
                                                       -
-                                                      <?= htmlspecialchars((string)$session['end_time']) ?>
+                                                      <?= htmlspecialchars(substr((string)$session['end_time'], 0, 5)) ?>
                                                 </span>
                                           </div>
                                           <?php endforeach; ?>
@@ -71,10 +96,6 @@ $buttonText = $section->buttonText ?? 'Add to program';
                                           onclick="event.stopPropagation();">
                                           <?= htmlspecialchars($buttonText) ?>
                                     </a>
-                              </div>
-
-                              <div class="jazz-event-card__price">
-                                    <?= htmlspecialchars($price) ?>
                               </div>
                         </div>
                   </article>
