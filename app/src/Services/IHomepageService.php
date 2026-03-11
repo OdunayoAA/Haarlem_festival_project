@@ -2,10 +2,15 @@
 
 namespace App\Services;
 
-use App\Models\HomePage;
+use App\Models\Page;
+use App\Models\PageSection;
 
 interface IHomepageService
 {
-    public function get(): Homepage;
-    public function update(array $post, array $files): void;
+    // Load homepage page metadata.
+    public function getPage(): Page;
+
+    /** @return PageSection[] */
+    // Load homepage section rows.
+    public function getSections(): array;
 }

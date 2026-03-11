@@ -2,6 +2,7 @@
 
 namespace App\ViewModels;
 
+use App\Enum\UserRole;
 use App\Models\User;
 
 final class UsersViewModel
@@ -13,7 +14,7 @@ final class UsersViewModel
     /** @var User[] */
     public array $users = [];
 
-    public string $role = 'visitor';
+    public string $role = UserRole::Visitor->value;
     public string $name = '';
     public string $email = '';
     public string $phone = '';
@@ -25,41 +26,41 @@ final class UsersViewModel
     }
 
     /** @param User[] $users */
-    public static function forIndex(array $users): self
+    public static function userIndex(array $users): self
     {
         $vm = new self('Users');
         $vm->users = $users;
         return $vm;
     }
 
-    public static function forCreate(): self
+    public static function createUser(): self
     {
         return new self('Create user');
     }
 
-    public static function forEdit(User $u): self
+    public static function editUser(User $user): self
     {
         $vm = new self('Edit user');
-        $vm->user = $u;
-        $vm->role = (string)($u->role ?? 'visitor');
-        $vm->name = (string)($u->name ?? '');
-        $vm->email = (string)($u->email ?? '');
-        $vm->phone = (string)($u->phone ?? '');
-        $vm->address = (string)($u->address ?? '');
+        $vm->user = $user;
+        $vm->role = (string)($user->role ?? UserRole::Visitor->value);
+        $vm->name = (string)($user->name ?? '');
+        $vm->email = (string)($user->email ?? '');
+        $vm->phone = (string)($user->phone ?? '');
+        $vm->address = (string)($user->address ?? '');
         return $vm;
     }
 
-    public static function forProfile(?User $u): self
+    public static function userProfile(?User $user): self
     {
         $vm = new self('My profile');
-        $vm->user = $u;
+        $vm->user = $user;
 
-        if ($u) {
-            $vm->role = (string)($u->role ?? '');
-            $vm->name = (string)($u->name ?? '');
-            $vm->email = (string)($u->email ?? '');
-            $vm->phone = (string)($u->phone ?? '');
-            $vm->address = (string)($u->address ?? '');
+        if ($user) {
+            $vm->role = (string)($user->role ?? '');
+            $vm->name = (string)($user->name ?? '');
+            $vm->email = (string)($user->email ?? '');
+            $vm->phone = (string)($user->phone ?? '');
+            $vm->address = (string)($user->address ?? '');
         }
 
         return $vm;

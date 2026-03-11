@@ -13,7 +13,7 @@ try {
         // -------------------------
         // Home
         // -------------------------
-        $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'index']);
+        $r->addRoute('GET', '/', ['App\Controllers\HomepageController', 'index']);
 
         // -------------------------
         // Auth
@@ -44,8 +44,8 @@ try {
         // -------------------------
         // Admin: Homepage CMS
         // -------------------------
-        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\AdminController', 'editHomepage']);
-        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\AdminController', 'updateHomepage']);
+        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\HomepageController', 'editHomepage']);
+        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\HomepageController', 'updateHomepage']);
 
         // -------------------------
         // Admin: Users CRUD
@@ -62,6 +62,33 @@ try {
         // -------------------------
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
         $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+
+        // -------------------------
+        // Story Event + Story CMS
+        // -------------------------
+        $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
+        $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
+        $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
+        $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
+        $r->addRoute('POST', '/admin/story',    ['App\\Controllers\\StoryController', 'updateStory']);
+
+        //--------------------------
+        // Jazz
+        // -------------------------
+        $r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
+        $r->addRoute('GET', '/jazz/event', ['App\Controllers\Jazz\JazzController', 'detail']);
+        $r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
+
+        // -------------------------
+        // Admin: Jazz Events CRUD (dashboard)
+        // -------------------------
+        $r->addRoute('GET',  '/admin/jazz',                 ['App\Controllers\Admin\JazzEventsAdminController', 'index']);
+        $r->addRoute('GET',  '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'store']);
+        $r->addRoute('GET',  '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/delete', ['App\Controllers\Admin\JazzEventsAdminController', 'delete']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];

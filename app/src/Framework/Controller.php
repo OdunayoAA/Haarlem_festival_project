@@ -27,6 +27,7 @@ abstract class Controller
         }
     }
 
+    //Reads current user role from session and checks if it matches any of the allowed roles passed as arguments. If not logged in or role is not allowed, it sends a 403 response and renders an error view.
     protected function requireRole(string ...$roles): void
     {
         $this->requireLogin();

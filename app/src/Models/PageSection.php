@@ -2,25 +2,38 @@
 
 namespace App\Models;
 
-class PageSection {
-    public function __construct(
-        public readonly int     $id,
-        public readonly int     $pageId,
-        public readonly string  $sectionType,
-        public readonly ?string $title,
-        public readonly ?string $content,
-        public readonly ?string $imageUrl,
-        public mixed            $data = [],
-    ) {}
+final class PageSection
+{
+    public int $pageId;
+    public string $sectionType;
+    public ?string $imageUrl;
+    public mixed $data;
 
-    public static function fromRow(array $row): self {
+    public function __construct(
+        public ?int $id = null,
+        public int $page_id = 0,
+        public string $section_type = '',
+        public ?string $title = null,
+        public ?string $content = null,
+        public ?string $image_url = null,
+        mixed $data = [],
+    ) {
+        // Legacy aliases used by page/yummy services.
+        $this->pageId = $this->page_id;
+        $this->sectionType = $this->section_type;
+        $this->imageUrl = $this->image_url;
+        $this->data = $data;
+    }
+
+    public static function fromRow(array $row): self
+    {
         return new self(
-            id:          (int) $row['id'],
-            pageId:      (int) $row['page_id'],
-            sectionType: $row['section_type'],
-            title:       $row['title']     ?? null,
-            content:     $row['content']   ?? null,
-            imageUrl:    $row['image_url'] ?? null,
+            id: isset($row['id']) ? (int)$row['id'] : null,
+            page_id: (int)($row['page_id'] ?? 0),
+            section_type: (string)($row['section_type'] ?? ''),
+            title: isset($row['title']) ? (string)$row['title'] : null,
+            content: isset($row['content']) ? (string)$row['content'] : null,
+            image_url: isset($row['image_url']) ? (string)$row['image_url'] : null,
         );
     }
 }

@@ -1,3 +1,4 @@
+/* Global site-wide UI styling (tokens, cards, buttons, layout helpers, animations). */
 :root{
   --radius: 14px;
   --shadow-sm: 0 6px 18px rgba(0,0,0,.06);

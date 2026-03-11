@@ -2,10 +2,10 @@
 // App/Services/Yummy/YummyService.php
 namespace App\Services\Yummy;
 
-use App\Repository\Image\IImageRepository;
-use App\Repository\Image\ImageRepository;
-use App\Repository\Yummy\IYummyRepository;
-use App\Repository\Yummy\YummyRepository;
+use App\Repositories\Image\IImageRepository;
+use App\Repositories\Image\ImageRepository;
+use App\Repositories\Yummy\IYummyRepository;
+use App\Repositories\Yummy\YummyRepository;
 use App\Models\Yummy\YummyRestaurant;
 
 class YummyService implements IYummyService
@@ -25,7 +25,7 @@ class YummyService implements IYummyService
 
     public function getSectionData(string $sectionType, int $eventId): array
     {
-        return match($sectionType) {
+        return match ($sectionType) {
             'hero'             => ['hero'          => $this->repo->getHero($eventId)],
             'sessions_timing'  => [
                 'sessions' => $this->repo->getSessions($eventId),

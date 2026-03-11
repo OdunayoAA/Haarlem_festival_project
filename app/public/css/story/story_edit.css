@@ -1,0 +1,127 @@
+/* Story CMS editor styling */
+/* Purpose: visually separate each Story CMS section for quick scanning/editing. */
+
+.cms-home-edit {
+	background: #ffffff;
+	border: 1px solid rgba(15, 23, 42, .08);
+	border-radius: 14px;
+}
+
+.cms-section {
+	border: 1px solid rgba(15, 23, 42, .10);
+	border-left: 6px solid #64748b;
+	border-radius: 12px;
+	padding: 14px;
+	margin-bottom: 20px;
+	background: #fff;
+}
+
+/* Bootstrap .row uses negative horizontal margins.
+	 Reset here so bordered cards don't overlap/cover section headings. */
+.cms-section.row {
+	margin-top: 0 !important;
+	margin-left: 0;
+	margin-right: 0;
+}
+
+/* Unified heading marker used for each section title color. */
+.cms-section-title {
+	margin-bottom: 10px !important;
+	font-weight: 800;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cms-section-title::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 999px;
+	background: currentColor;
+	opacity: .9;
+}
+
+/* Section accent colors (left border + title text) */
+.cms-sec-hero {
+	border-left-color: #2563eb;
+}
+
+.cms-title-hero {
+	color: #1d4ed8;
+}
+
+.cms-sec-intro {
+	border-left-color: #7c3aed;
+}
+
+.cms-title-intro {
+	color: #6d28d9;
+}
+
+.cms-sec-explore {
+	border-left-color: #7f1d1d;
+}
+
+.cms-title-explore {
+	color: #991b1b;
+}
+
+.cms-sec-history {
+	border-left-color: #b91c1c;
+}
+
+.cms-title-history {
+	color: #b91c1c;
+}
+
+.cms-sec-stories {
+	border-left-color: #0f766e;
+}
+
+.cms-title-stories {
+	color: #0f766e;
+}
+
+.cms-sec-jazz {
+	border-left-color: #a16207;
+}
+
+.cms-title-jazz {
+	color: #a16207;
+}
+
+.cms-sec-dance {
+	border-left-color: #6d28d9;
+}
+
+.cms-title-dance {
+	color: #6d28d9;
+}
+
+.cms-sec-food {
+	border-left-color: #ea580c;
+}
+
+.cms-title-food {
+	color: #ea580c;
+}
+
+.cms-sec-locations {
+	border-left-color: #1d4ed8;
+}
+
+.cms-title-locations {
+	color: #1d4ed8;
+}
+
+/* Inner helper container for the Explore 4-tile editor area */
+.cms-grid-box {
+	border: 1px solid rgba(15, 23, 42, .10) !important;
+}
+
+@media (max-width: 992px) {
+	.cms-section {
+		padding: 12px;
+	}
+}
