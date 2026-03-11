@@ -8,7 +8,7 @@ $images = $data['images'] ?? [];
     <div class="container">
         <div class="row g-4 align-items-center">
             <div class="col-lg-6">
-                <h2 class="fw-bold mb-3">Pricing</h2>
+                <h2 class="fw-bold mb-5 pb-4">Pricing</h2>
                 <p class="text-muted mb-4">Choose the right menu option for your visit.</p>
 
                 <?php if (empty($prices)): ?>
@@ -38,13 +38,13 @@ $images = $data['images'] ?? [];
             <div class="col-lg-6">
                 <?php if (!empty($images)): ?>
                     <div class="row g-3">
-                        <?php foreach ($images as $img): ?>
-                            <div class="col-6">
+                        <?php foreach ($images as $idx => $img): ?>
+                            <div class="col-6<?php echo $idx === count($images) - 1 && count($images) % 2 !== 0 ? ' col-12' : ''; ?>">
                                 <?php
                                     $file = $img instanceof \App\Models\Image ? $img->fileName : ($img['file_name'] ?? '');
                                     $type = $img instanceof \App\Models\Image ? $img->imageType : ($img['image_type'] ?? '');
                                 ?>
-                                <img class="img-fluid rounded-4 shadow-sm" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
+                                <img class="img-fluid rounded-4 shadow-sm" style="height: 250px; object-fit: cover; width: 100%;" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>

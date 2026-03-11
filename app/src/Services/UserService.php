@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enum\UserRole;
 use App\Framework\Validator;
 use App\Models\User;
 use App\Repositories\IUserRepository;
@@ -16,57 +17,50 @@ final class UserService implements IUserService
 
     public function __construct(private IUserRepository $users) {}
 
+    // a service class that contains all business logic related to users, such as creating, updating, deleting, and retrieving user data. It interacts with the IUserRepository to perform database operations and includes validation and error handling to ensure data integrity and proper application flow.
     public function all(): array
     {
         return $this->users->all();
     }
 
+    // calls requireUserById to fetch the user and throws an exception if not found, which is then handled by the controller to provide user feedback.
     public function find(int $id): User
     {
-        return $this->needUser($id);
+        return $this->requireUserById($id);
     }
 
-    public function getProfile(int $userId): User
-    {
-        return $this->needUser($userId);
-    }
-
-    /** Admin create user (password required) */
+    /** Admin create user */
     public function create(array $post): void
     {
-        [$r, $n, $e, $p] = Validator::userCreate($post);
+        [$roleValue, $name, $email, $plainPassword] = Validator::userCreate($post);
+        if (!UserRole::tryFrom($roleValue)) throw new \Exception('Invalid role');
 
-        // ✅ enforce only valid roles
-        $r = ($r === 'admin') ? 'admin' : 'visitor';
-
-        // ✅ normalize email + prevent duplicates
-        $e = strtolower(trim($e));
-        if ($this->users->findByEmail($e)) {
+        // normalize email + prevent duplicates
+        $email = strtolower(trim($email));
+        if ($this->users->findByEmail($email)) {
             throw new \Exception('Email already exists');
         }
 
-        $this->users->create($this->newUser($r, $n, $e, $p, $post));
+        $this->users->create($this->buildCreatedUser($roleValue, $name, $email, $plainPassword, $post));
     }
 
-    /** Admin edit user (NO password) */
+    // Admin edit user
     public function update(int $id, array $post): void
     {
         if ($id <= 0) throw new \Exception('Invalid user');
 
-        [$r, $n, $e] = Validator::userEdit($post);
+        [$roleValue, $name, $email] = Validator::userEdit($post);
+        if (!UserRole::tryFrom($roleValue)) throw new \Exception('Invalid role');
 
-        // ✅ enforce only valid roles
-        $r = ($r === 'admin') ? 'admin' : 'visitor';
-
-        $e = strtolower(trim($e));
+        $email = strtolower(trim($email));
 
         // ✅ prevent changing to an email that belongs to someone else
-        $existing = $this->users->findByEmail($e);
+        $existing = $this->users->findByEmail($email);
         if ($existing && $existing->id !== $id) {
             throw new \Exception('Email already exists');
         }
 
-        $this->users->update($id, $this->editUser($id, $r, $n, $e, $post));
+        $this->users->update($id, $this->buildUpdatedUser($id, $roleValue, $name, $email, $post));
     }
 
     public function delete(int $id): void
@@ -75,16 +69,18 @@ final class UserService implements IUserService
         $this->users->delete($id);
     }
 
-    private function needUser(int $id): User
+    // helper method to fetch a user by ID and throw an exception if not found, used by both find() and buildUpdatedUser() to ensure consistent error handling when a user is not found.
+    private function requireUserById(int $id): User
     {
-        $u = $id > 0 ? $this->users->find($id) : null;
-        if (!$u) throw new \Exception('User not found');
-        return $u;
+        $user = $id > 0 ? $this->users->find($id) : null;
+        if (!$user) throw new \Exception('User not found');
+        return $user;
     }
 
-    private function newUser(string $role, string $name, string $email, string $pass, array $post): User
+    // helper method to build a User object for creation, hashing the password and setting email_verified_at to the current timestamp to allow immediate login for admin-created users.
+    private function buildCreatedUser(string $role, string $name, string $email, string $plainPassword, array $input): User
     {
-        // ✅ Admin-created users should be able to login immediately
+        // Admin-created users should be able to login immediately
         //    (because login requires email_verified_at not null)
         $verifiedAt = date('Y-m-d H:i:s');
 
@@ -93,9 +89,9 @@ final class UserService implements IUserService
             $role,
             $name,
             $email,
-            password_hash($pass, PASSWORD_DEFAULT),
-            $this->opt($post, 'phone'),
-            $this->opt($post, 'address'),
+            password_hash($plainPassword, PASSWORD_DEFAULT),
+            $this->optionalField($input, 'phone'),
+            $this->optionalField($input, 'address'),
             null,
             null,
             '',
@@ -106,10 +102,10 @@ final class UserService implements IUserService
     }
 
     /** edit user without touching password_hash */
-    private function editUser(int $id, string $role, string $name, string $email, array $post): User
+    private function buildUpdatedUser(int $id, string $role, string $name, string $email, array $input): User
     {
         // keep verification status as-is
-        $existing   = $this->needUser($id);
+        $existing   = $this->requireUserById($id);
         $verifiedAt = $existing->email_verified_at ?? null;
 
         return new User(
@@ -118,8 +114,8 @@ final class UserService implements IUserService
             $name,
             $email,
             '', // empty means "don’t update password"
-            $this->opt($post, 'phone'),
-            $this->opt($post, 'address'),
+            $this->optionalField($input, 'phone'),
+            $this->optionalField($input, 'address'),
             null,
             null,
             '',
@@ -129,9 +125,10 @@ final class UserService implements IUserService
         );
     }
 
-    private function opt(array $p, string $k): ?string
+    // helper method to handle optional fields that can be null if empty, used for phone and address in user creation and update.
+    private function optionalField(array $input, string $key): ?string
     {
-        $v = trim((string)($p[$k] ?? ''));
-        return $v === '' ? null : $v;
+        $value = trim((string)($input[$key] ?? ''));
+        return $value === '' ? null : $value;
     }
 }

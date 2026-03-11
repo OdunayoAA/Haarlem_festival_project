@@ -1,17 +1,17 @@
 <?php
 $menuItemFooter = [
-    "/yummy" => "Yummy",
-    "/food" => "History",
-    "/jazz" => "Jazz",
-    "/dance" => "Dance",
-    "/stories" => "Story"
+      "/yummy" => "Yummy",
+      "/food" => "History",
+      "/jazz" => "Jazz",
+      "/dance" => "Dance",
+      "/stories" => "Story"
 ];
 
 $agenda = [
-    "/agenda/thursday" => "Thursday",
-    "/agenda/friday" => "Friday",
-    "/agenda/saturday" => "Saturday",
-    "/agenda/sunday" => "Sunday"
+      "/agenda/thursday" => "Thursday",
+      "/agenda/friday" => "Friday",
+      "/agenda/saturday" => "Saturday",
+      "/agenda/sunday" => "Sunday"
 ];
 
 ?>
@@ -36,8 +36,8 @@ $agenda = [
                   <section class="footer-col" aria-label="Events">
                         <h3 class="footer-col__title">EVENTS</h3>
                         <div class="footer-col__links">
-                              <?php foreach($menuItemFooter as $link => $label):?>
-                              <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
+                              <?php foreach ($menuItemFooter as $link => $label): ?>
+                                    <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
                               <?php endforeach  ?>
                         </div>
                   </section>
@@ -45,8 +45,8 @@ $agenda = [
                   <section class="footer-col" aria-label="Agenda">
                         <h3 class="footer-col__title">AGENDA</h3>
                         <div class="footer-col__links">
-                              <?php foreach($agenda as $link => $label) : ?>
-                              <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
+                              <?php foreach ($agenda as $link => $label) : ?>
+                                    <a class="footer-link" href="<?= $link ?>"><?= $label ?></a>
                               <?php endforeach ?>
                         </div>
                   </section>

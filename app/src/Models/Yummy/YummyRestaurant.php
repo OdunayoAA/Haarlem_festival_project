@@ -10,6 +10,7 @@ class YummyRestaurant
         public readonly string $slug,
         public readonly ?string $description,
         public readonly string $heroImage,
+        public readonly string $cardImage,
     ) {}
 
     public static function fromRow(array $row): self
@@ -20,6 +21,7 @@ class YummyRestaurant
             slug:        (string) ($row['slug'] ?? ''),
             description: $row['description'] ?? null,
             heroImage:   (string) ($row['hero_image'] ?? ''),
+            cardImage:   (string) ($row['card_image'] ?? ''),
         );
     }
 }

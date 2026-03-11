@@ -1,228 +1,129 @@
+# Haarlem Festival – Teammate Handoff (Current Architecture)
 
+This README documents the latest implementation and what each teammate can reuse for `Yummy`, `History`, `Dance`, and `Jazz`.
 
-# Haarlem Festival – PHP App Readme 🎭
+## 1) Quick Start
 
-## Important note (Windows + Git case sensitivity)
+## To import database from root(you need to do thius or else it wont work). copy the command below and paste it in your terminal
 
-When testing the downloaded version from GitHub, you may run into issues caused by **folder/file name case changes** (Windows is case-insensitive, Git/Linux is case-sensitive).
-Example: locally a folder might be `config`, but after pushing/pulling it becomes `Config`, which can break includes and views.
+Get-Content -Raw -LiteralPath ".\Haarlem_festival.sql" | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
 
-To avoid random “file not found” or login/database errors, this project expects:
+### URLs
 
-* `app/Config/db.php` (capital **C**)
-* View folder names to match exactly (case included)
+- App: `http://localhost:8083`
+- phpMyAdmin: `http://localhost:8082`
 
----
+### SMTP (`email.env` in project root)
 
-## About the App
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USER`
+- `SMTP_PASS`
+- `SMTP_FROM`
 
-This project has been refactored from the original DentistApp into a **Haarlem Festival** web application.
+## 3) What Is Already Implemented
 
-Current scope focuses on **user accounts and authentication**:
+### Homepage (strict DB-backed)
 
-* Visitors can create accounts and log in
-* After login, visitors go directly to **/profile**
-* Admin users can manage other users (create/edit/delete)
-* Email features included:
+- Controller: `HomepageController`
+- Mapper: `HomepageRequestMapper`
+- Service: `HomepageService`
+- Repository: `HomepageRepository`
+- ViewModel: `HomepageViewModel`
+- Views: `Views/Home/Index.php`, `Views/admin/homepage_edit.php`
 
-  * Email verification (required before login)
-  * Forgot password / reset password (SMTP)
-  * Change email (forces re-verification)
+### Story (DB-backed + admin CMS)
 
----
+- Controller: `StoryController`
+- Mapper: `StoryRequestMapper`
+- Service: `StoryService`
+- Repository: `StoryRepository`
+- Views:
+  - Public: `Views/story/HomePage.php`, `Views/story/DetailPage.php`
+  - Admin: `Views/admin/edit_story_homepage.php`, `Views/admin/edit_story_detailpage.php`
 
-## Roles
+  ## 4) DTO + Mapper Pattern was created to reduce the weight on services
 
-Only two roles exist now:
+  ### DTOs already created
 
-* **visitor** (default)
-* **admin**
+  Homepage:
+  - `app/src/Dto/Homepage/HomepageData.php`
 
----
+  Story:
+  - `app/src/Dto/Story/StoryHomepageData.php`
+  - `app/src/Dto/Story/StoryDetailData.php`
 
-## What you can do
+  ### Mappers already created
+  - `app/src/Mappers/HomepageRequestMapper.php`
+  - `app/src/Mappers/StoryRequestMapper.php`
 
-### Visitor
+  ### Why this exists
+  - Keeps controllers thin (no raw `$_POST` parsing logic in controllers).
+  - Centralizes input normalization/validation/sanitization.
+  - Makes service layer consume typed payloads instead of loose arrays.
+  - Reduces duplicate mapping code across modules.
 
-* Register
-* Verify email before login
-* Login / logout
-* View profile page
-* Change email (requires verification again)
-* Forgot password + reset password
+  ### How you could use this
 
-### Admin
+  For each new event module (`Yummy`, `History`, `Dance`, `Jazz`):
+  1. Create event DTO(s) for write operations (example: `JazzHomepageData`, `JazzDetailData`).
+  2. Create one mapper (example: `JazzRequestMapper`) to map `$_POST` and `$_FILES` into DTO(s).
+  3. In controller:
+  - verify auth + csrf,
+  - call mapper,
+  - pass DTO to service.
+  4. In service:
+  - validate business rules,
+  - convert DTO into `PageSection` persistence model,
+  - call repository.
 
-Everything visitor can do, plus:
+  Do may skip DTO/mapper but avoid passing raw request arrays directly into service.
 
-* View users list
-* Create users
-* Edit users
-* Delete users
+  ## 5) DB Model to Reuse (for all events)
 
----
+Use shared tables:
 
-## Required environment file (SMTP)
+- `event_types`
+- `events`
+- `pages`
+- `page_sections`
+- plus related session/pricing/media tables when needed.
 
-This project uses `email.env` for SMTP configuration (for verify + reset links).
+### Content strategy
 
-**Make sure `email.env` exists in the project root** and contains:
+- One page per event area (example slug: `jazz`, `dance`, `history`, `yummy`).
+- Store sections in `page_sections.section_type` (e.g. `hero`, `about`, `cards`, `pricing`, etc.).
+- Store structured content as JSON in `page_sections.content` when needed.
+- Store image path in `page_sections.image_url`.
 
-* `SMTP_HOST`
-* `SMTP_PORT`
-* `SMTP_USER`
-* `SMTP_PASS`
-* `SMTP_FROM`
+## 6) Reusable Code Inventory
 
-> If SMTP is not configured, the app will throw:
-> **“SMTP is not configured…”**
+Teammates could reuse these parts directly:
 
----
+- `ImageUploadService`
+  - shared upload validation/storage for all event CMS forms.
+-
 
-## Docker setup
+## 10) Migrations (Updated)
 
-### Start containers
+Old migration chain has been removed and replaced with one baseline migration file:
+
+- `app/db/migrations/20260306190000_create_current_app_schema.php`
+
+Use this latest one.
+
+Run migrations:
 
 ```powershell
-docker-compose up -d --build
+docker compose exec php sh -lc "cd app && php vendor/bin/phinx migrate -c phinx.php"
 ```
 
-### Access URLs
+## 11) Notes
 
-* App: `http://localhost:8082`
-* phpMyAdmin: `http://localhost:8081`
+- Keep file and namespace casing consistent.
+- Keep method-top comments in controller/service/repository/mapper methods.
+- Extend current patterns; avoid introducing parallel architectures. so we dont keep chaning every 3 days. i used my whole evening to try get things back on tracj#.
 
-### Ports used
+## CMS is currently for homepage and Story
 
-* nginx: `8082:80`
-* phpMyAdmin: `8081:80`
-* mysql: `3307:3306`
-
-> Ports were moved off defaults because your machine already had services running on `80` / `8080` / `3306`.
-
----
-
-## Database setup
-
-This app uses the database:
-
-* **Haarlem_festival**
-
-### Import SQL dump (example)
-
-If you have a dump file, import like this:
-
-```powershell
-Get-Content .\Haarlem_festival.sql -Raw | docker compose exec -T mysql mariadb -uroot -psecret123 Haarlem_festival
-
-```
-
-### Create an admin user
-
-If you created a user as visitor and want to promote them:
-
-```sql
-UPDATE users
-SET role = 'admin', email_verified_at = NOW()
-WHERE email = 'your@email.com';
-```
-
----
-
-## Tech stack
-
-* PHP (custom MVC)
-* FastRoute (routing)
-* PDO + MariaDB
-* Docker (nginx + php-fpm + mariadb + phpmyadmin)
-* Bootstrap
-* PHPMailer (SMTP)
-
----
-
-## Project structure
-
-* `app/public/`
-
-  * `index.php` — front controller (session + routing)
-* `app/src/Controllers/`
-
-  * `HomeController.php`
-  * `AuthController.php`
-  * `UsersController.php`
-* `app/src/Services/`
-
-  * `AuthService.php`
-  * `UserService.php`
-  * `MailService.php`
-* `app/src/Repository/`
-
-  * `UserRepository.php`
-* `app/src/Models/`
-
-  * `User.php`
-* `app/src/Views/`
-
-  * `home/`
-  * `auth/`
-  * `users/`
-  * `shared/` (navbar/footer/alerts)
-* `app/src/Framework/`
-
-  * `Controller.php`, `Database.php`, `BaseRepository.php`, `Validator.php`, `TempData.php`
-
----
-
-## Routing (current)
-
-Routes are defined in `app/public/index.php`.
-
-### Public
-
-* `GET /` (home)
-
-### Auth
-
-* `GET /login`
-* `POST /login`
-* `POST /logout`
-* `GET /register`
-* `POST /register`
-* `GET /verifyEmail?token=...`
-* `GET /forgetPassword`
-* `POST /forgetPassword`
-* `GET /resetPassword?token=...`
-* `POST /resetPassword`
-* `GET /changeEmail`
-* `POST /changeEmail`
-
-### Profile
-
-* `GET /profile` *(visitor/admin after login)*
-
-### Admin user management
-
-* `GET /users`
-* `GET /users/create`
-* `POST /users/create`
-* `GET /users/{id}/edit`
-* `POST /users/{id}/edit`
-* `POST /users/{id}/delete`
-
----
-
-## Security notes
-
-* **SQL injection protection:** queries use prepared statements (PDO)
-* **XSS protection:** output escaped via `htmlspecialchars()`
-* **Passwords:** stored hashed using `password_hash()`
-* **Sessions:** login uses session storage (`$_SESSION['user']`)
-* **Email verification enforced:** login blocked until `email_verified_at` is set
-
----
-
-## GDPR / privacy (basic)
-
-* Stores only: name, email, phone, address
-* Passwords are hashed
-* No tracking cookies; only session cookie used for login
+when you take a look at it, we can then create a reuseable base code for cms to make things easier. thanks guys.

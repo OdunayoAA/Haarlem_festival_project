@@ -13,7 +13,7 @@ try {
         // -------------------------
         // Home
         // -------------------------
-        $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'index']);
+        $r->addRoute('GET', '/', ['App\Controllers\HomepageController', 'index']);
 
         // -------------------------
         // Auth
@@ -44,8 +44,8 @@ try {
         // -------------------------
         // Admin: Homepage CMS
         // -------------------------
-        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\AdminController', 'editHomepage']);
-        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\AdminController', 'updateHomepage']);
+        $r->addRoute('GET',  '/admin/homepage', ['App\Controllers\HomepageController', 'editHomepage']);
+        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\HomepageController', 'updateHomepage']);
 
         // -------------------------
         // Admin: Users CRUD
@@ -61,6 +61,17 @@ try {
         // Yummy Festival
         // -------------------------
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+
+        // -------------------------
+        // Story Event + Story CMS
+        // -------------------------
+        $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
+        $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
+        $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
+        $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
+        $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
+        $r->addRoute('POST', '/admin/story',    ['App\\Controllers\\StoryController', 'updateStory']);
 
         //--------------------------
         // Jazz
