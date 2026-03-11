@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 11, 2026 at 05:09 PM
+-- Generation Time: Mar 11, 2026 at 08:29 PM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -32,6 +32,39 @@ CREATE TABLE `artists` (
   `name` varchar(200) NOT NULL,
   `type` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `artists`
+--
+
+INSERT INTO `artists` (`id`, `name`, `type`) VALUES
+(1, 'Gare du Nord', 'Band');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `artist_albums`
+--
+
+CREATE TABLE `artist_albums` (
+  `id` int(11) NOT NULL,
+  `artist_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `release_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `cover_image` varchar(255) DEFAULT NULL,
+  `listen_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `button_text` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `artist_albums`
+--
+
+INSERT INTO `artist_albums` (`id`, `artist_id`, `title`, `release_date`, `description`, `cover_image`, `listen_url`, `sort_order`, `button_text`) VALUES
+(1, 1, 'Sex ‘‘n’’ Jazz', '2007-05-04', 'Seductive groove-jazz classic.', 'sex-n-jazz.png', 'https://example.com/sex-n-jazz', 1, 'LISTEN NOW'),
+(2, 1, 'Lilywhite Soul', '2011-09-16', 'Velvet lounge-soul shimmer.', 'lily.png', 'https://example.com/lilywhite-soul', 2, 'LISTEN NOW');
 
 -- --------------------------------------------------------
 
@@ -94,21 +127,24 @@ CREATE TABLE `events` (
   `description` text DEFAULT NULL,
   `hero_image` varchar(255) DEFAULT NULL,
   `created_by` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `promo_video_url` varchar(255) DEFAULT NULL,
+  `promo_video_thumbnail` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `events`
 --
 
-INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`) VALUES
-(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45'),
-(2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45'),
-(3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45'),
-(4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45'),
-(5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45'),
-(6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45'),
-(7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45');
+INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`, `promo_video_url`, `promo_video_thumbnail`) VALUES
+(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(8, 1, 'Gare du Nord', 'gare-du-nord', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', 'gare-du-nord-card.png', 1, '2026-03-09 12:34:04', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -135,6 +171,38 @@ INSERT INTO `event_types` (`id`, `name`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `festival_passes`
+--
+
+CREATE TABLE `festival_passes` (
+  `id` int(11) NOT NULL,
+  `event_type_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `subtitle` varchar(255) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `price` decimal(10,2) NOT NULL,
+  `badge_text` varchar(100) DEFAULT NULL,
+  `disclaimer` text DEFAULT NULL,
+  `image_url` varchar(255) DEFAULT NULL,
+  `button_text` varchar(255) DEFAULT NULL,
+  `button_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_visible` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `festival_passes`
+--
+
+INSERT INTO `festival_passes` (`id`, `event_type_id`, `title`, `subtitle`, `description`, `price`, `badge_text`, `disclaimer`, `image_url`, `button_text`, `button_url`, `sort_order`, `is_visible`) VALUES
+(1, 1, 'All-Access Pass', NULL, 'Access to the full Haarlem Jazz experience across participating venues.', 80.00, 'Best Value', 'Capacity limits apply. Arrive early for headliners.', 'pass-all.png', 'BUY A PASS', '/tickets/jazz-passes/all-access', 1, 1),
+(2, 1, 'All-Access Pass', 'Thursday', 'One-day Thursday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-thursday.png', 'BUY A PASS', '/tickets/jazz-passes/thursday', 2, 1),
+(3, 1, 'All-Access Pass', 'Friday', 'One-day Friday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-friday.png', 'BUY A PASS', '/tickets/jazz-passes/friday', 3, 1),
+(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', '/tickets/jazz-passes/saturday', 4, 1);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `halls`
 --
 
@@ -144,6 +212,14 @@ CREATE TABLE `halls` (
   `name` varchar(150) NOT NULL,
   `capacity` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `halls`
+--
+
+INSERT INTO `halls` (`id`, `location_id`, `name`, `capacity`) VALUES
+(1, 8, 'Patronaat Main Hall', 850),
+(2, 8, 'Patronaat Small Hall', 250);
 
 -- --------------------------------------------------------
 
@@ -155,86 +231,93 @@ CREATE TABLE `images` (
   `id` int(11) NOT NULL,
   `event_id` int(11) DEFAULT NULL,
   `file_name` varchar(255) NOT NULL,
-  `image_type` varchar(50) NOT NULL
+  `image_type` varchar(50) NOT NULL,
+  `alt_text` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `images`
 --
 
-INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`) VALUES
-(1, NULL, 'home_hero_main.png', 'homepage_hero'),
-(2, NULL, 'about_us_main.png', 'about_section'),
-(3, 1, 'roemer_card.jpg', 'card_image'),
-(4, 1, 'roemer_hero.jpg', 'hero_section_bg'),
-(5, 1, 'roemer_session.jpg', 'sessions_timing_image'),
-(6, 1, 'roemer_p1.jpg', 'pricing_section_img_1'),
-(7, 1, 'roemer_p2.jpg', 'pricing_section_img_2'),
-(8, 1, 'roemer_p3.jpg', 'pricing_section_img_3'),
-(9, 1, 'roemer_ent.jpg', 'restaurant_entrance'),
-(10, 1, 'roemer_int.jpg', 'interior_seating_area'),
-(11, 1, 'roemer_dec.jpg', 'decoration'),
-(12, 1, 'roemer_dish.jpg', 'dish'),
-(13, 2, 'ratatouille_card.jpg', 'card_image'),
-(14, 2, 'ratatouille_hero.jpg', 'hero_section_bg'),
-(15, 2, 'ratatouille_session.jpg', 'sessions_timing_image'),
-(16, 2, 'ratatouille_p1.jpg', 'pricing_section_img_1'),
-(17, 2, 'ratatouille_p2.jpg', 'pricing_section_img_2'),
-(18, 2, 'ratatouille_p3.jpg', 'pricing_section_img_3'),
-(19, 2, 'ratatouille_ent.jpg', 'restaurant_entrance'),
-(20, 2, 'ratatouille_int.jpg', 'interior_seating_area'),
-(21, 2, 'ratatouille_dec.jpg', 'decoration'),
-(22, 2, 'ratatouille_dish.jpg', 'dish'),
-(23, 3, 'ml_card.jpg', 'card_image'),
-(24, 3, 'ml_hero.jpg', 'hero_section_bg'),
-(25, 3, 'ml_session.jpg', 'sessions_timing_image'),
-(26, 3, 'ml_p1.jpg', 'pricing_section_img_1'),
-(27, 3, 'ml_p2.jpg', 'pricing_section_img_2'),
-(28, 3, 'ml_p3.jpg', 'pricing_section_img_3'),
-(29, 3, 'ml_ent.jpg', 'restaurant_entrance'),
-(30, 3, 'ml_int.jpg', 'interior_seating_area'),
-(31, 3, 'ml_dec.jpg', 'decoration'),
-(32, 3, 'ml_dish.jpg', 'dish'),
-(33, 4, 'fris_card.jpg', 'card_image'),
-(34, 4, 'fris_hero.jpg', 'hero_section_bg'),
-(35, 4, 'fris_session.jpg', 'sessions_timing_image'),
-(36, 4, 'fris_p1.jpg', 'pricing_section_img_1'),
-(37, 4, 'fris_p2.jpg', 'pricing_section_img_2'),
-(38, 4, 'fris_p3.jpg', 'pricing_section_img_3'),
-(39, 4, 'fris_ent.jpg', 'restaurant_entrance'),
-(40, 4, 'fris_int.jpg', 'interior_seating_area'),
-(41, 4, 'fris_dec.jpg', 'decoration'),
-(42, 4, 'fris_dish.jpg', 'dish'),
-(43, 5, 'vegas_card.jpg', 'card_image'),
-(44, 5, 'vegas_hero.jpg', 'hero_section_bg'),
-(45, 5, 'vegas_session.jpg', 'sessions_timing_image'),
-(46, 5, 'vegas_p1.jpg', 'pricing_section_img_1'),
-(47, 5, 'vegas_p2.jpg', 'pricing_section_img_2'),
-(48, 5, 'vegas_p3.jpg', 'pricing_section_img_3'),
-(49, 5, 'vegas_ent.jpg', 'restaurant_entrance'),
-(50, 5, 'vegas_int.jpg', 'interior_seating_area'),
-(51, 5, 'vegas_dec.jpg', 'decoration'),
-(52, 5, 'vegas_dish.jpg', 'dish'),
-(53, 6, 'brinkman_card.jpg', 'card_image'),
-(54, 6, 'brinkman_hero.jpg', 'hero_section_bg'),
-(55, 6, 'brinkman_session.jpg', 'sessions_timing_image'),
-(56, 6, 'brinkman_p1.jpg', 'pricing_section_img_1'),
-(57, 6, 'brinkman_p2.jpg', 'pricing_section_img_2'),
-(58, 6, 'brinkman_p3.jpg', 'pricing_section_img_3'),
-(59, 6, 'brinkman_ent.jpg', 'restaurant_entrance'),
-(60, 6, 'brinkman_int.jpg', 'interior_seating_area'),
-(61, 6, 'brinkman_dec.jpg', 'decoration'),
-(62, 6, 'brinkman_dish.jpg', 'dish'),
-(63, 7, 'toujours_card.jpg', 'card_image'),
-(64, 7, 'toujours_hero.jpg', 'hero_section_bg'),
-(65, 7, 'toujours_session.jpg', 'sessions_timing_image'),
-(66, 7, 'toujours_p1.jpg', 'pricing_section_img_1'),
-(67, 7, 'toujours_p2.jpg', 'pricing_section_img_2'),
-(68, 7, 'toujours_p3.jpg', 'pricing_section_img_3'),
-(69, 7, 'toujours_ent.jpg', 'restaurant_entrance'),
-(70, 7, 'toujours_int.jpg', 'interior_seating_area'),
-(71, 7, 'toujours_dec.jpg', 'decoration'),
-(72, 7, 'toujours_dish.jpg', 'dish');
+INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `sort_order`) VALUES
+(1, NULL, 'home_hero_main.png', 'homepage_hero', NULL, 0),
+(2, NULL, 'about_us_main.png', 'about_section', NULL, 0),
+(3, 1, 'roemer_card.jpg', 'card_image', NULL, 0),
+(4, 1, 'roemer_hero.jpg', 'hero_section_bg', NULL, 0),
+(5, 1, 'roemer_session.jpg', 'sessions_timing_image', NULL, 0),
+(6, 1, 'roemer_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(7, 1, 'roemer_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(8, 1, 'roemer_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(9, 1, 'roemer_ent.jpg', 'restaurant_entrance', NULL, 0),
+(10, 1, 'roemer_int.jpg', 'interior_seating_area', NULL, 0),
+(11, 1, 'roemer_dec.jpg', 'decoration', NULL, 0),
+(12, 1, 'roemer_dish.jpg', 'dish', NULL, 0),
+(13, 2, 'ratatouille_card.jpg', 'card_image', NULL, 0),
+(14, 2, 'ratatouille_hero.jpg', 'hero_section_bg', NULL, 0),
+(15, 2, 'ratatouille_session.jpg', 'sessions_timing_image', NULL, 0),
+(16, 2, 'ratatouille_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(17, 2, 'ratatouille_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(18, 2, 'ratatouille_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(19, 2, 'ratatouille_ent.jpg', 'restaurant_entrance', NULL, 0),
+(20, 2, 'ratatouille_int.jpg', 'interior_seating_area', NULL, 0),
+(21, 2, 'ratatouille_dec.jpg', 'decoration', NULL, 0),
+(22, 2, 'ratatouille_dish.jpg', 'dish', NULL, 0),
+(23, 3, 'ml_card.jpg', 'card_image', NULL, 0),
+(24, 3, 'ml_hero.jpg', 'hero_section_bg', NULL, 0),
+(25, 3, 'ml_session.jpg', 'sessions_timing_image', NULL, 0),
+(26, 3, 'ml_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(27, 3, 'ml_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(28, 3, 'ml_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(29, 3, 'ml_ent.jpg', 'restaurant_entrance', NULL, 0),
+(30, 3, 'ml_int.jpg', 'interior_seating_area', NULL, 0),
+(31, 3, 'ml_dec.jpg', 'decoration', NULL, 0),
+(32, 3, 'ml_dish.jpg', 'dish', NULL, 0),
+(33, 4, 'fris_card.jpg', 'card_image', NULL, 0),
+(34, 4, 'fris_hero.jpg', 'hero_section_bg', NULL, 0),
+(35, 4, 'fris_session.jpg', 'sessions_timing_image', NULL, 0),
+(36, 4, 'fris_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(37, 4, 'fris_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(38, 4, 'fris_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(39, 4, 'fris_ent.jpg', 'restaurant_entrance', NULL, 0),
+(40, 4, 'fris_int.jpg', 'interior_seating_area', NULL, 0),
+(41, 4, 'fris_dec.jpg', 'decoration', NULL, 0),
+(42, 4, 'fris_dish.jpg', 'dish', NULL, 0),
+(43, 5, 'vegas_card.jpg', 'card_image', NULL, 0),
+(44, 5, 'vegas_hero.jpg', 'hero_section_bg', NULL, 0),
+(45, 5, 'vegas_session.jpg', 'sessions_timing_image', NULL, 0),
+(46, 5, 'vegas_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(47, 5, 'vegas_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(48, 5, 'vegas_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(49, 5, 'vegas_ent.jpg', 'restaurant_entrance', NULL, 0),
+(50, 5, 'vegas_int.jpg', 'interior_seating_area', NULL, 0),
+(51, 5, 'vegas_dec.jpg', 'decoration', NULL, 0),
+(52, 5, 'vegas_dish.jpg', 'dish', NULL, 0),
+(53, 6, 'brinkman_card.jpg', 'card_image', NULL, 0),
+(54, 6, 'brinkman_hero.jpg', 'hero_section_bg', NULL, 0),
+(55, 6, 'brinkman_session.jpg', 'sessions_timing_image', NULL, 0),
+(56, 6, 'brinkman_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(57, 6, 'brinkman_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(58, 6, 'brinkman_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(59, 6, 'brinkman_ent.jpg', 'restaurant_entrance', NULL, 0),
+(60, 6, 'brinkman_int.jpg', 'interior_seating_area', NULL, 0),
+(61, 6, 'brinkman_dec.jpg', 'decoration', NULL, 0),
+(62, 6, 'brinkman_dish.jpg', 'dish', NULL, 0),
+(63, 7, 'toujours_card.jpg', 'card_image', NULL, 0),
+(64, 7, 'toujours_hero.jpg', 'hero_section_bg', NULL, 0),
+(65, 7, 'toujours_session.jpg', 'sessions_timing_image', NULL, 0),
+(66, 7, 'toujours_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(67, 7, 'toujours_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(68, 7, 'toujours_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(69, 7, 'toujours_ent.jpg', 'restaurant_entrance', NULL, 0),
+(70, 7, 'toujours_int.jpg', 'interior_seating_area', NULL, 0),
+(71, 7, 'toujours_dec.jpg', 'decoration', NULL, 0),
+(72, 7, 'toujours_dish.jpg', 'dish', NULL, 0),
+(73, 8, 'gare-du-nord-card.png', 'card_image', NULL, 0),
+(74, 8, 'gare-du-nord-hero.png', 'detail_hero', NULL, 0),
+(75, 8, 'gare-gallery-1.png', 'gallery_1', NULL, 0),
+(76, 8, 'gare-gallery-2.png', 'gallery_2', NULL, 0),
+(77, 8, 'gare-gallery-3.png', 'gallery_3', NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -260,7 +343,8 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG', 'Haarlem'),
 (5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem'),
 (6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem'),
-(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem');
+(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem'),
+(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem');
 
 -- --------------------------------------------------------
 
@@ -318,7 +402,9 @@ INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `create
 (6, 4, NULL, NULL, NULL, 1),
 (7, 5, NULL, NULL, NULL, 1),
 (8, 6, NULL, NULL, NULL, 1),
-(9, 7, NULL, NULL, NULL, 1);
+(9, 7, NULL, NULL, NULL, 1),
+(10, NULL, 1, 'Haarlem Jazz', 'jazz', 1),
+(11, 8, NULL, NULL, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -332,69 +418,84 @@ CREATE TABLE `page_sections` (
   `section_type` varchar(100) NOT NULL,
   `title` varchar(200) DEFAULT NULL,
   `content` text DEFAULT NULL,
-  `image_url` varchar(255) DEFAULT NULL
+  `image_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_visible` tinyint(1) NOT NULL DEFAULT 1,
+  `button_text` varchar(255) DEFAULT NULL,
+  `button_url` varchar(255) DEFAULT NULL,
+  `subtitle` varchar(255) DEFAULT NULL,
+  `label_text` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `page_sections`
 --
 
-INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`) VALUES
-(1, 1, 'hero_banner', 'Haarlem Festival 2026', 'Four days of jazz, dance, food, history and stories in the heart of Haarlem.', 'home_hero_main.png'),
-(2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', 'about_us_main.png'),
-(3, 1, 'event_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg'),
-(4, 1, 'event_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg'),
-(5, 1, 'event_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg'),
-(6, 1, 'event_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg'),
-(7, 1, 'event_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg'),
-(8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png'),
-(9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg'),
-(10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png'),
-(11, 2, 'how_it_works', 'Step 2', 'Select the date and session that fits your schedule.', 'icon_clock.png'),
-(12, 2, 'how_it_works', 'Step 3', 'Add guests, include any allergies, and confirm your booking.', 'icon_reserve.png'),
-(13, 2, 'restaurant_cards', 'Our Restaurants', 'Discover the participating restaurants and reserve your table.', NULL),
-(14, 3, 'hero', NULL, NULL, NULL),
-(15, 3, 'about_section', 'About us', 'Café de Roemer is a charming restaurant in the heart of Haarlem, known for its cozy atmosphere and honest Dutch cuisine with a modern twist. The kitchen focuses on seasonal ingredients sourced locally.', 'about_roemer.jpg'),
-(16, 3, 'sessions_timing', 'Sessions & Timing', 'Café de Roemer offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL),
-(17, 3, 'pricing', 'Available Food & Pricing', 'Experience the finest Dutch cuisine at Café de Roemer during The Festival. A carefully crafted menu for both adults and children.', NULL),
-(18, 3, 'chef', 'Chef Bart', 'With a passion for honest, Dutch ingredients, Chef Bart creates dishes that feel like home but taste like luxury. His kitchen focuses on seasonal simplicity.', 'roemer_chef.jpg'),
-(19, 3, 'gallery', 'Gallery', NULL, NULL),
-(20, 4, 'hero', NULL, NULL, NULL),
-(21, 4, 'about_section', 'About us', 'Ratatouille Food & Wine is one of Haarlem\'s most celebrated fine dining restaurants, holding a prestigious Michelin star since 2014. Chef Jozua Jaring leads the kitchen with a focus on creative, seasonal cuisine.', 'about_ratatouille.jpg'),
-(22, 4, 'sessions_timing', 'Sessions & Timing', 'Ratatouille offers three dining sessions on the festival day. Each session lasts 2 hours, allowing enough time for a full fine dining experience.', NULL),
-(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the refined taste of French and European cuisine at Ratatouille during The Festival. An exquisite fine dining menu for adults and children.', NULL),
-(24, 4, 'chef', 'Jozua Jaring', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. He opened Ratatouille in 2013, earning a Michelin star in 2014 for his modern and accessible approach to fine dining.', 'ratatouille_chef.jpg'),
-(25, 4, 'gallery', 'Gallery', NULL, NULL),
-(26, 5, 'hero', NULL, NULL, NULL),
-(27, 5, 'about_us', 'About us', 'Restaurant ML is a contemporary fine dining destination in Haarlem, combining classic French techniques with modern Dutch boldness. Every course is designed to be a visual and tasteful surprise.', 'ml_session.jpg'),
-(28, 5, 'sessions_timing', 'Sessions & Timing', 'Restaurant ML offers two dining sessions on the festival day. Each session lasts 2 hours, providing ample time for a multi-course journey.', NULL),
-(29, 5, 'pricing', 'Available Food & Pricing', 'Experience the pinnacle of Dutch and European fine dining at Restaurant ML during The Festival. A meticulously crafted tasting menu for adults and children alike.', NULL),
-(30, 5, 'chef', 'Mark Gratama', 'Mark Gratama combines classic French techniques with modern Dutch boldness. He ensures every course is a visual and tasteful surprise, constantly pushing the boundaries of fine dining.', 'ml_chef.jpg'),
-(31, 5, 'gallery', 'Gallery', NULL, NULL),
-(32, 6, 'hero', NULL, NULL, NULL),
-(33, 6, 'about_us', 'About us', 'Restaurant Fris lives up to its name — fresh, light, and full of character. Known for its philosophy of using light, sour, and fresh flavors to create balanced and exciting menus that celebrate local produce.', 'fris_session.jpg'),
-(34, 6, 'sessions_timing', 'Sessions & Timing', 'Restaurant Fris offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and enjoyable meal.', NULL),
-(35, 6, 'pricing', 'Available Food & Pricing', 'Discover the vibrant and fresh flavors of Restaurant Fris during The Festival. A seasonal menu built around local produce for both adults and children.', NULL),
-(36, 6, 'chef', 'Rick May', 'Rick May cooks with a philosophy of \"Fris\" (Fresh). He uses light, sour, and fresh flavors to create balanced and exciting menus that prioritize local produce above all else.', 'fris_chef.jpg'),
-(37, 6, 'gallery', 'Gallery', NULL, NULL),
-(38, 7, 'hero', NULL, NULL, NULL),
-(39, 7, 'about_us', 'About us', 'New Vegas is a lively American-style restaurant located in the center of Haarlem, known for its bold flavors, generous portions, and casual atmosphere. The menu focuses on freshly grilled meats, handcrafted burgers, and classic comfort food with a modern touch.', 'vegas_session.jpg'),
-(40, 7, 'sessions_timing', 'Sessions & Timing', 'New Vegas offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL),
-(41, 7, 'pricing', 'Available Food & Pricing', 'Discover the vibrant taste of plant-based cuisine at New Vegas during The Festival. A fully vegan menu with creative dishes for both adults and children.', NULL),
-(42, 7, 'chef', 'Chef V. Green', 'A pioneer in plant-based innovation, Chef V transforms humble local vegetables into culinary masterpieces. The kitchen believes in sustainable dining without compromising on rich, deep flavors.', 'vegas_chef.jpg'),
-(43, 7, 'gallery', 'Gallery', NULL, NULL),
-(44, 8, 'hero', NULL, NULL, NULL),
-(45, 8, 'about_us', 'About us', 'Grand Cafe Brinkman is a Haarlem institution, situated right on the famous Grote Markt. Known for its grand café atmosphere, Brinkman serves classic Dutch and European dishes with a modern twist.', 'brinkman_session.jpg'),
-(46, 8, 'sessions_timing', 'Sessions & Timing', 'Grand Cafe Brinkman offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and sociable meal.', NULL),
-(47, 8, 'pricing', 'Available Food & Pricing', 'Experience the vibrant atmosphere of Grand Cafe Brinkman during The Festival. A diverse menu of classic grand café dishes with a modern twist, suitable for every palate.', NULL),
-(48, 8, 'chef', 'The Brinkman Team', 'Led by a team of culinary experts, the kitchen at Grand Cafe Brinkman is the heart of Haarlem\'s market square, serving classic grand café dishes with a modern twist suitable for every palate.', 'brinkman_chef.jpg'),
-(49, 8, 'gallery', 'Gallery', NULL, NULL),
-(50, 9, 'hero', NULL, NULL, NULL),
-(51, 9, 'about_us', 'About us', 'Urban Frenchy Bistro Toujours brings the spirit of Paris to the streets of Haarlem. Celebrated for its authentic French bistro vibe, featuring seafood platters, steak tartare, and a warm Parisian atmosphere.', 'toujours_session.jpg'),
-(52, 9, 'sessions_timing', 'Sessions & Timing', 'Urban Frenchy Bistro Toujours offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and authentic French dinner.', NULL),
-(53, 9, 'pricing', 'Available Food & Pricing', 'Experience the authentic flavors of a Parisian bistro at Toujours during The Festival. A classic French menu featuring seafood and signature dishes for adults and children.', NULL),
-(54, 9, 'chef', 'Chef Pierre', 'Chef Pierre brings the streets of Paris to Haarlem at Urban Frenchy Bistro Toujours. He focuses on seafood platters, steak tartare, and the perfect urban bistro vibe, ensuring every guest feels the warmth of genuine French hospitality.', 'toujours_chef.jpg'),
-(55, 9, 'gallery', 'Gallery', NULL, NULL);
+INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
+(1, 1, 'hero_banner', 'Haarlem Festival 2026', 'Four days of jazz, dance, food, history and stories in the heart of Haarlem.', 'home_hero_main.png', 0, 1, NULL, NULL, NULL, NULL),
+(2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', 'about_us_main.png', 0, 1, NULL, NULL, NULL, NULL),
+(3, 1, 'event_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(4, 1, 'event_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(5, 1, 'event_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(6, 1, 'event_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(7, 1, 'event_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png', 0, 1, NULL, NULL, NULL, NULL),
+(9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg', 0, 1, NULL, NULL, NULL, 'About'),
+(10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
+(11, 2, 'how_it_works', 'Step 2', 'Select the date and session that fits your schedule.', 'icon_clock.png', 0, 1, NULL, NULL, NULL, NULL),
+(12, 2, 'how_it_works', 'Step 3', 'Add guests, include any allergies, and confirm your booking.', 'icon_reserve.png', 0, 1, NULL, NULL, NULL, NULL),
+(13, 2, 'restaurant_cards', 'Our Restaurants', 'Discover the participating restaurants and reserve your table.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(14, 3, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(15, 3, 'about_us', 'About us', 'Café de Roemer is a charming restaurant in the heart of Haarlem, known for its cozy atmosphere and honest Dutch cuisine with a modern twist. The kitchen focuses on seasonal ingredients sourced locally.', 'about_roemer.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(16, 3, 'sessions_timing', 'Sessions & Timing', 'Café de Roemer offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(17, 3, 'pricing', 'Available Food & Pricing', 'Experience the finest Dutch cuisine at Café de Roemer during The Festival. A carefully crafted menu for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(18, 3, 'chef', 'Chef Bart', 'With a passion for honest, Dutch ingredients, Chef Bart creates dishes that feel like home but taste like luxury. His kitchen focuses on seasonal simplicity.', 'roemer_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(19, 3, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(20, 4, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(21, 4, 'about_us', 'About us', 'Ratatouille Food & Wine is one of Haarlem\'s most celebrated fine dining restaurants, holding a prestigious Michelin star since 2014. Chef Jozua Jaring leads the kitchen with a focus on creative, seasonal cuisine.', 'about_ratatouille.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(22, 4, 'sessions_timing', 'Sessions & Timing', 'Ratatouille offers three dining sessions on the festival day. Each session lasts 2 hours, allowing enough time for a full fine dining experience.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the refined taste of French and European cuisine at Ratatouille during The Festival. An exquisite fine dining menu for adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(24, 4, 'chef', 'Jozua Jaring', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. He opened Ratatouille in 2013, earning a Michelin star in 2014 for his modern and accessible approach to fine dining.', 'ratatouille_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(25, 4, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(26, 5, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(27, 5, 'about_us', 'About us', 'Restaurant ML is a contemporary fine dining destination in Haarlem, combining classic French techniques with modern Dutch boldness. Every course is designed to be a visual and tasteful surprise.', 'ml_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(28, 5, 'sessions_timing', 'Sessions & Timing', 'Restaurant ML offers two dining sessions on the festival day. Each session lasts 2 hours, providing ample time for a multi-course journey.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(29, 5, 'pricing', 'Available Food & Pricing', 'Experience the pinnacle of Dutch and European fine dining at Restaurant ML during The Festival. A meticulously crafted tasting menu for adults and children alike.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(30, 5, 'chef', 'Mark Gratama', 'Mark Gratama combines classic French techniques with modern Dutch boldness. He ensures every course is a visual and tasteful surprise, constantly pushing the boundaries of fine dining.', 'ml_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(31, 5, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(32, 6, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(33, 6, 'about_us', 'About us', 'Restaurant Fris lives up to its name — fresh, light, and full of character. Known for its philosophy of using light, sour, and fresh flavors to create balanced and exciting menus that celebrate local produce.', 'fris_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(34, 6, 'sessions_timing', 'Sessions & Timing', 'Restaurant Fris offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and enjoyable meal.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(35, 6, 'pricing', 'Available Food & Pricing', 'Discover the vibrant and fresh flavors of Restaurant Fris during The Festival. A seasonal menu built around local produce for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(36, 6, 'chef', 'Rick May', 'Rick May cooks with a philosophy of \"Fris\" (Fresh). He uses light, sour, and fresh flavors to create balanced and exciting menus that prioritize local produce above all else.', 'fris_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(37, 6, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(38, 7, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(39, 7, 'about_us', 'About us', 'New Vegas is a lively American-style restaurant located in the center of Haarlem, known for its bold flavors, generous portions, and casual atmosphere. The menu focuses on freshly grilled meats, handcrafted burgers, and classic comfort food with a modern touch.', 'vegas_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(40, 7, 'sessions_timing', 'Sessions & Timing', 'New Vegas offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(41, 7, 'pricing', 'Available Food & Pricing', 'Discover the vibrant taste of plant-based cuisine at New Vegas during The Festival. A fully vegan menu with creative dishes for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(42, 7, 'chef', 'Chef V. Green', 'A pioneer in plant-based innovation, Chef V transforms humble local vegetables into culinary masterpieces. The kitchen believes in sustainable dining without compromising on rich, deep flavors.', 'vegas_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(43, 7, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(44, 8, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(45, 8, 'about_us', 'About us', 'Grand Cafe Brinkman is a Haarlem institution, situated right on the famous Grote Markt. Known for its grand café atmosphere, Brinkman serves classic Dutch and European dishes with a modern twist.', 'brinkman_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(46, 8, 'sessions_timing', 'Sessions & Timing', 'Grand Cafe Brinkman offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and sociable meal.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(47, 8, 'pricing', 'Available Food & Pricing', 'Experience the vibrant atmosphere of Grand Cafe Brinkman during The Festival. A diverse menu of classic grand café dishes with a modern twist, suitable for every palate.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(48, 8, 'chef', 'The Brinkman Team', 'Led by a team of culinary experts, the kitchen at Grand Cafe Brinkman is the heart of Haarlem\'s market square, serving classic grand café dishes with a modern twist suitable for every palate.', 'brinkman_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(49, 8, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(50, 9, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(51, 9, 'about_us', 'About us', 'Urban Frenchy Bistro Toujours brings the spirit of Paris to the streets of Haarlem. Celebrated for its authentic French bistro vibe, featuring seafood platters, steak tartare, and a warm Parisian atmosphere.', 'toujours_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(52, 9, 'sessions_timing', 'Sessions & Timing', 'Urban Frenchy Bistro Toujours offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and authentic French dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(53, 9, 'pricing', 'Available Food & Pricing', 'Experience the authentic flavors of a Parisian bistro at Toujours during The Festival. A classic French menu featuring seafood and signature dishes for adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(54, 9, 'chef', 'Chef Pierre', 'Chef Pierre brings the streets of Paris to Haarlem at Urban Frenchy Bistro Toujours. He focuses on seafood platters, steak tartare, and the perfect urban bistro vibe, ensuring every guest feels the warmth of genuine French hospitality.', 'toujours_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(55, 9, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(56, 10, 'hero_banner', 'HAARLEM JAZZ', 'CELEBRATING JAZZ SINCE 1949', 'header_image.png', 1, 1, 'SEE THE FESTIVAL\'S JAZZ EVENTS', '#events', 'WELCOME TO', NULL),
+(57, 10, 'about_section', 'The Jazz Experience', 'Haarlem Jazz is turning the city into a sun-soaked soundscape, and this year\'s program is stacked with incredible artists. From the soulful elegance of Karsu and the velvet voice of Myles Sanko to the explosive energy of Gumbo Kings, Wicked Jazz Sounds, and The Nordanians - every stage becomes its own little world of rhythm and surprise. Whether you\'re a lifelong jazz fan or just chasing that festival buzz, there\'s a performance waiting to pull you in. Join us on July 23-26 for four days filled with unforgettable music and pure summer atmosphere.\r\n\r\nAcross the whole weekend, Haarlem transforms into a vibrant festival maze - open-air stages, hidden corners perfect for a breather, and sets that make your feet move before you even realize it. Bring your crew, wander through the city streets, and let the music guide you. This is the kind of summer moment that sticks with you.', 'jazz_about.png', 2, 1, NULL, NULL, 'A Taste of True Jazz', 'Where love meets adventure'),
+(58, 10, 'artist_overview', 'All Events', 'Explore the full Jazz programme by day.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(59, 10, 'festival_passes', '/ All-Access pass', 'Some nights feel like they\'re made of rhythm and glow. With one festival pass, you can drift from stage to stage, from trumpets to tight grooves, discovering new moods, new voices, and new late-night stories in every corner of Haarlem. Tonight, the city is your jazz club. Explore it in your own tempo.', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(60, 11, 'event_hero', NULL, 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(61, 11, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(62, 11, 'event_description', 'About this performance', 'Formed in 2001 as the Dutch-Belgian duo Doc (Ferdi Lancee) and Inca (Barend Fransen), Gare du Nord broke through with (In Search Of) Excellounge - a debut whose warm, lounge-jazz signature helped set the tone for everything that followed. After the original duo split in 2013, the project continued to tour and perform with a new live line-up, keeping that unmistakable “after-hours club” atmosphere at the center.\r\n\r\nMusically, Gare du Nord lives in the sweet spot between downtempo lounge, funky jazz, and soulful songwriting - where the rhythm section stays smooth and steady, keys add a velvet glow, and sax lines drift through the mix like perfume in the air. The arrangements feel polished but never sterile: grooves breathe, melodies linger, and the whole sound is built for mood - whether it’s a candlelit room, a night drive, or a packed venue moving in slow motion.\r\n\r\nTheir catalogue moves through stylish, theme-driven eras - from the early lounge identity of Excellounge and Kind of Cool to the more song-forward “love trilogy” period around Sex ’n’ Jazz and Love for Lunch. And beyond albums, their music has popped up in mainstream culture too (including placements in Six Feet Under).\r\nLive, Gare du Nord leans into the club band feel: elegant grooves, big dynamic swells, and a strong vocalist presence - the kind of set that’s equally perfect for leaning back and soaking it in, or locking into the rhythm and letting it carry you.\r\n\r\nLine-up: Vocals / Guitar - Aron Raams | Lead Vocals - Leona Philippo | Keys - Ferry Lagendijk | Bass - Sven Happel | Drums - Marc Schenk | Sax / EWI - Miguel Boelens', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(63, 11, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(64, 11, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -457,7 +558,9 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (17, 6, 6, NULL, 6, '2026-07-26', '19:30:00', '21:00:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
 (18, 7, 7, NULL, 7, '2026-07-26', '17:30:00', '19:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
 (19, 7, 7, NULL, 7, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
-(20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45');
+(20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(21, 8, 8, 1, NULL, '2026-07-25', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-09 20:05:37'),
+(22, 8, 6, NULL, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-09 20:05:37');
 
 -- --------------------------------------------------------
 
@@ -469,6 +572,14 @@ CREATE TABLE `session_artists` (
   `session_id` int(11) NOT NULL,
   `artist_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `session_artists`
+--
+
+INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
+(21, 1),
+(22, 1);
 
 -- --------------------------------------------------------
 
@@ -528,7 +639,9 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (37, 19, 1, 35.00, 0.00),
 (38, 19, 2, 17.50, 0.00),
 (39, 20, 1, 35.00, 0.00),
-(40, 20, 2, 17.50, 0.00);
+(40, 20, 2, 17.50, 0.00),
+(41, 21, 1, 15.00, 0.00),
+(42, 22, 1, 0.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -630,6 +743,13 @@ ALTER TABLE `artists`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `artist_id` (`artist_id`);
+
+--
 -- Indexes for table `chefs`
 --
 ALTER TABLE `chefs`
@@ -656,6 +776,13 @@ ALTER TABLE `events`
 ALTER TABLE `event_types`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_event_type_name` (`name`);
+
+--
+-- Indexes for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_festival_passes_event_type` (`event_type_id`);
 
 --
 -- Indexes for table `halls`
@@ -773,7 +900,13 @@ ALTER TABLE `yummy_cuisines`
 -- AUTO_INCREMENT for table `artists`
 --
 ALTER TABLE `artists`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `chefs`
@@ -791,7 +924,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -800,22 +933,28 @@ ALTER TABLE `event_types`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
 -- AUTO_INCREMENT for table `halls`
 --
 ALTER TABLE `halls`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
 
 --
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -833,13 +972,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -851,13 +990,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
@@ -876,11 +1015,23 @@ ALTER TABLE `users`
 --
 
 --
+-- Constraints for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  ADD CONSTRAINT `fk_artist_albums_artist` FOREIGN KEY (`artist_id`) REFERENCES `artists` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `events`
 --
 ALTER TABLE `events`
   ADD CONSTRAINT `fk_event_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`);
+
+--
+-- Constraints for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  ADD CONSTRAINT `fk_festival_passes_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `halls`
