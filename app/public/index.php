@@ -93,6 +93,20 @@ try {
         // -------------------------
         // Jazz Page Sections CMS
         // -------------------------
+        $r->addRoute('GET',  '/admin/jazz',                 ['App\Controllers\Admin\JazzEventsAdminController', 'index']);
+        $r->addRoute('GET',  '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'store']);
+        $r->addRoute('GET',  '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/jazz/{id:\d+}/delete', ['App\Controllers\Admin\JazzEventsAdminController', 'delete']);
+
+        //--------------------------
+        // Dance
+        // -------------------------
+        $r->addRoute('GET', '/dance', ['App\Controllers\Dance\DanceController', 'index']);
+        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\Dance\DanceController', 'detail']);
+        $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Dance\DanceController', 'artist']);
+     
         $r->addRoute('GET', '/admin/pages/{pageId}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
         $r->addRoute('GET', '/admin/sections/{id}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
         $r->addRoute('POST', '/admin/sections/{id}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
