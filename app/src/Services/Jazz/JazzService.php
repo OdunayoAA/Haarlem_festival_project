@@ -1,28 +1,49 @@
 <?php
 namespace App\Services\Jazz;
 
-use App\Framework\Database;
-use App\Repositories\Jazz\JazzContentRepository;
-use App\Repositories\Jazz\JazzEventRepository;
-use App\ViewModels\Jazz\JazzIndexViewModel;
+use App\Repository\Jazz\IJazzRepository;
+use App\Repository\Jazz\JazzRepository;
 
-final class JazzService
+class JazzService implements IJazzService
 {
-    private JazzContentRepository $contentRepo;
-    private JazzEventRepository $eventRepo;
-
-    public function __construct()
+    public static function createDefault(): self
     {
-        $pdo = Database::pdo();
-        $this->contentRepo = new JazzContentRepository($pdo);
-        $this->eventRepo   = new JazzEventRepository($pdo);
+        return new self(
+            JazzRepository::createDefault()
+        );
     }
 
-    public function getIndexVM(): JazzIndexViewModel
-    {
-        $content = $this->contentRepo->getLanding();
-        $cards   = $this->eventRepo->getAllCards();
+    public function __construct(
+        private IJazzRepository $repo
+    ) {}
 
-        return new JazzIndexViewModel($content, $cards);
+    public function getSectionData(string $sectionType, int $eventId): array
+    {
+        return match ($sectionType) {
+            'hero_banner' => [],
+            'about_section' => [],
+            'artist_overview' => [
+                'events' => $this->repo->getArtistCards(),
+            ],
+            'festival_passes' => [
+                'passes' => $this->repo->getFestivalPasses(),
+            ],
+            'event_hero' => [
+                'event' => $this->repo->getEventHero($eventId),
+            ],
+            'event_meta' => [
+                'sessions' => $this->repo->getEventMeta($eventId),
+            ],
+            'event_description' => [
+                'event' => $this->repo->getEventDescription($eventId),
+            ],
+            'albums_highlights' => [
+                'albums' => $this->repo->getEventAlbums($eventId),
+            ],
+            'gallery' => [
+                'images' => $this->repo->getEventGallery($eventId),
+            ],
+            default => [],
+        };
     }
 }

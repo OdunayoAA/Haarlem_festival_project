@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-final class PageSection
+class PageSection
 {
     public int $pageId;
     public string $sectionType;
