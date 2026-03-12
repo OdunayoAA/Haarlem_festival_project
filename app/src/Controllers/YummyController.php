@@ -13,7 +13,9 @@ final class YummyController extends Controller
         return new self(PageService::createDefault());
     }
 
-    public function __construct(private ?IPageService $pageService = null)
+    public function __construct(
+        private ?IPageService $pageService = null
+    )
     {
         $this->pageService = $pageService ?? PageService::createDefault();
     }

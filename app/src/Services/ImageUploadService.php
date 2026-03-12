@@ -4,6 +4,9 @@ namespace App\Services;
 
 final class ImageUploadService
 {
+    // Default app-level image upload cap in megabytes.
+    private const DEFAULT_MAX_UPLOAD_MB = 10;
+
     // Store uploaded image and return public file path.
     public function store(mixed $upload): ?string
     {
@@ -20,9 +23,11 @@ final class ImageUploadService
             throw new \Exception('Image upload failed');
         }
 
+        $maxBytes = $this->resolveMaxUploadBytes();
         $size = (int)($upload['size'] ?? 0);
-        if ($size > 3_000_000) {
-            throw new \Exception('Image too large (max 3MB)');
+        if ($size > $maxBytes) {
+            $maxMb = (int)round($maxBytes / 1024 / 1024);
+            throw new \Exception('Image too large (max ' . $maxMb . 'MB)');
         }
 
         $tmpName = (string)($upload['tmp_name'] ?? '');
@@ -53,5 +58,13 @@ final class ImageUploadService
         }
 
         return '/uploads/' . $fileName;
+    }
+
+    // Resolve upload cap from env, fallback to DEFAULT_MAX_UPLOAD_MB.
+    private function resolveMaxUploadBytes(): int
+    {
+        $configuredMb = (int)(getenv('IMAGE_UPLOAD_MAX_MB') ?: self::DEFAULT_MAX_UPLOAD_MB);
+        $safeMb = $configuredMb > 0 ? $configuredMb : self::DEFAULT_MAX_UPLOAD_MB;
+        return $safeMb * 1024 * 1024;
     }
 }

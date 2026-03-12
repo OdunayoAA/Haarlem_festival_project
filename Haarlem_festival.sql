@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 07, 2026 at 09:40 AM
--- Server version: 12.0.2-MariaDB-ubu2404
--- PHP Version: 8.3.27
+-- Generation Time: Mar 11, 2026 at 10:14 PM
+-- Server version: 12.2.2-MariaDB-ubu2404
+-- PHP Version: 8.3.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -31,26 +31,53 @@ CREATE TABLE `artists` (
   `id` int(11) NOT NULL,
   `name` varchar(200) NOT NULL,
   `type` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `artists`
 --
 
 INSERT INTO `artists` (`id`, `name`, `type`) VALUES
-(14, 'Winnie de Poeh (4+)', 'Story'),
-(15, 'Omdenken Podcast', 'Podcast'),
-(16, 'The story of Buurderij Haarlem', 'Story'),
-(17, 'Corrie voor kinderen', 'Story'),
-(18, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'Story'),
-(19, 'Het verhaal van de Oeserzwammerij', 'Story'),
-(20, 'Flip Thinking Podcast', 'Podcast'),
-(21, 'Meneer Anansi', 'Story'),
-(22, 'Mister Anansi', 'Story'),
-(23, 'Podcastlast Haarlem Special', 'Podcast'),
-(24, 'De geschiedenis van familie ten Boom', 'Story'),
-(25, 'The history of the Ten Boom Family', 'Story'),
-(26, 'Winners of story telling competition, stories for Haarlem', 'Story');
+(1, 'Gare du Nord', 'Band'),
+(2, 'Winnie de Poeh (4+)', 'Story'),
+(3, 'Omdenken Podcast', 'Podcast'),
+(4, 'The story of Buurderij Haarlem', 'Story'),
+(5, 'Corrie voor kinderen', 'Story'),
+(6, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'Story'),
+(7, 'Het verhaal van de Oeserzwammerij', 'Story'),
+(8, 'Flip Thinking Podcast', 'Podcast'),
+(9, 'Meneer Anansi', 'Story'),
+(10, 'Mister Anansi', 'Story'),
+(11, 'Podcastlast Haarlem Special', 'Podcast'),
+(12, 'De geschiedenis van familie ten Boom', 'Story'),
+(13, 'The history of the Ten Boom Family', 'Story'),
+(14, 'Winners of story telling competition, stories for Haarlem', 'Story');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `artist_albums`
+--
+
+CREATE TABLE `artist_albums` (
+  `id` int(11) NOT NULL,
+  `artist_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `release_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `cover_image` varchar(255) DEFAULT NULL,
+  `listen_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `button_text` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `artist_albums`
+--
+
+INSERT INTO `artist_albums` (`id`, `artist_id`, `title`, `release_date`, `description`, `cover_image`, `listen_url`, `sort_order`, `button_text`) VALUES
+(1, 1, 'Sex ‘‘n’’ Jazz', '2007-05-04', 'Seductive groove-jazz classic.', 'sex-n-jazz.png', 'https://example.com/sex-n-jazz', 1, 'LISTEN NOW'),
+(2, 1, 'Lilywhite Soul', '2011-09-16', 'Velvet lounge-soul shimmer.', 'lily.png', 'https://example.com/lilywhite-soul', 2, 'LISTEN NOW');
 
 -- --------------------------------------------------------
 
@@ -61,7 +88,7 @@ INSERT INTO `artists` (`id`, `name`, `type`) VALUES
 CREATE TABLE `chefs` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `chefs`
@@ -85,7 +112,7 @@ INSERT INTO `chefs` (`id`, `name`) VALUES
 CREATE TABLE `cuisines` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `cuisines`
@@ -113,34 +140,37 @@ CREATE TABLE `events` (
   `description` text DEFAULT NULL,
   `hero_image` varchar(255) DEFAULT NULL,
   `created_by` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `promo_video_url` varchar(255) DEFAULT NULL,
+  `promo_video_thumbnail` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `events`
 --
 
-INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`) VALUES
-(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45'),
-(2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45'),
-(3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45'),
-(4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45'),
-(5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45'),
-(6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45'),
-(7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45'),
-(21, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', 'Family storytelling session for children and families.', 'winnie_story_hero.jpg', 1, '2026-03-06 11:32:34'),
-(22, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 1, '2026-03-06 11:32:34'),
-(23, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 1, '2026-03-06 11:32:34'),
-(24, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg', 1, '2026-03-06 11:32:34'),
-(25, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd', 'Best-of storytelling event. The contest will be organized in June.', 'story_competition_nl_hero.jpg', 1, '2026-03-06 11:32:34'),
-(26, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 'A story with impact session.', 'oeserzwammerij_hero.jpg', 1, '2026-03-06 11:32:34'),
-(27, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 'Live podcast recording with audience.', 'flip_thinking_hero.jpg', 1, '2026-03-06 11:32:34'),
-(28, 4, 'Meneer Anansi', 'meneer-anansi', 'Storytelling session for the whole family.', 'meneer_anansi_hero.jpg', 1, '2026-03-06 11:32:34'),
-(29, 4, 'Mister Anansi', 'mister-anansi', 'English family storytelling session.', 'mister_anansi_hero.jpg', 1, '2026-03-06 11:32:34'),
-(30, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg', 1, '2026-03-06 11:32:34'),
-(31, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 'Dutch historical story session with impact.', 'ten_boom_nl_hero.jpg', 1, '2026-03-06 11:32:34'),
-(32, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg', 1, '2026-03-06 11:32:34'),
-(33, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34');
+INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `hero_image`, `created_by`, `created_at`, `promo_video_url`, `promo_video_thumbnail`) VALUES
+(1, 2, 'Café de Roemer', 'cafe-de-roemer', 'Experience fine dining at Café de Roemer.', 'roemer_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(2, 2, 'Ratatouille', 'ratatouille', 'Experience fine dining at Ratatouille.', 'ratatouille_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(3, 2, 'Restaurant ML', 'restaurant-ml', 'Experience fine dining at Restaurant ML.', 'ml_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(4, 2, 'Restaurant Fris', 'restaurant-fris', 'Experience fine dining at Restaurant Fris.', 'fris_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
+(8, 1, 'Gare du Nord', 'gare-du-nord', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', 'gare-du-nord-card.png', 1, '2026-03-09 12:34:04', NULL, NULL),
+(9, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', '', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(10, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(11, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(12, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd', 'Best-of storytelling event. The contest will be organized in June.', 'story_competition_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(14, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 'A story with impact session.', 'oeserzwammerij_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(15, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 'Live podcast recording with audience.', 'flip_thinking_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(16, 4, 'Meneer Anansi', 'meneer-anansi', 'Storytelling session for the whole family.', 'meneer_anansi_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(17, 4, 'Mister Anansi', 'mister-anansi', 'English family storytelling session.', 'mister_anansi_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(19, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 'Dutch historical story session with impact.', 'ten_boom_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -151,7 +181,7 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 CREATE TABLE `event_types` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `event_types`
@@ -167,6 +197,38 @@ INSERT INTO `event_types` (`id`, `name`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `festival_passes`
+--
+
+CREATE TABLE `festival_passes` (
+  `id` int(11) NOT NULL,
+  `event_type_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `subtitle` varchar(255) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `price` decimal(10,2) NOT NULL,
+  `badge_text` varchar(100) DEFAULT NULL,
+  `disclaimer` text DEFAULT NULL,
+  `image_url` varchar(255) DEFAULT NULL,
+  `button_text` varchar(255) DEFAULT NULL,
+  `button_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_visible` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `festival_passes`
+--
+
+INSERT INTO `festival_passes` (`id`, `event_type_id`, `title`, `subtitle`, `description`, `price`, `badge_text`, `disclaimer`, `image_url`, `button_text`, `button_url`, `sort_order`, `is_visible`) VALUES
+(1, 1, 'All-Access Pass', NULL, 'Access to the full Haarlem Jazz experience across participating venues.', 80.00, 'Best Value', 'Capacity limits apply. Arrive early for headliners.', 'pass-all.png', 'BUY A PASS', '/tickets/jazz-passes/all-access', 1, 1),
+(2, 1, 'All-Access Pass', 'Thursday', 'One-day Thursday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-thursday.png', 'BUY A PASS', '/tickets/jazz-passes/thursday', 2, 1),
+(3, 1, 'All-Access Pass', 'Friday', 'One-day Friday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-friday.png', 'BUY A PASS', '/tickets/jazz-passes/friday', 3, 1),
+(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', '/tickets/jazz-passes/saturday', 4, 1);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `halls`
 --
 
@@ -175,7 +237,15 @@ CREATE TABLE `halls` (
   `location_id` int(11) NOT NULL,
   `name` varchar(150) NOT NULL,
   `capacity` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `halls`
+--
+
+INSERT INTO `halls` (`id`, `location_id`, `name`, `capacity`) VALUES
+(1, 8, 'Patronaat Main Hall', 850),
+(2, 8, 'Patronaat Small Hall', 250);
 
 -- --------------------------------------------------------
 
@@ -187,8 +257,93 @@ CREATE TABLE `images` (
   `id` int(11) NOT NULL,
   `event_id` int(11) DEFAULT NULL,
   `file_name` varchar(255) NOT NULL,
-  `image_type` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `image_type` varchar(50) NOT NULL,
+  `alt_text` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `images`
+--
+
+INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `sort_order`) VALUES
+(1, NULL, 'home_hero_main.png', 'homepage_hero', NULL, 0),
+(2, NULL, 'about_us_main.png', 'about_section', NULL, 0),
+(3, 1, 'roemer_card.jpg', 'card_image', NULL, 0),
+(4, 1, 'roemer_hero.jpg', 'hero_section_bg', NULL, 0),
+(5, 1, 'roemer_session.jpg', 'sessions_timing_image', NULL, 0),
+(6, 1, 'roemer_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(7, 1, 'roemer_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(8, 1, 'roemer_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(9, 1, 'roemer_ent.jpg', 'restaurant_entrance', NULL, 0),
+(10, 1, 'roemer_int.jpg', 'interior_seating_area', NULL, 0),
+(11, 1, 'roemer_dec.jpg', 'decoration', NULL, 0),
+(12, 1, 'roemer_dish.jpg', 'dish', NULL, 0),
+(13, 2, 'ratatouille_card.jpg', 'card_image', NULL, 0),
+(14, 2, 'ratatouille_hero.jpg', 'hero_section_bg', NULL, 0),
+(15, 2, 'ratatouille_session.jpg', 'sessions_timing_image', NULL, 0),
+(16, 2, 'ratatouille_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(17, 2, 'ratatouille_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(18, 2, 'ratatouille_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(19, 2, 'ratatouille_ent.jpg', 'restaurant_entrance', NULL, 0),
+(20, 2, 'ratatouille_int.jpg', 'interior_seating_area', NULL, 0),
+(21, 2, 'ratatouille_dec.jpg', 'decoration', NULL, 0),
+(22, 2, 'ratatouille_dish.jpg', 'dish', NULL, 0),
+(23, 3, 'ml_card.jpg', 'card_image', NULL, 0),
+(24, 3, 'ml_hero.jpg', 'hero_section_bg', NULL, 0),
+(25, 3, 'ml_session.jpg', 'sessions_timing_image', NULL, 0),
+(26, 3, 'ml_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(27, 3, 'ml_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(28, 3, 'ml_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(29, 3, 'ml_ent.jpg', 'restaurant_entrance', NULL, 0),
+(30, 3, 'ml_int.jpg', 'interior_seating_area', NULL, 0),
+(31, 3, 'ml_dec.jpg', 'decoration', NULL, 0),
+(32, 3, 'ml_dish.jpg', 'dish', NULL, 0),
+(33, 4, 'fris_card.jpg', 'card_image', NULL, 0),
+(34, 4, 'fris_hero.jpg', 'hero_section_bg', NULL, 0),
+(35, 4, 'fris_session.jpg', 'sessions_timing_image', NULL, 0),
+(36, 4, 'fris_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(37, 4, 'fris_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(38, 4, 'fris_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(39, 4, 'fris_ent.jpg', 'restaurant_entrance', NULL, 0),
+(40, 4, 'fris_int.jpg', 'interior_seating_area', NULL, 0),
+(41, 4, 'fris_dec.jpg', 'decoration', NULL, 0),
+(42, 4, 'fris_dish.jpg', 'dish', NULL, 0),
+(43, 5, 'vegas_card.jpg', 'card_image', NULL, 0),
+(44, 5, 'vegas_hero.jpg', 'hero_section_bg', NULL, 0),
+(45, 5, 'vegas_session.jpg', 'sessions_timing_image', NULL, 0),
+(46, 5, 'vegas_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(47, 5, 'vegas_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(48, 5, 'vegas_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(49, 5, 'vegas_ent.jpg', 'restaurant_entrance', NULL, 0),
+(50, 5, 'vegas_int.jpg', 'interior_seating_area', NULL, 0),
+(51, 5, 'vegas_dec.jpg', 'decoration', NULL, 0),
+(52, 5, 'vegas_dish.jpg', 'dish', NULL, 0),
+(53, 6, 'brinkman_card.jpg', 'card_image', NULL, 0),
+(54, 6, 'brinkman_hero.jpg', 'hero_section_bg', NULL, 0),
+(55, 6, 'brinkman_session.jpg', 'sessions_timing_image', NULL, 0),
+(56, 6, 'brinkman_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(57, 6, 'brinkman_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(58, 6, 'brinkman_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(59, 6, 'brinkman_ent.jpg', 'restaurant_entrance', NULL, 0),
+(60, 6, 'brinkman_int.jpg', 'interior_seating_area', NULL, 0),
+(61, 6, 'brinkman_dec.jpg', 'decoration', NULL, 0),
+(62, 6, 'brinkman_dish.jpg', 'dish', NULL, 0),
+(63, 7, 'toujours_card.jpg', 'card_image', NULL, 0),
+(64, 7, 'toujours_hero.jpg', 'hero_section_bg', NULL, 0),
+(65, 7, 'toujours_session.jpg', 'sessions_timing_image', NULL, 0),
+(66, 7, 'toujours_p1.jpg', 'pricing_section_img_1', NULL, 0),
+(67, 7, 'toujours_p2.jpg', 'pricing_section_img_2', NULL, 0),
+(68, 7, 'toujours_p3.jpg', 'pricing_section_img_3', NULL, 0),
+(69, 7, 'toujours_ent.jpg', 'restaurant_entrance', NULL, 0),
+(70, 7, 'toujours_int.jpg', 'interior_seating_area', NULL, 0),
+(71, 7, 'toujours_dec.jpg', 'decoration', NULL, 0),
+(72, 7, 'toujours_dish.jpg', 'dish', NULL, 0),
+(73, 8, 'gare-du-nord-card.png', 'card_image', NULL, 0),
+(74, 8, 'gare-du-nord-hero.png', 'detail_hero', NULL, 0),
+(75, 8, 'gare-gallery-1.png', 'gallery_1', NULL, 0),
+(76, 8, 'gare-gallery-2.png', 'gallery_2', NULL, 0),
+(77, 8, 'gare-gallery-3.png', 'gallery_3', NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -201,7 +356,7 @@ CREATE TABLE `locations` (
   `name` varchar(200) NOT NULL,
   `address` varchar(255) DEFAULT NULL,
   `city` varchar(120) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `locations`
@@ -215,11 +370,12 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem'),
 (6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem'),
 (7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem'),
-(13, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem'),
-(14, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
-(15, 'Kweekcafé', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
-(16, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
-(17, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen');
+(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem'),
+(9, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem'),
+(10, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
+(11, 'Kweekcafé', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
+(12, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
+(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen');
 
 -- --------------------------------------------------------
 
@@ -233,7 +389,7 @@ CREATE TABLE `orders` (
   `total_amount` decimal(10,2) NOT NULL,
   `status` enum('pending','paid','cancelled') DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -247,7 +403,7 @@ CREATE TABLE `order_items` (
   `ticket_price_id` int(11) NOT NULL,
   `quantity` int(11) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -262,28 +418,38 @@ CREATE TABLE `pages` (
   `title` varchar(200) DEFAULT NULL,
   `slug` varchar(200) DEFAULT NULL,
   `created_by` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `pages`
 --
 
 INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `created_by`) VALUES
-(17, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
-(18, 21, NULL, NULL, NULL, 1),
-(19, 22, NULL, NULL, NULL, 1),
-(20, 23, NULL, NULL, NULL, 1),
-(21, 24, NULL, NULL, NULL, 1),
-(22, 25, NULL, NULL, NULL, 1),
-(23, 26, NULL, NULL, NULL, 1),
-(24, 27, NULL, NULL, NULL, 1),
-(25, 28, NULL, NULL, NULL, 1),
-(26, 29, NULL, NULL, NULL, 1),
-(27, 30, NULL, NULL, NULL, 1),
-(28, 31, NULL, NULL, NULL, 1),
-(29, 32, NULL, NULL, NULL, 1),
-(30, 33, NULL, NULL, NULL, 1),
-(33, NULL, NULL, 'Homepage CMS', 'home', 1);
+(1, NULL, NULL, 'Haarlem Festival', 'home', 1),
+(2, NULL, 2, 'Yummy Experience', 'yummy', 1),
+(3, 1, NULL, NULL, NULL, 1),
+(4, 2, NULL, NULL, NULL, 1),
+(5, 3, NULL, NULL, NULL, 1),
+(6, 4, NULL, NULL, NULL, 1),
+(7, 5, NULL, NULL, NULL, 1),
+(8, 6, NULL, NULL, NULL, 1),
+(9, 7, NULL, NULL, NULL, 1),
+(10, NULL, 1, 'Haarlem Jazz', 'jazz', 1),
+(11, 8, NULL, NULL, NULL, 1),
+(100, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
+(101, 9, 4, 'Winnie de Poeh (4+)', 'stories-winnie-de-poeh-4plus', 1),
+(102, 10, NULL, NULL, NULL, 1),
+(103, 11, NULL, NULL, NULL, 1),
+(104, 12, NULL, NULL, NULL, 1),
+(105, 13, NULL, NULL, NULL, 1),
+(106, 14, NULL, NULL, NULL, 1),
+(107, 15, NULL, NULL, NULL, 1),
+(108, 16, NULL, NULL, NULL, 1),
+(109, 17, NULL, NULL, NULL, 1),
+(110, 18, NULL, NULL, NULL, 1),
+(111, 19, NULL, NULL, NULL, 1),
+(112, 20, NULL, NULL, NULL, 1),
+(113, 21, NULL, NULL, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -297,99 +463,116 @@ CREATE TABLE `page_sections` (
   `section_type` varchar(100) NOT NULL,
   `title` varchar(200) DEFAULT NULL,
   `content` text DEFAULT NULL,
-  `image_url` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `image_url` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_visible` tinyint(1) NOT NULL DEFAULT 1,
+  `button_text` varchar(255) DEFAULT NULL,
+  `button_url` varchar(255) DEFAULT NULL,
+  `subtitle` varchar(255) DEFAULT NULL,
+  `label_text` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `page_sections`
 --
 
-INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`) VALUES
-(82, 17, 'hero_banner', 'STORIES IN HAARLEM', 'Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.', '/uploads/1217159c2bc7c1369997115ebba6d5e9.jpg'),
-(83, 17, 'about_section', 'The Stories Experience', 'Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.', '/uploads/1ffc5b189dafd1e9c717229cb260e7f5.jpg'),
-(84, 17, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png'),
-(85, 17, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png'),
-(86, 17, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png'),
-(87, 17, 'story_cards', NULL, NULL, NULL),
-(88, 18, 'hero', NULL, NULL, NULL),
-(89, 19, 'hero', NULL, NULL, NULL),
-(90, 20, 'hero', NULL, NULL, NULL),
-(91, 21, 'hero', NULL, NULL, NULL),
-(92, 22, 'hero', NULL, NULL, NULL),
-(93, 23, 'hero', NULL, NULL, NULL),
-(94, 24, 'hero', NULL, NULL, NULL),
-(95, 25, 'hero', NULL, NULL, NULL),
-(96, 26, 'hero', NULL, NULL, NULL),
-(97, 27, 'hero', NULL, NULL, NULL),
-(98, 28, 'hero', NULL, NULL, NULL),
-(99, 29, 'hero', NULL, NULL, NULL),
-(100, 30, 'hero', NULL, NULL, NULL),
-(103, 18, 'about_us', 'About us', 'Family storytelling session for children and families.', 'winnie_story_hero.jpg'),
-(104, 19, 'about_us', 'About us', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg'),
-(105, 20, 'about_us', 'About us', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg'),
-(106, 21, 'about_us', 'About us', 'A family-oriented storytelling event.', 'corrie_kids_hero.jpg'),
-(107, 22, 'about_us', 'About us', 'Best-of storytelling event. The contest will be organized in June.', 'story_competition_nl_hero.jpg'),
-(108, 23, 'about_us', 'About us', 'A story with impact session.', 'oeserzwammerij_hero.jpg'),
-(109, 24, 'about_us', 'About us', 'Live podcast recording with audience.', 'flip_thinking_hero.jpg'),
-(110, 25, 'about_us', 'About us', 'Storytelling session for the whole family.', 'meneer_anansi_hero.jpg'),
-(111, 26, 'about_us', 'About us', 'English family storytelling session.', 'mister_anansi_hero.jpg'),
-(112, 27, 'about_us', 'About us', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg'),
-(113, 28, 'about_us', 'About us', 'Dutch historical story session with impact.', 'ten_boom_nl_hero.jpg'),
-(114, 29, 'about_us', 'About us', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg'),
-(115, 30, 'about_us', 'About us', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg'),
-(118, 18, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(119, 19, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(120, 20, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(121, 21, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(122, 22, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(123, 23, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(124, 24, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(125, 25, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(126, 26, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(127, 27, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(128, 28, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(129, 29, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(130, 30, 'sessions_timing', 'Sessions & Timing', 'Check available sessions below for date, time, language, and booking details.', NULL),
-(133, 18, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(134, 19, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(135, 20, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(136, 21, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(137, 22, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(138, 23, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(139, 24, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(140, 25, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(141, 26, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(142, 27, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(143, 28, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(144, 29, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(145, 30, 'pricing', 'Available Tickets & Pricing', 'People with the HaarlemPas will get a 25% on entry fees of the Stories in Haarlem events.\n\nSome activities are priced \'pay as you like\', we aim to keep these activities as accessible as possible so that everyone has the opportunity to participate. We do want to encourage visitors to donate based on how they valued the experience. They do have to make a reservation to guarantee entry.', NULL),
-(148, 18, 'gallery', 'Gallery', NULL, NULL),
-(149, 19, 'gallery', 'Gallery', NULL, NULL),
-(150, 20, 'gallery', 'Gallery', NULL, NULL),
-(151, 21, 'gallery', 'Gallery', NULL, NULL),
-(152, 22, 'gallery', 'Gallery', NULL, NULL),
-(153, 23, 'gallery', 'Gallery', NULL, NULL),
-(154, 24, 'gallery', 'Gallery', NULL, NULL),
-(155, 25, 'gallery', 'Gallery', NULL, NULL),
-(156, 26, 'gallery', 'Gallery', NULL, NULL),
-(157, 27, 'gallery', 'Gallery', NULL, NULL),
-(158, 28, 'gallery', 'Gallery', NULL, NULL),
-(159, 29, 'gallery', 'Gallery', NULL, NULL),
-(160, 30, 'gallery', 'Gallery', NULL, NULL),
-(326, 33, 'hero', 'Experience Haarlem', '{\"kicker\": \"Haarlem Festival\", \"subtitle\": \"Four days of music, taste, stories, dance, and history in the heart of the city\"}', '/assets/media/festival_hero.jpg'),
-(327, 33, 'stats', '20+', '{\"days\": 4, \"eventCount\": 45, \"imageLeftPath\": \"/assets/media/festival_city.jpg\", \"imageRightPath\": \"/assets/media/festival_crowd.jpg\"}', NULL),
-(328, 33, 'about', 'Discover the spirit of Haarlem Festival', '{\"kicker\": \"About\", \"bodyHtml\": \"<p>Haarlem Festival transforms the city into a shared stage for culture, creativity, and connection. Over four vibrant days, visitors can experience live music, exceptional dining, storytelling, dance, and history in some of Haarlem\'s most remarkable locations.</p><p>Each programme invites you to explore the city in a different way ? through atmosphere, flavour, movement, memory, and performance. Together, these experiences create a festival that feels both local and unforgettable.</p>\"}', NULL),
-(329, 33, 'explore', 'See the city<br>through every festival experience', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>From historic spaces and intimate venues to lively restaurants and evening performances, the festival invites you to discover Haarlem from many perspectives. Build your own route and enjoy a programme that moves with your curiosity.</p>\", \"buttonLabel\": \"Explore the locations\", \"buttonHref\": \"/locations\"}', NULL),
-(330, 33, 'explore_tile_a', 'image', 'Live moments in unforgettable locations', '/assets/media/festival_music.jpg'),
-(331, 33, 'explore_tile_b', 'text', 'Wander through Haarlem and encounter performances, flavours, and stories in places that reveal the city\'s unique character.', NULL),
-(332, 33, 'explore_tile_c', 'text', 'Create your own festival rhythm: a historical walk by day, dinner at dusk, and music or dance after dark.', NULL),
-(333, 33, 'explore_tile_d', 'image', 'Culture, atmosphere, and discovery', '/assets/media/festival_food.jpg'),
-(334, 33, 'history', 'Step into Haarlem\'s past', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Discover the people, places, and events that shaped Haarlem. Through guided experiences and remarkable locations, the History programme offers a thoughtful journey into the city\'s rich and layered past.</p>\", \"buttonLabel\": \"Explore History\", \"buttonHref\": \"/history\"}', '/assets/media/festival_city.jpg'),
-(335, 33, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination, memory, and voice. From family performances to powerful personal narratives, each session offers a different way to listen, reflect, and connect with the city and with one another.</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png'),
-(336, 33, 'promo_jazz', 'Let Haarlem Jazz set the tone', '{\"tag\": \"Explore\", \"body\": \"Enjoy a programme filled with atmosphere, improvisation, and live energy as jazz musicians bring Haarlem\'s venues and evenings to life.\", \"buttonLabel\": \"Explore More\", \"buttonHref\": \"/jazz\"}', '/assets/media/festival_music.jpg'),
-(337, 33, 'promo_late', 'Discover movement after dark', '{\"tag\": \"Explore\", \"body\": \"From expressive performances to vibrant late-night energy, the Dance programme invites you to experience Haarlem through rhythm, movement, and presence.\", \"buttonLabel\": \"Explore More\", \"buttonHref\": \"/dance\"}', '/assets/media/festival_art.jpg'),
-(338, 33, 'food', 'Yummy Experience', '{\"bgWord\": \"FOOD FOOD FOOD FOOD FOOD FOOD\", \"subtitle\": \"Taste the creative side of Haarlem\", \"bodyHtml\": \"<p>The Yummy Experience celebrates Haarlem through flavour. Discover special menus, inviting restaurants, and memorable dining moments that showcase the city\'s culinary scene during the festival.</p>\", \"buttonLabel\": \"Explore Restaurants\", \"buttonHref\": \"/yummy\", \"imageLeftPath\": \"/assets/media/festival_food.jpg\", \"imageRightPath\": \"/assets/media/festival_family.jpg\"}', NULL),
-(339, 33, 'locations', 'Check locations', '{\"subtitle\": \"Filter by Event Type\", \"filterTitle\": \"Filter by Event Type\", \"filterHelp\": \"Select the experiences you would like to explore across Haarlem\", \"filterShowAllLabel\": \"Show all events\", \"filterFoodLabel\": \"?? Food\", \"filterMusicLabel\": \"?? Music\", \"filterJazzLabel\": \"?? Jazz\", \"filterStoryLabel\": \"?? Story Telling\", \"filterHistoryLabel\": \"?? History\", \"filterDanceLabel\": \"?? Dance\", \"bodyHtml\": \"<p>Festival events take place throughout Haarlem in theatres, restaurants, churches, historic buildings, and public spaces. Use the filters to discover where each programme happens and create your own route through the city.</p>\"}', '/assets/media/festival_city.jpg');
+INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
+(1, 1, 'hero_banner', 'Haarlem Festival 2026', 'Four days of jazz, dance, food, history and stories in the heart of Haarlem.', 'home_hero_main.png', 0, 1, NULL, NULL, NULL, NULL),
+(2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', 'about_us_main.png', 0, 1, NULL, NULL, NULL, NULL),
+(3, 1, 'event_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(4, 1, 'event_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(5, 1, 'event_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(6, 1, 'event_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(7, 1, 'event_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png', 0, 1, NULL, NULL, NULL, NULL),
+(9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg', 0, 1, NULL, NULL, NULL, 'About'),
+(10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
+(11, 2, 'how_it_works', 'Step 2', 'Select the date and session that fits your schedule.', 'icon_clock.png', 0, 1, NULL, NULL, NULL, NULL),
+(12, 2, 'how_it_works', 'Step 3', 'Add guests, include any allergies, and confirm your booking.', 'icon_reserve.png', 0, 1, NULL, NULL, NULL, NULL),
+(13, 2, 'restaurant_cards', 'Our Restaurants', 'Discover the participating restaurants and reserve your table.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(14, 3, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(15, 3, 'about_us', 'About us', 'Café de Roemer is a charming restaurant in the heart of Haarlem, known for its cozy atmosphere and honest Dutch cuisine with a modern twist. The kitchen focuses on seasonal ingredients sourced locally.', 'about_roemer.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(16, 3, 'sessions_timing', 'Sessions & Timing', 'Café de Roemer offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(17, 3, 'pricing', 'Available Food & Pricing', 'Experience the finest Dutch cuisine at Café de Roemer during The Festival. A carefully crafted menu for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(18, 3, 'chef', 'Chef Bart', 'With a passion for honest, Dutch ingredients, Chef Bart creates dishes that feel like home but taste like luxury. His kitchen focuses on seasonal simplicity.', 'roemer_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(19, 3, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(20, 4, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(21, 4, 'about_us', 'About us', 'Ratatouille Food & Wine is one of Haarlem\'s most celebrated fine dining restaurants, holding a prestigious Michelin star since 2014. Chef Jozua Jaring leads the kitchen with a focus on creative, seasonal cuisine.', 'about_ratatouille.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(22, 4, 'sessions_timing', 'Sessions & Timing', 'Ratatouille offers three dining sessions on the festival day. Each session lasts 2 hours, allowing enough time for a full fine dining experience.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the refined taste of French and European cuisine at Ratatouille during The Festival. An exquisite fine dining menu for adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(24, 4, 'chef', 'Jozua Jaring', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. He opened Ratatouille in 2013, earning a Michelin star in 2014 for his modern and accessible approach to fine dining.', 'ratatouille_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(25, 4, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(26, 5, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(27, 5, 'about_us', 'About us', 'Restaurant ML is a contemporary fine dining destination in Haarlem, combining classic French techniques with modern Dutch boldness. Every course is designed to be a visual and tasteful surprise.', 'ml_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(28, 5, 'sessions_timing', 'Sessions & Timing', 'Restaurant ML offers two dining sessions on the festival day. Each session lasts 2 hours, providing ample time for a multi-course journey.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(29, 5, 'pricing', 'Available Food & Pricing', 'Experience the pinnacle of Dutch and European fine dining at Restaurant ML during The Festival. A meticulously crafted tasting menu for adults and children alike.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(30, 5, 'chef', 'Mark Gratama', 'Mark Gratama combines classic French techniques with modern Dutch boldness. He ensures every course is a visual and tasteful surprise, constantly pushing the boundaries of fine dining.', 'ml_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(31, 5, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(32, 6, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(33, 6, 'about_us', 'About us', 'Restaurant Fris lives up to its name — fresh, light, and full of character. Known for its philosophy of using light, sour, and fresh flavors to create balanced and exciting menus that celebrate local produce.', 'fris_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(34, 6, 'sessions_timing', 'Sessions & Timing', 'Restaurant Fris offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and enjoyable meal.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(35, 6, 'pricing', 'Available Food & Pricing', 'Discover the vibrant and fresh flavors of Restaurant Fris during The Festival. A seasonal menu built around local produce for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(36, 6, 'chef', 'Rick May', 'Rick May cooks with a philosophy of \"Fris\" (Fresh). He uses light, sour, and fresh flavors to create balanced and exciting menus that prioritize local produce above all else.', 'fris_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(37, 6, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(38, 7, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(39, 7, 'about_us', 'About us', 'New Vegas is a lively American-style restaurant located in the center of Haarlem, known for its bold flavors, generous portions, and casual atmosphere. The menu focuses on freshly grilled meats, handcrafted burgers, and classic comfort food with a modern touch.', 'vegas_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(40, 7, 'sessions_timing', 'Sessions & Timing', 'New Vegas offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(41, 7, 'pricing', 'Available Food & Pricing', 'Discover the vibrant taste of plant-based cuisine at New Vegas during The Festival. A fully vegan menu with creative dishes for both adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(42, 7, 'chef', 'Chef V. Green', 'A pioneer in plant-based innovation, Chef V transforms humble local vegetables into culinary masterpieces. The kitchen believes in sustainable dining without compromising on rich, deep flavors.', 'vegas_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(43, 7, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(44, 8, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(45, 8, 'about_us', 'About us', 'Grand Cafe Brinkman is a Haarlem institution, situated right on the famous Grote Markt. Known for its grand café atmosphere, Brinkman serves classic Dutch and European dishes with a modern twist.', 'brinkman_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(46, 8, 'sessions_timing', 'Sessions & Timing', 'Grand Cafe Brinkman offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and sociable meal.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(47, 8, 'pricing', 'Available Food & Pricing', 'Experience the vibrant atmosphere of Grand Cafe Brinkman during The Festival. A diverse menu of classic grand café dishes with a modern twist, suitable for every palate.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(48, 8, 'chef', 'The Brinkman Team', 'Led by a team of culinary experts, the kitchen at Grand Cafe Brinkman is the heart of Haarlem\'s market square, serving classic grand café dishes with a modern twist suitable for every palate.', 'brinkman_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(49, 8, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(50, 9, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(51, 9, 'about_us', 'About us', 'Urban Frenchy Bistro Toujours brings the spirit of Paris to the streets of Haarlem. Celebrated for its authentic French bistro vibe, featuring seafood platters, steak tartare, and a warm Parisian atmosphere.', 'toujours_session.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(52, 9, 'sessions_timing', 'Sessions & Timing', 'Urban Frenchy Bistro Toujours offers three dining sessions on the festival day. Each session lasts 1 hour and 30 minutes, allowing enough time for a relaxed and authentic French dinner.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(53, 9, 'pricing', 'Available Food & Pricing', 'Experience the authentic flavors of a Parisian bistro at Toujours during The Festival. A classic French menu featuring seafood and signature dishes for adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(54, 9, 'chef', 'Chef Pierre', 'Chef Pierre brings the streets of Paris to Haarlem at Urban Frenchy Bistro Toujours. He focuses on seafood platters, steak tartare, and the perfect urban bistro vibe, ensuring every guest feels the warmth of genuine French hospitality.', 'toujours_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(55, 9, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(56, 10, 'hero_banner', 'HAARLEM JAZZ', 'CELEBRATING JAZZ SINCE 1949', 'header_image.png', 1, 1, 'SEE THE FESTIVAL\'S JAZZ EVENTS', '#events', 'WELCOME TO', NULL),
+(57, 10, 'about_section', 'The Jazz Experience', 'Haarlem Jazz is turning the city into a sun-soaked soundscape, and this year\'s program is stacked with incredible artists. From the soulful elegance of Karsu and the velvet voice of Myles Sanko to the explosive energy of Gumbo Kings, Wicked Jazz Sounds, and The Nordanians - every stage becomes its own little world of rhythm and surprise. Whether you\'re a lifelong jazz fan or just chasing that festival buzz, there\'s a performance waiting to pull you in. Join us on July 23-26 for four days filled with unforgettable music and pure summer atmosphere.\r\n\r\nAcross the whole weekend, Haarlem transforms into a vibrant festival maze - open-air stages, hidden corners perfect for a breather, and sets that make your feet move before you even realize it. Bring your crew, wander through the city streets, and let the music guide you. This is the kind of summer moment that sticks with you.', 'jazz_about.png', 2, 1, NULL, NULL, 'A Taste of True Jazz', 'Where love meets adventure'),
+(58, 10, 'artist_overview', 'All Events', 'Explore the full Jazz programme by day.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(59, 10, 'festival_passes', '/ All-Access pass', 'Some nights feel like they\'re made of rhythm and glow. With one festival pass, you can drift from stage to stage, from trumpets to tight grooves, discovering new moods, new voices, and new late-night stories in every corner of Haarlem. Tonight, the city is your jazz club. Explore it in your own tempo.', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(60, 11, 'event_hero', NULL, 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(61, 11, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(62, 11, 'event_description', 'About this performance', 'Formed in 2001 as the Dutch-Belgian duo Doc (Ferdi Lancee) and Inca (Barend Fransen), Gare du Nord broke through with (In Search Of) Excellounge - a debut whose warm, lounge-jazz signature helped set the tone for everything that followed. After the original duo split in 2013, the project continued to tour and perform with a new live line-up, keeping that unmistakable “after-hours club” atmosphere at the center.\r\n\r\nMusically, Gare du Nord lives in the sweet spot between downtempo lounge, funky jazz, and soulful songwriting - where the rhythm section stays smooth and steady, keys add a velvet glow, and sax lines drift through the mix like perfume in the air. The arrangements feel polished but never sterile: grooves breathe, melodies linger, and the whole sound is built for mood - whether it’s a candlelit room, a night drive, or a packed venue moving in slow motion.\r\n\r\nTheir catalogue moves through stylish, theme-driven eras - from the early lounge identity of Excellounge and Kind of Cool to the more song-forward “love trilogy” period around Sex ’n’ Jazz and Love for Lunch. And beyond albums, their music has popped up in mainstream culture too (including placements in Six Feet Under).\r\nLive, Gare du Nord leans into the club band feel: elegant grooves, big dynamic swells, and a strong vocalist presence - the kind of set that’s equally perfect for leaning back and soaking it in, or locking into the rhythm and letting it carry you.\r\n\r\nLine-up: Vocals / Guitar - Aron Raams | Lead Vocals - Leona Philippo | Keys - Ferry Lagendijk | Bass - Sven Happel | Drums - Marc Schenk | Sax / EWI - Miguel Boelens', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(63, 11, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(64, 11, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(97, 100, 'hero_banner', 'STORIES IN HAARLEM', '{\"subtitle\":\"Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.\",\"eyebrow\":\"TELLING\",\"subline\":\"IN HAARLEM\"}', '/uploads/841f34f77fe575fe595b94e000537aee.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(98, 100, 'about_section', 'The Stories Experience', '{\"chipLabel\":\"About\",\"paragraphOne\":\"Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.\",\"paragraphTwo\":\"it is all about life and flex\",\"mainImageCaption\":\"The city as a stage\",\"buttonLabel\":\"View story highlights\",\"buttonHref\":\"/events/stories/detail\",\"secondaryButtonLabel\":\"View all story schedules\",\"secondaryButtonHref\":\"/events/stories/detail\",\"galleryImage1\":\"/uploads/03a402ddfc9a7d6531a08aef26cb3205.jpg\",\"galleryImage2\":\"/uploads/19a1080cf0f3cd7d18b0c6d9648cdcce.jpg\",\"galleryImage3\":\"/uploads/49d254d7683c132fbc1cb8c580bf3df3.png\",\"galleryImage4\":\"/uploads/af1deca12194cad2491cd381c3a4cc7b.jpg\",\"expectTitle\":\"WHAT TO EXPECT\",\"expectBody\":\"here in haarlem it will be fun to deal with this things\",\"budgetTitle\":\"BUDGET FRIENDLY\",\"budgetBody\":\"so much for free\"}', '/uploads/e41b295a6883ca4dbd628771ff36900f.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(99, 100, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
+(100, 100, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png', 0, 1, NULL, NULL, NULL, NULL),
+(101, 100, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png', 0, 1, NULL, NULL, NULL, NULL),
+(102, 100, 'story_cards', 'Story Highlights', '{\"introBody\":\"\",\"filtersLabel\":\"\",\"filtersCsv\":\"\",\"promoTitle\":\"\",\"promoButtonLabel\":\"\",\"promoButtonHref\":\"\",\"promoBody\":\"\",\"cards\":[{\"title\":\"Winnie de Poeh (4+)\",\"meta\":\"Family storytelling session for children and families.\",\"price\":\"€6.00\",\"time\":\"16:00–17:00\",\"location\":\"Verhalenhuis Haarlem\",\"image\":\"/uploads/36679b19c9baf35ce04dc18b4ddfb503.jpg\",\"href\":\"/stories/winnie-de-poeh-4plus\"}]}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(103, 101, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(104, 102, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(105, 103, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(106, 104, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(107, 105, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(108, 106, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(109, 107, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(110, 108, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(111, 109, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(112, 110, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(113, 111, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(114, 112, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(115, 113, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
+(116, 101, 'about_us', 'Winnie de Poeh (4+)', '{\"backLabel\":\"Back\",\"backHref\":\"/events/stories\",\"paragraphThree\":\"Winnie the Pooh brings a beloved classic to Haarlem...\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(117, 102, 'about_us', 'About us', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(118, 103, 'about_us', 'About us', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(119, 1, 'hero', 'Experience Haarlem', '{\"kicker\": \"Haarlem Festival\", \"subtitle\": \"Four days of music, taste, stories, dance, and history in the heart of the city\"}', '/assets/media/festival_hero.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(120, 1, 'stats', '20+', '{\"days\": 4, \"eventCount\": 45, \"imageLeftPath\": \"/assets/media/festival_city.jpg\", \"imageRightPath\": \"/assets/media/festival_crowd.jpg\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(121, 1, 'about', 'Discover the spirit of Haarlem Festival', '{\"kicker\": \"About\", \"bodyHtml\": \"<p>Haarlem Festival transforms the city...</p>\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(122, 1, 'explore', 'See the city<br>through every festival experience', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>From historic spaces and intimate venues...</p>\", \"buttonLabel\": \"Explore the locations\", \"buttonHref\": \"/locations\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(123, 1, 'explore_tile_a', 'image', 'Live moments in unforgettable locations', '/assets/media/festival_music.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(124, 1, 'explore_tile_b', 'text', 'Wander through Haarlem and encounter performances, flavours, and stories...', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(125, 1, 'explore_tile_c', 'text', 'Create your own festival rhythm...', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(126, 1, 'explore_tile_d', 'image', 'Culture, atmosphere, and discovery', '/assets/media/festival_food.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(127, 1, 'history', 'Step into Haarlem\'s past', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Discover the people, places, and events...</p>\", \"buttonLabel\": \"Explore History\", \"buttonHref\": \"/history\"}', '/assets/media/festival_city.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(128, 1, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination...</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png', 0, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -404,7 +587,7 @@ CREATE TABLE `payments` (
   `amount` decimal(10,2) NOT NULL,
   `status` enum('pending','successful','failed') DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -426,28 +609,35 @@ CREATE TABLE `sessions` (
   `available_seats` int(11) NOT NULL,
   `remarks` text DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `sessions`
 --
 
 INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `session_date`, `start_time`, `end_time`, `language`, `total_seats`, `available_seats`, `remarks`, `created_at`) VALUES
-(16, 21, 13, NULL, NULL, '2026-06-25', '16:00:00', '17:00:00', 'NL', 80, 80, 'Age 4+. Type: stories for the whole family.', '2026-03-06 11:32:34'),
-(17, 22, 14, NULL, NULL, '2026-06-25', '19:00:00', '20:15:00', 'NL', 120, 120, 'Age 16+. Type: recording podcast with audience.', '2026-03-06 11:32:34'),
-(18, 23, 15, NULL, NULL, '2026-06-25', '20:30:00', '21:45:00', 'ENG', 60, 60, 'Age 16+. Type: stories with impact. Pay as you like.', '2026-03-06 11:32:34'),
-(19, 24, 16, NULL, NULL, '2026-06-26', '16:00:00', '17:00:00', 'NL', 70, 70, 'Age 10+. Type: stories for the whole family. Pay as you like.', '2026-03-06 11:32:34'),
-(20, 25, 13, NULL, NULL, '2026-06-26', '19:00:00', '20:30:00', 'NL', 80, 80, 'Age 12+. Type: best of. The contest will be organized in June.', '2026-03-06 11:32:34'),
-(21, 26, 15, NULL, NULL, '2026-06-26', '19:00:00', '20:15:00', 'NL', 60, 60, 'Age 16+. Type: stories with impact. Pay as you like.', '2026-03-06 11:32:34'),
-(22, 27, 14, NULL, NULL, '2026-06-26', '20:30:00', '21:45:00', 'ENG', 120, 120, 'Age 16+. Type: recording podcast with audience.', '2026-03-06 11:32:34'),
-(23, 28, 17, NULL, NULL, '2026-06-27', '10:00:00', '11:00:00', 'NL', 90, 90, 'Age 2-102. Type: stories for the whole family.', '2026-03-06 11:32:34'),
-(24, 29, 17, NULL, NULL, '2026-06-27', '15:00:00', '16:00:00', 'ENG', 90, 90, 'Age 2-102. Type: stories for the whole family.', '2026-03-06 11:32:34'),
-(25, 30, 14, NULL, NULL, '2026-06-27', '14:00:00', '15:15:00', 'NL', 120, 120, 'Age 12+. Type: recording podcast with audience.', '2026-03-06 11:32:34'),
-(26, 31, 16, NULL, NULL, '2026-06-27', '13:00:00', '14:30:00', 'NL', 70, 70, 'Age 12+. Type: stories with impact. Pay as you like.', '2026-03-06 11:32:34'),
-(27, 29, 17, NULL, NULL, '2026-06-28', '10:00:00', '11:00:00', 'ENG', 90, 90, 'Age 2-102. Type: stories for the whole family.', '2026-03-06 11:32:34'),
-(28, 28, 17, NULL, NULL, '2026-06-28', '15:00:00', '16:00:00', 'NL', 90, 90, 'Age 2-102. Type: stories for the whole family.', '2026-03-06 11:32:34'),
-(29, 32, 16, NULL, NULL, '2026-06-28', '13:00:00', '14:30:00', 'ENG', 70, 70, 'Age 12+. Type: stories with impact. Pay as you like.', '2026-03-06 11:32:34'),
-(30, 33, 13, NULL, NULL, '2026-06-28', '16:00:00', '17:30:00', 'ENG', 80, 80, 'Age 12+. Type: best of. The contest will be organized in June.', '2026-03-06 11:32:34');
+(1, 1, 1, NULL, 1, '2026-07-26', '18:00:00', '19:30:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(2, 1, 1, NULL, 1, '2026-07-26', '19:30:00', '21:00:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(3, 1, 1, NULL, 1, '2026-07-26', '21:00:00', '22:30:00', 'English/Dutch', 35, 35, NULL, '2026-03-01 22:07:45'),
+(4, 2, 2, NULL, 2, '2026-07-26', '17:00:00', '19:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(5, 2, 2, NULL, 2, '2026-07-26', '19:00:00', '21:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(6, 2, 2, NULL, 2, '2026-07-26', '21:00:00', '23:00:00', 'English/Dutch', 52, 52, NULL, '2026-03-01 22:07:45'),
+(7, 3, 3, NULL, 3, '2026-07-26', '17:00:00', '19:00:00', 'English/Dutch', 60, 60, NULL, '2026-03-01 22:07:45'),
+(8, 3, 3, NULL, 3, '2026-07-26', '19:00:00', '21:00:00', 'English/Dutch', 60, 60, NULL, '2026-03-01 22:07:45'),
+(9, 4, 4, NULL, 4, '2026-07-26', '17:30:00', '19:00:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(10, 4, 4, NULL, 4, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(11, 4, 4, NULL, 4, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 45, 45, NULL, '2026-03-01 22:07:45'),
+(12, 5, 5, NULL, 5, '2026-07-26', '17:00:00', '18:30:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(13, 5, 5, NULL, 5, '2026-07-26', '18:30:00', '20:00:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(14, 5, 5, NULL, 5, '2026-07-26', '20:00:00', '21:30:00', 'English/Dutch', 36, 36, NULL, '2026-03-01 22:07:45'),
+(15, 6, 6, NULL, 6, '2026-07-26', '16:30:00', '18:00:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(16, 6, 6, NULL, 6, '2026-07-26', '18:00:00', '19:30:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(17, 6, 6, NULL, 6, '2026-07-26', '19:30:00', '21:00:00', 'English/Dutch', 100, 100, NULL, '2026-03-01 22:07:45'),
+(18, 7, 7, NULL, 7, '2026-07-26', '17:30:00', '19:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(19, 7, 7, NULL, 7, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
+(21, 8, 8, 1, NULL, '2026-07-25', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-09 20:05:37'),
+(22, 8, 6, NULL, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-09 20:05:37');
 
 -- --------------------------------------------------------
 
@@ -458,28 +648,15 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 CREATE TABLE `session_artists` (
   `session_id` int(11) NOT NULL,
   `artist_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `session_artists`
 --
 
 INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
-(16, 14),
-(17, 15),
-(18, 16),
-(19, 17),
-(20, 18),
-(21, 19),
-(22, 20),
-(23, 21),
-(28, 21),
-(24, 22),
-(27, 22),
-(25, 23),
-(26, 24),
-(29, 25),
-(30, 26);
+(21, 1),
+(22, 1);
 
 -- --------------------------------------------------------
 
@@ -493,33 +670,55 @@ CREATE TABLE `ticket_prices` (
   `ticket_type_id` int(11) NOT NULL,
   `price` decimal(10,2) NOT NULL,
   `discount` decimal(10,2) NOT NULL DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `ticket_prices`
 --
 
 INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `discount`) VALUES
-(2, 16, 1, 6.00, 0.00),
-(3, 17, 1, 12.50, 0.00),
-(4, 18, 1, 0.00, 0.00),
-(5, 19, 1, 0.00, 0.00),
-(6, 20, 1, 12.50, 0.00),
-(7, 21, 1, 0.00, 0.00),
-(8, 22, 1, 12.50, 0.00),
-(9, 23, 1, 10.00, 0.00),
-(10, 28, 1, 10.00, 0.00),
-(11, 24, 1, 10.00, 0.00),
-(12, 27, 1, 10.00, 0.00),
-(13, 25, 1, 12.50, 0.00),
-(14, 26, 1, 0.00, 0.00),
-(15, 29, 1, 0.00, 0.00),
-(16, 30, 1, 12.50, 0.00),
-(17, 23, 2, 5.00, 0.00),
-(18, 28, 2, 5.00, 0.00),
-(19, 24, 2, 5.00, 0.00),
-(20, 27, 2, 5.00, 0.00),
-(21, 16, 2, 3.00, 0.00);
+(1, 1, 1, 35.00, 0.00),
+(2, 1, 2, 17.50, 0.00),
+(3, 2, 1, 35.00, 0.00),
+(4, 2, 2, 17.50, 0.00),
+(5, 3, 1, 35.00, 0.00),
+(6, 3, 2, 17.50, 0.00),
+(7, 4, 1, 45.00, 0.00),
+(8, 4, 2, 22.50, 0.00),
+(9, 5, 1, 45.00, 0.00),
+(10, 5, 2, 22.50, 0.00),
+(11, 6, 1, 45.00, 0.00),
+(12, 6, 2, 22.50, 0.00),
+(13, 7, 1, 45.00, 0.00),
+(14, 7, 2, 22.50, 0.00),
+(15, 8, 1, 45.00, 0.00),
+(16, 8, 2, 22.50, 0.00),
+(17, 9, 1, 45.00, 0.00),
+(18, 9, 2, 22.50, 0.00),
+(19, 10, 1, 45.00, 0.00),
+(20, 10, 2, 22.50, 0.00),
+(21, 11, 1, 45.00, 0.00),
+(22, 11, 2, 22.50, 0.00),
+(23, 12, 1, 35.00, 0.00),
+(24, 12, 2, 17.50, 0.00),
+(25, 13, 1, 35.00, 0.00),
+(26, 13, 2, 17.50, 0.00),
+(27, 14, 1, 35.00, 0.00),
+(28, 14, 2, 17.50, 0.00),
+(29, 15, 1, 35.00, 0.00),
+(30, 15, 2, 17.50, 0.00),
+(31, 16, 1, 35.00, 0.00),
+(32, 16, 2, 17.50, 0.00),
+(33, 17, 1, 35.00, 0.00),
+(34, 17, 2, 17.50, 0.00),
+(35, 18, 1, 35.00, 0.00),
+(36, 18, 2, 17.50, 0.00),
+(37, 19, 1, 35.00, 0.00),
+(38, 19, 2, 17.50, 0.00),
+(39, 20, 1, 35.00, 0.00),
+(40, 20, 2, 17.50, 0.00),
+(41, 21, 1, 15.00, 0.00),
+(42, 22, 1, 0.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -531,7 +730,7 @@ CREATE TABLE `ticket_types` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `is_all_access` tinyint(1) DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `ticket_types`
@@ -561,7 +760,7 @@ CREATE TABLE `users` (
   `email_verified_at` datetime DEFAULT NULL,
   `email_verify_token_hash` char(64) DEFAULT NULL,
   `email_verify_expires_at` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `users`
@@ -583,7 +782,32 @@ INSERT INTO `users` (`id`, `role`, `name`, `email`, `password_hash`, `phone`, `a
 CREATE TABLE `yummy_cuisines` (
   `cuisine_id` int(11) NOT NULL,
   `event_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `yummy_cuisines`
+--
+
+INSERT INTO `yummy_cuisines` (`cuisine_id`, `event_id`) VALUES
+(2, 1),
+(3, 1),
+(4, 1),
+(1, 2),
+(3, 2),
+(4, 2),
+(2, 3),
+(3, 3),
+(4, 3),
+(1, 4),
+(2, 4),
+(3, 4),
+(5, 5),
+(2, 6),
+(3, 6),
+(6, 6),
+(2, 7),
+(3, 7),
+(4, 7);
 
 --
 -- Indexes for dumped tables
@@ -594,6 +818,13 @@ CREATE TABLE `yummy_cuisines` (
 --
 ALTER TABLE `artists`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `artist_id` (`artist_id`);
 
 --
 -- Indexes for table `chefs`
@@ -622,6 +853,13 @@ ALTER TABLE `events`
 ALTER TABLE `event_types`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_event_type_name` (`name`);
+
+--
+-- Indexes for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_festival_passes_event_type` (`event_type_id`);
 
 --
 -- Indexes for table `halls`
@@ -739,7 +977,13 @@ ALTER TABLE `yummy_cuisines`
 -- AUTO_INCREMENT for table `artists`
 --
 ALTER TABLE `artists`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
+-- AUTO_INCREMENT for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `chefs`
@@ -757,7 +1001,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -766,22 +1010,28 @@ ALTER TABLE `event_types`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
 -- AUTO_INCREMENT for table `halls`
 --
 ALTER TABLE `halls`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
 
 --
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -799,13 +1049,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=340;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -817,13 +1067,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
@@ -842,11 +1092,23 @@ ALTER TABLE `users`
 --
 
 --
+-- Constraints for table `artist_albums`
+--
+ALTER TABLE `artist_albums`
+  ADD CONSTRAINT `fk_artist_albums_artist` FOREIGN KEY (`artist_id`) REFERENCES `artists` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `events`
 --
 ALTER TABLE `events`
   ADD CONSTRAINT `fk_event_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`);
+
+--
+-- Constraints for table `festival_passes`
+--
+ALTER TABLE `festival_passes`
+  ADD CONSTRAINT `fk_festival_passes_event_type` FOREIGN KEY (`event_type_id`) REFERENCES `event_types` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `halls`

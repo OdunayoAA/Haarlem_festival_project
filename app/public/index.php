@@ -66,20 +66,8 @@ try {
         // -------------------------
         // Story Event + Story CMS
         // -------------------------
-        // Public aliases used by navbar/footer links
         $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
-
-        $r->addRoute('GET',  '/events/stories', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/stories/detail', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/events/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
-        // Backward-compatible aliases for legacy singular URLs
-        $r->addRoute('GET',  '/events/story', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/story/homepage', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/events/story/detail', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/events/story/detailpage', ['App\\Controllers\\StoryController', 'detail']);
-        $r->addRoute('GET',  '/admin/story',    ['App\\Controllers\\StoryController', 'editStory']);
         $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
         $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
@@ -88,12 +76,22 @@ try {
         //--------------------------
         // Jazz
         // -------------------------
-        $r->addRoute('GET', '/jazz', ['App\Controllers\Jazz\JazzController', 'index']);
-        $r->addRoute('GET', '/jazz/event', ['App\Controllers\Jazz\JazzController', 'detail']);
-        $r->addRoute('GET', '/jazz/session/{id:\d+}/tickets', ['App\Controllers\Jazz\JazzController', 'ticketModal']);
+        $r->addRoute('GET', '/jazz', ['App\Controllers\JazzController', 'homePage']);
+        $r->get('/jazz/{slug}', ['App\Controllers\JazzController', 'detailPage']);
+
+        //--------------------------
+        // Jazz CMS AND PAGES WORKING BUT FOR NOW (USELESS)
+        // -------------------------
+
+        $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
+        $r->addRoute('GET', '/admin/pages/create', ['App\Controllers\Admin\PagesAdminController', 'create']);
+        $r->addRoute('POST', '/admin/pages/store', ['App\Controllers\Admin\PagesAdminController', 'store']);
+        $r->addRoute('GET', '/admin/pages/{id}/edit', ['App\Controllers\Admin\PagesAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/pages/{id}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
+        $r->addRoute('POST', '/admin/pages/{id}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
         // -------------------------
-        // Admin: Jazz Events CRUD (dashboard)
+        // Jazz Page Sections CMS
         // -------------------------
         $r->addRoute('GET',  '/admin/jazz',                 ['App\Controllers\Admin\JazzEventsAdminController', 'index']);
         $r->addRoute('GET',  '/admin/jazz/create',          ['App\Controllers\Admin\JazzEventsAdminController', 'create']);
@@ -108,6 +106,12 @@ try {
         $r->addRoute('GET', '/dance', ['App\Controllers\Dance\DanceController', 'index']);
         $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\Dance\DanceController', 'detail']);
         $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Dance\DanceController', 'artist']);
+     
+        $r->addRoute('GET', '/admin/pages/{pageId}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/sections/{id}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/sections/{id}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/sections/{id}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
+
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];

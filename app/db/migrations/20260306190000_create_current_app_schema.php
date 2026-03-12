@@ -10,7 +10,7 @@ final class CreateCurrentAppSchema extends AbstractMigration
     {
         if (!$this->hasTable('users')) {
             $this->table('users')
-                ->addColumn('role', 'enum', ['values' => ['admin', 'visitor'], 'default' => 'visitor'])
+                ->addColumn('role', 'enum', ['values' => ['admin', 'visitor', 'customer', 'employee'], 'default' => 'visitor'])
                 ->addColumn('name', 'string', ['limit' => 120])
                 ->addColumn('email', 'string', ['limit' => 190])
                 ->addColumn('password_hash', 'string', ['limit' => 255])
