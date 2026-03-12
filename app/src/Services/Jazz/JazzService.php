@@ -1,8 +1,8 @@
 <?php
 namespace App\Services\Jazz;
 
-use App\Repository\Jazz\IJazzRepository;
-use App\Repository\Jazz\JazzRepository;
+use App\Repositories\Jazz\IJazzRepository;
+use App\Repositories\Jazz\JazzRepository;
 
 class JazzService implements IJazzService
 {

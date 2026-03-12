@@ -1,16 +1,9 @@
 <?php
 
-namespace App\Repository\Jazz;
+namespace App\Repositories\Jazz;
 
 interface IJazzRepository
 {
-    // Old version
-    
-    //public function getLandingHero(int $pageId): ?array;
-
-    //public function getAboutSection(int $pageId): ?array;
-
-
     public function getArtistCards(): array;
 
     public function getFestivalPasses(): array;

@@ -1,5 +1,5 @@
 <?php
-namespace App\Repository\Jazz;
+namespace App\Repositories\Jazz;
 
 use App\Framework\BaseRepository;
 
