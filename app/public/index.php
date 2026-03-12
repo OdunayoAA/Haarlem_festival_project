@@ -101,6 +101,13 @@ try {
         $r->addRoute('GET',  '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'edit']);
         $r->addRoute('POST', '/admin/jazz/{id:\d+}/edit',  ['App\Controllers\Admin\JazzEventsAdminController', 'update']);
         $r->addRoute('POST', '/admin/jazz/{id:\d+}/delete', ['App\Controllers\Admin\JazzEventsAdminController', 'delete']);
+
+        //--------------------------
+        // Dance
+        // -------------------------
+        $r->addRoute('GET', '/dance', ['App\Controllers\Dance\DanceController', 'index']);
+        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\Dance\DanceController', 'detail']);
+        $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Dance\DanceController', 'artist']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
