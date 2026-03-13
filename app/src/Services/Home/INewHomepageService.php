@@ -10,6 +10,5 @@ interface INewHomepageService
 {
     /** @return PageSection[] sorted for rendering */
     public function getSortedSections(int $pageId): array;
-
     public function getPage(string $slug = 'home'): Page;
 }

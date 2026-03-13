@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Home;
 
 use App\Enums\SectionType;
@@ -15,69 +17,30 @@ final class NewHomepageService implements INewHomepageService
         return new self(PageRepository::createDefault());
     }
 
-    public function __construct(private IPageRepository $pageRepo) {}
+    public function __construct(
+        private IPageRepository $pageRepo
+    ) {}
 
     public function getPage(string $slug = 'home'): Page
     {
         $page = $this->pageRepo->findBySlug($slug);
-        if (!$page || !$page->id) {
-            throw new \RuntimeException('Page not found: ' . $slug);
+
+        if (!$page) {
+            throw new \RuntimeException("Page not found: $slug");
         }
+
         return $page;
     }
 
-    /** @return PageSection[] in DB order */
+    /** @return PageSection[] */
     public function getSortedSections(int $pageId): array
     {
-        $sections = $this->pageRepo->findSectionsByPageId($pageId);
-
-        // Custom ordering for homepage sections
-        $order = [
-            SectionType::HeroBanner->value,
-            SectionType::AboutSection->value,
-            SectionType::Explore->value,
-            SectionType::JazzCard->value,
-            SectionType::DanceCard->value,
-            SectionType::StoriesCard->value,
-            SectionType::HistoryCard->value,
-            SectionType::YummyCard->value,
-        ];
-        $pos = array_flip($order);
-
-        usort($sections, function (PageSection $a, PageSection $b) use ($pos) {
-            $pa = $pos[$a->section_type] ?? 999;
-            $pb = $pos[$b->section_type] ?? 999;
-            return $pa <=> $pb;
-        });
-
-        // Attach per-section data using a match on section_type; skip unknown types gracefully
-        foreach ($sections as $section) {
-            $sectionType = SectionType::tryFrom($section->section_type);
-            if ($sectionType === null) {
-                $section->data = [];
-                continue;
-            }
-            $section->data = $this->buildSectionData($sectionType, $section);
-        }
-
-        return $sections;
+        return $this->getSections($pageId);
     }
 
-    private function buildSectionData(SectionType $sectionType, PageSection $section): array
+    /** @return PageSection[] */
+    public function getSections(int $pageId): array
     {
-        return match ($sectionType) {
-            SectionType::HeroBanner,
-            SectionType::AboutSection,
-            // SectionType::Explore,
-            SectionType::JazzCard,
-            SectionType::DanceCard,
-            SectionType::StoriesCard,
-            SectionType::HistoryCard,
-            SectionType::YummyCard,
-            SectionType::EventCard => [],
-
-            default => [],
-        };
+        return $this->pageRepo->findSectionsByPageId($pageId);
     }
-
 }
