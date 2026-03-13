@@ -13,7 +13,7 @@ try {
         // -------------------------
         // Home
         // -------------------------
-        $r->addRoute('GET', '/', ['App\Controllers\HomepageController', 'index']);
+        // $r->addRoute('GET', '/', ['App\Controllers\HomepageController', 'index']);
 
         // -------------------------
         // Auth
@@ -62,6 +62,10 @@ try {
         // -------------------------
         $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
         $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+
+        // Homepage driven by Page/Section repos (simplified rendering)
+        $r->addRoute('GET', '/', ['App\Controllers\NewHomepageController', 'index']);
+        $r->addRoute('GET', '/home', ['App\Controllers\NewHomepageController', 'index']);
 
         // -------------------------
         // Story Event + Story CMS

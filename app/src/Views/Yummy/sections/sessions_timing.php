@@ -8,7 +8,13 @@ $image    = $data['image']    ?? null; // Image model or null
     <div class="container">
         <div class="row align-items-start g-4">
 
-        
+                  <?php if ($image): ?>
+                <div class="col-lg-5">
+                    <div class="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm">
+                        <img src="/assets/yummy/<?= htmlspecialchars($image->fileName); ?>" alt="<?= htmlspecialchars($section->title ?? 'Sessions'); ?>" class="img-fluid object-fit-cover">
+                    </div>
+                </div>
+            <?php endif; ?>
             <div class="col-lg-7">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="fw-bold mb-0"><?= htmlspecialchars($section->title ?? 'Sessions'); ?></h2>
@@ -36,13 +42,7 @@ $image    = $data['image']    ?? null; // Image model or null
                 <?php endif; ?>
             </div>
 
-            <?php if ($image): ?>
-                <div class="col-lg-5">
-                    <div class="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm">
-                        <img src="/assets/yummy/<?= htmlspecialchars($image->fileName); ?>" alt="<?= htmlspecialchars($section->title ?? 'Sessions'); ?>" class="img-fluid object-fit-cover">
-                    </div>
-                </div>
-            <?php endif; ?>
+  
         </div>
     </div>
 </section>

@@ -13,6 +13,11 @@ final class DanceService
         $this->repository = new DanceRepository();
     }
 
+    public function getSectionData(SectionType $sectionType, int $eventId): array
+    {
+        return [];
+    }
+
     public function getLandingPage(): array
     {
         $page = $this->repository->findLandingPage();

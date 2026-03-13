@@ -33,13 +33,23 @@ class PageService implements IPageService
         // 2. Get sections directly as PageSection models
         $sections = $this->pageRepo->findSectionsByPageId($page->id);
 
-        // 3. Pick the right service (Yummy, Jazz, etc.)
+        // 3. If the page has no event type, return raw sections without enrichment.
+        if (empty($page->eventType)) {
+            $page->sections = $sections;
+            return $page;
+        }
+
+        // Otherwise pick the right service (Yummy, Jazz, etc.)
         $eventService = $this->factory->make($page->eventType);
 
         // 4. Enrich each section with dynamic data
         foreach ($sections as $section) {
+            $sectionType = is_string($section->sectionType)
+                ? \App\Enums\SectionType::from($section->sectionType)
+                : $section->sectionType;
+
             $section->data = $eventService->getSectionData(
-                $section->sectionType,
+                $sectionType,
                 $page->eventId ?? 0
             );
         }

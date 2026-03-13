@@ -31,4 +31,34 @@ class ImageRepository extends BaseRepository implements IImageRepository
 
         return array_map(fn($row) => Image::fromRow($row), $rows);
     }
+    /**
+ * @param  int[]    $eventIds
+ * @param  string[] $types
+ * @return array<int, Image[]>  keyed by event_id
+ */
+public function findByEventIdsAndType(array $eventIds, array $types): array
+{
+    if (empty($eventIds) || empty($types)) {
+        return [];
+    }
+
+    $eventPlaceholders = implode(',', array_fill(0, count($eventIds), '?'));
+    $typePlaceholders  = implode(',', array_fill(0, count($types),    '?'));
+
+    $rows = $this->fetchAll("
+        SELECT id, event_id, file_name, image_type, alt_text, sort_order
+        FROM images
+        WHERE event_id   IN ($eventPlaceholders)
+          AND image_type IN ($typePlaceholders)
+        ORDER BY sort_order ASC, id ASC
+    ", [...$eventIds, ...$types]);
+
+    $grouped = [];
+
+    foreach ($rows as $row) {
+        $grouped[(int)$row['event_id']][] = Image::fromRow($row);
+    }
+
+    return $grouped;
+}
 }

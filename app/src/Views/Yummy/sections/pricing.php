@@ -2,14 +2,16 @@
 // Expects $data['prices'] (TicketPrice[] or arrays) and $data['images'] (Image[] or arrays)
 $prices = $data['prices'] ?? [];
 $images = $data['images'] ?? [];
+$title  = $section->title ?? 'Pricing';
+$content = $section->content ?? '';
 ?>
 
 <section class="py-5 bg-light">
     <div class="container">
         <div class="row g-4 align-items-center">
             <div class="col-lg-6">
-                <h2 class="fw-bold mb-5 pb-4">Pricing</h2>
-                <p class="text-muted mb-4">Choose the right menu option for your visit.</p>
+                <h2 class="fw-bold mb-5 pb-4"><?= htmlspecialchars($title); ?></h2>
+                <p class="text-muted mb-4"><?= htmlspecialchars($content); ?></p>
 
                 <?php if (empty($prices)): ?>
                     <p class="text-muted">Pricing not available yet.</p>

@@ -2,11 +2,13 @@
 
 namespace App\Services\Factory;
 
-use App\Services\Yummy\YummyService;
+use App\Enums\EventType;
+use App\Services\Contracts\IEventService;
+use App\Services\Dance\DanceService;
+use App\Services\History\HistoryService;
 use App\Services\Jazz\JazzService;
-// use App\Services\Dance\DanceService;
-// use App\Services\History\HistoryService;
-// use App\Services\Stories\StoriesService;
+use App\Services\Stories\StoriesService;
+use App\Services\Yummy\YummyService;
 
 class EventServiceFactory
 {
@@ -15,15 +17,19 @@ class EventServiceFactory
         return new self();
     }
 
-    public function make(string $eventType): mixed
+    /**
+     * @param EventType|string $type
+     */
+    public function make(EventType|string $type): IEventService
     {
-        return match($eventType) {
-            'Yummy'   => YummyService::createDefault(),
-            'Jazz'    => JazzService::createDefault(),
-            // 'Dance'   => DanceService::createDefault(),
-            // 'History' => HistoryService::createDefault(),
-            // 'Stories' => StoriesService::createDefault(),
-            default   => throw new \InvalidArgumentException("Unknown event type: $eventType")
+        $enum = $type instanceof EventType ? $type : EventType::from((string)$type);
+
+        return match ($enum) {
+            EventType::Jazz     => JazzService::createDefault(),
+            EventType::Yummy    => YummyService::createDefault(),
+            EventType::Dance    => DanceService::createDefault(),
+            EventType::Stories  => StoriesService::createDefault(),
+            EventType::History  => HistoryService::createDefault(),
         };
     }
 }
