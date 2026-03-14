@@ -3,43 +3,36 @@
 namespace App\Repositories\Ticket;
 
 use App\Framework\BaseRepository;
+use App\Repositories\Ticket\ITicketRepository;
 
-final class TicketRepository extends BaseRepository implements ITicketRepository
+class TicketRepository extends BaseRepository implements ITicketRepository
 {
-    public static function createDefault(): self
-    {
-        return new self();
-    }
-
     /**
-     * Find all pricing rows for one event, grouped by ticket type name.
-     * Each item: ['ticket_type' => string, 'price' => float, 'discount' => float]
+     * All ticket types + prices for one event — ONE query.
+     * Used for the pricing section on any event detail page.
+     * @return array[]
      */
     public function findPricingByEventId(int $eventId): array
     {
-        if ($eventId <= 0) {
-            return [];
-        }
-
-        $rows = $this->fetchAll("
-            SELECT DISTINCT tt.name AS ticket_type, tp.price, tp.discount
+        return $this->fetchAll('
+            SELECT DISTINCT
+                tt.name  AS ticket_type,
+                tp.price,
+                tp.discount
             FROM ticket_prices tp
             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
             JOIN sessions s      ON s.id  = tp.session_id
             WHERE s.event_id = ?
             ORDER BY tp.price ASC
-        ", [$eventId]);
-
-        return array_map(static fn($row) => [
-            'ticket_type' => (string)($row['ticket_type'] ?? ''),
-            'price'       => (float)($row['price'] ?? 0),
-            'discount'    => (float)($row['discount'] ?? 0),
-        ], $rows);
+        ', [$eventId]);
     }
 
     /**
-     * @param  int[] $eventIds
-     * @return array<int, float>
+     * Min price per event for multiple events — ONE query.
+     * Used for card lists to show "from €X".
+     *
+     * @param  int[]             $eventIds
+     * @return array<int, float> keyed by event_id
      */
     public function findMinPriceByEventIds(array $eventIds): array
     {
@@ -50,9 +43,7 @@ final class TicketRepository extends BaseRepository implements ITicketRepository
         $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
 
         $rows = $this->fetchAll("
-            SELECT
-                s.event_id,
-                MIN(tp.price) AS min_price
+            SELECT s.event_id, MIN(tp.price) AS min_price
             FROM ticket_prices tp
             JOIN sessions s ON s.id = tp.session_id
             WHERE s.event_id IN ($placeholders)
@@ -60,17 +51,18 @@ final class TicketRepository extends BaseRepository implements ITicketRepository
         ", $eventIds);
 
         $result = [];
-
         foreach ($rows as $row) {
-            $result[(int)$row['event_id']] = (float)$row['min_price'];
+            $result[(int) $row['event_id']] = (float) $row['min_price'];
         }
 
         return $result;
     }
 
     /**
-     * Regular tickets (ticket_type_id = 1) price range per event.
-     * @param int[] $eventIds
+     * Regular ticket (ticket_type_id = 1) price range per event — ONE query.
+     * Used for the Yummy restaurant card price range display.
+     *
+     * @param  int[] $eventIds
      * @return array<int, array{min: float|null, max: float|null}>
      */
     public function findRegularPriceRangeByEventIds(array $eventIds): array
@@ -82,22 +74,52 @@ final class TicketRepository extends BaseRepository implements ITicketRepository
         $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
 
         $rows = $this->fetchAll("
-            SELECT s.event_id, MIN(tp.price) AS min_price, MAX(tp.price) AS max_price
+            SELECT
+                s.event_id,
+                MIN(tp.price) AS min_price,
+                MAX(tp.price) AS max_price
             FROM ticket_prices tp
             JOIN sessions s ON s.id = tp.session_id
-            WHERE s.event_id IN ($placeholders) AND tp.ticket_type_id = 1
+            WHERE s.event_id     IN ($placeholders)
+              AND tp.ticket_type_id = 1
             GROUP BY s.event_id
         ", $eventIds);
 
         $result = [];
         foreach ($rows as $row) {
-            $result[(int)$row['event_id']] = [
-                'min' => isset($row['min_price']) ? (float)$row['min_price'] : null,
-                'max' => isset($row['max_price']) ? (float)$row['max_price'] : null,
+            $result[(int) $row['event_id']] = [
+                'min' => $row['min_price'] !== null ? (float) $row['min_price'] : null,
+                'max' => $row['max_price'] !== null ? (float) $row['max_price'] : null,
             ];
         }
 
         return $result;
     }
 
+    public function createPrice(array $data): int
+    {
+        $this->exec('
+            INSERT INTO ticket_prices (session_id, ticket_type_id, price, discount)
+            VALUES (?, ?, ?, ?)
+        ', [
+            $data['session_id'],
+            $data['ticket_type_id'],
+            $data['price'],
+            $data['discount'] ?? 0.00,
+        ]);
+
+        return (int) $this->lastInsertId();
+    }
+
+    public function updatePrice(int $id, array $data): void
+    {
+        $this->exec('
+            UPDATE ticket_prices SET price = ?, discount = ? WHERE id = ?
+        ', [$data['price'], $data['discount'] ?? 0.00, $id]);
+    }
+
+    public function deleteBySessionId(int $sessionId): void
+    {
+        $this->exec('DELETE FROM ticket_prices WHERE session_id = ?', [$sessionId]);
+    }
 }

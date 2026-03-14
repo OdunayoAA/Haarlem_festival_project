@@ -58,20 +58,26 @@ try {
         $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\UsersController', 'delete']);
 
         //--------------------------
-        // Yummy Festival
+        // Page-driven frontend (Home + all event types)
         // -------------------------
-        $r->addRoute('GET', '/yummy', ['App\Controllers\YummyController', 'HomePage']);
-        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
+        $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
 
-        // Homepage driven by Page/Section repos (simplified rendering)
-        $r->addRoute('GET', '/', ['App\Controllers\NewHomepageController', 'index']);
-        $r->addRoute('GET', '/home', ['App\Controllers\NewHomepageController', 'index']);
+        // Overview pages
+       $r->addRoute('GET', '/{slug:yummy|jazz|stories|dance|history}', ['App\Controllers\PageController', 'overview']);
+
+        // Detail pages
+        $r->addRoute('GET', '/yummy/{slug}',   ['App\Controllers\PageController', 'detail']);
+        $r->addRoute('GET', '/jazz/{slug}',    ['App\Controllers\PageController', 'detail']);
+        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\PageController', 'detail']);
+        $r->addRoute('GET', '/dance/{slug}',   ['App\Controllers\PageController', 'detail']);
+        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\PageController', 'detail']);
 
         // -------------------------
         // Story Event + Story CMS
         // -------------------------
-        $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
-        $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
+        // $r->addRoute('GET',  '/stories', ['App\\Controllers\\StoryController', 'index']);
+        // $r->addRoute('GET',  '/stories/{slug:[a-zA-Z0-9\-]+}', ['App\\Controllers\\StoryController', 'detail']);
         $r->addRoute('GET',  '/admin/story/homepage', ['App\\Controllers\\StoryController', 'editStoryHomepage']);
         $r->addRoute('GET',  '/admin/story/detailpage', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
         $r->addRoute('GET',  '/admin/story/detailpage/{eventId:\\d+}', ['App\\Controllers\\StoryController', 'editStoryDetailpage']);
@@ -80,8 +86,8 @@ try {
         //--------------------------
         // Jazz
         // -------------------------
-        $r->addRoute('GET', '/jazz', ['App\Controllers\JazzController', 'homePage']);
-        $r->get('/jazz/{slug}', ['App\Controllers\JazzController', 'detailPage']);
+        // $r->addRoute('GET', '/jazz', ['App\Controllers\JazzController', 'homePage']);
+        // $r->get('/jazz/{slug}', ['App\Controllers\JazzController', 'detailPage']);
 
         //--------------------------
         // Jazz CMS AND PAGES WORKING BUT FOR NOW (USELESS)
@@ -107,14 +113,14 @@ try {
         //--------------------------
         // Dance
         // -------------------------
-        $r->addRoute('GET', '/dance', ['App\Controllers\Dance\DanceController', 'index']);
-        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\Dance\DanceController', 'detail']);
-        $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Dance\DanceController', 'artist']);
+        // $r->addRoute('GET', '/dance', ['App\Controllers\Dance\DanceController', 'index']);
+        //  $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\Dance\DanceController', 'detail']);
+        // $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Dance\DanceController', 'artist']);
      
-        $r->addRoute('GET', '/admin/pages/{pageId}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/sections/{id}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/sections/{id}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/sections/{id}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
+        // $r->addRoute('GET', '/admin/pages/{pageId}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
+        // $r->addRoute('GET', '/admin/sections/{id}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
+        // $r->addRoute('POST', '/admin/sections/{id}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
+        // $r->addRoute('POST', '/admin/sections/{id}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
 
     });
 

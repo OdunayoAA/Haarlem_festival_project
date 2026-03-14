@@ -4,12 +4,11 @@ namespace App\Repositories\Session;
 
 interface ISessionRepository
 {
-    /** @return array<int, \App\Models\Session> */
-    public function findByEventId(int $eventId): array;
-
-    /** @return array<int, array<string,mixed>> */
-    public function findDetailedByEventId(int $eventId): array;
-    
-    public function findGroupedByEventIds(array $eventIds, int $limit = 2): array;
-
+    public function findByEventIdWithLocation(int $eventId): array;
+    public function findByEventIdWithLocationAndHall(int $eventId): array;
+    public function findGroupedByEventIds(array $eventIds, int $limit = 3): array;
+    public function create(array $data): int;
+    public function update(int $id, array $data): void;
+    public function delete(int $id): void;
+    public function deleteByEventId(int $eventId): void;
 }

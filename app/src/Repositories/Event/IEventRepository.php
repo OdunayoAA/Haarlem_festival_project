@@ -2,19 +2,18 @@
 
 namespace App\Repositories\Event;
 
-use App\Enums\EventType;
-use App\Models\Event as EventModel;
+use App\Models\Event;
 
 interface IEventRepository
 {
-    /** @return array<int, EventModel> */
-    public function findByType(EventType $type): array;
-
-    public function findById(int $id): ?EventModel;
-
-    /**
-     * @param int[] $eventIds
-     * @return array<int, array<int,string>> map event_id => list of cuisine names
-     */
-    public function findCuisinesByEventIds(array $eventIds): array;
+    public function findById(int $id): ?Event;
+    public function findBySlug(string $slug): ?Event;
+    public function findByType(string $eventType): array;
+    public function findYummyCards(): array;
+    public function findYummyCuisines(): array;
+    public function findByIds(array $ids): array;
+    public function findAll(): array;
+    public function create(array $data): int;
+    public function update(int $id, array $data): void;
+    public function delete(int $id): void;
 }
