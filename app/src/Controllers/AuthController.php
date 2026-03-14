@@ -4,8 +4,8 @@ namespace App\Controllers;
 
 use App\Enum\UserRole;
 use App\Framework\Controller;
-use App\Services\AuthService;
-use App\Services\IAuthService;
+use App\Services\Auth\AuthService;
+use App\Services\Auth\IAuthService;
 use App\ViewModels\AuthViewModel;
 
 final class AuthController extends Controller

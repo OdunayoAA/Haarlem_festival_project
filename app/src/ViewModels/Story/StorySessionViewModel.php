@@ -2,9 +2,8 @@
 
 namespace App\ViewModels\Story;
 
-final class StoryDetailSessionViewModel
+final class StorySessionViewModel
 {
-    // Build one Story detail session row for the view.
     public function __construct(
         public string $day,
         public string $time,

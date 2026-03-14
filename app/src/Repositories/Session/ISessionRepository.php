@@ -2,13 +2,34 @@
 
 namespace App\Repositories\Session;
 
+use App\Models\Session;
+
 interface ISessionRepository
 {
-    public function findByEventIdWithLocation(int $eventId): array;
-    public function findByEventIdWithLocationAndHall(int $eventId): array;
-    public function findGroupedByEventIds(array $eventIds, int $limit = 3): array;
-    public function create(array $data): int;
-    public function update(int $id, array $data): void;
-    public function delete(int $id): void;
-    public function deleteByEventId(int $eventId): void;
+    public function findById(int $id): ?Session;
+
+    /**
+     * @return Session[]
+     */
+    public function findByEventId(int $eventId): array;
+
+    /**
+     * @param int[] $eventIds
+     * @return Session[]
+     */
+    public function findByEventIds(array $eventIds): array;
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, Session[]>
+     */
+    public function findByEventIdsGrouped(array $eventIds, int $limit = 3): array;
+
+    public function create(Session $session): int;
+
+    public function update(Session $session): bool;
+
+    public function delete(int $id): bool;
+
+    public function deleteByEventId(int $eventId): bool;
 }

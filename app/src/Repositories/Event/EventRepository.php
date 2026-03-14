@@ -3,211 +3,167 @@
 namespace App\Repositories\Event;
 
 use App\Framework\BaseRepository;
-use App\Repositories\Event\IEventRepository;
 use App\Models\Event;
 
 class EventRepository extends BaseRepository implements IEventRepository
 {
+    private const SELECT_FIELDS = '
+        e.id,
+        e.event_type_id,
+        e.title,
+        e.slug,
+        e.description,
+        e.hero_image,
+        e.created_by,
+        e.created_at
+    ';
+
+    private function mapRowToEvent(array $row): Event
+    {
+        return Event::fromRow($row);
+    }
+
     public function findById(int $id): ?Event
     {
-        $row = $this->fetchOne('
-            SELECT
-                e.id,
-                e.event_type_id,
-                e.title,
-                e.slug,
-                e.description,
-                e.hero_image,
-                e.created_by,
-                e.created_at,
-                et.name AS event_type
-            FROM events e
-            JOIN event_types et ON et.id = e.event_type_id
-            WHERE e.id = ?
-            LIMIT 1
-        ', [$id]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM events e
+             WHERE e.id = ?
+             LIMIT 1',
+            [$id]
+        );
 
-        return $row ? Event::fromRow($row) : null;
+        return $row ? $this->mapRowToEvent($row) : null;
     }
 
     public function findBySlug(string $slug): ?Event
     {
-        $row = $this->fetchOne('
-            SELECT
-                e.id,
-                e.event_type_id,
-                e.title,
-                e.slug,
-                e.description,
-                e.hero_image,
-                e.created_by,
-                e.created_at,
-                et.name AS event_type
-            FROM events e
-            JOIN event_types et ON et.id = e.event_type_id
-            WHERE e.slug = ?
-            LIMIT 1
-        ', [$slug]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM events e
+             WHERE e.slug = ?
+             LIMIT 1',
+            [$slug]
+        );
 
-        return $row ? Event::fromRow($row) : null;
+        return $row ? $this->mapRowToEvent($row) : null;
     }
 
-    /** @return Event[] */
+    /**
+     * @return Event[]
+     */
     public function findByType(string $eventType): array
     {
-        $rows = $this->fetchAll('
-            SELECT
-                e.id,
-                e.event_type_id,
-                e.title,
-                e.slug,
-                e.description,
-                e.hero_image,
-                e.created_by,
-                e.created_at,
-                et.name AS event_type
-            FROM events e
-            JOIN event_types et ON et.id = e.event_type_id
-            WHERE et.name = ?
-            ORDER BY e.id ASC
-        ', [$eventType]);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM events e
+             JOIN event_types et ON et.id = e.event_type_id
+             WHERE et.name = ?
+             ORDER BY e.id ASC',
+            [$eventType]
+        );
 
-        return array_map(fn($row) => Event::fromRow($row), $rows);
+        return array_map(
+            fn(array $row): Event => $this->mapRowToEvent($row),
+            $rows
+        );
     }
 
     /**
-     * All Yummy restaurant cards with min price and cuisines — ONE query.
-     * Joins sessions + ticket_prices + cuisines so the service needs no extra calls.
-     * @return array[]
-     */
-    public function findYummyCards(): array
-    {
-        return $this->fetchAll('
-            SELECT
-                e.id,
-                e.title,
-                e.slug,
-                e.description,
-                et.name                                                        AS event_type,
-                MIN(tp.price)                                                  AS min_price,
-                GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR ", ")  AS cuisines
-            FROM events e
-            JOIN event_types et         ON et.id = e.event_type_id AND et.name = "Yummy"
-            LEFT JOIN sessions s        ON s.event_id = e.id
-            LEFT JOIN ticket_prices tp  ON tp.session_id = s.id AND tp.ticket_type_id = 1
-            LEFT JOIN yummy_cuisines yc ON yc.event_id = e.id
-            LEFT JOIN cuisines c        ON c.id = yc.cuisine_id
-            GROUP BY e.id, e.title, e.slug, e.description, et.name
-            ORDER BY e.id ASC
-        ', []);
-    }
-
-    /** @return string[] */
-    public function findYummyCuisines(): array
-    {
-        return array_column($this->fetchAll('
-            SELECT DISTINCT c.name
-            FROM cuisines c
-            JOIN yummy_cuisines yc ON yc.cuisine_id = c.id
-            ORDER BY c.name ASC
-        ', []), 'name');
-    }
-
-    /**
-     * @param  int[]   $ids
-     * @return Event[] keyed by event id
+     * @param int[] $ids
+     * @return array<int, Event>
      */
     public function findByIds(array $ids): array
     {
-        if (empty($ids)) {
+        if ($ids === []) {
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $placeholders = $this->buildPlaceholders($ids);
 
-        $rows = $this->fetchAll("
-            SELECT
-                e.id,
-                e.event_type_id,
-                e.title,
-                e.slug,
-                e.description,
-                e.hero_image,
-                et.name AS event_type
-            FROM events e
-            JOIN event_types et ON et.id = e.event_type_id
-            WHERE e.id IN ($placeholders)
-        ", $ids);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM events e
+             WHERE e.id IN (' . $placeholders . ')',
+            $ids
+        );
 
-        $result = [];
+        $events = [];
+
         foreach ($rows as $row) {
-            $result[(int) $row['id']] = Event::fromRow($row);
+            $event = $this->mapRowToEvent($row);
+            if ($event->id !== null) {
+                $events[$event->id] = $event;
+            }
         }
-        return $result;
+
+        return $events;
     }
 
-    /** @return array[] */
+    /**
+     * @return Event[]
+     */
     public function findAll(): array
     {
-        return $this->fetchAll('
-            SELECT
-                e.id,
-                e.event_type_id,
-                e.title,
-                e.slug,
-                e.description,
-                e.hero_image,
-                e.created_at,
-                et.name AS event_type
-            FROM events e
-            JOIN event_types et ON et.id = e.event_type_id
-            ORDER BY et.name ASC, e.title ASC
-        ', []);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM events e
+             JOIN event_types et ON et.id = e.event_type_id
+             ORDER BY et.name ASC, e.title ASC'
+        );
+
+        return array_map(
+            fn(array $row): Event => $this->mapRowToEvent($row),
+            $rows
+        );
     }
 
-    public function create(array $data): int
+    public function create(Event $event): int
     {
-        $this->exec('
-            INSERT INTO events (
+        $this->exec(
+            'INSERT INTO events (
                 event_type_id,
                 title,
                 slug,
                 description,
                 hero_image,
                 created_by
-            ) VALUES (?, ?, ?, ?, ?, ?)
-        ', [
-            $data['event_type_id'],
-            $data['title'],
-            $data['slug'],
-            $data['description'] ?? null,
-            $data['hero_image']  ?? null,
-            $data['created_by'],
-        ]);
+             ) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                $event->event_type_id,
+                $event->title,
+                $event->slug,
+                $event->description,
+                $event->hero_image,
+                $event->created_by,
+            ]
+        );
 
-        return (int) $this->lastInsertId();
+        return $this->insertId();
     }
 
-    public function update(int $id, array $data): void
+    public function update(Event $event): bool
     {
-        $this->exec('
-            UPDATE events SET
-                title       = ?,
-                slug        = ?,
-                description = ?,
-                hero_image  = ?
-            WHERE id = ?
-        ', [
-            $data['title'],
-            $data['slug'],
-            $data['description'] ?? null,
-            $data['hero_image']  ?? null,
-            $id,
-        ]);
+        return $this->exec(
+            'UPDATE events
+             SET event_type_id = ?, title = ?, slug = ?, description = ?, hero_image = ?
+             WHERE id = ?',
+            [
+                $event->event_type_id,
+                $event->title,
+                $event->slug,
+                $event->description,
+                $event->hero_image,
+                $event->id,
+            ]
+        );
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->exec('DELETE FROM events WHERE id = ?', [$id]);
+        return $this->exec(
+            'DELETE FROM events WHERE id = ?',
+            [$id]
+        );
     }
 }

@@ -3,44 +3,62 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Repository\Page\IPageRepository;
-use App\Repository\Page\PageRepository;
+use App\Models\Page;
+use App\Repositories\Page\IPageRepository;
+use App\Repositories\Page\PageRepository;
+use App\ViewModels\Admin\Pages\PageFormViewModel;
+use App\ViewModels\Admin\Pages\PageListItemViewModel;
 
 class PagesAdminController extends Controller
 {
-      private IPageRepository $pageRepository;
-    public static function createDefault(): self
+    private IPageRepository $pageRepository;
+
+    public function __construct(?IPageRepository $pageRepository = null)
     {
-        return new self(PageRepository::createDefault());
+        $this->pageRepository = $pageRepository ?? new PageRepository();
     }
 
-    public function __construct() {
-      $this->pageRepository = PageRepository::createDefault();
+    public static function createDefault(): self
+    {
+        return new self(new PageRepository());
     }
 
     public function index(): void
     {
         $this->admin();
 
-        $pages = $this->pageRepository->getAllPages();
+        try {
+            $pages = $this->pageRepository->findAll();
 
-        require __DIR__ . '/../../Views/admin/pages/index.php';
+            $pageItems = array_map(
+                fn(Page $page): PageListItemViewModel => $this->mapPageToListItemViewModel($page),
+                $pages
+            );
+
+            require __DIR__ . '/../../Views/admin/pages/index.php';
+        } catch (\Exception $exception) {
+            $_SESSION['flash_error'] = $exception->getMessage();
+            http_response_code(400);
+            echo 'Failed to load pages.';
+        }
     }
 
     public function create(): void
     {
         $this->admin();
 
-        $inputs = [
-            'event_id' => '',
-            'event_type_id' => '',
-            'title' => '',
-            'slug' => '',
-        ];
-        $errors = [];
-
-        $eventTypes = $this->pageRepository->getAllEventTypes();
-        $events = $this->pageRepository->getAllEvents();
+        $viewModel = new PageFormViewModel(
+            id: null,
+            heading: 'Create Page',
+            formAction: '/admin/pages/store',
+            inputs: [
+                'event_id' => '',
+                'event_type_id' => '',
+                'title' => '',
+                'slug' => '',
+            ],
+            errors: [],
+        );
 
         require __DIR__ . '/../../Views/admin/pages/create.php';
     }
@@ -48,7 +66,6 @@ class PagesAdminController extends Controller
     public function store(): void
     {
         $this->admin();
-        //require_csrf();
 
         $inputs = [
             'event_id' => trim($_POST['event_id'] ?? ''),
@@ -59,22 +76,45 @@ class PagesAdminController extends Controller
 
         $errors = $this->validatePageInputs($inputs);
 
-        if (!empty($errors)) {
+        if ($errors !== []) {
+            $viewModel = new PageFormViewModel(
+                id: null,
+                heading: 'Create Page',
+                formAction: '/admin/pages/store',
+                inputs: $inputs,
+                errors: $errors,
+            );
+
             require __DIR__ . '/../../Views/admin/pages/create.php';
             return;
         }
 
-        $this->pageRepository->createPage([
-            'event_id' => $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
-            'event_type_id' => $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
-            'title' => $inputs['title'] !== '' ? $inputs['title'] : null,
-            'slug' => $inputs['slug'] !== '' ? $inputs['slug'] : null,
-            'created_by' => (int) ($_SESSION['user']['id'] ?? 1),
-        ]);
+        try {
+            $page = new Page(
+                id: null,
+                event_id: $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
+                event_type_id: $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
+                title: $inputs['title'] !== '' ? $inputs['title'] : null,
+                slug: $inputs['slug'] !== '' ? $inputs['slug'] : null,
+                created_by: (int) ($_SESSION['user']['id'] ?? 1),
+            );
 
-        $_SESSION['flash_success'] = 'Page created successfully.';
-        header('Location: /admin/pages');
-        exit;
+            $this->pageRepository->create($page);
+
+            $_SESSION['flash_success'] = 'Page created successfully.';
+            header('Location: /admin/pages');
+            exit;
+        } catch (\Exception $exception) {
+            $viewModel = new PageFormViewModel(
+                id: null,
+                heading: 'Create Page',
+                formAction: '/admin/pages/store',
+                inputs: $inputs,
+                errors: ['form' => $exception->getMessage()],
+            );
+
+            require __DIR__ . '/../../Views/admin/pages/create.php';
+        }
     }
 
     public function edit(array $vars = []): void
@@ -82,88 +122,139 @@ class PagesAdminController extends Controller
         $this->admin();
 
         $id = (int) ($vars['id'] ?? 0);
-        $page = $this->pageRepository->findPageRowById($id);
 
-        if (!$page) {
-            http_response_code(404);
-            echo 'Page not found.';
-            return;
+        try {
+            $page = $this->pageRepository->findById($id);
+
+            if ($page === null) {
+                http_response_code(404);
+                echo 'Page not found.';
+                return;
+            }
+
+            $viewModel = new PageFormViewModel(
+                id: $page->id,
+                heading: 'Edit Page #' . (int) $page->id,
+                formAction: '/admin/pages/' . (int) $page->id . '/update',
+                inputs: [
+                    'event_id' => $page->event_id !== null ? (string) $page->event_id : '',
+                    'event_type_id' => $page->event_type_id !== null ? (string) $page->event_type_id : '',
+                    'title' => $page->title ?? '',
+                    'slug' => $page->slug ?? '',
+                ],
+                errors: [],
+            );
+
+            require __DIR__ . '/../../Views/admin/pages/edit.php';
+        } catch (\Exception $exception) {
+            $_SESSION['flash_error'] = $exception->getMessage();
+            http_response_code(400);
+            echo 'Failed to load page.';
         }
-
-        $inputs = [
-            'event_id' => $page['event_id'] ?? '',
-            'event_type_id' => $page['event_type_id'] ?? '',
-            'title' => $page['title'] ?? '',
-            'slug' => $page['slug'] ?? '',
-        ];
-        $errors = [];
-        $eventTypes = $this->pageRepository->getAllEventTypes();
-        $events = $this->pageRepository->getAllEvents();
-
-        require __DIR__ . '/../../Views/admin/pages/edit.php';
     }
 
     public function update(array $vars = []): void
     {
         $this->admin();
-        //require_csrf();
 
         $id = (int) ($vars['id'] ?? 0);
-        $page = $this->pageRepository->findPageRowById($id);
 
-        if (!$page) {
-            http_response_code(404);
-            echo 'Page not found.';
-            return;
-        }
+        try {
+            $existingPage = $this->pageRepository->findById($id);
 
-        $inputs = [
-            'event_id' => trim($_POST['event_id'] ?? ''),
-            'event_type_id' => trim($_POST['event_type_id'] ?? ''),
-            'title' => trim($_POST['title'] ?? ''),
-            'slug' => trim($_POST['slug'] ?? ''),
-        ];
+            if ($existingPage === null) {
+                http_response_code(404);
+                echo 'Page not found.';
+                return;
+            }
 
-        $errors = $this->validatePageInputs($inputs);
+            $inputs = [
+                'event_id' => trim($_POST['event_id'] ?? ''),
+                'event_type_id' => trim($_POST['event_type_id'] ?? ''),
+                'title' => trim($_POST['title'] ?? ''),
+                'slug' => trim($_POST['slug'] ?? ''),
+            ];
 
-        if (!empty($errors)) {
+            $errors = $this->validatePageInputs($inputs);
+
+            if ($errors !== []) {
+                $viewModel = new PageFormViewModel(
+                    id: $existingPage->id,
+                    heading: 'Edit Page #' . (int) $existingPage->id,
+                    formAction: '/admin/pages/' . (int) $existingPage->id . '/update',
+                    inputs: $inputs,
+                    errors: $errors,
+                );
+
+                require __DIR__ . '/../../Views/admin/pages/edit.php';
+                return;
+            }
+
+            $updatedPage = new Page(
+                id: $existingPage->id,
+                event_id: $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
+                event_type_id: $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
+                title: $inputs['title'] !== '' ? $inputs['title'] : null,
+                slug: $inputs['slug'] !== '' ? $inputs['slug'] : null,
+                created_by: $existingPage->created_by,
+                event_type: $existingPage->eventType,
+                sections: $existingPage->sections,
+            );
+
+            $this->pageRepository->update($updatedPage);
+
+            $_SESSION['flash_success'] = 'Page updated successfully.';
+            header('Location: /admin/pages');
+            exit;
+        } catch (\Exception $exception) {
+            $viewModel = new PageFormViewModel(
+                id: $id,
+                heading: 'Edit Page #' . $id,
+                formAction: '/admin/pages/' . $id . '/update',
+                inputs: [
+                    'event_id' => trim($_POST['event_id'] ?? ''),
+                    'event_type_id' => trim($_POST['event_type_id'] ?? ''),
+                    'title' => trim($_POST['title'] ?? ''),
+                    'slug' => trim($_POST['slug'] ?? ''),
+                ],
+                errors: ['form' => $exception->getMessage()],
+            );
+
             require __DIR__ . '/../../Views/admin/pages/edit.php';
-            return;
         }
-
-        $this->pageRepository->updatePage($id, [
-            'event_id' => $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
-            'event_type_id' => $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
-            'title' => $inputs['title'] !== '' ? $inputs['title'] : null,
-            'slug' => $inputs['slug'] !== '' ? $inputs['slug'] : null,
-        ]);
-
-        $_SESSION['flash_success'] = 'Page updated successfully.';
-        header('Location: /admin/pages');
-        exit;
     }
 
     public function delete(array $vars = []): void
     {
         $this->admin();
-        //require_csrf();
 
         $id = (int) ($vars['id'] ?? 0);
 
-        $page = $this->pageRepository->findPageRowById($id);
-        if (!$page) {
-            http_response_code(404);
-            echo 'Page not found.';
-            return;
+        try {
+            $page = $this->pageRepository->findById($id);
+
+            if ($page === null) {
+                http_response_code(404);
+                echo 'Page not found.';
+                return;
+            }
+
+            $this->pageRepository->delete($id);
+
+            $_SESSION['flash_success'] = 'Page deleted successfully.';
+            header('Location: /admin/pages');
+            exit;
+        } catch (\Exception $exception) {
+            $_SESSION['flash_error'] = $exception->getMessage();
+            header('Location: /admin/pages');
+            exit;
         }
-
-        $this->pageRepository->deletePage($id);
-
-        $_SESSION['flash_success'] = 'Page deleted successfully.';
-        header('Location: /admin/pages');
-        exit;
     }
 
+    /**
+     * @param array<string, string> $inputs
+     * @return array<string, string>
+     */
     private function validatePageInputs(array $inputs): array
     {
         $errors = [];
@@ -191,6 +282,20 @@ class PagesAdminController extends Controller
         return $errors;
     }
 
+    private function mapPageToListItemViewModel(Page $page): PageListItemViewModel
+    {
+        return new PageListItemViewModel(
+            id: $page->id ?? 0,
+            title: $page->title ?? '',
+            slug: $page->slug ?? '',
+            eventType: $page->eventType,
+            eventId: $page->event_id !== null ? (string) $page->event_id : '',
+            sectionsCount: count($page->sections),
+        );
+    }
+
     private function admin(): void
-    { $this->requireRole('admin'); }
+    {
+        $this->requireRole('admin');
+    }
 }

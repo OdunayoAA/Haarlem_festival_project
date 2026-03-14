@@ -24,17 +24,13 @@ final class UsersController extends Controller
         try {
             $user = $this->userService->find($this->currentUserId());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile($user)]);
-        }
-        // catch validation and expected errors to provide user feedback(This includes user not found, etc. from the UserService) 
-        catch (\Exception $exception) {
+        } catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $this->view('users/profile', ['model' => UsersViewModel::userProfile($_SESSION['user'] ?? null)]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message
-        catch (\Throwable $exception) {
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile(null)]);
+        } catch (\Throwable $exception) {
             error_log((string)$exception);
             $this->error('Something went wrong. Please try again.');
-            $this->view('users/profile', ['model' => UsersViewModel::userProfile($_SESSION['user'] ?? null)]);
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile(null)]);
         }
     }
 
@@ -42,7 +38,8 @@ final class UsersController extends Controller
     public function index(array $vars = []): void
     {
         $this->admin();
-        $this->view('users/index', ['model' => UsersViewModel::userIndex($this->userService->all())]);
+        $users = $this->userService->all();
+        $this->view('users/index', ['model' => UsersViewModel::userIndex($users)]);
     }
 
     // Create user GET method that renders the create user form view for admin

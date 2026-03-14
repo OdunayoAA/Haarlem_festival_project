@@ -1,11 +1,13 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Auth;
 
 use App\Enum\UserRole;
 use App\Models\User;
-use App\Repositories\IUserRepository;
-use App\Repositories\UserRepository;
+use App\Repositories\User\IUserRepository;
+use App\Repositories\User\UserRepository;
+use App\Services\Mail\IMailService;   
+use App\Services\Mail\MailService;
 
 final class AuthService implements IAuthService
 {

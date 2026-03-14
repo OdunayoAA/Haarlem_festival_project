@@ -3,112 +3,143 @@
 namespace App\Repositories\Artist;
 
 use App\Framework\BaseRepository;
-use App\Repositories\Artist\IArtistRepository;
+use App\Models\Artist;
+use App\Models\ArtistAlbum;
 
 class ArtistRepository extends BaseRepository implements IArtistRepository
 {
-    /**
-     * Artists for one event via session_artists JOIN — ONE query.
-     * @return array[]
-     */
-    public function findByEventId(int $eventId): array
+    private const ARTIST_SELECT_FIELDS = '
+        a.id,
+        a.name,
+        a.type
+    ';
+
+    private const ALBUM_SELECT_FIELDS = '
+        aa.id,
+        aa.artist_id,
+        aa.title,
+        aa.release_date,
+        aa.description,
+        aa.cover_image,
+        aa.listen_url,
+        aa.sort_order,
+        aa.button_text,
+        a.name AS artist_name
+    ';
+
+    private function mapRowToArtist(array $row): Artist
     {
-        return $this->fetchAll('
-            SELECT DISTINCT
-                a.id,
-                a.name,
-                a.type
-            FROM artists a
-            JOIN session_artists sa ON sa.artist_id = a.id
-            JOIN sessions s         ON s.id = sa.session_id
-            WHERE s.event_id = ?
-            ORDER BY a.name ASC
-        ', [$eventId]);
+        return Artist::fromRow($row);
+    }
+
+    private function mapRowToArtistAlbum(array $row): ArtistAlbum
+    {
+        return ArtistAlbum::fromRow($row);
     }
 
     /**
-     * Artists for multiple events — ONE query.
-     * Used for Jazz overview cards.
-     *
-     * @param  int[]           $eventIds
-     * @return array<int, array[]> keyed by event_id
+     * @return Artist[]
      */
-    public function findByEventIds(array $eventIds): array
+    public function findByEventId(int $eventId): array
     {
-        if (empty($eventIds)) {
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             JOIN session_artists sa ON sa.artist_id = a.id
+             JOIN sessions s ON s.id = sa.session_id
+             WHERE s.event_id = ?
+             ORDER BY a.name ASC',
+            [$eventId]
+        );
+
+        return array_map(
+            fn(array $row): Artist => $this->mapRowToArtist($row),
+            $rows
+        );
+    }
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, Artist[]>
+     */
+    public function findByEventIdsGrouped(array $eventIds): array
+    {
+        if ($eventIds === []) {
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
+        $placeholders = $this->buildPlaceholders($eventIds);
 
-        $rows = $this->fetchAll("
-            SELECT DISTINCT
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT
                 s.event_id,
-                a.id,
-                a.name,
-                a.type
-            FROM artists a
-            JOIN session_artists sa ON sa.artist_id = a.id
-            JOIN sessions s         ON s.id = sa.session_id
-            WHERE s.event_id IN ($placeholders)
-            ORDER BY s.event_id ASC, a.name ASC
-        ", $eventIds);
+                ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             JOIN session_artists sa ON sa.artist_id = a.id
+             JOIN sessions s ON s.id = sa.session_id
+             WHERE s.event_id IN (' . $placeholders . ')
+             ORDER BY s.event_id ASC, a.name ASC',
+            $eventIds
+        );
 
         $grouped = [];
+
         foreach ($rows as $row) {
-            $grouped[(int) $row['event_id']][] = $row;
+            $eventId = (int) $row['event_id'];
+            $grouped[$eventId][] = $this->mapRowToArtist($row);
         }
 
         return $grouped;
     }
 
     /**
-     * Albums for the artist tied to one event — ONE query.
-     * Joins artist_albums → artists → session_artists → sessions.
-     * Used for Jazz album_highlights section.
-     * @return array[]
+     * @return ArtistAlbum[]
      */
     public function findAlbumsByEventId(int $eventId): array
     {
-        return $this->fetchAll('
-            SELECT DISTINCT
-                aa.id,
-                aa.title,
-                aa.release_date,
-                aa.description,
-                aa.cover_image,
-                aa.listen_url,
-                aa.button_text,
-                a.name AS artist_name
-            FROM artist_albums aa
-            JOIN artists a          ON a.id  = aa.artist_id
-            JOIN session_artists sa ON sa.artist_id = a.id
-            JOIN sessions s         ON s.id  = sa.session_id
-            WHERE s.event_id = ?
-            ORDER BY aa.sort_order ASC
-        ', [$eventId]);
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT ' . self::ALBUM_SELECT_FIELDS . '
+             FROM artist_albums aa
+             JOIN artists a ON a.id = aa.artist_id
+             JOIN session_artists sa ON sa.artist_id = a.id
+             JOIN sessions s ON s.id = sa.session_id
+             WHERE s.event_id = ?
+             ORDER BY aa.sort_order ASC, aa.id ASC',
+            [$eventId]
+        );
+
+        return array_map(
+            fn(array $row): ArtistAlbum => $this->mapRowToArtistAlbum($row),
+            $rows
+        );
     }
 
-    public function create(array $data): int
+    public function create(Artist $artist): int
     {
-        $this->exec('
-            INSERT INTO artists (name, type) VALUES (?, ?)
-        ', [$data['name'], $data['type'] ?? null]);
+        $this->exec(
+            'INSERT INTO artists (name, type) VALUES (?, ?)',
+            [
+                $artist->name,
+                $artist->type,
+            ]
+        );
 
-        return (int) $this->lastInsertId();
+        return $this->insertId();
     }
 
-    public function attachToSession(int $sessionId, int $artistId): void
+    public function attachToSession(int $sessionId, int $artistId): bool
     {
-        $this->exec('
-            INSERT IGNORE INTO session_artists (session_id, artist_id) VALUES (?, ?)
-        ', [$sessionId, $artistId]);
+        return $this->exec(
+            'INSERT IGNORE INTO session_artists (session_id, artist_id) VALUES (?, ?)',
+            [$sessionId, $artistId]
+        );
     }
 
-    public function detachFromSession(int $sessionId, int $artistId): void
+    public function detachFromSession(int $sessionId, int $artistId): bool
     {
-        $this->exec('
-            DELETE FROM session_artists WHERE session_id = ? AND artist_id = ?
-        ', [$sessionId, $artistId]);
+        return $this->exec(
+            'DELETE FROM session_artists WHERE session_id = ? AND artist_id = ?',
+            [$sessionId, $artistId]
+        );
     }
 }

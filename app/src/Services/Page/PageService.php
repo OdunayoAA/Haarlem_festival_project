@@ -2,17 +2,17 @@
 
 namespace App\Services\Page;
 
-use App\Enums\SectionType;
+use App\Enum\SectionType;
 use App\Models\Page;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Artist\ArtistService;
 use App\Services\Event\EventService;
 use App\Services\Image\ImageService;
 use App\Services\Session\SessionService;
 use App\Services\Ticket\TicketService;
-use App\Services\Artist\ArtistService;
 
 class PageService implements IPageService
 {
@@ -23,7 +23,7 @@ class PageService implements IPageService
         ?IPageRepository $pageRepo = null,
         ?IPageSectionRepository $sectionRepo = null,
     ) {
-        $this->pageRepo    = $pageRepo    ?? new PageRepository();
+        $this->pageRepo = $pageRepo ?? new PageRepository();
         $this->sectionRepo = $sectionRepo ?? new PageSectionRepository();
     }
 
@@ -35,28 +35,28 @@ class PageService implements IPageService
     public function getPage(string $slug): Page
     {
         $page = $this->pageRepo->findBySlug($slug);
-        if (!$page) {
-            throw new \RuntimeException("Page not found: $slug");
+
+        if ($page === null) {
+            throw new \RuntimeException("Page not found: {$slug}");
         }
 
-        $sections = $this->sectionRepo->findByPageId($page->id);
+        $sections = $this->sectionRepo->findByPageId($page->id ?? 0);
+
         foreach ($sections as $section) {
             $section->data = $this->enrichSection(
                 SectionType::from($section->sectionType),
                 $page->eventId ?? 0
             );
         }
+
         $page->sections = $sections;
+
         return $page;
     }
 
-    // ---------------------------------------------------------------------
-    // Section router
-    // ---------------------------------------------------------------------
     private function enrichSection(SectionType $type, int $eventId): array
     {
         return match ($type) {
-            // Static CMS sections
             SectionType::HeroBanner,
             SectionType::AboutSection,
             SectionType::About,
@@ -77,35 +77,28 @@ class PageService implements IPageService
             SectionType::ExploreTileD,
             SectionType::Stats => [],
 
-            // Shared for event detail
             SectionType::Hero,
-            SectionType::EventHero       => $this->buildHero($eventId),
-            SectionType::AboutUs         => $this->buildAbout($eventId),
-            SectionType::Gallery         => $this->buildGallery($eventId),
-            SectionType::SessionsTiming  => $this->buildSessions($eventId),
-            SectionType::Pricing         => $this->buildPricing($eventId),
+            SectionType::EventHero => $this->buildHero($eventId),
+            SectionType::AboutUs => $this->buildAbout($eventId),
+            SectionType::Gallery => $this->buildGallery($eventId),
+            SectionType::SessionsTiming => $this->buildSessions($eventId),
+            SectionType::Pricing => $this->buildPricing($eventId),
 
-            // Yummy
             SectionType::RestaurantCards => $this->buildRestaurantCards(),
 
-            // Jazz
-            SectionType::ArtistOverview  => $this->buildArtistOverview(),
-            SectionType::AlbumsHighlights=> $this->buildAlbumHighlights($eventId),
-            SectionType::EventMeta       => $this->buildEventMeta($eventId),
-            SectionType::EventDescription=> $this->buildEventDescription($eventId),
+            SectionType::ArtistOverview => $this->buildArtistOverview(),
+            SectionType::AlbumsHighlights => $this->buildAlbumHighlights($eventId),
+            SectionType::EventMeta => $this->buildEventMeta($eventId),
+            SectionType::EventDescription => $this->buildEventDescription($eventId),
 
-            // Stories / Dance / History
-            SectionType::StoryCards      => $this->buildEventTypeCards('Stories'),
-            SectionType::DanceCard       => $this->buildEventTypeCards('Dance'),
-            SectionType::HistoryCards    => $this->buildEventTypeCards('History'),
+            SectionType::StoryCards => $this->buildEventTypeCards('Stories'),
+            SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
+            SectionType::HistoryCards => $this->buildEventTypeCards('History'),
 
             default => [],
         };
     }
 
-    // ---------------------------------------------------------------------
-    // Shared build helpers
-    // ---------------------------------------------------------------------
     private function buildHero(int $eventId): array
     {
         return [
@@ -124,8 +117,14 @@ class PageService implements IPageService
     {
         return [
             'images' => (new ImageService())->findByEventAndTypes($eventId, [
-                'gallery_1','gallery_2','gallery_3',
-                'restaurant_entrance','interior_seating_area','decoration','dish','detail_hero',
+                'gallery_1',
+                'gallery_2',
+                'gallery_3',
+                'restaurant_entrance',
+                'interior_seating_area',
+                'decoration',
+                'dish',
+                'detail_hero',
             ]),
         ];
     }
@@ -134,7 +133,7 @@ class PageService implements IPageService
     {
         return [
             'sessions' => (new SessionService())->findByEventIdWithLocation($eventId),
-            'image'    => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
+            'image' => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
         ];
     }
 
@@ -143,67 +142,80 @@ class PageService implements IPageService
         return [
             'prices' => (new TicketService())->findPricingByEventId($eventId),
             'images' => (new ImageService())->findByEventAndTypes($eventId, [
-                'pricing_section_img_1','pricing_section_img_2','pricing_section_img_3',
+                'pricing_section_img_1',
+                'pricing_section_img_2',
+                'pricing_section_img_3',
             ]),
         ];
     }
 
-    // ---------------------------------------------------------------------
-    // Yummy
-    // ---------------------------------------------------------------------
     private function buildRestaurantCards(): array
     {
-        $eventService   = new EventService();
+        $eventService = new EventService();
         $sessionService = new SessionService();
-        $imageService   = new ImageService();
-        $ticketService  = new TicketService();
+        $imageService = new ImageService();
+        $ticketService = new TicketService();
 
-        $cards    = $eventService->findYummyCards();
-        $eventIds = array_column($cards, 'id');
-        $images        = $imageService->findByEventIdsAndTypes($eventIds, ['card_image', 'hero_section_bg']);
-        $sessions      = $sessionService->findGroupedByEventIds($eventIds, limit: 3);
+        $events = $eventService->findByType('Yummy');
+        $eventIds = array_map(
+            fn($event) => $event->id,
+            array_filter($events, fn($event) => $event->id !== null)
+        );
+
+        $images = $imageService->findByEventIdsAndTypes($eventIds, ['card_image', 'hero_section_bg']);
+        $sessions = $sessionService->findGroupedByEventIds($eventIds, 3);
         $regularRanges = $ticketService->findRegularPriceRangeByEventIds($eventIds);
 
         return [
-            'restaurants' => array_map(fn($card) => [
-                ...$card,
-                'card_image'    => $this->firstImageOfType($images[$card['id']] ?? [], 'card_image'),
-                'hero_image'    => $this->firstImageOfType($images[$card['id']] ?? [], 'hero_section_bg'),
-                'sessions'      => $sessions[$card['id']]      ?? [],
-                'regular_range' => $regularRanges[$card['id']] ?? ['min' => null, 'max' => null],
-            ], $cards),
+            'restaurants' => array_map(
+                function ($event) use ($images, $sessions, $regularRanges) {
+                    $eventId = $event->id;
+
+                    return [
+                        'id' => $eventId,
+                        'title' => $event->title,
+                        'slug' => $event->slug,
+                        'description' => $event->description,
+                        'hero_image' => $this->firstImageOfType($images[$eventId] ?? [], 'hero_section_bg'),
+                        'card_image' => $this->firstImageOfType($images[$eventId] ?? [], 'card_image'),
+                        'sessions' => $sessions[$eventId] ?? [],
+                        'regular_range' => $regularRanges[$eventId] ?? ['min' => null, 'max' => null],
+                    ];
+                },
+                $events
+            ),
             'filters' => [
-                'cuisines' => $eventService->findYummyCuisines(),
+                'cuisines' => [],
             ],
         ];
     }
 
-    // ---------------------------------------------------------------------
-    // Jazz
-    // ---------------------------------------------------------------------
     private function buildArtistOverview(): array
     {
-        $eventService   = new EventService();
+        $eventService = new EventService();
         $sessionService = new SessionService();
-        $imageService   = new ImageService();
-        $artistService  = new ArtistService();
+        $imageService = new ImageService();
+        $artistService = new ArtistService();
 
-        $events   = $eventService->findByType('Jazz');
-        $eventIds = array_map(fn($e) => $e->id, $events);
+        $events = $eventService->findByType('Jazz');
+        $eventIds = array_map(fn($event) => $event->id, $events);
 
         $sessions = $sessionService->findGroupedByEventIds($eventIds);
-        $images   = $imageService->findByEventIdsAndTypes($eventIds, ['card_image']);
-        $artists  = $artistService->findByEventIds($eventIds);
+        $images = $imageService->findByEventIdsAndTypes($eventIds, ['card_image']);
+        $artists = $artistService->findByEventIdsGrouped($eventIds);
 
         return [
-            'events' => array_map(fn($event) => [
-                'id'         => $event->id,
-                'title'      => $event->title,
-                'slug'       => $event->slug,
-                'card_image' => ($images[$event->id] ?? [])[0] ?? null,
-                'sessions'   => $sessions[$event->id] ?? [],
-                'artists'    => $artists[$event->id]  ?? [],
-            ], $events),
+            'events' => array_map(
+                fn($event) => [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'slug' => $event->slug,
+                    'card_image' => ($images[$event->id] ?? [])[0] ?? null,
+                    'sessions' => $sessions[$event->id] ?? [],
+                    'artists' => $artists[$event->id] ?? [],
+                ],
+                $events
+            ),
         ];
     }
 
@@ -217,10 +229,10 @@ class PageService implements IPageService
     private function buildEventMeta(int $eventId): array
     {
         $sessions = (new SessionService())->findByEventIdWithLocationAndHall($eventId);
-        $prices   = (new TicketService())->findMinPriceByEventIds([$eventId]);
+        $prices = (new TicketService())->findMinPriceByEventIds([$eventId]);
 
         return [
-            'sessions'  => $sessions,
+            'sessions' => $sessions,
             'min_price' => $prices[$eventId] ?? null,
         ];
     }
@@ -228,37 +240,37 @@ class PageService implements IPageService
     private function buildEventDescription(int $eventId): array
     {
         return [
-            'event'   => (new EventService())->findById($eventId),
+            'event' => (new EventService())->findById($eventId),
             'artists' => (new ArtistService())->findByEventId($eventId),
         ];
     }
 
-    // ---------------------------------------------------------------------
-    // Stories / Dance / History
-    // ---------------------------------------------------------------------
     private function buildEventTypeCards(string $eventType): array
     {
-        $eventService   = new EventService();
+        $eventService = new EventService();
         $sessionService = new SessionService();
-        $imageService   = new ImageService();
-        $ticketService  = new TicketService();
+        $imageService = new ImageService();
+        $ticketService = new TicketService();
 
-        $events   = $eventService->findByType($eventType);
-        $eventIds = array_map(fn($e) => $e->id, $events);
+        $events = $eventService->findByType($eventType);
+        $eventIds = array_map(fn($event) => $event->id, $events);
 
         $sessions = $sessionService->findGroupedByEventIds($eventIds);
-        $images   = $imageService->findByEventIdsAndTypes($eventIds, ['card_image']);
-        $prices   = $ticketService->findMinPriceByEventIds($eventIds);
+        $images = $imageService->findByEventIdsAndTypes($eventIds, ['card_image']);
+        $prices = $ticketService->findMinPriceByEventIds($eventIds);
 
         return [
-            'events' => array_map(fn($event) => [
-                'id'         => $event->id,
-                'title'      => $event->title,
-                'slug'       => $event->slug,
-                'card_image' => ($images[$event->id] ?? [])[0] ?? null,
-                'sessions'   => $sessions[$event->id] ?? [],
-                'min_price'  => $prices[$event->id] ?? null,
-            ], $events),
+            'events' => array_map(
+                fn($event) => [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'slug' => $event->slug,
+                    'card_image' => ($images[$event->id] ?? [])[0] ?? null,
+                    'sessions' => $sessions[$event->id] ?? [],
+                    'min_price' => $prices[$event->id] ?? null,
+                ],
+                $events
+            ),
         ];
     }
 
@@ -269,6 +281,7 @@ class PageService implements IPageService
                 return $image;
             }
         }
+
         return null;
     }
 }

@@ -1,33 +1,75 @@
 <?php
 
-namespace App\Repositories;
+namespace App\Repositories\User;
 
 use App\Framework\BaseRepository;
 use App\Models\User;
 
 final class UserRepository extends BaseRepository implements IUserRepository
 {
+    /**
+     * Full SELECT field list for User.
+     */
+    private const SELECT_FIELDS = '
+        id,
+        role,
+        name,
+        email,
+        password_hash,
+        phone,
+        address,
+        reset_token_hash,
+        reset_expires_at,
+        created_at,
+        email_verified_at,
+        email_verify_token_hash,
+        email_verify_expires_at
+    ';
+
+    /**
+     * Map a DB row to a User model.
+     */
+    private function mapRowToUser(array $row): User
+    {
+        return new User(
+            (int)$row['id'],
+            (string)$row['role'],
+            (string)$row['name'],
+            (string)$row['email'],
+            (string)$row['password_hash'],
+            $row['phone'] ?? null,
+            $row['address'] ?? null,
+            $row['reset_token_hash'] ?? null,
+            $row['reset_expires_at'] ?? null,
+            (string)($row['created_at'] ?? ''),
+            $row['email_verified_at'] ?? null,
+            $row['email_verify_token_hash'] ?? null,
+            $row['email_verify_expires_at'] ?? null
+        );
+    }
     public function all(): array
     {
         $rows = $this->fetchAll(
-            "SELECT id,role,name,email,phone,address,created_at,email_verified_at
-             FROM users ORDER BY id DESC"
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users ORDER BY id DESC'
         );
-        return array_map(fn($row) => $this->mapUserListRow($row), $rows);
+        return array_map(fn($row) => $this->mapRowToUser($row), $rows);
     }
 
     public function find(int $id): ?User
     {
-        $row = $this->fetchOne("SELECT * FROM users WHERE id=?", [$id]);
-        return $row ? $this->mapUserRow($row) : null;
+        $row = $this->fetch("SELECT * FROM users WHERE id=?", [$id]);
+        return $row ? $this->mapRowToUser($row) : null;
     }
 
     // case-insensitive email lookup
     public function findByEmail(string $email): ?User
     {
         $normalizedEmail = strtolower(trim($email));
-        $row = $this->fetchOne("SELECT * FROM users WHERE LOWER(email)=? LIMIT 1", [$normalizedEmail]);
-        return $row ? $this->mapUserRow($row) : null;
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(email)=? LIMIT 1',
+            [$normalizedEmail]
+        );
+        return $row ? $this->mapRowToUser($row) : null;
     }
 
     public function create(User $user): int
@@ -79,11 +121,11 @@ final class UserRepository extends BaseRepository implements IUserRepository
     public function findByResetToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
-        $row = $this->fetchOne(
-            "SELECT * FROM users WHERE reset_token_hash=? AND reset_expires_at>=NOW() LIMIT 1",
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE reset_token_hash=? AND reset_expires_at>=NOW() LIMIT 1',
             [$tokenHash]
         );
-        return $row ? $this->mapUserRow($row) : null;
+        return $row ? $this->mapRowToUser($row) : null;
     }
 
     // -----------------------------
@@ -102,11 +144,11 @@ final class UserRepository extends BaseRepository implements IUserRepository
     public function findByEmailVerifyToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
-        $row = $this->fetchOne(
-            "SELECT * FROM users WHERE email_verify_token_hash=? AND email_verify_expires_at>=NOW() LIMIT 1",
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE email_verify_token_hash=? AND email_verify_expires_at>=NOW() LIMIT 1',
             [$tokenHash]
         );
-        return $row ? $this->mapUserRow($row) : null;
+        return $row ? $this->mapRowToUser($row) : null;
     }
 
     public function markEmailVerified(int $id): void
@@ -129,41 +171,5 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    private function mapUserRow(array $row): User
-    {
-        return new User(
-            (int)$row['id'],
-            (string)$row['role'],
-            (string)$row['name'],
-            (string)$row['email'],
-            (string)$row['password_hash'],
-            $row['phone'] ?? null,
-            $row['address'] ?? null,
-            $row['reset_token_hash'] ?? null,
-            $row['reset_expires_at'] ?? null,
-            (string)($row['created_at'] ?? ''),
-            $row['email_verified_at'] ?? null,
-            $row['email_verify_token_hash'] ?? null,
-            $row['email_verify_expires_at'] ?? null
-        );
-    }
-
-    private function mapUserListRow(array $row): User
-    {
-        return new User(
-            (int)$row['id'],
-            (string)$row['role'],
-            (string)$row['name'],
-            (string)$row['email'],
-            '',
-            $row['phone'] ?? null,
-            $row['address'] ?? null,
-            null,
-            null,
-            (string)($row['created_at'] ?? ''),
-            $row['email_verified_at'] ?? null,
-            null,
-            null
-        );
-    }
+    // ...existing code...
 }

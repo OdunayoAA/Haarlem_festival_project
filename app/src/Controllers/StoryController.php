@@ -2,286 +2,500 @@
 
 namespace App\Controllers;
 
-use App\Enum\UserRole;
 use App\Framework\Controller;
-use App\Framework\Csrf;
-use App\Mappers\StoryRequestMapper;
-use App\Services\Cms\IStoryCmsService;
-use App\Services\Cms\StoryCmsService;
-use App\Services\ImageUploadService;
-use App\Services\IStoryService;
-use App\Services\StoryService;
-use App\ViewModels\Admin\StoryAdminDetailViewModel;
-use App\ViewModels\Admin\StoryAdminHomepageViewModel;
+use App\Models\Event;
+use App\Models\Image;
+use App\Models\PageSection;
+use App\Models\SessionWithLocation;
+use App\Models\TicketPrice;
+use App\Services\Story\IStoryService;
+use App\Services\Story\StoryService;
+use App\ViewModels\Story\StoryCardViewModel;
+use App\ViewModels\Story\StoryDetailPageViewModel;
+use App\ViewModels\Story\StoryGalleryImageViewModel;
+use App\ViewModels\Story\StoryHighlightCardViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
+use App\ViewModels\Story\StorySessionViewModel;
+use Exception;
 
 final class StoryController extends Controller
 {
-    private IStoryService $storyService;
-    private IStoryCmsService $storyCmsService;
-    private StoryRequestMapper $storyRequestMapper;
-
-    // Constructor method: initialize the story service used by this controller.
-    public function __construct()
-    {
-        $this->storyService = StoryService::createDefault();
-        $this->storyCmsService = StoryCmsService::createDefault();
-        $this->storyRequestMapper = new StoryRequestMapper(new ImageUploadService());
+    public function __construct(
+        private ?IStoryService $storyService = null,
+    ) {
+        $this->storyService = $storyService ?? new StoryService();
     }
 
-    // GET method: render the public story homepage with content from the service layer.
     public function index(array $vars = []): void
     {
         try {
-            $this->view('story/HomePage', ['vm' => $this->buildLandingPageViewModel()]);
-        } catch (\Exception $exception) {
-            $this->renderInternalError($this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story page right now. Please try again.'));
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->renderInternalError('Unable to load story page right now. Please try again.');
+            $page = $this->storyService->getLandingPage();
+
+            if ($page === null || $page->id === null) {
+                $this->renderNotFound('Story page not found.');
+                return;
+            }
+
+            $sections = $this->storyService->getSectionsForPage($page->id);
+            $events = $this->storyService->getStoryEvents();
+
+            $viewModel = $this->buildLandingPageViewModel($sections, $events);
+
+            $this->view('story/index', ['viewModel' => $viewModel]);
+        } catch (Exception $exception) {
+            $this->renderInternalError($exception->getMessage());
         }
     }
 
-    // GET method: render the public story detail page with content from the service layer.
     public function detail(array $vars = []): void
     {
         try {
-            $slug = trim((string)($vars['slug'] ?? ''));
+            $slug = trim((string) ($vars['slug'] ?? ''));
 
             if ($slug === '') {
-                $slug = $this->resolveDefaultPublicDetailSlug();
-                if ($slug === '') {
-                    $this->renderNotFound('Story not found');
-                    return;
-                }
-
-                header('Location: /stories/' . rawurlencode($slug));
-                exit;
-            }
-
-            $detailViewModel = $this->storyService->getDetailPageBySlug($slug);
-            if ($detailViewModel === null) {
-                $this->renderNotFound('Story not found');
+                $this->renderNotFound('Story not found.');
                 return;
             }
 
-            $this->view('story/DetailPage', ['vm' => $detailViewModel]);
-        } catch (\Exception $exception) {
-            $this->renderInternalError($this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story detail right now. Please try again.'));
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->renderInternalError('Unable to load story detail right now. Please try again.');
-        }
-    }
+            $event = $this->storyService->getEventBySlug($slug);
 
-    // GET method: render the admin story homepage CMS editor and enforce admin-only access.
-    public function editStoryHomepage(array $vars = []): void
-    {
-        $this->requireRole(UserRole::Admin->value);
-
-        try {
-            $this->view('admin/edit_story_homepage', ['vm' => $this->buildAdminHomepageViewModel()]);
-        } catch (\Exception $exception) {
-            $this->renderInternalError($this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story homepage editor right now. Please try again.'));
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->renderInternalError('Unable to load story homepage editor right now. Please try again.');
-        }
-    }
-
-    // GET method: render the admin story detail-page CMS editor and enforce admin-only access.
-    public function editStoryDetailpage(array $vars = []): void
-    {
-        $this->requireRole(UserRole::Admin->value);
-
-        try {
-            $eventId = $this->resolveEventId($vars);
-            if ($eventId <= 0) {
-                $eventId = $this->resolveDefaultDetailEventId();
-                if ($eventId <= 0) {
-                    $this->renderBadRequest('Missing story event id');
-                    return;
-                }
-
-                header('Location: /admin/story/detailpage/' . $eventId);
-                exit;
+            if ($event === null || $event->id === null) {
+                $this->renderNotFound('Story not found.');
                 return;
             }
 
-            $this->view('admin/edit_story_detailpage', ['vm' => $this->buildAdminDetailViewModel($eventId)]);
-        } catch (\Exception $exception) {
-            $message = $this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story detail editor right now. Please try again.');
-            if ($message === 'Story event not found') {
-                $this->renderNotFound($message);
+            $page = $this->storyService->getPageByEventId($event->id);
+
+            if ($page === null || $page->id === null) {
+                $this->renderNotFound('Story page not found.');
                 return;
             }
 
-            $this->renderBadRequest($message);
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->renderInternalError('Unable to load story detail editor right now. Please try again.');
-        }
-    }
+            $sections = $this->storyService->getSectionsForPage($page->id);
+            $sessions = $this->storyService->getSessionsForEvent($event->id);
+            $prices = $this->storyService->getPricesForEvent($event->id);
+            $images = $this->storyService->getImagesForEvent($event->id);
 
-    // POST method: process story CMS update requests, delegate update logic to the service layer, and provide user feedback.
-    public function updateStory(array $vars = []): void
-    {
-        $this->requireRole(UserRole::Admin->value);
-        $returnTo = $this->resolveReturnToPath();
-
-        try {
-            $this->verifyCsrf();
-
-            $mode = $this->storyRequestMapper->mode($_POST);
-
-            if ($mode === 'homepage_content') {
-                $this->storyCmsService->updateHomepage($this->storyRequestMapper->mapHomepage($_POST, $_FILES));
-            } elseif ($mode === 'story_cards') {
-                $this->storyCmsService->updateCards($this->storyRequestMapper->mapCards($_POST, $_FILES));
-            } elseif ($mode === 'detail_content') {
-                $eventId = (int)($_POST['event_id'] ?? 0);
-                if ($eventId <= 0) {
-                    throw new \Exception('Missing story event id');
-                }
-
-                $this->storyCmsService->updateDetail($eventId, $this->storyRequestMapper->mapDetail($_POST, $_FILES));
-            } else {
-                throw new \Exception('Invalid story update mode');
-            }
-
-            $this->ok($returnTo, 'Story content updated successfully');
-        }
-        // catch validation and expected errors to provide user feedback (this includes validation errors from StoryService)
-        catch (\Exception $exception) {
-            $publicMessage = $this->toPublicErrorMessage(
-                $exception->getMessage(),
-                'Unable to update story content. Please check your input and try again.'
+            $viewModel = $this->buildDetailPageViewModel(
+                $event,
+                $sections,
+                $sessions,
+                $prices,
+                $images
             );
-            $this->error($publicMessage);
 
-            if (str_starts_with($returnTo, '/admin/story/detailpage')) {
-                $eventId = (int)($_POST['event_id'] ?? 0);
-                $this->renderAdminDetailEditorFallback($eventId);
-                return;
+            $this->view('story/detail', ['viewModel' => $viewModel]);
+        } catch (Exception $exception) {
+            $this->renderInternalError($exception->getMessage());
+        }
+    }
+
+    /**
+     * @param PageSection[] $sections
+     * @param Event[] $events
+     */
+    private function buildLandingPageViewModel(array $sections, array $events): StoryLandingPageViewModel
+    {
+        $heroSection = $this->findFirstSection($sections, 'hero_banner');
+        $aboutSection = $this->findFirstSection($sections, 'about_section');
+        $cardsSection = $this->findFirstSection($sections, 'story_cards');
+
+        $heroContent = $this->decodeJsonContent($heroSection?->content);
+        $aboutContent = $this->decodeJsonContent($aboutSection?->content);
+        $cardsContent = $this->decodeJsonContent($cardsSection?->content);
+
+        $cards = [];
+
+        foreach ($events as $event) {
+            if ($event->id === null) {
+                continue;
             }
 
-            $this->view('admin/edit_story_homepage', ['vm' => $this->buildAdminHomepageViewModel()]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message
-        catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->error('Something went wrong while updating story content. Please try again.');
+            $sessions = $this->storyService->getSessionsForEvent($event->id);
+            $prices = $this->storyService->getPricesForEvent($event->id);
+            $images = $this->storyService->getImagesForEvent($event->id);
 
-            if (str_starts_with($returnTo, '/admin/story/detailpage')) {
-                $eventId = (int)($_POST['event_id'] ?? 0);
-                $this->renderAdminDetailEditorFallback($eventId);
-                return;
+            $firstSession = $sessions[0] ?? null;
+            $cardImage = $this->firstImageOfType($images, 'card_image');
+
+            $cards[] = new StoryCardViewModel(
+                eventId: $event->id,
+                title: $event->title,
+                href: '/stories/' . $event->slug,
+                meta: (string) ($event->description ?? ''),
+                time: $firstSession instanceof SessionWithLocation
+                    ? $this->formatTimeRange($firstSession->startTime, $firstSession->endTime)
+                    : '',
+                location: $firstSession instanceof SessionWithLocation
+                    ? $firstSession->locationName
+                    : '',
+                price: $this->formatPriceLabel($prices),
+                image: $cardImage !== null ? $this->normalizeImagePath($cardImage->fileName) : '',
+                imageAlt: $cardImage?->altText ?? '',
+                actionLabel: (string) ($cardsContent['cardActionLabel'] ?? ''),
+            );
+        }
+
+        [$aboutParagraphOne, $aboutParagraphTwo] = $this->extractParagraphs(
+            $aboutContent,
+            (string) ($aboutSection?->content ?? '')
+        );
+
+        return new StoryLandingPageViewModel(
+            heroEyebrow: (string) ($heroContent['eyebrow'] ?? ''),
+            heroTitle: (string) ($heroSection?->title ?? ''),
+            heroSubline: (string) ($heroContent['subline'] ?? ''),
+            heroSubtitle: (string) ($heroContent['subtitle'] ?? ''),
+            heroImage: $this->normalizeImagePath((string) ($heroSection?->imageUrl ?? '')),
+            heroImageAlt: (string) ($heroContent['imageAlt'] ?? ''),
+
+            aboutChipLabel: (string) ($aboutContent['chipLabel'] ?? ''),
+            aboutTitle: (string) ($aboutSection?->title ?? ''),
+            aboutBody: $this->joinParagraphs($aboutParagraphOne, $aboutParagraphTwo),
+            aboutParagraphOne: $aboutParagraphOne,
+            aboutParagraphTwo: $aboutParagraphTwo,
+            aboutImage: $this->normalizeImagePath((string) ($aboutSection?->imageUrl ?? '')),
+            aboutImageAlt: (string) ($aboutContent['mainImageAlt'] ?? ''),
+            aboutMainImageCaption: (string) ($aboutContent['mainImageCaption'] ?? ''),
+            aboutButtonLabel: (string) ($aboutContent['buttonLabel'] ?? ''),
+            aboutButtonHref: (string) ($aboutContent['buttonHref'] ?? ''),
+            aboutSecondaryButtonLabel: (string) ($aboutContent['secondaryButtonLabel'] ?? ''),
+            aboutSecondaryButtonHref: (string) ($aboutContent['secondaryButtonHref'] ?? ''),
+
+            aboutGalleryImage1: $this->normalizeImagePath((string) ($aboutContent['galleryImage1'] ?? '')),
+            aboutGalleryImage1Alt: (string) ($aboutContent['galleryImage1Alt'] ?? ''),
+            aboutGalleryImage2: $this->normalizeImagePath((string) ($aboutContent['galleryImage2'] ?? '')),
+            aboutGalleryImage2Alt: (string) ($aboutContent['galleryImage2Alt'] ?? ''),
+            aboutGalleryImage3: $this->normalizeImagePath((string) ($aboutContent['galleryImage3'] ?? '')),
+            aboutGalleryImage3Alt: (string) ($aboutContent['galleryImage3Alt'] ?? ''),
+            aboutGalleryImage4: $this->normalizeImagePath((string) ($aboutContent['galleryImage4'] ?? '')),
+            aboutGalleryImage4Alt: (string) ($aboutContent['galleryImage4Alt'] ?? ''),
+
+            aboutExpectTitle: (string) ($aboutContent['expectTitle'] ?? ''),
+            aboutExpectBody: (string) ($aboutContent['expectBody'] ?? ''),
+            aboutBudgetTitle: (string) ($aboutContent['budgetTitle'] ?? ''),
+            aboutBudgetBody: (string) ($aboutContent['budgetBody'] ?? ''),
+
+            cardsIntroTitle: (string) ($cardsSection?->title ?? ''),
+            cardsIntroBody: (string) ($cardsContent['introBody'] ?? ''),
+            filtersLabel: (string) ($cardsContent['filtersLabel'] ?? ''),
+            filters: $this->splitCsv((string) ($cardsContent['filtersCsv'] ?? '')),
+            promoTitle: (string) ($cardsContent['promoTitle'] ?? ''),
+            promoBody: (string) ($cardsContent['promoBody'] ?? ''),
+            promoButtonLabel: (string) ($cardsContent['promoButtonLabel'] ?? ''),
+            promoButtonHref: (string) ($cardsContent['promoButtonHref'] ?? ''),
+            cards: $cards,
+        );
+    }
+
+    /**
+     * @param PageSection[] $sections
+     * @param SessionWithLocation[] $sessions
+     * @param TicketPrice[] $prices
+     * @param Image[] $images
+     */
+    private function buildDetailPageViewModel(
+        Event $event,
+        array $sections,
+        array $sessions,
+        array $prices,
+        array $images
+    ): StoryDetailPageViewModel {
+        $aboutSection = $this->findFirstSection($sections, 'about_us');
+        $leftInfoSection = $this->findFirstSection($sections, 'pricing');
+        $rightInfoSection = $this->findFirstSection($sections, 'sessions_timing');
+        $gallerySection = $this->findFirstSection($sections, 'gallery');
+
+        $aboutContent = $this->decodeJsonContent($aboutSection?->content);
+        $leftInfoContent = $this->decodeJsonContent($leftInfoSection?->content);
+        $galleryContent = $this->decodeJsonContent($gallerySection?->content);
+
+        $highlightCards = [];
+        $highlightRows = $galleryContent['highlightCards'] ?? [];
+
+        if (is_array($highlightRows)) {
+            foreach ($highlightRows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+
+                $highlightCards[] = new StoryHighlightCardViewModel(
+                    image: $this->normalizeImagePath((string) ($row['image'] ?? '')),
+                    title: trim((string) ($row['title'] ?? '')),
+                    body: trim((string) ($row['body'] ?? '')),
+                );
+            }
+        }
+
+        $sessionViewModels = [];
+        foreach ($sessions as $session) {
+            $sessionViewModels[] = new StorySessionViewModel(
+                day: $this->formatDate($session->sessionDate),
+                time: $this->formatTimeRange($session->startTime, $session->endTime),
+                language: (string) ($session->language ?? ''),
+                location: $session->locationName,
+                price: $this->formatPriceLabel($prices),
+                remarks: (string) ($session->remarks ?? ''),
+            );
+        }
+
+        $galleryImages = [];
+
+        $gallery1 = $this->firstImageOfType($images, 'gallery_1');
+        $gallery2 = $this->firstImageOfType($images, 'gallery_2');
+        $gallery3 = $this->firstImageOfType($images, 'gallery_3');
+
+        if ($gallery1 !== null) {
+            $galleryImages[] = new StoryGalleryImageViewModel(
+                image: $this->normalizeImagePath($gallery1->fileName),
+                caption: (string) ($galleryContent['galleryImage1Caption'] ?? ''),
+                altText: $gallery1->altText ?? '',
+            );
+        }
+
+        if ($gallery2 !== null) {
+            $galleryImages[] = new StoryGalleryImageViewModel(
+                image: $this->normalizeImagePath($gallery2->fileName),
+                caption: (string) ($galleryContent['galleryImage2Caption'] ?? ''),
+                altText: $gallery2->altText ?? '',
+            );
+        }
+
+        if ($gallery3 !== null) {
+            $galleryImages[] = new StoryGalleryImageViewModel(
+                image: $this->normalizeImagePath($gallery3->fileName),
+                caption: (string) ($galleryContent['galleryImage3Caption'] ?? ''),
+                altText: $gallery3->altText ?? '',
+            );
+        }
+
+        $heroImage = $event->hero_image;
+        $heroImageAlt = '';
+
+        $detailHeroImage = $this->firstImageOfType($images, 'detail_hero');
+        if ($detailHeroImage !== null) {
+            $heroImage = $detailHeroImage->fileName;
+            $heroImageAlt = $detailHeroImage->altText ?? '';
+        }
+
+        $normalizedEvent = new Event(
+            id: $event->id,
+            event_type_id: $event->event_type_id,
+            title: $event->title,
+            slug: $event->slug,
+            description: $event->description,
+            hero_image: $this->normalizeImagePath((string) ($heroImage ?? '')),
+            created_by: $event->created_by,
+            created_at: $event->created_at,
+        );
+
+        return new StoryDetailPageViewModel(
+            event: $normalizedEvent,
+            heroImageAlt: $heroImageAlt,
+
+            backLabel: (string) ($aboutContent['backLabel'] ?? ''),
+            backHref: (string) ($aboutContent['backHref'] ?? ''),
+
+            heroParagraphOne: (string) ($aboutContent['paragraphOne'] ?? ''),
+            heroParagraphTwo: (string) ($aboutContent['paragraphTwo'] ?? ''),
+            heroParagraphThree: (string) ($aboutContent['paragraphThree'] ?? ''),
+            heroImageCaption: (string) ($aboutContent['imageCaption'] ?? ''),
+            reserveLabel: (string) ($aboutContent['reserveLabel'] ?? ''),
+            reserveHref: (string) ($aboutContent['reserveHref'] ?? ''),
+
+            leftInfoTitle: (string) ($leftInfoSection?->title ?? ''),
+            leftInfoBody: (string) ($leftInfoContent['body'] ?? ''),
+            leftInfoNote: (string) ($leftInfoContent['note'] ?? ''),
+
+            rightInfoTitle: (string) ($rightInfoSection?->title ?? ''),
+            rightInfoBody: (string) ($rightInfoSection?->content ?? ''),
+
+            highlightsTitle: (string) ($galleryContent['highlightsTitle'] ?? ''),
+            highlightCards: $highlightCards,
+
+            mediaLeftTitle: (string) ($galleryContent['mediaLeftTitle'] ?? ''),
+            mediaLeftImage: $this->normalizeImagePath((string) ($galleryContent['mediaLeftImage'] ?? '')),
+            mediaLeftImageAlt: (string) ($galleryContent['mediaLeftImageAlt'] ?? ''),
+            previewTitle: (string) ($galleryContent['previewTitle'] ?? ''),
+            previewMeta: (string) ($galleryContent['previewMeta'] ?? ''),
+            previewTipPrimary: (string) ($galleryContent['previewTipPrimary'] ?? ''),
+            previewTipSecondary: (string) ($galleryContent['previewTipSecondary'] ?? ''),
+            previewPlayLabel: (string) ($galleryContent['previewPlayLabel'] ?? ''),
+
+            mediaRightTitle: (string) ($galleryContent['mediaRightTitle'] ?? ''),
+            mediaRightImage: $this->normalizeImagePath((string) ($galleryContent['mediaRightImage'] ?? '')),
+            mediaRightImageAlt: (string) ($galleryContent['mediaRightImageAlt'] ?? ''),
+            scheduleIntro: (string) ($galleryContent['scheduleIntro'] ?? ''),
+            scheduleNote: (string) ($galleryContent['scheduleNote'] ?? ''),
+
+            scheduleDayLabel: (string) ($galleryContent['scheduleDayLabel'] ?? ''),
+            scheduleTimeLabel: (string) ($galleryContent['scheduleTimeLabel'] ?? ''),
+            scheduleLanguageLabel: (string) ($galleryContent['scheduleLanguageLabel'] ?? ''),
+            scheduleLocationLabel: (string) ($galleryContent['scheduleLocationLabel'] ?? ''),
+            schedulePriceLabel: (string) ($galleryContent['schedulePriceLabel'] ?? ''),
+            scheduleActionLabel: (string) ($galleryContent['scheduleActionLabel'] ?? ''),
+
+            sessions: $sessionViewModels,
+
+            galleryTitle: (string) ($gallerySection?->title ?? ''),
+            galleryImages: $galleryImages,
+        );
+    }
+
+    /**
+     * @param PageSection[] $sections
+     */
+    private function findFirstSection(array $sections, string $sectionType): ?PageSection
+    {
+        foreach ($sections as $section) {
+            if ($section->sectionType === $sectionType) {
+                return $section;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJsonContent(?string $content): array
+    {
+        $text = trim((string) $content);
+
+        if ($text === '' || !str_starts_with($text, '{')) {
+            return [];
+        }
+
+        $decoded = json_decode($text, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * @return array{0:string,1:string}
+     */
+    private function extractParagraphs(array $content, string $fallback): array
+    {
+        $paragraphOne = trim((string) ($content['paragraphOne'] ?? ''));
+        $paragraphTwo = trim((string) ($content['paragraphTwo'] ?? ''));
+
+        if ($paragraphOne !== '' || $paragraphTwo !== '') {
+            return [$paragraphOne, $paragraphTwo];
+        }
+
+        $parts = preg_split('/\R\R+/', trim($fallback)) ?: [];
+
+        return [
+            trim((string) ($parts[0] ?? '')),
+            trim((string) ($parts[1] ?? '')),
+        ];
+    }
+
+    private function joinParagraphs(string $first, string $second): string
+    {
+        $parts = array_filter([$first, $second], fn(string $value): bool => trim($value) !== '');
+
+        return implode("\n\n", $parts);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function splitCsv(string $value): array
+    {
+        $parts = array_map('trim', explode(',', $value));
+
+        return array_values(array_filter($parts, fn(string $part): bool => $part !== ''));
+    }
+
+    /**
+     * @param Image[] $images
+     */
+    private function firstImageOfType(array $images, string $type): ?Image
+    {
+        foreach ($images as $image) {
+            if ($image->imageType === $type) {
+                return $image;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param TicketPrice[] $prices
+     */
+    private function formatPriceLabel(array $prices): string
+    {
+        $regularPrice = null;
+        $fallbackPrice = null;
+
+        foreach ($prices as $price) {
+            $currentPrice = $price->finalPrice();
+
+            if ($price->ticketTypeId === 1) {
+                $regularPrice = $currentPrice;
+                break;
             }
 
-            $this->view('admin/edit_story_homepage', ['vm' => $this->buildAdminHomepageViewModel()]);
-        }
-    }
-
-    // Helper method: resolve and whitelist the return path after form submit to prevent unsafe redirects.
-    private function resolveReturnToPath(): string
-    {
-        $requestedReturnPath = (string)($_POST['return_to'] ?? '/admin/story/homepage');
-        if ($requestedReturnPath === '/admin/story/homepage') {
-            return $requestedReturnPath;
-        }
-
-        if (preg_match('#^/admin/story/detailpage(?:/\d+)?$#', $requestedReturnPath) === 1) {
-            return $requestedReturnPath;
-        }
-
-        return '/admin/story/homepage';
-    }
-
-    // Helper method: resolve event id only from route variables.
-    private function resolveEventId(array $vars): int
-    {
-        return (int)($vars['eventId'] ?? 0);
-    }
-
-    // Helper method: resolve a default Story event id for detail CMS when route id is omitted.
-    private function resolveDefaultDetailEventId(): int
-    {
-        $adminHomepage = $this->storyService->getAdminHomepage();
-        return (int)($adminHomepage->firstEventId ?? 0);
-    }
-
-    // Helper method: resolve default Story slug for public detail route when slug is omitted.
-    private function resolveDefaultPublicDetailSlug(): string
-    {
-        $landing = $this->storyService->getLandingPage();
-        $firstEvent = $landing->events[0] ?? null;
-        return trim((string)($firstEvent?->slug ?? ''));
-    }
-
-    // Helper method: verify CSRF token before processing any story CMS update request.
-    private function verifyCsrf(): void
-    {
-        if (!Csrf::verify($_POST['csrf'] ?? null)) {
-            throw new \Exception('Bad request (CSRF)');
-        }
-    }
-
-    // Helper method: build public landing page view model.
-    private function buildLandingPageViewModel(): StoryLandingPageViewModel
-    {
-        return $this->storyService->getLandingPage();
-    }
-
-    // Helper method: build admin homepage editor view model.
-    private function buildAdminHomepageViewModel(): StoryAdminHomepageViewModel
-    {
-        return $this->storyService->getAdminHomepage();
-    }
-
-    // Helper method: build admin detail editor view model for one event.
-    private function buildAdminDetailViewModel(int $eventId): StoryAdminDetailViewModel
-    {
-        $viewModel = $this->storyService->getAdminDetail($eventId);
-        if ($viewModel === null) {
-            throw new \Exception('Story event not found');
-        }
-
-        return $viewModel;
-    }
-
-    // Helper method: render a safe fallback for detail editor after failed updates.
-    private function renderAdminDetailEditorFallback(int $eventId): void
-    {
-        if ($eventId <= 0) {
-            $this->renderBadRequest('Missing story event id');
-            return;
-        }
-
-        try {
-            $this->view('admin/edit_story_detailpage', ['vm' => $this->buildAdminDetailViewModel($eventId)]);
-        } catch (\Exception $exception) {
-            $message = $this->toPublicErrorMessage($exception->getMessage(), 'Unable to load story detail editor right now. Please try again.');
-            if ($message === 'Story event not found') {
-                $this->renderNotFound($message);
-                return;
+            if ($fallbackPrice === null || $currentPrice < $fallbackPrice) {
+                $fallbackPrice = $currentPrice;
             }
-
-            $this->renderBadRequest($message);
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->renderInternalError('Unable to load story detail editor right now. Please try again.');
         }
+
+        $amount = $regularPrice ?? $fallbackPrice;
+
+        if ($amount === null) {
+            return '';
+        }
+
+        if ($amount <= 0) {
+            return '';
+        }
+
+        return '€' . number_format($amount, 2);
     }
 
-    // Helper method: render one 400 response with shared error view.
-    private function renderBadRequest(string $message): void
+    private function normalizeImagePath(string $value): string
     {
-        http_response_code(400);
-        $this->error($message);
-        $this->view('Shared/error');
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+
+        return '/assets/media/' . $trimmed;
     }
 
-    // Helper method: render one 404 response with shared error view.
+    private function formatTimeRange(string $startTime, string $endTime): string
+    {
+        if ($startTime === '' && $endTime === '') {
+            return '';
+        }
+
+        if ($endTime === '') {
+            return substr($startTime, 0, 5);
+        }
+
+        return substr($startTime, 0, 5) . '–' . substr($endTime, 0, 5);
+    }
+
+    private function formatDate(string $date): string
+    {
+        $timestamp = strtotime($date);
+
+        if ($timestamp === false) {
+            return $date;
+        }
+
+        return date('D d M', $timestamp);
+    }
+
     private function renderNotFound(string $message): void
     {
         http_response_code(404);
@@ -289,34 +503,10 @@ final class StoryController extends Controller
         $this->view('Shared/error');
     }
 
-    // Helper method: render one 500 response with shared error view.
     private function renderInternalError(string $message): void
     {
         http_response_code(500);
         $this->error($message);
         $this->view('Shared/error');
-    }
-
-    // Helper method: map technical/low-level errors to safe user-facing messages.
-    private function toPublicErrorMessage(string $message, string $fallback): string
-    {
-        $normalizedMessage = trim($message);
-        if ($normalizedMessage === '') {
-            return $fallback;
-        }
-
-        return match ($normalizedMessage) {
-            'Bad request (CSRF)' => 'Your session expired. Refresh the page and try again.',
-            'Missing story event id' => 'Select a Story event before opening or saving detail content.',
-            'Invalid story update mode' => 'Invalid Story update request. Refresh the page and try again.',
-            'Story event not found' => 'Story event not found',
-            'Failed to update Story homepage' => 'Could not save Story homepage. Please try again.',
-            'Failed to update Story detail content' => 'Could not save Story detail content. Please try again.',
-            'Failed to load Story admin homepage' => 'Could not load Story homepage editor. Please try again.',
-            'Failed to load Story admin detail' => 'Could not load Story detail editor. Please try again.',
-            'Failed to load Story landing page' => 'Could not load Story page right now. Please try again.',
-            'Failed to load Story detail page' => 'Could not load Story detail right now. Please try again.',
-            default => $normalizedMessage,
-        };
     }
 }

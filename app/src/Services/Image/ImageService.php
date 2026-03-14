@@ -5,7 +5,6 @@ namespace App\Services\Image;
 use App\Models\Image;
 use App\Repositories\Image\IImageRepository;
 use App\Repositories\Image\ImageRepository;
-use App\Services\Image\IImageService;
 
 class ImageService implements IImageService
 {
@@ -14,7 +13,10 @@ class ImageService implements IImageService
         return new ImageRepository();
     }
 
-    /** @return Image[] */
+    /**
+     * @param string[] $types
+     * @return Image[]
+     */
     public function findByEventAndTypes(int $eventId, array $types): array
     {
         return $this->repo()->findByEventAndTypes($eventId, $types);
@@ -26,26 +28,27 @@ class ImageService implements IImageService
     }
 
     /**
-     * @param  int[]              $eventIds
-     * @return array<int, Image[]> keyed by event_id
+     * @param int[] $eventIds
+     * @param string[] $types
+     * @return array<int, Image[]>
      */
     public function findByEventIdsAndTypes(array $eventIds, array $types): array
     {
         return $this->repo()->findByEventIdsAndTypes($eventIds, $types);
     }
 
-    public function create(array $data): int
+    public function create(Image $image): int
     {
-        return $this->repo()->create($data);
+        return $this->repo()->create($image);
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->repo()->delete($id);
+        return $this->repo()->delete($id);
     }
 
-    public function deleteByEventId(int $eventId): void
+    public function deleteByEventId(int $eventId): bool
     {
-        $this->repo()->deleteByEventId($eventId);
+        return $this->repo()->deleteByEventId($eventId);
     }
 }

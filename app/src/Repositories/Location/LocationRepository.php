@@ -1,54 +1,108 @@
 <?php
 
-namespace App\Repositories\Location;
+namespace App\Repositories;
 
 use App\Framework\BaseRepository;
 use App\Models\Location;
 
 class LocationRepository extends BaseRepository implements ILocationRepository
 {
-    public static function createDefault(): self
+    private const SELECT_FIELDS = '
+        id,
+        name,
+        address,
+        city
+    ';
+
+    private function mapRowToLocation(array $row): Location
     {
-        return new self();
+        return Location::fromRow($row);
+    }
+
+    /**
+     * @return Location[]
+     */
+    public function findAll(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM locations ORDER BY id ASC'
+        );
+
+        return array_map(
+            fn(array $row): Location => $this->mapRowToLocation($row),
+            $rows
+        );
     }
 
     public function findById(int $id): ?Location
     {
-        $row = $this->fetchOne("
-            SELECT id, name, address, city
-            FROM locations
-            WHERE id = ?
-            LIMIT 1
-        ", [$id]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM locations WHERE id = ? LIMIT 1',
+            [$id]
+        );
 
-        return $row ? Location::fromRow($row) : null;
+        return $row ? $this->mapRowToLocation($row) : null;
     }
 
     /**
-     * @param  int[] $ids
-     * @return array<int, Location>  keyed by location id
+     * @param int[] $ids
+     * @return array<int, Location>
      */
     public function findByIds(array $ids): array
     {
-        if (empty($ids)) {
+        if ($ids === []) {
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $placeholders = $this->buildPlaceholders($ids);
 
-        $rows = $this->fetchAll("
-            SELECT id, name, address, city
-            FROM locations
-            WHERE id IN ($placeholders)
-        ", $ids);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM locations WHERE id IN (' . $placeholders . ')',
+            $ids
+        );
 
-        $result = [];
+        $locations = [];
 
         foreach ($rows as $row) {
-            $location                = Location::fromRow($row);
-            $result[$location->id]   = $location;
+            $location = $this->mapRowToLocation($row);
+            $locations[$location->id] = $location;
         }
 
-        return $result;
+        return $locations;
+    }
+
+    public function create(Location $location): int
+    {
+        $this->exec(
+            'INSERT INTO locations (name, address, city) VALUES (?, ?, ?)',
+            [
+                $location->name,
+                $location->address,
+                $location->city,
+            ]
+        );
+
+        return $this->insertId();
+    }
+
+    public function update(Location $location): bool
+    {
+        return $this->exec(
+            'UPDATE locations SET name = ?, address = ?, city = ? WHERE id = ?',
+            [
+                $location->name,
+                $location->address,
+                $location->city,
+                $location->id,
+            ]
+        );
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->exec(
+            'DELETE FROM locations WHERE id = ?',
+            [$id]
+        );
     }
 }

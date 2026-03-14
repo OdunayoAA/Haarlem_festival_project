@@ -2,50 +2,50 @@
 
 namespace App\Services\Artist;
 
+use App\Models\Artist;
 use App\Repositories\Artist\ArtistRepository;
-use App\Services\Artist\IArtistService;
 
 class ArtistService implements IArtistService
 {
-    /** @return array[] */
-    public function findByEventId(int $eventId): array
+    private function repo(): ArtistRepository
     {
-        $repo = new ArtistRepository();
-        return $repo->findByEventId($eventId);
+        return new ArtistRepository();
     }
 
     /**
-     * @param  int[]           $eventIds
-     * @return array<int, array[]> keyed by event_id
+     * @return Artist[]
      */
-    public function findByEventIds(array $eventIds): array
+    public function findByEventId(int $eventId): array
     {
-        $repo = new ArtistRepository();
-        return $repo->findByEventIds($eventIds);
+        return $this->repo()->findByEventId($eventId);
     }
 
-    /** @return array[] */
+    /**
+     * @param int[] $eventIds
+     * @return array<int, Artist[]>
+     */
+    public function findByEventIdsGrouped(array $eventIds): array
+    {
+        return $this->repo()->findByEventIdsGrouped($eventIds);
+    }
+
     public function findAlbumsByEventId(int $eventId): array
     {
-        $repo = new ArtistRepository();
-        return $repo->findAlbumsByEventId($eventId);
+        return $this->repo()->findAlbumsByEventId($eventId);
     }
 
-    public function create(array $data): int
+    public function create(Artist $artist): int
     {
-        $repo = new ArtistRepository();
-        return $repo->create($data);
+        return $this->repo()->create($artist);
     }
 
-    public function attachToSession(int $sessionId, int $artistId): void
+    public function attachToSession(int $sessionId, int $artistId): bool
     {
-        $repo = new ArtistRepository();
-        $repo->attachToSession($sessionId, $artistId);
+        return $this->repo()->attachToSession($sessionId, $artistId);
     }
 
-    public function detachFromSession(int $sessionId, int $artistId): void
+    public function detachFromSession(int $sessionId, int $artistId): bool
     {
-        $repo = new ArtistRepository();
-        $repo->detachFromSession($sessionId, $artistId);
+        return $this->repo()->detachFromSession($sessionId, $artistId);
     }
 }

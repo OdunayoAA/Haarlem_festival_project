@@ -2,12 +2,30 @@
 
 namespace App\Repositories\Artist;
 
+use App\Models\Artist;
+use App\Models\ArtistAlbum;
+
 interface IArtistRepository
 {
+    /**
+     * @return Artist[]
+     */
     public function findByEventId(int $eventId): array;
-    public function findByEventIds(array $eventIds): array;
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, Artist[]>
+     */
+    public function findByEventIdsGrouped(array $eventIds): array;
+
+    /**
+     * @return ArtistAlbum[]
+     */
     public function findAlbumsByEventId(int $eventId): array;
-    public function create(array $data): int;
-    public function attachToSession(int $sessionId, int $artistId): void;
-    public function detachFromSession(int $sessionId, int $artistId): void;
+
+    public function create(Artist $artist): int;
+
+    public function attachToSession(int $sessionId, int $artistId): bool;
+
+    public function detachFromSession(int $sessionId, int $artistId): bool;
 }

@@ -7,9 +7,17 @@ use App\Models\Page;
 interface IPageRepository
 {
     public function findBySlug(string $slug): ?Page;
+
     public function findById(int $id): ?Page;
+
+    /**
+     * @return Page[]
+     */
     public function findAll(): array;
-    public function createPage(array $data): int;
-    public function updatePage(int $id, array $data): void;
-    public function deletePage(int $id): void;
+
+    public function create(Page $page): int;
+
+    public function update(Page $page): bool;
+
+    public function delete(int $id): bool;
 }

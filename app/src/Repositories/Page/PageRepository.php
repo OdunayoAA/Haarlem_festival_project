@@ -3,114 +3,113 @@
 namespace App\Repositories\Page;
 
 use App\Framework\BaseRepository;
-use App\Repositories\Page\IPageRepository;
 use App\Models\Page;
 
 class PageRepository extends BaseRepository implements IPageRepository
 {
-    /**
-     * Resolve a page by slug — handles both page.slug and event.slug.
-     * Joins events + event_types so the result always carries event_type name
-     * which PageService uses to know which sections need dynamic enrichment.
-     */
+    private const SELECT_FIELDS = '
+        p.id,
+        p.event_id,
+        p.event_type_id,
+        p.created_by,
+        COALESCE(p.title, e.title) AS title,
+        COALESCE(p.slug, e.slug) AS slug,
+        et.name AS event_type
+    ';
+
+    private function mapRowToPage(array $row): Page
+    {
+        return Page::fromRow($row);
+    }
+
     public function findBySlug(string $slug): ?Page
     {
-        $row = $this->fetchOne('
-            SELECT
-                p.id,
-                p.event_id,
-                p.event_type_id,
-                COALESCE(p.title,  e.title) AS title,
-                COALESCE(p.slug,   e.slug)  AS slug,
-                et.name                     AS event_type
-            FROM pages p
-            LEFT JOIN events e       ON e.id  = p.event_id
-            LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-            WHERE p.slug = ? OR e.slug = ?
-            LIMIT 1
-        ', [$slug, $slug]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             WHERE p.slug = ? OR e.slug = ?
+             LIMIT 1',
+            [$slug, $slug]
+        );
 
-        return $row ? Page::fromRow($row) : null;
+        return $row ? $this->mapRowToPage($row) : null;
     }
 
     public function findById(int $id): ?Page
     {
-        $row = $this->fetchOne('
-            SELECT
-                p.id,
-                p.event_id,
-                p.event_type_id,
-                COALESCE(p.title,  e.title) AS title,
-                COALESCE(p.slug,   e.slug)  AS slug,
-                et.name                     AS event_type
-            FROM pages p
-            LEFT JOIN events e       ON e.id  = p.event_id
-            LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-            WHERE p.id = ?
-            LIMIT 1
-        ', [$id]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             WHERE p.id = ?
+             LIMIT 1',
+            [$id]
+        );
 
-        return $row ? Page::fromRow($row) : null;
+        return $row ? $this->mapRowToPage($row) : null;
     }
 
     /**
-     * All pages — used by CMS page listing.
-     * @return array[]
+     * @return Page[]
      */
     public function findAll(): array
     {
-        return $this->fetchAll('
-            SELECT
-                p.id,
-                p.event_id,
-                p.event_type_id,
-                COALESCE(p.title,  e.title) AS title,
-                COALESCE(p.slug,   e.slug)  AS slug,
-                et.name                     AS event_type
-            FROM pages p
-            LEFT JOIN events e       ON e.id  = p.event_id
-            LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-            ORDER BY p.id ASC
-        ', []);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             ORDER BY p.id ASC'
+        );
+
+        return array_map(
+            fn(array $row): Page => $this->mapRowToPage($row),
+            $rows
+        );
     }
 
-    public function createPage(array $data): int
+    public function create(Page $page): int
     {
-        $this->exec('
-            INSERT INTO pages (
-                event_id,
-                event_type_id,
-                title,
-                slug,
-                created_by
-            ) VALUES (?, ?, ?, ?, ?)
-        ', [
-            $data['event_id']      ?? null,
-            $data['event_type_id'] ?? null,
-            $data['title']         ?? null,
-            $data['slug']          ?? null,
-            $data['created_by'],
-        ]);
+        $this->exec(
+            'INSERT INTO pages (event_id, event_type_id, title, slug, created_by)
+             VALUES (?, ?, ?, ?, ?)',
+            [
+                $page->event_id,
+                $page->event_type_id,
+                $page->title,
+                $page->slug,
+                $page->created_by,
+            ]
+        );
 
-        return (int) $this->lastInsertId();
+        return $this->insertId();
     }
 
-    public function updatePage(int $id, array $data): void
+    public function update(Page $page): bool
     {
-        $this->exec('
-            UPDATE pages SET
-                title = ?,
-                slug  = ?
-            WHERE id = ?
-        ', [
-            $data['title'] ?? null,
-            $data['slug']  ?? null,
-            $id,
-        ]);
+        return $this->exec(
+            'UPDATE pages
+             SET event_id = ?, event_type_id = ?, title = ?, slug = ?, created_by = ?
+             WHERE id = ?',
+            [
+                $page->event_id,
+                $page->event_type_id,
+                $page->title,
+                $page->slug,
+                $page->created_by,
+                $page->id,
+            ]
+        );
     }
 
-    public function deletePage(int $id): void
+    public function delete(int $id): bool
     {
-        $this->exec('DELETE FROM pages WHERE id = ?', [$id]);
+        return $this->exec(
+            'DELETE FROM pages WHERE id = ?',
+            [$id]
+        );
     }
 }

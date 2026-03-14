@@ -3,117 +3,131 @@
 namespace App\Repositories\Session;
 
 use App\Framework\BaseRepository;
-use App\Repositories\Session\ISessionRepository;
+use App\Models\Session;
 
 class SessionRepository extends BaseRepository implements ISessionRepository
 {
-    /**
-     * Sessions with location joined — used for sessions_timing section.
-     * No need to call a separate LocationRepository.
-     * @return array[]
-     */
-    public function findByEventIdWithLocation(int $eventId): array
+    private const SELECT_FIELDS = '
+        id,
+        event_id,
+        location_id,
+        hall_id,
+        chef_id,
+        session_date,
+        start_time,
+        end_time,
+        language,
+        total_seats,
+        available_seats,
+        remarks,
+        created_at
+    ';
+
+    private function mapRowToSession(array $row): Session
     {
-        return $this->fetchAll('
-            SELECT
-                s.id,
-                s.event_id,
-                s.session_date,
-                s.start_time,
-                s.end_time,
-                s.language,
-                s.total_seats,
-                s.available_seats,
-                s.remarks,
-                l.name    AS location_name,
-                l.address AS location_address,
-                l.city    AS location_city
-            FROM sessions s
-            JOIN locations l ON l.id = s.location_id
-            WHERE s.event_id = ?
-            ORDER BY s.session_date ASC, s.start_time ASC
-        ', [$eventId]);
+        return Session::fromRow($row);
+    }
+
+    public function findById(int $id): ?Session
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM sessions
+             WHERE id = ?
+             LIMIT 1',
+            [$id]
+        );
+
+        return $row ? $this->mapRowToSession($row) : null;
     }
 
     /**
-     * Sessions with location + hall — used for Jazz (Patronaat has named halls).
-     * @return array[]
+     * @return Session[]
      */
-    public function findByEventIdWithLocationAndHall(int $eventId): array
+    public function findByEventId(int $eventId): array
     {
-        return $this->fetchAll('
-            SELECT
-                s.id,
-                s.event_id,
-                s.session_date,
-                s.start_time,
-                s.end_time,
-                s.language,
-                s.total_seats,
-                s.available_seats,
-                s.remarks,
-                l.name     AS location_name,
-                l.address  AS location_address,
-                l.city     AS location_city,
-                h.name     AS hall_name,
-                h.capacity AS hall_capacity
-            FROM sessions s
-            JOIN locations l   ON l.id = s.location_id
-            LEFT JOIN halls h  ON h.id = s.hall_id
-            WHERE s.event_id = ?
-            ORDER BY s.session_date ASC, s.start_time ASC
-        ', [$eventId]);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM sessions
+             WHERE event_id = ?
+             ORDER BY session_date ASC, start_time ASC',
+            [$eventId]
+        );
+
+        return array_map(
+            fn(array $row): Session => $this->mapRowToSession($row),
+            $rows
+        );
     }
 
     /**
-     * Sessions for multiple events in ONE query — used for card lists.
-     * Returns array keyed by event_id, capped at $limit per event.
-     *
-     * @param  int[]           $eventIds
-     * @return array<int, array[]>
+     * @param int[] $eventIds
+     * @return Session[]
      */
-    public function findGroupedByEventIds(array $eventIds, int $limit = 3): array
+    public function findByEventIds(array $eventIds): array
     {
-        if (empty($eventIds)) {
+        if ($eventIds === []) {
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
+        $placeholders = $this->buildPlaceholders($eventIds);
 
-        $rows = $this->fetchAll("
-            SELECT
-                s.id,
-                s.event_id,
-                s.session_date,
-                s.start_time,
-                s.end_time,
-                s.available_seats,
-                s.total_seats,
-                l.name AS location_name,
-                l.city AS location_city
-            FROM sessions s
-            JOIN locations l ON l.id = s.location_id
-            WHERE s.event_id IN ($placeholders)
-            ORDER BY s.event_id ASC, s.session_date ASC, s.start_time ASC
-        ", $eventIds);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM sessions
+             WHERE event_id IN (' . $placeholders . ')
+             ORDER BY event_id ASC, session_date ASC, start_time ASC',
+            $eventIds
+        );
+
+        return array_map(
+            fn(array $row): Session => $this->mapRowToSession($row),
+            $rows
+        );
+    }
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, Session[]>
+     */
+    public function findByEventIdsGrouped(array $eventIds, int $limit = 3): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($eventIds);
+
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM sessions
+             WHERE event_id IN (' . $placeholders . ')
+             ORDER BY event_id ASC, session_date ASC, start_time ASC',
+            $eventIds
+        );
 
         $grouped = [];
-        $counts  = [];
+        $counts = [];
+
         foreach ($rows as $row) {
-            $eid = (int) $row['event_id'];
-            if (($counts[$eid] ?? 0) < $limit) {
-                $grouped[$eid][] = $row;
-                $counts[$eid]    = ($counts[$eid] ?? 0) + 1;
+            $session = $this->mapRowToSession($row);
+            $eventId = $session->eventId;
+
+            if (($counts[$eventId] ?? 0) >= $limit) {
+                continue;
             }
+
+            $grouped[$eventId][] = $session;
+            $counts[$eventId] = ($counts[$eventId] ?? 0) + 1;
         }
 
         return $grouped;
     }
 
-    public function create(array $data): int
+    public function create(Session $session): int
     {
-        $this->exec('
-            INSERT INTO sessions (
+        $this->exec(
+            'INSERT INTO sessions (
                 event_id,
                 location_id,
                 hall_id,
@@ -125,61 +139,71 @@ class SessionRepository extends BaseRepository implements ISessionRepository
                 total_seats,
                 available_seats,
                 remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ', [
-            $data['event_id'],
-            $data['location_id'],
-            $data['hall_id']         ?? null,
-            $data['chef_id']         ?? null,
-            $data['session_date'],
-            $data['start_time'],
-            $data['end_time'],
-            $data['language']        ?? null,
-            $data['total_seats'],
-            $data['available_seats'],
-            $data['remarks']         ?? null,
-        ]);
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $session->eventId,
+                $session->locationId,
+                $session->hallId,
+                $session->chefId,
+                $session->sessionDate,
+                $session->startTime,
+                $session->endTime,
+                $session->language,
+                $session->totalSeats,
+                $session->availableSeats,
+                $session->remarks,
+            ]
+        );
 
-        return (int) $this->lastInsertId();
+        return $this->insertId();
     }
 
-    public function update(int $id, array $data): void
+    public function update(Session $session): bool
     {
-        $this->exec('
-            UPDATE sessions SET
-                location_id     = ?,
-                hall_id         = ?,
-                chef_id         = ?,
-                session_date    = ?,
-                start_time      = ?,
-                end_time        = ?,
-                language        = ?,
-                total_seats     = ?,
+        return $this->exec(
+            'UPDATE sessions SET
+                event_id = ?,
+                location_id = ?,
+                hall_id = ?,
+                chef_id = ?,
+                session_date = ?,
+                start_time = ?,
+                end_time = ?,
+                language = ?,
+                total_seats = ?,
                 available_seats = ?,
-                remarks         = ?
-            WHERE id = ?
-        ', [
-            $data['location_id'],
-            $data['hall_id']         ?? null,
-            $data['chef_id']         ?? null,
-            $data['session_date'],
-            $data['start_time'],
-            $data['end_time'],
-            $data['language']        ?? null,
-            $data['total_seats'],
-            $data['available_seats'],
-            $data['remarks']         ?? null,
-            $id,
-        ]);
+                remarks = ?
+             WHERE id = ?',
+            [
+                $session->eventId,
+                $session->locationId,
+                $session->hallId,
+                $session->chefId,
+                $session->sessionDate,
+                $session->startTime,
+                $session->endTime,
+                $session->language,
+                $session->totalSeats,
+                $session->availableSeats,
+                $session->remarks,
+                $session->id,
+            ]
+        );
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->exec('DELETE FROM sessions WHERE id = ?', [$id]);
+        return $this->exec(
+            'DELETE FROM sessions WHERE id = ?',
+            [$id]
+        );
     }
 
-    public function deleteByEventId(int $eventId): void
+    public function deleteByEventId(int $eventId): bool
     {
-        $this->exec('DELETE FROM sessions WHERE event_id = ?', [$eventId]);
+        return $this->exec(
+            'DELETE FROM sessions WHERE event_id = ?',
+            [$eventId]
+        );
     }
 }

@@ -3,105 +3,133 @@
 namespace App\Repositories\Image;
 
 use App\Framework\BaseRepository;
-use App\Repositories\Image\IImageRepository;
 use App\Models\Image;
 
 class ImageRepository extends BaseRepository implements IImageRepository
 {
+    private const SELECT_FIELDS = '
+        id,
+        event_id,
+        file_name,
+        image_type,
+        alt_text,
+        sort_order
+    ';
+
+    private function mapRowToImage(array $row): Image
+    {
+        return Image::fromRow($row);
+    }
+
     /**
-     * All images of given types for one event — ONE query.
+     * @param string[] $types
      * @return Image[]
      */
     public function findByEventAndTypes(int $eventId, array $types): array
     {
-        if (empty($types)) {
+        if ($types === []) {
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($types), '?'));
+        $placeholders = $this->buildPlaceholders($types);
 
-        $rows = $this->fetchAll("
-            SELECT id, event_id, file_name, image_type, alt_text
-            FROM images
-            WHERE event_id   = ?
-              AND image_type IN ($placeholders)
-            ORDER BY id ASC
-        ", [$eventId, ...$types]);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM images
+             WHERE event_id = ?
+               AND image_type IN (' . $placeholders . ')
+             ORDER BY sort_order ASC, id ASC',
+            [$eventId, ...$types]
+        );
 
-        return array_map(fn($row) => Image::fromRow($row), $rows);
+        return array_map(
+            fn(array $row): Image => $this->mapRowToImage($row),
+            $rows
+        );
     }
 
-    /**
-     * First image of a given type for one event.
-     */
     public function findOneByEventAndType(int $eventId, string $type): ?Image
     {
-        $row = $this->fetchOne('
-            SELECT id, event_id, file_name, image_type, alt_text
-            FROM images
-            WHERE event_id   = ?
-              AND image_type = ?
-            LIMIT 1
-        ', [$eventId, $type]);
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM images
+             WHERE event_id = ?
+               AND image_type = ?
+             ORDER BY sort_order ASC, id ASC
+             LIMIT 1',
+            [$eventId, $type]
+        );
 
-        return $row ? Image::fromRow($row) : null;
+        return $row ? $this->mapRowToImage($row) : null;
     }
 
     /**
-     * Images for multiple events grouped by event_id — ONE query.
-     * Used for card lists (restaurant cards, story cards, lineup cards, etc.)
-     *
-     * @param  int[]           $eventIds
-     * @param  string[]        $types
+     * @param int[] $eventIds
+     * @param string[] $types
      * @return array<int, Image[]>
      */
     public function findByEventIdsAndTypes(array $eventIds, array $types): array
     {
-        if (empty($eventIds) || empty($types)) {
+        if ($eventIds === [] || $types === []) {
             return [];
         }
 
-        $ePlaceholders = implode(',', array_fill(0, count($eventIds), '?'));
-        $tPlaceholders = implode(',', array_fill(0, count($types),    '?'));
+        $eventPlaceholders = $this->buildPlaceholders($eventIds);
+        $typePlaceholders = $this->buildPlaceholders($types);
 
-        $rows = $this->fetchAll("
-            SELECT id, event_id, file_name, image_type, alt_text
-            FROM images
-            WHERE event_id   IN ($ePlaceholders)
-              AND image_type IN ($tPlaceholders)
-            ORDER BY event_id ASC, id ASC
-        ", [...$eventIds, ...$types]);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM images
+             WHERE event_id IN (' . $eventPlaceholders . ')
+               AND image_type IN (' . $typePlaceholders . ')
+             ORDER BY event_id ASC, sort_order ASC, id ASC',
+            [...$eventIds, ...$types]
+        );
 
         $grouped = [];
+
         foreach ($rows as $row) {
-            $grouped[(int) $row['event_id']][] = Image::fromRow($row);
+            $image = $this->mapRowToImage($row);
+            if ($image->eventId === null) {
+                continue;
+            }
+
+            $grouped[$image->eventId][] = $image;
         }
 
         return $grouped;
     }
 
-    public function create(array $data): int
+    public function create(Image $image): int
     {
-        $this->exec('
-            INSERT INTO images (event_id, file_name, image_type, alt_text)
-            VALUES (?, ?, ?, ?)
-        ', [
-            $data['event_id']  ?? null,
-            $data['file_name'],
-            $data['image_type'],
-            $data['alt_text']  ?? null,
-        ]);
+        $this->exec(
+            'INSERT INTO images (event_id, file_name, image_type, alt_text, sort_order)
+             VALUES (?, ?, ?, ?, ?)',
+            [
+                $image->eventId,
+                $image->fileName,
+                $image->imageType,
+                $image->altText,
+                $image->sortOrder,
+            ]
+        );
 
-        return (int) $this->lastInsertId();
+        return $this->insertId();
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->exec('DELETE FROM images WHERE id = ?', [$id]);
+        return $this->exec(
+            'DELETE FROM images WHERE id = ?',
+            [$id]
+        );
     }
 
-    public function deleteByEventId(int $eventId): void
+    public function deleteByEventId(int $eventId): bool
     {
-        $this->exec('DELETE FROM images WHERE event_id = ?', [$eventId]);
+        return $this->exec(
+            'DELETE FROM images WHERE event_id = ?',
+            [$eventId]
+        );
     }
 }

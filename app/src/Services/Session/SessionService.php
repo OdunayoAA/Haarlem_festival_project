@@ -2,9 +2,11 @@
 
 namespace App\Services\Session;
 
+use App\Models\Session;
+use App\Repositories\Session\ISessionDetailsRepository;
 use App\Repositories\Session\ISessionRepository;
+use App\Repositories\Session\SessionDetailsRepository;
 use App\Repositories\Session\SessionRepository;
-use App\Services\Session\ISessionService;
 
 class SessionService implements ISessionService
 {
@@ -13,44 +15,43 @@ class SessionService implements ISessionService
         return new SessionRepository();
     }
 
-    /** @return array[] rows with location joined */
+    private function detailsRepo(): ISessionDetailsRepository
+    {
+        return new SessionDetailsRepository();
+    }
+
     public function findByEventIdWithLocation(int $eventId): array
     {
-        return $this->repo()->findByEventIdWithLocation($eventId);
+        return $this->detailsRepo()->findByEventIdWithLocation($eventId);
     }
 
-    /** @return array[] rows with location + hall joined (Jazz) */
     public function findByEventIdWithLocationAndHall(int $eventId): array
     {
-        return $this->repo()->findByEventIdWithLocationAndHall($eventId);
+        return $this->detailsRepo()->findByEventIdWithLocationAndHall($eventId);
     }
 
-    /**
-     * @param  int[]           $eventIds
-     * @return array<int, array[]> keyed by event_id
-     */
     public function findGroupedByEventIds(array $eventIds, int $limit = 3): array
     {
-        return $this->repo()->findGroupedByEventIds($eventIds, $limit);
+        return $this->repo()->findByEventIdsGrouped($eventIds, $limit);
     }
 
-    public function create(array $data): int
+    public function create(Session $session): int
     {
-        return $this->repo()->create($data);
+        return $this->repo()->create($session);
     }
 
-    public function update(int $id, array $data): void
+    public function update(Session $session): bool
     {
-        $this->repo()->update($id, $data);
+        return $this->repo()->update($session);
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->repo()->delete($id);
+        return $this->repo()->delete($id);
     }
 
-    public function deleteByEventId(int $eventId): void
+    public function deleteByEventId(int $eventId): bool
     {
-        $this->repo()->deleteByEventId($eventId);
+        return $this->repo()->deleteByEventId($eventId);
     }
 }

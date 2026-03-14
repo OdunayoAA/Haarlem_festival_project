@@ -22,38 +22,37 @@ class PageSection
         public ?string $title = null,
         public ?string $content = null,
         public ?string $image_url = null,
-        public ?int $sort_order = null,
-        public ?bool $is_visible = null,
+        public ?int $sort_order = 0,
+        public ?bool $is_visible = true,
         public ?string $button_text = null,
         public ?string $button_url = null,
         public ?string $subtitle = null,
         public ?string $label_text = null,
         mixed $data = [],
     ) {
-        // camelCase aliases for legacy consumers
-        $this->pageId       = $this->page_id;
-        $this->sectionType  = $this->section_type;
-        $this->imageUrl     = $this->image_url;
-        $this->sortOrder    = $this->sort_order;
-        $this->isVisible    = $this->is_visible;
-        $this->buttonText   = $this->button_text;
-        $this->buttonUrl    = $this->button_url;
-        $this->labelText    = $this->label_text;
+        $this->pageId = $this->page_id;
+        $this->sectionType = $this->section_type;
+        $this->imageUrl = $this->image_url;
+        $this->sortOrder = $this->sort_order;
+        $this->isVisible = $this->is_visible;
+        $this->buttonText = $this->button_text;
+        $this->buttonUrl = $this->button_url;
+        $this->labelText = $this->label_text;
         $this->subtitleAlias = $this->subtitle;
-        $this->data         = $data;
+        $this->data = $data;
     }
 
     public static function fromRow(array $row): self
     {
         return new self(
-            id: isset($row['id']) ? (int)$row['id'] : null,
-            page_id: (int)($row['page_id'] ?? 0),
-            section_type: (string)($row['section_type'] ?? ''),
+            id: isset($row['id']) ? (int) $row['id'] : null,
+            page_id: (int) ($row['page_id'] ?? 0),
+            section_type: (string) ($row['section_type'] ?? ''),
             title: $row['title'] ?? null,
             content: $row['content'] ?? null,
             image_url: $row['image_url'] ?? null,
-            sort_order: isset($row['sort_order']) ? (int)$row['sort_order'] : null,
-            is_visible: isset($row['is_visible']) ? (bool)$row['is_visible'] : null,
+            sort_order: isset($row['sort_order']) ? (int) $row['sort_order'] : 0,
+            is_visible: isset($row['is_visible']) ? (bool) $row['is_visible'] : true,
             button_text: $row['button_text'] ?? null,
             button_url: $row['button_url'] ?? null,
             subtitle: $row['subtitle'] ?? null,

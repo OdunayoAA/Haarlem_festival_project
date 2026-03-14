@@ -6,13 +6,32 @@ use App\Models\PageSection;
 
 interface IPageSectionRepository
 {
+    /**
+     * @return PageSection[]
+     */
     public function findByPageId(int $pageId): array;
+
+    /**
+     * @param string[] $types
+     * @return PageSection[]
+     */
     public function findByPageIdAndTypes(int $pageId, array $types): array;
-    public function findByPageIds(array $pageIds): array;
+
+    /**
+     * @param int[] $pageIds
+     * @return array<int, PageSection[]>
+     */
+    public function findByPageIdsGrouped(array $pageIds): array;
+
     public function findById(int $id): ?PageSection;
-    public function create(array $data): int;
-    public function update(int $id, array $data): void;
-    public function upsert(array $data): int;
-    public function delete(int $id): void;
-    public function deleteByPageId(int $pageId): void;
+
+    public function create(PageSection $section): int;
+
+    public function update(PageSection $section): bool;
+
+    public function upsert(PageSection $section): int;
+
+    public function delete(int $id): bool;
+
+    public function deleteByPageId(int $pageId): bool;
 }
