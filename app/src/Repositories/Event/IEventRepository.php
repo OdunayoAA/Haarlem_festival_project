@@ -15,6 +15,8 @@ interface IEventRepository
      */
     public function findByType(string $eventType): array;
 
+    public function getHero(int $eventId): ?\App\Models\Yummy\YummyHero;
+
     /**
      * @param int[] $ids
      * @return array<int, Event>

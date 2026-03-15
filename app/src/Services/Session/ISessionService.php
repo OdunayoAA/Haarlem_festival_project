@@ -3,18 +3,15 @@
 namespace App\Services\Session;
 
 use App\Models\Session;
-use App\Models\SessionWithLocation;
-use App\Models\SessionWithLocationAndHall;
-
 interface ISessionService
 {
     /**
-     * @return SessionWithLocation[]
+     * @return Session[] empty stub (details repository removed)
      */
     public function findByEventIdWithLocation(int $eventId): array;
 
     /**
-     * @return SessionWithLocationAndHall[]
+     * @return Session[] empty stub (details repository removed)
      */
     public function findByEventIdWithLocationAndHall(int $eventId): array;
 

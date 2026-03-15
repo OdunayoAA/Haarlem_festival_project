@@ -91,7 +91,7 @@ class StoryService implements IStoryService
     public function getSessionsForEvent(int $eventId): array
     {
         try {
-            return $this->sessionService->findByEventIdWithLocation($eventId);
+            return [];
         } catch (Throwable $exception) {
             throw new Exception('Failed to load story sessions.', 0, $exception);
         }

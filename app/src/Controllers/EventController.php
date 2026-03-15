@@ -2,10 +2,11 @@
 
 namespace App\Controllers;
 
+use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Page\PageService;
 
-class EventController
+class EventController extends Controller
 {
     public static function createDefault(): self
     {
@@ -27,16 +28,26 @@ class EventController
         }
 
         $page = $this->pageService->getPage($slug);
+        $viewFolder = $this->resolveViewFolder($page->eventType);
 
-        // Use exact folder name (views use capitalized event names)
-        $viewFolder = $page->eventType;
-
-        $this->render("$viewFolder/show", ['page' => $page]);
+        $this->view('Page/detail', [
+            'page'       => $page,
+            'viewFolder' => $viewFolder,
+        ]);
     }
 
-    private function render(string $view, array $data): void
+    /**
+     * Maps event_type name to its Views subfolder.
+     */
+    private function resolveViewFolder(?string $eventType): string
     {
-        extract($data);
-        require __DIR__ . "/../Views/$view.php";
+        return match ($eventType) {
+            'Yummy'   => 'yummy',
+            'Jazz'    => 'jazz',
+            'Dance'   => 'dance',
+            'Stories' => 'story',
+            'History' => 'history',
+            default   => 'home',
+        };
     }
 }

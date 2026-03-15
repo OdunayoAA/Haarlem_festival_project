@@ -9,16 +9,21 @@
  *   $viewFolder  — e.g. 'yummy', 'jazz', 'home'
  *
  * Resolution order for each section partial:
- *   1. Views/{viewFolder}/sections/{section_type}.php  — event-specific
- *   2. Views/partials/sections/{section_type}.php      — shared across all events
+ *   1. Views/pageSections/{viewFolder}/{section_type}.php  — event-specific (consolidated structure)
+ *   2. Views/partials/sections/{section_type}.php          — shared across all events
  *   3. Skip silently
  */
+
+if (empty($page) || empty($page->sections)) {
+    // Exit silently if page or sections are not available
+    return;
+}
 
 foreach ($page->sections as $section):
     $type = $section->sectionType;
     $data = $section->data ?? [];
 
-    $specificView = __DIR__ . "/../../{$viewFolder}/sections/{$type}.php";
+    $specificView = __DIR__ . "/../pageSections/{$viewFolder}/{$type}.php";
     $sharedView   = __DIR__ . "/sections/{$type}.php";
 
     $view = is_file($specificView) ? $specificView

@@ -4,6 +4,7 @@ namespace App\Repositories\Event;
 
 use App\Framework\BaseRepository;
 use App\Models\Event;
+use App\Models\Yummy\YummyHero;
 
 class EventRepository extends BaseRepository implements IEventRepository
 {
@@ -165,5 +166,29 @@ class EventRepository extends BaseRepository implements IEventRepository
             'DELETE FROM events WHERE id = ?',
             [$id]
         );
+    }
+
+    public function getHero(int $eventId): ?YummyHero
+    {
+        $row = $this->fetch(
+            "SELECT
+                e.title,
+                MAX(CASE WHEN i.image_type = 'hero_section_bg' THEN i.file_name END) AS hero_image,
+                l.address,
+                l.city,
+                COUNT(DISTINCT s.id) AS session_count,
+                GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR ', ') AS cuisines
+             FROM events e
+             JOIN sessions s             ON s.event_id  = e.id
+             JOIN locations l            ON l.id        = s.location_id
+             LEFT JOIN yummy_cuisines yc ON yc.event_id = e.id
+             LEFT JOIN cuisines c        ON c.id        = yc.cuisine_id
+             LEFT JOIN images i          ON i.event_id  = e.id
+             WHERE e.id = ?
+             GROUP BY e.id, e.title, l.address, l.city",
+            [$eventId]
+        );
+
+        return $row ? YummyHero::fromRow($row) : null;
     }
 }

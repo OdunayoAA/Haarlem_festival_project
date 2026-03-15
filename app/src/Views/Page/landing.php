@@ -1,0 +1,32 @@
+<?php
+/**
+ * Unified landing page template
+ * Used by: /yummy, /jazz, /stories, /dance, /history
+ * 
+ * Variables from controller:
+ *   $page        - Page model with sections
+ *   $viewFolder  - Event folder (yummy, jazz, story, dance, history)
+ *   $title       - Page title
+ */
+
+$title      = $title ?? ($page->title ?? 'Haarlem Festival');
+$viewFolder = $viewFolder ?? 'home';
+
+// Load event-specific CSS
+$css = match($viewFolder) {
+    'home'    => '/css/homepage/index.css',
+    'yummy'   => '/css/yummy/homePage.css',
+    'jazz'    => '/css/jazz/home.css',
+    'story'   => '/css/story/homePage.css',
+    'dance'   => '/css/dance/dance.css',
+    'history' => '/css/style.css',
+    default   => '/css/style.css',
+};
+
+require __DIR__ . '/../partials/head.php';
+require __DIR__ . '/../partials/navbar.php';
+?>
+<main class="flex-grow-1" id="mainContent" tabindex="-1">
+    <?php require __DIR__ . '/../partials/page_sections.php'; ?>
+</main>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

@@ -45,7 +45,8 @@ class PageService implements IPageService
         foreach ($sections as $section) {
             $section->data = $this->enrichSection(
                 SectionType::from($section->sectionType),
-                $page->eventId ?? 0
+                $page->eventId ?? 0,
+                $page->eventType ?? null
             );
         }
 
@@ -54,7 +55,7 @@ class PageService implements IPageService
         return $page;
     }
 
-    private function enrichSection(SectionType $type, int $eventId): array
+    private function enrichSection(SectionType $type, int $eventId, ?string $eventType = null): array
     {
         return match ($type) {
             SectionType::HeroBanner,
@@ -78,7 +79,7 @@ class PageService implements IPageService
             SectionType::Stats => [],
 
             SectionType::Hero,
-            SectionType::EventHero => $this->buildHero($eventId),
+            SectionType::EventHero => $this->buildHero($eventId, $eventType),
             SectionType::AboutUs => $this->buildAbout($eventId),
             SectionType::Gallery => $this->buildGallery($eventId),
             SectionType::SessionsTiming => $this->buildSessions($eventId),
@@ -99,11 +100,18 @@ class PageService implements IPageService
         };
     }
 
-    private function buildHero(int $eventId): array
+    private function buildHero(int $eventId, ?string $eventType = null): array
     {
-        return [
-            'event' => (new EventService())->findById($eventId),
+        $eventService = new EventService();
+        $data = [
+            'event' => $eventService->findById($eventId),
         ];
+
+        if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
+            $data['hero'] = $eventService->getHero($eventId);
+        }
+
+        return $data;
     }
 
     private function buildAbout(int $eventId): array
@@ -132,7 +140,7 @@ class PageService implements IPageService
     private function buildSessions(int $eventId): array
     {
         return [
-            'sessions' => (new SessionService())->findByEventIdWithLocation($eventId),
+            'sessions' => [], // session details feature removed
             'image' => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
         ];
     }

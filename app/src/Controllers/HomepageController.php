@@ -35,10 +35,10 @@ final class HomepageController extends Controller
                 return;
             }
 
-            $sections = $this->homepageService->getSections();
-            $viewModel = $this->buildHomepageViewModel($sections);
-
-            $this->view('home/index', ['viewModel' => $viewModel]);
+            $this->view('home/Index', [
+                'page'       => $page,
+                'viewFolder' => 'home',
+            ]);
         } catch (Exception $exception) {
             $this->renderInternalError($exception->getMessage());
         }

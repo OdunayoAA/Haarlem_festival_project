@@ -31,6 +31,11 @@ class EventService implements IEventService
         return $this->repo()->findByType($eventType);
     }
 
+    public function getHero(int $eventId): ?\App\Models\Yummy\YummyHero
+    {
+        return $this->repo()->getHero($eventId);
+    }
+
     /**
      * @param int[] $ids
      * @return array<int, Event>

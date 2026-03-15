@@ -56,7 +56,7 @@ final class PageController extends Controller
         $page       = $this->pageService->getPage($slug);
         $viewFolder = $this->resolveViewFolder($page->eventType);
 
-        $this->view("$viewFolder/landing", [
+        $this->view('Page/landing', [
             'page'       => $page,
             'viewFolder' => $viewFolder,
         ]);
@@ -76,7 +76,7 @@ final class PageController extends Controller
         $page       = $this->pageService->getPage($slug);
         $viewFolder = $this->resolveViewFolder($page->eventType);
 
-        $this->view("$viewFolder/show", [
+        $this->view('Page/detail', [
             'page'       => $page,
             'viewFolder' => $viewFolder,
         ]);

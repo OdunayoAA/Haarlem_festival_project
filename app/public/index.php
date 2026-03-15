@@ -51,11 +51,11 @@ try {
         // -----------------------------------------------------------------
         // Frontend: homepage + public pages
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/', ['App\Controllers\HomepageController', 'index']);
-        $r->addRoute('GET', '/home', ['App\Controllers\HomepageController', 'index']);
+        $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
+        $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
 
-        $r->addRoute('GET', '/stories', ['App\Controllers\StoryController', 'index']);
-        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\StoryController', 'detail']);
+        $r->addRoute('GET', '/stories', ['App\Controllers\PageController', 'overview']);
+        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\EventController', 'show']);
 
         $r->addRoute(
             'GET',
@@ -63,10 +63,10 @@ try {
             ['App\Controllers\PageController', 'overview']
         );
 
-        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\PageController', 'detail']);
-        $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\PageController', 'detail']);
-        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\PageController', 'detail']);
-        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\PageController', 'detail']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
 
         // -----------------------------------------------------------------
         // Admin: Pages CMS
