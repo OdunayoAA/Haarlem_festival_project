@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\User;
 
 use App\Enum\UserRole;
 use App\Framework\Validator;
 use App\Models\User;
-use App\Repositories\IUserRepository;
-use App\Repositories\UserRepository;
+use App\Repositories\User\IUserRepository;
+use App\Repositories\User\UserRepository;
 
 final class UserService implements IUserService
 {

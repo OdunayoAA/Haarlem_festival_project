@@ -6,7 +6,7 @@ use App\Enum\UserRole;
 use App\Models\User;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
-use App\Services\Mail\IMailService;   
+use App\Services\Mail\IMailService;
 use App\Services\Mail\MailService;
 
 final class AuthService implements IAuthService

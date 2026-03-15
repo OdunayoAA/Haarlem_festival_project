@@ -4,8 +4,8 @@ namespace App\Controllers;
 
 use App\Enum\UserRole;
 use App\Framework\Controller;
-use App\Services\IUserService;
-use App\Services\UserService;
+use App\Services\User\IUserService;
+use App\Services\User\UserService;
 use App\ViewModels\UsersViewModel;
 
 final class UsersController extends Controller
