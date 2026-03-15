@@ -59,7 +59,7 @@ try {
 
         $r->addRoute(
             'GET',
-            '/{slug:yummy|jazz|dance|history}',
+            '/{slug:yummy|jazz|dance|history|stories}',
             ['App\Controllers\PageController', 'overview']
         );
 
