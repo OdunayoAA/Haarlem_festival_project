@@ -24,7 +24,16 @@ $emptyText = $section->subtitle ?? 'Passes will appear here once they are added 
                   <?php else: ?>
                   <?php foreach ($passes as $pass): ?>
                   <?php
-                        $image = trim($pass['image_url'] ?? 'pass-placeholder.jpg');
+                        // Handle both Image objects and strings
+                        $passImage = $pass['image_url'] ?? null;
+                        $image = '';
+                        if ($passImage instanceof \App\Models\Image) {
+                            $image = $passImage->fileName;
+                        } elseif (is_string($passImage)) {
+                            $image = trim($passImage);
+                        } else {
+                            $image = 'pass-placeholder.jpg';
+                        }
                         $imageUrl = '/assets/jazz/passes/' . $image;
 
                         $title = $pass['title'] ?? 'Pass';

@@ -218,7 +218,7 @@ class PageService implements IPageService
                     'id' => $event->id,
                     'title' => $event->title,
                     'slug' => $event->slug,
-                    'card_image' => ($images[$event->id] ?? [])[0] ?? null,
+                    'card_image' => (($images[$event->id] ?? [])[0])?->fileName ?? null,
                     'sessions' => $sessions[$event->id] ?? [],
                     'artists' => $artists[$event->id] ?? [],
                 ],

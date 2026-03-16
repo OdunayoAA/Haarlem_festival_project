@@ -33,7 +33,16 @@ $buttonText = $section->buttonText ?? 'Add to program';
                   <?php else: ?>
                   <?php foreach ($events as $event): ?>
                   <?php
-                        $image = trim($event['card_image'] ?? 'placeholder.jpg');
+                        // Handle both Image objects and strings
+                        $cardImage = $event['card_image'] ?? null;
+                        $image = '';
+                        if ($cardImage instanceof \App\Models\Image) {
+                            $image = $cardImage->fileName;
+                        } elseif (is_string($cardImage)) {
+                            $image = trim($cardImage);
+                        } else {
+                            $image = 'placeholder.jpg';
+                        }
                         $imageUrl = '/assets/jazz/events/' . $image;
 
                         $price = isset($event['min_price']) && (float)$event['min_price'] > 0
@@ -48,7 +57,12 @@ $buttonText = $section->buttonText ?? 'Add to program';
                         $sessionDays = [];
 
                         foreach ($sessions as $session) {
-                              $sessionDate = new DateTime((string)$session['session_date']);
+                              // Handle both Session objects and arrays
+                              if (is_object($session)) {
+                                    $sessionDate = new DateTime($session->sessionDate);
+                              } else {
+                                    $sessionDate = new DateTime((string)$session['session_date']);
+                              }
                               $sessionDays[] = strtolower($sessionDate->format('D')); // thu, fri, sat, sun
                         }
 
@@ -78,15 +92,25 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               <div class="jazz-event-card__bottom">
                                     <div class="jazz-event-card__datebox">
                                           <?php foreach ($sessions as $session): ?>
-                                          <?php $date = new DateTime((string)$session['session_date']); ?>
+                                          <?php
+                                                if (is_object($session)) {
+                                                      $date = new DateTime($session->sessionDate);
+                                                      $startTime = substr($session->startTime, 0, 5);
+                                                      $endTime = substr($session->endTime, 0, 5);
+                                                } else {
+                                                      $date = new DateTime((string)$session['session_date']);
+                                                      $startTime = substr((string)$session['start_time'], 0, 5);
+                                                      $endTime = substr((string)$session['end_time'], 0, 5);
+                                                }
+                                          ?>
                                           <div class="jazz-event-card__session">
                                                 <span class="jazz-event-card__date">
                                                       <?= strtoupper($date->format('D d M')) ?>
                                                 </span>
                                                 <span class="jazz-event-card__time">
-                                                      <?= htmlspecialchars(substr((string)$session['start_time'], 0, 5)) ?>
+                                                      <?= htmlspecialchars($startTime) ?>
                                                       -
-                                                      <?= htmlspecialchars(substr((string)$session['end_time'], 0, 5)) ?>
+                                                      <?= htmlspecialchars($endTime) ?>
                                                 </span>
                                           </div>
                                           <?php endforeach; ?>
