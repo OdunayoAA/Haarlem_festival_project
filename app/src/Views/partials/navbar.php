@@ -4,7 +4,7 @@ use App\Enum\UserRole;
 
 $menuItem = [
       '/yummy' => 'YUMMY',
-      '/food' => 'HISTORY',
+      '/history' => 'HISTORY',
       '/jazz' => 'JAZZ',
       '/dance' => 'DANCE',
       '/stories' => 'STORY',

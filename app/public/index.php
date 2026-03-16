@@ -112,7 +112,11 @@ try {
         $r->addRoute('POST', '/admin/sections/{id}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
         $r->addRoute('POST', '/admin/sections/{id}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
 
-    });
+        $r->addRoute('GET', '/history', ['App\Controllers\History\HistoryController', 'index']);
+
+        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\History\HistoryController', 'detail']);
+
+        });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'];
     $uri        = strtok($_SERVER['REQUEST_URI'], '?') ?: '/';

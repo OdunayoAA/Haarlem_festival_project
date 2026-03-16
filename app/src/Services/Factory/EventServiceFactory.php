@@ -5,7 +5,7 @@ namespace App\Services\Factory;
 use App\Services\Yummy\YummyService;
 use App\Services\Jazz\JazzService;
 // use App\Services\Dance\DanceService;
-// use App\Services\History\HistoryService;
+use App\Services\History\HistoryService;
 // use App\Services\Stories\StoriesService;
 
 class EventServiceFactory
@@ -21,7 +21,7 @@ class EventServiceFactory
             'Yummy'   => YummyService::createDefault(),
             'Jazz'    => JazzService::createDefault(),
             // 'Dance'   => DanceService::createDefault(),
-            // 'History' => HistoryService::createDefault(),
+            'History' => HistoryService::createDefault(),
             // 'Stories' => StoriesService::createDefault(),
             default   => throw new \InvalidArgumentException("Unknown event type: $eventType")
         };
