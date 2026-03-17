@@ -4,6 +4,7 @@ namespace App\Models;
 
 class PageSection
 {
+    // Database fields
     public int $pageId;
     public string $sectionType;
     public ?string $imageUrl;
@@ -14,6 +15,24 @@ class PageSection
     public ?string $labelText;
     public ?string $subtitleAlias;
     public mixed $data;
+
+    // Enriched data properties (set by PageService::enrichSection)
+    // These allow consistent $section->propertyName access throughout views
+    public mixed $event = null;
+    public mixed $events = null;
+    public mixed $detail_hero = null;
+    public mixed $videoUrl = null;
+    public mixed $sessions = null;
+    public mixed $image = null;
+    public mixed $images = null;
+    public mixed $prices = null;
+    public mixed $restaurants = null;
+    public mixed $filters = null;
+    public mixed $artists = null;
+    public mixed $albums = null;
+    public mixed $min_price = null;
+    public mixed $passes = null;
+    public mixed $hero = null;
 
     public function __construct(
         public ?int $id = null,
