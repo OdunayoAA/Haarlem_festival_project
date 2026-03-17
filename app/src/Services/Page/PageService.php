@@ -8,6 +8,7 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Repositories\Location\LocationRepository;
 use App\Services\Artist\ArtistService;
 use App\Services\Event\EventService;
 use App\Services\Image\ImageService;
@@ -93,6 +94,7 @@ class PageService implements IPageService
             SectionType::EventMeta => $this->buildEventMeta($eventId),
             SectionType::EventDescription => $this->buildEventDescription($eventId),
 
+            SectionType::ProgramSection => $this->buildDanceProgram(),
             SectionType::StoryCards => $this->buildEventTypeCards('Stories'),
             SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
@@ -287,6 +289,93 @@ class PageService implements IPageService
                 ],
                 $events
             ),
+        ];
+    }
+
+    private function buildDanceProgram(): array
+    {
+        $eventService = new EventService();
+        $sessionService = new SessionService();
+        $artistService = new ArtistService();
+        $locationRepo = new LocationRepository();
+
+        $events = $eventService->findByType('Dance');
+        $eventIds = array_map(
+            fn($event) => $event->id,
+            array_filter($events, fn($event) => $event->id !== null)
+        );
+
+        $sessions = $sessionService->findGroupedByEventIds($eventIds, 50);
+        $artists = $artistService->findByEventIdsGrouped($eventIds);
+
+        $locationIds = [];
+        foreach ($events as $event) {
+            if ($event->id === null) {
+                continue;
+            }
+
+            $firstSession = ($sessions[$event->id] ?? [])[0] ?? null;
+            if ($firstSession?->locationId) {
+                $locationIds[] = $firstSession->locationId;
+            }
+        }
+
+        $locations = $locationRepo->findByIds(array_values(array_unique($locationIds)));
+
+        $cards = [];
+
+        foreach ($events as $event) {
+            if ($event->id === null) {
+                continue;
+            }
+
+            $eventSessions = $sessions[$event->id] ?? [];
+            $firstSession = $eventSessions[0] ?? null;
+
+            if (!$firstSession) {
+                continue;
+            }
+
+            $eventArtists = $artists[$event->id] ?? [];
+
+            $locationName = 'Venue';
+            if (isset($locations[$firstSession->locationId])) {
+                $locationName = $locations[$firstSession->locationId]->name;
+            }
+
+            $cards[] = [
+                'title' => $event->title,
+                'slug' => $event->slug,
+                'hero_image' => $event->hero_image ?? '/assets/dance/events/default.jpg',
+                'session_date' => $firstSession->sessionDate,
+                'start_time' => $firstSession->startTime,
+                'end_time' => $firstSession->endTime,
+                'location_name' => $locationName,
+                'day' => strtolower(date('l', strtotime($firstSession->sessionDate))),
+                'artists' => array_map(
+                    fn($artist) => [
+                        'name' => $artist->name ?? '',
+                        'slug' => $artist->slug ?? '',
+                        'image_url' => $artist->imageUrl ?? '',
+                    ],
+                    $eventArtists
+                ),
+                'is_multi_artist' => count($eventArtists) > 1,
+                'artists_popup_json' => json_encode(
+                    array_map(
+                        fn($artist) => [
+                            'name' => $artist->name ?? '',
+                            'slug' => $artist->slug ?? '',
+                            'image_url' => $artist->imageUrl ?? '',
+                        ],
+                        $eventArtists
+                    )
+                ),
+            ];
+        }
+
+        return [
+            'cards' => $cards,
         ];
     }
 

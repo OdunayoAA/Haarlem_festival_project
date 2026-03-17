@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             cards.forEach(card => {
                 if (day === 'all' || card.dataset.day === day) {
-                    card.style.display = '';
+                    card.style.display = 'flex';
                 } else {
                     card.style.display = 'none';
                 }

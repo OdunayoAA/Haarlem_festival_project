@@ -395,7 +395,7 @@
 .dance-program__grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 26px;
+    gap: 24px;
 }
 
 .dance-event-card {
