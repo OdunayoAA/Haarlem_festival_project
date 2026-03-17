@@ -1,5 +1,8 @@
 <?php
-$events = $data['events'] ?? [];
+/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Event[] $events */
+
+$events = $section->events ?? [];
 $emptyText = $section->content ?? 'Jazz events will appear here once they are added in the CMS.';
 $buttonText = $section->buttonText ?? 'Add to program';
 ?>
@@ -33,84 +36,58 @@ $buttonText = $section->buttonText ?? 'Add to program';
                   <?php else: ?>
                   <?php foreach ($events as $event): ?>
                   <?php
-                        // Handle both Image objects and strings
-                        $cardImage = $event['card_image'] ?? null;
-                        $image = '';
-                        if ($cardImage instanceof \App\Models\Image) {
-                            $image = $cardImage->fileName;
-                        } elseif (is_string($cardImage)) {
-                            $image = trim($cardImage);
-                        } else {
-                            $image = 'placeholder.jpg';
-                        }
-                        $imageUrl = '/assets/jazz/events/' . $image;
+                    $image = trim($event->cardImage?->fileName ?? 'placeholder.jpg');
+                    $imageUrl = '/assets/jazz/events/' . $image;
 
-                        $price = isset($event['min_price']) && (float)$event['min_price'] > 0
-                            ? '€' . number_format((float)$event['min_price'], 2)
-                            : 'FREE';
+                    $price = $event->minPrice !== null && $event->minPrice > 0
+                        ? '€' . number_format($event->minPrice, 2)
+                        : 'FREE';
 
-                        $sessions = $event['sessions'] ?? [];
+                    $sessions = $event->sessions;
 
-                        $detailHref  = '/jazz/' . urlencode($event['slug'] ?? '');
-                        $programHref = '/program/add/' . urlencode($event['id'] ?? '');
+                    $detailHref  = '/jazz/' . urlencode($event->slug);
+                    $programHref = '/program/add/' . urlencode((string) $event->id);
 
-                        $sessionDays = [];
+                    $sessionDays = [];
 
-                        foreach ($sessions as $session) {
-                              // Handle both Session objects and arrays
-                              if (is_object($session)) {
-                                    $sessionDate = new DateTime($session->sessionDate);
-                              } else {
-                                    $sessionDate = new DateTime((string)$session['session_date']);
-                              }
-                              $sessionDays[] = strtolower($sessionDate->format('D')); // thu, fri, sat, sun
-                        }
+                    foreach ($sessions as $session) {
+                        $sessionDate = new DateTime($session->sessionDate);
+                        $sessionDays[] = strtolower($sessionDate->format('D'));
+                    }
 
-                        $sessionDays = array_unique($sessionDays);
-                        $sessionDaysAttr = implode(' ', $sessionDays);
+                    $sessionDays = array_unique($sessionDays);
+                    $sessionDaysAttr = implode(' ', $sessionDays);
                     ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
                         data-day="<?= htmlspecialchars($sessionDaysAttr) ?>"
                         onclick="window.location.href='<?= htmlspecialchars($detailHref) ?>'"
                         onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='<?= htmlspecialchars($detailHref) ?>'; }"
-                        tabindex="0" role="link"
-                        aria-label="View details for <?= htmlspecialchars($event['title'] ?? '') ?>"
+                        tabindex="0" role="link" aria-label="View details for <?= htmlspecialchars($event->title) ?>"
                         style="background-image:url('<?= htmlspecialchars($imageUrl) ?>')">
-
                         <div class="jazz-event-card__overlay"></div>
 
                         <div class="jazz-event-card__body">
                               <h3 class="jazz-event-card__title">
-                                    <?= htmlspecialchars($event['title'] ?? '') ?>
+                                    <?= htmlspecialchars($event->title) ?>
                               </h3>
 
                               <p class="jazz-event-card__desc">
-                                    <?= htmlspecialchars($event['description'] ?? '') ?>
+                                    <?= htmlspecialchars($event->description ?? '') ?>
                               </p>
 
                               <div class="jazz-event-card__bottom">
                                     <div class="jazz-event-card__datebox">
                                           <?php foreach ($sessions as $session): ?>
-                                          <?php
-                                                if (is_object($session)) {
-                                                      $date = new DateTime($session->sessionDate);
-                                                      $startTime = substr($session->startTime, 0, 5);
-                                                      $endTime = substr($session->endTime, 0, 5);
-                                                } else {
-                                                      $date = new DateTime((string)$session['session_date']);
-                                                      $startTime = substr((string)$session['start_time'], 0, 5);
-                                                      $endTime = substr((string)$session['end_time'], 0, 5);
-                                                }
-                                          ?>
+                                          <?php $date = new DateTime($session->sessionDate); ?>
                                           <div class="jazz-event-card__session">
                                                 <span class="jazz-event-card__date">
                                                       <?= strtoupper($date->format('D d M')) ?>
                                                 </span>
                                                 <span class="jazz-event-card__time">
-                                                      <?= htmlspecialchars($startTime) ?>
+                                                      <?= htmlspecialchars(substr($session->startTime, 0, 5)) ?>
                                                       -
-                                                      <?= htmlspecialchars($endTime) ?>
+                                                      <?= htmlspecialchars(substr($session->endTime, 0, 5)) ?>
                                                 </span>
                                           </div>
                                           <?php endforeach; ?>

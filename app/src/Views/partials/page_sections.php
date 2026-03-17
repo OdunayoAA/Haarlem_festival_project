@@ -12,6 +12,9 @@
  *   1. Views/pageSections/{viewFolder}/{section_type}.php  — event-specific (consolidated structure)
  *   2. Views/partials/sections/{section_type}.php          — shared across all events
  *   3. Skip silently
+ *
+ * NOTE: All view data (config and enriched) is available directly on $section->propertyName
+ *       Views should NOT access $data directly.
  */
 
 if (empty($page) || empty($page->sections)) {
@@ -21,7 +24,6 @@ if (empty($page) || empty($page->sections)) {
 
 foreach ($page->sections as $section):
     $type = $section->sectionType;
-    $data = $section->data ?? [];
 
     $specificView = __DIR__ . "/../pageSections/{$viewFolder}/{$type}.php";
     $sharedView   = __DIR__ . "/sections/{$type}.php";

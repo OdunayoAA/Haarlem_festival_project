@@ -13,6 +13,8 @@ final class Event
         public ?string $hero_image = null,
         public int $created_by = 0,
         public ?string $created_at = null,
+        public ?string $promo_video_url = null,
+        public ?string $promo_video_thumbnail = null,
     ) {}
 
     public static function fromRow(array $row): self
@@ -26,6 +28,8 @@ final class Event
             hero_image: isset($row['hero_image']) ? (string)$row['hero_image'] : null,
             created_by: (int)($row['created_by'] ?? 0),
             created_at: isset($row['created_at']) ? (string)$row['created_at'] : null,
+            promo_video_url: $row['promo_video_url'] ?? null,
+            promo_video_thumbnail: $row['promo_video_thumbnail'] ?? null,
         );
     }
 }

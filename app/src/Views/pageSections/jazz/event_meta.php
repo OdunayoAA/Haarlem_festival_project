@@ -1,5 +1,8 @@
 <?php
-$sessions = $data['sessions'] ?? [];
+/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Session[] $sessions */
+
+$sessions = $section->sessions ?? [];
 $emptyText = $section->content ?? 'No session information available yet.';
 $buttonText = $section->buttonText ?? 'BUY TICKETS';
 $buttonUrl  = $section->buttonUrl ?? '#';
@@ -14,46 +17,35 @@ $buttonUrl  = $section->buttonUrl ?? '#';
                   <div class="jazz-event-meta__sessions">
                         <?php foreach ($sessions as $session): ?>
                         <?php
-                            // Handle Session objects - properties are camelCase
-                            $price = 0;  // Session object doesn't have price, will be fetched separately
-                            $priceLabel = 'Contact';
-                            $location = 'TBA';
-                            
-                            // If it's a Session object (with public properties)
-                            if (is_object($session)) {
-                                // Session objects don't have location/hall info, only basic session data
-                                // Price would need to be fetched from TicketService
-                            } else {
-                                // If it's an array (from old code)
-                                $price = (float)($session['min_price'] ?? 0);
-                                $priceLabel = $price <= 0 ? 'FREE' : '€' . number_format($price, 2);
-                                $location = !empty($session['hall_name'])
-                                    ? $session['hall_name']
-                                    : ($session['location_name'] ?? '');
-                            }
+                        $price = (float) ($session->minPrice ?? 0);
+                        $priceLabel = $price <= 0 ? 'FREE' : '€' . number_format($price, 2);
+
+                        $location = !empty($session->hall?->name)
+                            ? $session->hall->name
+                            : ($session->location?->name ?? '');
                         ?>
                         <div class="jazz-event-meta__item">
                               <div class="jazz-event-meta__date">
-                                    <?php if (is_object($session)): ?>
-                                        <?= (new DateTime($session->sessionDate))->format('l d F Y'); ?>
-                                    <?php else: ?>
-                                        <?= (new DateTime((string)$session['session_date']))->format('l d F Y'); ?>
-                                    <?php endif; ?>
+                                    <div>
+                                          <?= (new DateTime($session->sessionDate))->format('l'); ?>
+                                    </div>
+                                    <div>
+                                          <?= (new DateTime($session->sessionDate))->format('d F Y'); ?>
+                                    </div>
                               </div>
 
                               <div class="jazz-event-meta__time">
-                                    <?php if (is_object($session)): ?>
-                                        <strong>Starts:</strong> <?= htmlspecialchars($session->startTime) ?><br>
-                                        <strong>Ends:</strong> <?= htmlspecialchars($session->endTime) ?>
-                                    <?php else: ?>
-                                        <strong>Starts:</strong> <?= htmlspecialchars((string)$session['start_time']) ?><br>
-                                        <strong>Ends:</strong> <?= htmlspecialchars((string)$session['end_time']) ?>
-                                    <?php endif; ?>
+                                    <strong>Starts:</strong>
+                                    <?= htmlspecialchars(substr($session->startTime, 0, 5)) ?><br>
+                                    <strong>Ends:</strong> <?= htmlspecialchars(substr($session->endTime, 0, 5)) ?>
                               </div>
 
                               <div class="jazz-event-meta__price">
-                                    <strong>Price:</strong> <?= htmlspecialchars($priceLabel) ?><br>
-                                    <strong>Location:</strong> <?= htmlspecialchars($location) ?>
+                                    <strong>Price:</strong>
+                                    <span><?= htmlspecialchars($priceLabel) ?></span><br>
+
+                                    <strong>Location:</strong>
+                                    <?= htmlspecialchars($location) ?>
                               </div>
                         </div>
                         <?php endforeach; ?>
