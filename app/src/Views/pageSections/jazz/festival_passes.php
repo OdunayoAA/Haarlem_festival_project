@@ -1,5 +1,8 @@
 <?php
-$passes = $data['passes'] ?? [];
+/** @var \App\Models\PageSection $section */
+/** @var \App\Models\FestivalPass[] $passes */
+
+$passes = $section->passes ?? [];
 $titleText = $section->title ?? '/ All-Access pass';
 $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
@@ -24,27 +27,16 @@ $emptyText = $section->subtitle ?? 'Passes will appear here once they are added 
                   <?php else: ?>
                   <?php foreach ($passes as $pass): ?>
                   <?php
-                        // Handle both Image objects and strings
-                        $passImage = $pass['image_url'] ?? null;
-                        $image = '';
-                        if ($passImage instanceof \App\Models\Image) {
-                            $image = $passImage->fileName;
-                        } elseif (is_string($passImage)) {
-                            $image = trim($passImage);
-                        } else {
-                            $image = 'pass-placeholder.jpg';
-                        }
-                        $imageUrl = '/assets/jazz/passes/' . $image;
+                    $image = trim($pass->imageUrl ?? 'pass-placeholder.jpg');
+                    $imageUrl = '/assets/jazz/passes/' . $image;
 
-                        $title = $pass['title'] ?? 'Pass';
-                        $subtitle = $pass['subtitle'] ?? null;
-                        $price = isset($pass['price'])
-                            ? '€' . number_format((float)$pass['price'], 2)
-                            : 'Coming soon';
-                        $badge = $pass['badge_text'] ?? null;
-                        $disclaimer = $pass['disclaimer'] ?? null;
-                        $buttonText = $pass['button_text'] ?? 'BUY A PASS';
-                        $buttonUrl = $pass['button_url'] ?? '#';
+                    $title = $pass->title ?: 'Pass';
+                    $subtitle = $pass->subtitle;
+                    $price = '€' . number_format($pass->price, 2);
+                    $badge = $pass->badgeText;
+                    $disclaimer = $pass->disclaimer;
+                    $buttonText = $pass->buttonText ?? 'BUY A PASS';
+                    $buttonUrl = $pass->buttonUrl ?? '#';
                     ?>
                   <article class="pass-card" style="background-image: url('<?= htmlspecialchars($imageUrl) ?>');">
                         <div class="pass-card__overlay"></div>
