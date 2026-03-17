@@ -50,8 +50,12 @@ final class PageController extends Controller
 
     public function overview(array $vars): void
     {
-        $slug = $vars['slug'] ?? $_SERVER['REQUEST_URI'];
-        $slug = trim($slug, '/');
+        $slug = $vars['slug'] ?? null;
+        if (!$slug) {
+            throw new \InvalidArgumentException('Missing slug parameter');
+        }
+
+        $slug = trim($slug);
 
         $page       = $this->pageService->getPage($slug);
         $viewFolder = $this->resolveViewFolder($page->eventType);

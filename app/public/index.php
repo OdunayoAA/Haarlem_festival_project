@@ -59,7 +59,7 @@ try {
 
         $r->addRoute(
             'GET',
-            '/{slug:yummy|jazz|dance|history}',
+            '/{slug:yummy|jazz|dance|history|stories}',
             ['App\Controllers\PageController', 'overview']
         );
 
@@ -114,7 +114,10 @@ try {
             exit;
     }
 } catch (Throwable $e) {
-    http_response_code(500);
+    // Set response code only if headers not sent yet
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
     $ViewBag = ['error' => $e->getMessage()];
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;

@@ -16,17 +16,28 @@ $viewFolder = $viewFolder ?? 'home';
 $css = match($viewFolder) {
     'home'    => '/css/homepage/index.css',
     'yummy'   => '/css/yummy/homePage.css',
-    'jazz'    => '/css/jazz/home.css',
+    'jazz'    => '/css/jazz/jazz.css',
     'story'   => '/css/story/homePage.css',
     'dance'   => '/css/dance/dance.css',
     'history' => '/css/style.css',
     default   => '/css/style.css',
 };
 
+// Main class per page - it is used in order to provide the exact css file the page needs
+$mainClass = match($viewFolder) {
+    'jazz'    => 'jazz',
+    'yummy'   => 'yummy',
+    'story'   => 'story',
+    'dance'   => 'dance',
+    'history' => 'history',
+    'home'    => 'homepage',
+    default   => 'flex-grow-1',
+};
+
 require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 ?>
-<main class="flex-grow-1" id="mainContent" tabindex="-1">
-    <?php require __DIR__ . '/../partials/page_sections.php'; ?>
+<main class="<?= htmlspecialchars($mainClass) ?>" id="mainContent" tabindex="-1">
+      <?php require __DIR__ . '/../partials/page_sections.php'; ?>
 </main>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
