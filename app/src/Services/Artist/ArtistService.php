@@ -48,4 +48,10 @@ class ArtistService implements IArtistService
     {
         return $this->repo()->detachFromSession($sessionId, $artistId);
     }
+
+    //return artist by typr
+    public function findByType(string $type): array
+    {
+        return $this->repo()->findByType($type);
+    }
 }

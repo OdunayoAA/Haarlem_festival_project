@@ -88,6 +88,7 @@ class PageService implements IPageService
             SectionType::RestaurantCards => $this->buildRestaurantCards(),
 
             SectionType::ArtistOverview => $this->buildArtistOverview(),
+            SectionType::ArtistsSection => $this->buildDanceArtists(),
             SectionType::AlbumsHighlights => $this->buildAlbumHighlights($eventId),
             SectionType::EventMeta => $this->buildEventMeta($eventId),
             SectionType::EventDescription => $this->buildEventDescription($eventId),
@@ -224,6 +225,13 @@ class PageService implements IPageService
                 ],
                 $events
             ),
+        ];
+    }
+
+    private function buildDanceArtists(): array
+    {
+        return [
+            'artists' => (new ArtistService())->findByType('DJ'),
         ];
     }
 

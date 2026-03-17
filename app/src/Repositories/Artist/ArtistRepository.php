@@ -11,7 +11,10 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     private const ARTIST_SELECT_FIELDS = '
         a.id,
         a.name,
-        a.type
+        a.type,
+        a.slug,
+        a.image_url,
+        a.short_description
     ';
 
     private const ALBUM_SELECT_FIELDS = '
@@ -140,6 +143,22 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         return $this->exec(
             'DELETE FROM session_artists WHERE session_id = ? AND artist_id = ?',
             [$sessionId, $artistId]
+        );
+    }
+
+    public function findByType(string $type): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             WHERE a.type = ?
+             ORDER BY a.name ASC',
+            [$type]
+        );
+
+        return array_map(
+            fn(array $row): Artist => $this->mapRowToArtist($row),
+            $rows
         );
     }
 }
