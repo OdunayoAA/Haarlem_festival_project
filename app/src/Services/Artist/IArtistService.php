@@ -28,4 +28,6 @@ interface IArtistService
     public function attachToSession(int $sessionId, int $artistId): bool;
 
     public function detachFromSession(int $sessionId, int $artistId): bool;
+
+    public function findByType(string $type): array;
 }

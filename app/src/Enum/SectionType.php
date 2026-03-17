@@ -37,4 +37,8 @@ enum SectionType: string
     case ArtistOverview   = 'artist_overview';
     case FestivalPasses   = 'festival_passes';
     case StoryCards       = 'story_cards';
+
+    case ArtistsSection   = 'artists_section';
+    case ProgramSection   = 'program_section';
+    case PassesSection    = 'passes_section';
 }
