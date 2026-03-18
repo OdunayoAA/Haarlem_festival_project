@@ -1,4 +1,6 @@
 <?php
+/** @var \App\Models\PageSection $section */
+
 $titleText = $section->title ?? 'The Jazz Experience';
 $content   = $section->content ?? '';
 $imageUrl  = $section->imageUrl ?? 'taste-of-true-jazz.jpg';
@@ -29,7 +31,6 @@ $subtitle  = $section->subtitle ?? '';
 
             <div class="jazz-about__content">
                   <span class="jazz-about__label">About</span>
-
                   <h2 class="jazz-about__title"><?= nl2br(htmlspecialchars($titleText)) ?></h2>
 
                   <div class="jazz-about__text">

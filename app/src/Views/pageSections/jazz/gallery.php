@@ -1,8 +1,10 @@
 <?php
-$images = $data['images'] ?? [];
+/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Image[] $images */
+
+$images = $section->images ?? [];
 $titleText = $section->title ?? 'Gallery';
 $emptyText = $section->content ?? 'Gallery coming soon.';
-$eventFolder = $viewFolder ?? 'jazz';
 ?>
 
 <section class="jazz-gallery">
@@ -14,11 +16,8 @@ $eventFolder = $viewFolder ?? 'jazz';
             <?php else: ?>
             <div class="gallery-grid">
                   <?php foreach ($images as $img): ?>
-                  <?php
-                        // Support both object and array access
-                        $fileName = is_object($img) ? ($img->fileName ?? '') : ($img['file_name'] ?? $img['fileName'] ?? '');
-                    ?>
-                  <img src="/assets/<?= htmlspecialchars($eventFolder) ?>/events/gallery/<?= htmlspecialchars($fileName) ?>" alt="Gallery image">
+                  <img src="/assets/jazz/events/gallery/<?= htmlspecialchars($img->fileName) ?>"
+                        alt="<?= htmlspecialchars($img->altText ?? 'Jazz gallery image') ?>">
                   <?php endforeach; ?>
             </div>
             <?php endif; ?>

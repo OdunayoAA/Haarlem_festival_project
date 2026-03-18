@@ -1,16 +1,17 @@
 <?php
+/** @var \App\Models\PageSection $section */
+
 $kickerText = $section->subtitle ?? 'WELCOME TO';
 $titleText  = $section->title ?? 'HAARLEM JAZZ';
 $tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
 $imageUrl   = $section->imageUrl ?? 'header_image.png';
 $buttonText = $section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS";
 $buttonUrl  = $section->buttonUrl ?? '#events';
-$eventFolder = $viewFolder ?? 'jazz';
 ?>
 
 <section class="hero">
       <div class="hero-bg">
-            <img class="hero-bg__image" src="/assets/<?= htmlspecialchars($eventFolder) ?>/<?= htmlspecialchars($imageUrl) ?>"
+            <img class="hero-bg__image" src="/assets/jazz/<?= htmlspecialchars($imageUrl) ?>"
                   alt="<?= htmlspecialchars($titleText) ?>">
       </div>
 
@@ -19,7 +20,6 @@ $eventFolder = $viewFolder ?? 'jazz';
       <div class="hero-inner">
             <div class="hero-left">
                   <p class="hero-kicker"><?= htmlspecialchars($kickerText) ?></p>
-
                   <h1 class="hero-title"><?= htmlspecialchars($titleText) ?></h1>
 
                   <a class="button button-primary" href="<?= htmlspecialchars($buttonUrl) ?>">
@@ -34,6 +34,6 @@ $eventFolder = $viewFolder ?? 'jazz';
 
       <button class="scroll-down" type="button"
             onclick="document.querySelector('#about')?.scrollIntoView({behavior:'smooth'})">
-            <img src="/assets/<?= htmlspecialchars($eventFolder) ?>/arrow_down_<?= htmlspecialchars($eventFolder) ?>.svg" alt="Scroll down">
+            <img src="/assets/jazz/arrow_down_jazz.svg" alt="Scroll down">
       </button>
 </section>

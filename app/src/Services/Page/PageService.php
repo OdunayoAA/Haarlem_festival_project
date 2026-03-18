@@ -9,11 +9,16 @@ use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Repositories\Location\LocationRepository;
+use App\Repositories\FestivalPass\FestivalPassRepository;
 use App\Services\Artist\ArtistService;
 use App\Services\Event\EventService;
 use App\Services\Image\ImageService;
 use App\Services\Session\SessionService;
 use App\Services\Ticket\TicketService;
+use App\Repositories\Session\SessionRepository;
+use App\Repositories\Location\LocationRepository;
+use App\Repositories\Hall\HallRepository;
+use App\Repositories\Ticket\TicketRepository;
 
 class PageService implements IPageService
 {
@@ -49,6 +54,11 @@ class PageService implements IPageService
                 $page->eventId ?? 0,
                 $page->eventType ?? null
             );
+            
+            // Used by the Views to access the data using $section->propertyName instead of $section->data['propertyName']
+            foreach ($section->data as $key => $value) {
+                $section->$key = $value;
+            }
         }
 
         $page->sections = $sections;
@@ -88,7 +98,7 @@ class PageService implements IPageService
 
             SectionType::RestaurantCards => $this->buildRestaurantCards(),
 
-            SectionType::ArtistOverview => $this->buildArtistOverview(),
+            SectionType::ArtistOverview => $this->buildArtistOverview($eventType),
             SectionType::ArtistsSection => $this->buildDanceArtists(),
             SectionType::AlbumsHighlights => $this->buildAlbumHighlights($eventId),
             SectionType::EventMeta => $this->buildEventMeta($eventId),
@@ -98,6 +108,7 @@ class PageService implements IPageService
             SectionType::StoryCards => $this->buildEventTypeCards('Stories'),
             SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
+            SectionType::FestivalPasses => $this->buildFestivalPasses($eventType),
 
             default => [],
         };
@@ -106,8 +117,15 @@ class PageService implements IPageService
     private function buildHero(int $eventId, ?string $eventType = null): array
     {
         $eventService = new EventService();
+        $imageService = new ImageService();
+        
+        $event = $eventService->findById($eventId);
+        $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
+        
         $data = [
-            'event' => $eventService->findById($eventId),
+            'event' => $event,
+            'detail_hero' => $detailHeroImage?->fileName ?? 'placeholder-detail.jpg',
+            'videoUrl' => $event?->promo_video_url ?? '',
         ];
 
         if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
@@ -135,7 +153,6 @@ class PageService implements IPageService
                 'interior_seating_area',
                 'decoration',
                 'dish',
-                'detail_hero',
             ]),
         ];
     }
@@ -201,29 +218,42 @@ class PageService implements IPageService
         ];
     }
 
-    private function buildArtistOverview(): array
+    private function buildArtistOverview(?string $eventType = null): array
     {
         $eventService = new EventService();
         $sessionService = new SessionService();
         $imageService = new ImageService();
         $artistService = new ArtistService();
+        $ticketService = new TicketService();
 
-        $events = $eventService->findByType('Jazz');
+        // Use eventType to filter Jazz events
+        $events = $eventService->findByType($eventType ?? 'Jazz');
         $eventIds = array_map(fn($event) => $event->id, $events);
+
+        if (empty($eventIds)) {
+            return ['events' => []];
+        }
 
         $sessions = $sessionService->findGroupedByEventIds($eventIds);
         $images = $imageService->findByEventIdsAndTypes($eventIds, ['card_image']);
         $artists = $artistService->findByEventIdsGrouped($eventIds);
+        $prices = $ticketService->findMinPriceByEventIds($eventIds);
 
         return [
             'events' => array_map(
-                fn($event) => [
+                fn($event) => (object)[
                     'id' => $event->id,
                     'title' => $event->title,
                     'slug' => $event->slug,
-                    'card_image' => (($images[$event->id] ?? [])[0])?->fileName ?? null,
-                    'sessions' => $sessions[$event->id] ?? [],
+                    'description' => $event->description,
+                    'cardImage' => (($images[$event->id] ?? [])[0]) ? (object)['fileName' => (($images[$event->id] ?? [])[0])?->fileName] : null,
+                    'sessions' => array_map(fn($s) => (object)[
+                        'sessionDate' => $s->sessionDate,
+                        'startTime' => $s->startTime,
+                        'endTime' => $s->endTime,
+                    ], $sessions[$event->id] ?? []),
                     'artists' => $artists[$event->id] ?? [],
+                    'minPrice' => $prices[$event->id] ?? null,
                 ],
                 $events
             ),
@@ -246,11 +276,44 @@ class PageService implements IPageService
 
     private function buildEventMeta(int $eventId): array
     {
-        $sessions = (new SessionService())->findByEventIdWithLocationAndHall($eventId);
-        $prices = (new TicketService())->findMinPriceByEventIds([$eventId]);
+        $sessionRepo = new SessionRepository();
+        $locationRepo = new LocationRepository();
+        $hallRepo = new HallRepository();
+        $ticketService = new TicketService();
+        
+        $sessions = $sessionRepo->findByEventId($eventId);
+        $prices = $ticketService->findMinPriceByEventIds([$eventId]);
+
+        // Collects all hall IDs to load them
+        $hallIds = array_filter(
+            array_map(fn($s) => $s->hallId, $sessions),
+            fn($id) => $id !== null
+        );
+        $halls = !empty($hallIds) ? $hallRepo->findByIds($hallIds) : [];
+
+        // Enriches sessions with location and hall data
+        $enrichedSessions = array_map(function ($session) use ($locationRepo, $halls, $prices) {
+            $location = $locationRepo->findById($session->locationId);
+            $hall = $session->hallId !== null ? ($halls[$session->hallId] ?? null) : null;
+            
+            // Creates a dynamic object with all needed properties for the view
+            $data = (object)[
+                'id' => $session->id,
+                'eventId' => $session->eventId,
+                'sessionDate' => $session->sessionDate,
+                'startTime' => $session->startTime,
+                'endTime' => $session->endTime,
+                'language' => $session->language,
+                'minPrice' => $prices[$session->eventId] ?? null,
+                'location' => $location ? (object)['name' => $location->name] : null,
+                'hall' => $hall ? (object)['name' => $hall->name] : null,
+            ];
+            
+            return $data;
+        }, $sessions);
 
         return [
-            'sessions' => $sessions,
+            'sessions' => $enrichedSessions,
             'min_price' => $prices[$eventId] ?? null,
         ];
     }
@@ -376,6 +439,31 @@ class PageService implements IPageService
 
         return [
             'cards' => $cards,
+          ];
+    }
+  
+    private function buildFestivalPasses(?string $eventType = null): array
+    {
+        $eventTypeMap = [
+            'Jazz' => 1,
+            'Yummy' => 2,
+            'Dance' => 3,
+            'Stories' => 4,
+            'History' => 5,
+        ];
+        
+        $eventTypeId = $eventTypeMap[$eventType] ?? null;
+        
+        if ($eventTypeId === null) {
+            return ['passes' => []];
+        }
+
+        $festivalPassRepo = new FestivalPassRepository();
+        $passes = $festivalPassRepo->findVisibleByEventTypeId($eventTypeId);
+
+        // (IMPORTANT: FestivalPass model properties should be in camelCase to match view expectations :) )
+        return [
+            'passes' => $passes,
         ];
     }
 
