@@ -61,6 +61,41 @@ class PageSection
         $this->data = $data;
     }
 
+    /**
+     * Safely enriches the section with typed data.
+     * Assigns array values to explicit properties to maintain type safety.
+     * Only sets properties that are explicitly defined on this class.
+     *
+     * @param array<string, mixed> $enrichedData Data from enrichSection methods
+     */
+    public function enrichWithData(array $enrichedData): void
+    {
+        // Map array keys to object properties, only if they exist
+        $propertyMap = [
+            'event' => 'event',
+            'events' => 'events',
+            'detail_hero' => 'detail_hero',
+            'videoUrl' => 'videoUrl',
+            'sessions' => 'sessions',
+            'image' => 'image',
+            'images' => 'images',
+            'prices' => 'prices',
+            'restaurants' => 'restaurants',
+            'filters' => 'filters',
+            'artists' => 'artists',
+            'albums' => 'albums',
+            'min_price' => 'min_price',
+            'passes' => 'passes',
+            'hero' => 'hero',
+        ];
+
+        foreach ($propertyMap as $key => $property) {
+            if (array_key_exists($key, $enrichedData)) {
+                $this->$property = $enrichedData[$key];
+            }
+        }
+    }
+
     public static function fromRow(array $row): self
     {
         return new self(

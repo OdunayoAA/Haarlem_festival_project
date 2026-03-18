@@ -2,7 +2,7 @@
 $event = $data['event'] ?? null;
 
 $titleText = $section->title ?? 'About this performance';
-$content   = $section->content ?? ($event['description'] ?? '');
+$content   = $section->content ?? ($event?->description ?? '');
 ?>
 
 <!-- needs WYSIWYG -->

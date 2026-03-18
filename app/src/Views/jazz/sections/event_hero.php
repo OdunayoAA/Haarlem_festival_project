@@ -1,9 +1,10 @@
 <?php
 $event = $data['event'] ?? null;
+$detailHero = $data['detail_hero'] ?? 'placeholder-detail.jpg';
 
-$titleText  = $event['title'] ?? $page->title ?? 'Jazz Event';
-$content    = $section->content ?? ($event['description'] ?? '');
-$imageUrl   = trim($event['detail_hero'] ?? 'placeholder-detail.jpg');
+$titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
+$content    = $section->content ?? ($event?->description ?? '');
+$imageUrl   = trim($detailHero);
 $buttonText = $section->buttonText ?? '← Back to main';
 $buttonUrl  = $section->buttonUrl ?? '/jazz';
 ?>
