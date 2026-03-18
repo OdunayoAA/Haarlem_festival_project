@@ -49,16 +49,18 @@ class PageService implements IPageService
         $sections = $this->sectionRepo->findByPageId($page->id ?? 0);
 
         foreach ($sections as $section) {
-            $section->data = $this->enrichSection(
+            $enrichedData = $this->enrichSection(
                 SectionType::from($section->sectionType),
                 $page->eventId ?? 0,
                 $page->eventType ?? null
             );
             
-            // Used by the Views to access the data using $section->propertyName instead of $section->data['propertyName']
-            foreach ($section->data as $key => $value) {
-                $section->$key = $value;
-            }
+            // Store enriched data array for backward compatibility
+            $section->data = $enrichedData;
+            
+            // Safely assign enriched data to typed properties
+            // This replaces the unsafe dynamic property assignment and maintains type safety
+            $section->enrichWithData($enrichedData);
         }
 
         $page->sections = $sections;
@@ -66,6 +68,15 @@ class PageService implements IPageService
         return $page;
     }
 
+    /**
+     * Enriches a page section with typed data based on the section type.
+     * Returns an array with keys that map to PageSection properties.
+     *
+     * @param SectionType $type The section type to enrich
+     * @param int $eventId The event ID for context
+     * @param ?string $eventType Optional event type (Jazz, Yummy, Dance, Stories, History)
+     * @return array<string, mixed> Enriched data with keys matching PageSection properties
+     */
     private function enrichSection(SectionType $type, int $eventId, ?string $eventType = null): array
     {
         return match ($type) {
