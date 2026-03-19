@@ -2,29 +2,26 @@
 
 namespace App\Models;
 
-final class Image
+class Image
 {
-    public string $fileName;
-    public string $imageType;
-
     public function __construct(
-        public ?int $id = null,
-        public ?int $event_id = null,
-        public string $file_name = '',
-        public string $image_type = '',
-    ) {
-        // Legacy aliases used by Yummy views.
-        $this->fileName = $this->file_name;
-        $this->imageType = $this->image_type;
-    }
+        public readonly int     $id,
+        public readonly ?int    $eventId,
+        public readonly string  $fileName,
+        public readonly string  $imageType,
+        public readonly ?string $altText,
+        public readonly int     $sortOrder,
+    ) {}
 
     public static function fromRow(array $row): self
     {
         return new self(
-            id: isset($row['id']) ? (int)$row['id'] : null,
-            event_id: isset($row['event_id']) ? (int)$row['event_id'] : null,
-            file_name: (string)($row['file_name'] ?? ''),
-            image_type: (string)($row['image_type'] ?? ''),
+            id:        (int)$row['id'],
+            eventId:   isset($row['event_id']) ? (int)$row['event_id'] : null,
+            fileName:  (string)$row['file_name'],
+            imageType: (string)$row['image_type'],
+            altText:   $row['alt_text']   ?? null,
+            sortOrder: (int)($row['sort_order'] ?? 0),
         );
     }
 }

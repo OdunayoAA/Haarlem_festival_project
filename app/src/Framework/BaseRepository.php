@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Framework;
 
 use PDO;
@@ -10,14 +11,7 @@ abstract class BaseRepository
         return Database::pdo();
     }
 
-    protected function fetchAll(string $sql, array $params = []): array
-    {
-        $s = $this->pdo()->prepare($sql);
-        $s->execute($params);
-        return $s->fetchAll();
-    }
-
-    protected function fetchOne(string $sql, array $params = []): ?array
+    protected function fetch(string $sql, array $params = []): ?array
     {
         $s = $this->pdo()->prepare($sql);
         $s->execute($params);
@@ -25,19 +19,25 @@ abstract class BaseRepository
         return $row ?: null;
     }
 
-    protected function exec(string $sql, array $params = []): void
+    protected function fetchAll(string $sql, array $params = []): array
     {
-        $this->pdo()->prepare($sql)->execute($params);
+        $s = $this->pdo()->prepare($sql);
+        $s->execute($params);
+        return $s->fetchAll();
     }
 
-    protected function insertId(string $sql, array $params = []): int
+    protected function exec(string $sql, array $params = []): bool
     {
-        $this->exec($sql, $params);
+        return $this->pdo()->prepare($sql)->execute($params);
+    }
+
+    protected function insertId(): int
+    {
         return (int)$this->pdo()->lastInsertId();
     }
 
-    public function lastInsertId(): string
+    protected function buildPlaceholders(array $values): string
     {
-        return $this->pdo()->lastInsertId();
+        return implode(',', array_fill(0, count($values), '?'));
     }
 }

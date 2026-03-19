@@ -2,30 +2,31 @@
 
 namespace App\Models;
 
-final class TicketPrice
+class TicketPrice
 {
-    public string $ticketType;
-
     public function __construct(
-        public ?int $id = null,
-        public int $session_id = 0,
-        public int $ticket_type_id = 0,
-        public float $price = 0.0,
-        public float $discount = 0.0,
-        ?string $ticketType = null,
-    ) {
-        $this->ticketType = (string)($ticketType ?? '');
+        public readonly int    $id,
+        public readonly int    $sessionId,
+        public readonly int    $ticketTypeId,
+        public readonly float  $price,
+        public readonly float  $discount,
+        public readonly ?string $ticketType = null,
+    ) {}
+
+    public function finalPrice(): float
+    {
+        return $this->price - $this->discount;
     }
 
     public static function fromRow(array $row): self
     {
         return new self(
-            id: isset($row['id']) ? (int)$row['id'] : null,
-            session_id: (int)($row['session_id'] ?? 0),
-            ticket_type_id: (int)($row['ticket_type_id'] ?? 0),
-            price: (float)($row['price'] ?? 0),
-            discount: (float)($row['discount'] ?? 0),
-            ticketType: isset($row['ticket_type']) ? (string)$row['ticket_type'] : null,
+            id:           (int)$row['id'],
+            sessionId:    (int)$row['session_id'],
+            ticketTypeId: (int)$row['ticket_type_id'],
+            price:        (float)$row['price'],
+            discount:     (float)($row['discount'] ?? 0),
+            ticketType:   $row['ticket_type'] ?? null,
         );
     }
 }

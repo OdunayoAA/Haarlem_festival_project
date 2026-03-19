@@ -1,3 +1,9 @@
+<?php
+// head.php - Page header template
+// Expects: $title, $css (optional), $viewFolder
+$title = $title ?? 'Haarlem Festival';
+$css = $css ?? '/css/style.css';
+?>
 <!DOCTYPE html>
 <html lang="en">
 

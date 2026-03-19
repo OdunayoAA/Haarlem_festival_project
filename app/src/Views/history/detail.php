@@ -1,7 +1,8 @@
 <?php
-
-$title = ($page->title ?? 'History') . ' – Haarlem Festival';
-$css   = '/css/history/history.css';
+/** @var \App\Models\Page $page */
+$title      = $page->title ?: 'History Event';
+$css        = '/css/history/history.css';
+$viewFolder = $viewFolder ?? 'history';
 
 require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';

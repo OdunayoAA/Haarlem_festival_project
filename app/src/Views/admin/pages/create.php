@@ -1,22 +1,23 @@
-<?php 
+<?php
+
+/** @var \App\ViewModels\Admin\Pages\PageFormViewModel $viewModel */
+
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
-require_once __DIR__ . '/../../shared/alerts.php'; 
+require_once __DIR__ . '/../../shared/alerts.php';
 ?>
 
 <div class="container py-4">
-      <h1 class="mb-4">Create Page</h1>
+    <h1 class="mb-4"><?= htmlspecialchars($viewModel->heading) ?></h1>
 
-      <form method="post" action="/admin/pages/store">
-            <?php //csrf_field(); ?>
+    <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>">
+        <?php require __DIR__ . '/_form.php'; ?>
 
-            <?php require __DIR__ . '/_form.php'; ?>
-
-            <div class="d-flex gap-2">
-                  <button type="submit" class="btn btn-primary">Create</button>
-                  <a href="/admin/pages" class="btn btn-outline-secondary">Cancel</a>
-            </div>
-      </form>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a href="/admin/pages" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
 </div>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

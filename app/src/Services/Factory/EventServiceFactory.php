@@ -2,8 +2,8 @@
 
 namespace App\Services\Factory;
 
-use App\Services\Yummy\YummyService;
-use App\Services\Jazz\JazzService;
+//use App\Services\Yummy\YummyService;
+//use App\Services\Jazz\JazzService;
 // use App\Services\Dance\DanceService;
 use App\Services\History\HistoryService;
 // use App\Services\Stories\StoriesService;
@@ -18,8 +18,8 @@ class EventServiceFactory
     public function make(string $eventType): mixed
     {
         return match($eventType) {
-            'Yummy'   => YummyService::createDefault(),
-            'Jazz'    => JazzService::createDefault(),
+            //'Yummy'   => YummyService::createDefault(),
+            //'Jazz'    => JazzService::createDefault(),
             // 'Dance'   => DanceService::createDefault(),
             'History' => HistoryService::createDefault(),
             // 'Stories' => StoriesService::createDefault(),

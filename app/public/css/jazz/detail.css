@@ -6,7 +6,7 @@ a {
 /* shared */
 
 .jazz-detail .container {
-  width: min(1200px, calc(100% - 48px));
+  width: min(1326px, calc(100% - 48px));
   margin: 0 auto;
 }
 
@@ -53,9 +53,7 @@ a {
 /* HERO */
 .jazz-detail-hero {
   position: relative;
-  min-height: 88vh;
-  display: flex;
-  align-items: flex-end;
+  min-height: 786px;
   overflow: hidden;
 }
 
@@ -77,58 +75,92 @@ a {
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.12) 0%,
-    rgba(0, 0, 0, 0.45) 42%,
-    rgba(12, 10, 8, 0.92) 100%
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.42) 45%,
+    rgba(10, 8, 7, 0.88) 100%
   );
 }
 
-.jazz-detail-hero__content {
+.jazz-detail-hero__content-box {
   position: relative;
   z-index: 2;
-  width: min(1200px, calc(100% - 48px));
+  width: min(1600px, calc(100% - 64px));
+  min-height: 786px;
   margin: 0 auto;
-  padding: 130px 0 72px;
+  padding: 44px 0 164px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.jazz-detail-hero__back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.jazz-detail-hero__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+}
+
+.jazz-detail-hero__content {
+  max-width: 760px;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-.jazz-detail-hero__back {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 10px 16px;
-  border: 1px solid rgba(245, 241, 234, 0.2);
-  border-radius: 999px;
-  color: #f5f1ea;
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(10px);
-  transition: 0.2s ease;
-}
-
-.jazz-detail-hero__back:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(245, 241, 234, 0.35);
-}
-
 .jazz-detail-hero__content h1 {
-  max-width: 760px;
-  font-size: clamp(3rem, 8vw, 7rem);
-  text-transform: uppercase;
+  margin: 0;
+  font-size: clamp(4rem, 5vw, 6.5rem);
   color: #fff;
+
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120.024%; /* 86.417px */
 }
 
 .jazz-detail-hero__content p {
-  max-width: 720px;
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  max-width: 820px;
+  font-size: clamp(1.1rem, 1.4vw, 1.7rem);
+  color: #fff;
+
+  font-family: "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 121.047%; /* 33.893px */
+}
+
+.jazz-detail-video {
+  width: 500px;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  border: 4px solid #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.frame-highlights {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
 }
 
 /* META */
 
 .jazz-event-meta {
-  padding: 80px 0 40px;
+  padding: 62px 0 81px;
 }
 
 .jazz-event-meta__grid {
@@ -150,48 +182,62 @@ a {
       1fr
     );
   gap: 18px;
-  align-items: center;
+  align-items: start;
   padding: 24px 28px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(10px);
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .jazz-event-meta__date,
 .jazz-event-meta__time,
 .jazz-event-meta__price {
-  font-size: 0.98rem;
-  line-height: 1.6;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: #f5f1ea;
 }
 
 .jazz-event-meta__date {
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #d9a85f;
+  font-weight: 400;
+  color: #f5f1ea;
 }
 
 .jazz-event-meta__time strong,
 .jazz-event-meta__price strong {
-  color: rgba(245, 241, 234, 0.74);
-  font-weight: 600;
+  display: inline-block;
+  min-width: 54px;
+  margin-right: 10px;
+  color: #f5f1ea;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.jazz-event-meta__price span {
+  color: #d9a85f;
+}
+
+.jazz-event-meta__time br,
+.jazz-event-meta__price br {
+  display: block;
+  content: "";
+  margin-top: 4px;
 }
 
 .jazz-event-meta__cta {
   position: sticky;
   top: 110px;
   padding: 28px;
-  border-radius: 28px;
-  background: linear-gradient(
-    180deg,
-    rgba(217, 168, 95, 0.14) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  border: 1px solid rgba(217, 168, 95, 0.24);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  justify-self: end;
 }
 
 .jazz-event-meta__cta .button,
@@ -199,16 +245,18 @@ a {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
+  width: 248.84px;
   min-height: 56px;
   padding: 14px 22px;
   border: none;
-  border-radius: 999px;
-  background: #d8572a;
-  color: #fff;
+  border-radius: 0;
+  background: #eda514;
+  color: #111;
   text-decoration: none;
-  font-weight: 700;
+  font-family: "Bebas Neue", sans-serif;
+  font-weight: 400;
   letter-spacing: 0.03em;
+  text-transform: uppercase;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -219,12 +267,21 @@ a {
 .jazz-event-meta__cta .button:hover,
 .jazz-event-meta__cta .button-primary:hover {
   transform: translateY(-1px);
-  background: #e36437;
+  background: #f2af28;
 }
 
 /* DESCRIPTION */
 .jazz-event-description {
   padding: 40px 0 40px;
+}
+
+.jazz-event-description .container::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.8);
+  margin-bottom: 18px;
 }
 
 .jazz-event-description .container {
@@ -266,11 +323,6 @@ a {
   font-family: Oswald, sans-serif;
 }
 
-.jazz-detail .container {
-  width: min(1120px, calc(100% - 56px));
-  margin: 0 auto;
-}
-
 .jazz-detail h1,
 .jazz-detail h2,
 .jazz-detail h3 {
@@ -301,15 +353,6 @@ a {
   max-width: 900px;
   display: grid;
   gap: 26px;
-}
-
-.jazz-albums .container::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.8);
-  margin-bottom: 18px;
 }
 
 .jazz-albums h2,

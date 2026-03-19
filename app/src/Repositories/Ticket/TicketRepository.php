@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Repositories\Ticket;
+
+use App\Framework\BaseRepository;
+use App\Models\TicketPrice;
+
+class TicketRepository extends BaseRepository implements ITicketRepository
+{
+    private const SELECT_FIELDS = '
+        tp.id,
+        tp.session_id,
+        tp.ticket_type_id,
+        tp.price,
+        tp.discount,
+        tt.name AS ticket_type
+    ';
+
+    private function mapRowToTicketPrice(array $row): TicketPrice
+    {
+        return TicketPrice::fromRow($row);
+    }
+
+    /**
+     * @return TicketPrice[]
+     */
+    public function findPricingByEventId(int $eventId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             JOIN sessions s ON s.id = tp.session_id
+             WHERE s.event_id = ?
+             ORDER BY tp.price ASC',
+            [$eventId]
+        );
+
+        return array_map(
+            fn(array $row): TicketPrice => $this->mapRowToTicketPrice($row),
+            $rows
+        );
+    }
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, float>
+     */
+    public function findMinPriceByEventIds(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($eventIds);
+
+        $rows = $this->fetchAll(
+            'SELECT
+                s.event_id,
+                MIN(tp.price - tp.discount) AS min_price
+             FROM ticket_prices tp
+             JOIN sessions s ON s.id = tp.session_id
+             WHERE s.event_id IN (' . $placeholders . ')
+             GROUP BY s.event_id',
+            $eventIds
+        );
+
+        $result = [];
+
+        foreach ($rows as $row) {
+            $result[(int) $row['event_id']] = (float) $row['min_price'];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, array{min: float|null, max: float|null}>
+     */
+    public function findRegularPriceRangeByEventIds(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($eventIds);
+
+        $rows = $this->fetchAll(
+            'SELECT
+                s.event_id,
+                MIN(tp.price - tp.discount) AS min_price,
+                MAX(tp.price - tp.discount) AS max_price
+             FROM ticket_prices tp
+             JOIN sessions s ON s.id = tp.session_id
+             WHERE s.event_id IN (' . $placeholders . ')
+               AND tp.ticket_type_id = 1
+             GROUP BY s.event_id',
+            $eventIds
+        );
+
+        $result = [];
+
+        foreach ($rows as $row) {
+            $result[(int) $row['event_id']] = [
+                'min' => $row['min_price'] !== null ? (float) $row['min_price'] : null,
+                'max' => $row['max_price'] !== null ? (float) $row['max_price'] : null,
+            ];
+        }
+
+        return $result;
+    }
+
+    public function createPrice(TicketPrice $ticketPrice): int
+    {
+        $this->exec(
+            'INSERT INTO ticket_prices (session_id, ticket_type_id, price, discount)
+             VALUES (?, ?, ?, ?)',
+            [
+                $ticketPrice->sessionId,
+                $ticketPrice->ticketTypeId,
+                $ticketPrice->price,
+                $ticketPrice->discount,
+            ]
+        );
+
+        return $this->insertId();
+    }
+
+    public function updatePrice(TicketPrice $ticketPrice): bool
+    {
+        return $this->exec(
+            'UPDATE ticket_prices
+             SET session_id = ?, ticket_type_id = ?, price = ?, discount = ?
+             WHERE id = ?',
+            [
+                $ticketPrice->sessionId,
+                $ticketPrice->ticketTypeId,
+                $ticketPrice->price,
+                $ticketPrice->discount,
+                $ticketPrice->id,
+            ]
+        );
+    }
+
+    public function deleteBySessionId(int $sessionId): bool
+    {
+        return $this->exec(
+            'DELETE FROM ticket_prices WHERE session_id = ?',
+            [$sessionId]
+        );
+    }
+}

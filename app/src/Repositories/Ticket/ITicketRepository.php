@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Repositories\Ticket;
+
+use App\Models\TicketPrice;
+
+interface ITicketRepository
+{
+    /**
+     * @return TicketPrice[]
+     */
+    public function findPricingByEventId(int $eventId): array;
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, float>
+     */
+    public function findMinPriceByEventIds(array $eventIds): array;
+
+    /**
+     * @param int[] $eventIds
+     * @return array<int, array{min: float|null, max: float|null}>
+     */
+    public function findRegularPriceRangeByEventIds(array $eventIds): array;
+
+    public function createPrice(TicketPrice $ticketPrice): int;
+
+    public function updatePrice(TicketPrice $ticketPrice): bool;
+
+    public function deleteBySessionId(int $sessionId): bool;
+}

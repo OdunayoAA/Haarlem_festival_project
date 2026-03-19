@@ -1,0 +1,11 @@
+Issues & Potential Problems ⚠️
+Hard-Coded Database Credentials in Config/db.php — violates 12-factor app principles. Should use .env files
+No Dependency Injection Container — Services are instantiated with new or ::createDefault(), creating tight coupling
+Raw SQL in Repositories — More verbose, less flexible. Consider a query builder
+Duplicate Enum Folders — Both Enum/ and Enums/ exist (consolidate to one)
+No Transaction Support — Missing for multi-step operations (payments, bookings, etc.)
+Static Validation — Validator::rules() instead of request objects with validation built-in
+View System is Basic — Plain PHP templates without layout inheritance or template engines
+Session Logic Scattered — $_SESSION accessed directly in controllers instead of encapsulated
+No Testing Structure — No visible PHPUnit setup or test folder
+Limited Logging — Likely using error_log() instead of PSR-3 compatible logger

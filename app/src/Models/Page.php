@@ -19,23 +19,22 @@ final class Page
         ?string $event_type = null,
         array $sections = [],
     ) {
-        // Legacy aliases used by existing page/yummy services.
         $this->eventId = $this->event_id;
         $this->eventTypeId = $this->event_type_id;
-        $this->eventType = (string)($event_type ?? '');
+        $this->eventType = (string) ($event_type ?? '');
         $this->sections = $sections;
     }
 
     public static function fromRow(array $row): self
     {
         return new self(
-            id: isset($row['id']) ? (int)$row['id'] : (isset($row['page_id']) ? (int)$row['page_id'] : null),
-            event_id: isset($row['event_id']) ? (int)$row['event_id'] : null,
-            event_type_id: isset($row['event_type_id']) ? (int)$row['event_type_id'] : null,
-            title: isset($row['title']) ? (string)$row['title'] : null,
-            slug: isset($row['slug']) ? (string)$row['slug'] : null,
-            created_by: (int)($row['created_by'] ?? 0),
-            event_type: isset($row['event_type']) ? (string)$row['event_type'] : null,
+            id: isset($row['id']) ? (int) $row['id'] : (isset($row['page_id']) ? (int) $row['page_id'] : null),
+            event_id: isset($row['event_id']) ? (int) $row['event_id'] : null,
+            event_type_id: isset($row['event_type_id']) ? (int) $row['event_type_id'] : null,
+            title: isset($row['title']) ? (string) $row['title'] : null,
+            slug: isset($row['slug']) ? (string) $row['slug'] : null,
+            created_by: (int) ($row['created_by'] ?? 0),
+            event_type: isset($row['event_type']) ? (string) $row['event_type'] : null,
         );
     }
 }

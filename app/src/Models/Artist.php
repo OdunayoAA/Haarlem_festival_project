@@ -2,15 +2,26 @@
 
 namespace App\Models;
 
-final class Artist
+class Artist
 {
     public function __construct(
-        public ?int $id = null,
-        public string $name = '',
-        public ?string $slug = null,
-        public ?string $type = null,
-        public ?string $image_url = null,
-        public ?string $style = null,
-        public ?string $short_description = null,
+        public readonly int     $id,
+        public readonly string  $name,
+        public readonly ?string $type,
+        public readonly ?string $slug,
+        public readonly ?string $imageUrl,
+        public readonly ?string $shortDescription,
     ) {}
+
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id:   (int)$row['id'],
+            name: (string)$row['name'],
+            type: $row['type'] ?? null,
+            slug: $row['slug'] ?? null,
+            imageUrl: $row['image_url'] ?? null,
+            shortDescription: $row['short_description'] ?? null,
+        );
+    }
 }
