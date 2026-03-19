@@ -2,9 +2,9 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: mysql:3306
--- Generation Time: Mar 11, 2026 at 10:14 PM
--- Server version: 12.2.2-MariaDB-ubu2404
+-- Host: mysql:3308
+-- Generation Time: Mar 18, 2026 at 06:35 PM
+-- Server version: 12.1.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -30,28 +30,44 @@ SET time_zone = "+00:00";
 CREATE TABLE `artists` (
   `id` int(11) NOT NULL,
   `name` varchar(200) NOT NULL,
-  `type` varchar(100) DEFAULT NULL
+  `type` varchar(100) DEFAULT NULL,
+  `slug` varchar(255) DEFAULT NULL,
+  `image_url` varchar(255) DEFAULT NULL,
+  `short_description` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `artists`
 --
 
-INSERT INTO `artists` (`id`, `name`, `type`) VALUES
-(1, 'Gare du Nord', 'Band'),
-(2, 'Winnie de Poeh (4+)', 'Story'),
-(3, 'Omdenken Podcast', 'Podcast'),
-(4, 'The story of Buurderij Haarlem', 'Story'),
-(5, 'Corrie voor kinderen', 'Story'),
-(6, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'Story'),
-(7, 'Het verhaal van de Oeserzwammerij', 'Story'),
-(8, 'Flip Thinking Podcast', 'Podcast'),
-(9, 'Meneer Anansi', 'Story'),
-(10, 'Mister Anansi', 'Story'),
-(11, 'Podcastlast Haarlem Special', 'Podcast'),
-(12, 'De geschiedenis van familie ten Boom', 'Story'),
-(13, 'The history of the Ten Boom Family', 'Story'),
-(14, 'Winners of story telling competition, stories for Haarlem', 'Story');
+INSERT INTO `artists` (`id`, `name`, `type`, `slug`, `image_url`, `short_description`) VALUES
+(1, 'Gare du Nord', 'Band', NULL, NULL, NULL),
+(2, 'Winnie de Poeh (4+)', 'Story', NULL, NULL, NULL),
+(3, 'Omdenken Podcast', 'Podcast', NULL, NULL, NULL),
+(4, 'The story of Buurderij Haarlem', 'Story', NULL, NULL, NULL),
+(5, 'Corrie voor kinderen', 'Story', NULL, NULL, NULL),
+(6, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'Story', NULL, NULL, NULL),
+(7, 'Het verhaal van de Oeserzwammerij', 'Story', NULL, NULL, NULL),
+(8, 'Flip Thinking Podcast', 'Podcast', NULL, NULL, NULL),
+(9, 'Meneer Anansi', 'Story', NULL, NULL, NULL),
+(10, 'Mister Anansi', 'Story', NULL, NULL, NULL),
+(11, 'Podcastlast Haarlem Special', 'Podcast', NULL, NULL, NULL),
+(12, 'De geschiedenis van familie ten Boom', 'Story', NULL, NULL, NULL),
+(13, 'The history of the Ten Boom Family', 'Story', NULL, NULL, NULL),
+(14, 'Winners of story telling competition, stories for Haarlem', 'Story', NULL, NULL, NULL),
+(15, 'Nicky Romero', 'DJ', 'nicky-romero', '/assets/dance/artists/nicky-romero.png', 'Dutch DJ and producer known for energetic EDM tracks, melodic hooks, and global festival performances.'),
+(16, 'Afrojack', 'DJ', 'afrojack', '/assets/dance/artists/afrojack.png', 'Dutch DJ and producer known for electronic hits, collaborations, and powerful festival performances.'),
+(17, 'Armin van Buuren', 'DJ', 'armin-van-buuren', '/assets/dance/artists/armin-van-buuren.png', 'Dutch DJ and producer known for trance, festival anthems, and global live performances.'),
+(18, 'Tiësto', 'DJ', 'tiesto', '/assets/dance/artists/tiesto.png', 'Dutch DJ and producer famous for headline festival sets, electronic hits, and international influence.'),
+(19, 'Hardwell', 'DJ', 'hardwell', '/assets/dance/artists/hardwell.png', 'Dutch DJ and producer recognized for powerful big-room sound, energetic live shows, and major festival appearances.'),
+(20, 'Martin Garrix', 'DJ', 'martin-garrix', '/assets/dance/artists/martin-garrix.png', 'Dutch DJ and producer known for chart-topping EDM tracks, festival performances, and a global fan base.'),
+(21, 'Karsu', 'Artist', 'karsu', '/assets/jazz/artists/karsu-card.png', 'Karsu brings soulful vocals, elegant piano, and a cinematic jazz-pop atmosphere to Haarlem Jazz.'),
+(22, 'Evolve', 'Band', 'evolve', '/assets/jazz/artists/evolve-card.png', 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.'),
+(23, 'Gumbo Kings', 'Band', 'gumbo-kings', '/assets/jazz/artists/gumbo-kings-card.png', 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.'),
+(24, 'Wicked Jazz Sounds', 'Collective', 'wicked-jazz-sounds', '/assets/jazz/artists/wicked-jazz-sounds-card.png', 'Wicked Jazz Sounds mixes jazz, soul, hip-hop and club energy into a dynamic crossover live show.'),
+(25, 'Eric Vloeimans & Hotspot', 'Band', 'eric-vloeimans-hotspot', '/assets/jazz/artists/eric-vloeimans-hotspot-card.png', 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.'),
+(26, 'Myles Sanko', 'Artist', 'myles-sanko', '/assets/jazz/artists/myles-sanko-card.png', 'Myles Sanko brings smooth soul-jazz songwriting, emotional vocals and refined live presence to the festival.'),
+(27, 'The Nordanians', 'Band', 'the-nordanians', '/assets/jazz/artists/the-nordanians-card.png', 'The Nordanians deliver a tight, energetic set with jazz attitude, stage chemistry and strong festival momentum.');
 
 -- --------------------------------------------------------
 
@@ -77,7 +93,14 @@ CREATE TABLE `artist_albums` (
 
 INSERT INTO `artist_albums` (`id`, `artist_id`, `title`, `release_date`, `description`, `cover_image`, `listen_url`, `sort_order`, `button_text`) VALUES
 (1, 1, 'Sex ‘‘n’’ Jazz', '2007-05-04', 'Seductive groove-jazz classic.', 'sex-n-jazz.png', 'https://example.com/sex-n-jazz', 1, 'LISTEN NOW'),
-(2, 1, 'Lilywhite Soul', '2011-09-16', 'Velvet lounge-soul shimmer.', 'lily.png', 'https://example.com/lilywhite-soul', 2, 'LISTEN NOW');
+(2, 1, 'Lilywhite Soul', '2011-09-16', 'Velvet lounge-soul shimmer.', 'lily.png', 'https://example.com/lilywhite-soul', 2, 'LISTEN NOW'),
+(3, 21, 'Karsu Live in Haarlem', '2026-07-01', 'Sample album entry for local CMS testing.', 'karsu-album-1.png', 'https://example.com/karsu-live-in-haarlem', 1, 'LISTEN NOW'),
+(4, 22, 'Evolve After Dark', '2026-07-01', 'Sample album entry for local CMS testing.', 'evolve-album-1.png', 'https://example.com/evolve-after-dark', 1, 'LISTEN NOW'),
+(5, 23, 'Gumbo Kings Festival Session', '2026-07-01', 'Sample album entry for local CMS testing.', 'gumbo-kings-album-1.png', 'https://example.com/gumbo-kings-festival-session', 1, 'LISTEN NOW'),
+(6, 24, 'Wicked Jazz Nights', '2026-07-01', 'Sample album entry for local CMS testing.', 'wicked-jazz-sounds-album-1.png', 'https://example.com/wicked-jazz-nights', 1, 'LISTEN NOW'),
+(7, 25, 'Hotspot Live Set', '2026-07-01', 'Sample album entry for local CMS testing.', 'eric-vloeimans-hotspot-album-1.png', 'https://example.com/hotspot-live-set', 1, 'LISTEN NOW'),
+(8, 26, 'Soul in Summer', '2026-07-01', 'Sample album entry for local CMS testing.', 'myles-sanko-album-1.png', 'https://example.com/soul-in-summer', 1, 'LISTEN NOW'),
+(9, 27, 'Nordanians On Stage', '2026-07-01', 'Sample album entry for local CMS testing.', 'the-nordanians-album-1.png', 'https://example.com/nordanians-on-stage', 1, 'LISTEN NOW');
 
 -- --------------------------------------------------------
 
@@ -170,7 +193,21 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
 (19, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 'Dutch historical story session with impact.', 'ten_boom_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
 (20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL);
+(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(22, 3, 'Nicky Romero / Afrojack', 'nicky-romero-afrojack', 'A high-energy back2back dance set.', '/assets/dance/events/nicky-romero-afrojack.jpg', 1, '2026-03-11 18:11:15', NULL, NULL),
+(23, 3, 'Tiësto', 'tiesto-live', 'A major Tiësto headline set.', '/assets/dance/events/tiesto.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(24, 3, 'Martin Garrix', 'martin-garrix-live', 'A Martin Garrix festival performance.', '/assets/dance/events/martin-garrix.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(25, 3, 'Armin van Buuren', 'armin-van-buuren-live', 'A trance-driven Armin van Buuren live set.', '/assets/dance/events/armin-van-buuren.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(26, 3, 'Hardwell', 'hardwell-live', 'A Hardwell mainstage performance.', '/assets/dance/events/hardwell.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(27, 3, 'Hardwell / Martin Garrix / Armin van Buuren', 'hardwell-martin-garrix-armin-van-buuren', 'A multi-DJ daytime dance event.', '/assets/dance/events/hardwell-martin-garrix-armin.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(28, 3, 'Afrojack / Tiësto / Nicky Romero', 'afrojack-tiesto-nicky-romero', 'A closing multi-DJ experience.', '/assets/dance/events/afrojack-tiesto-nicky-romero.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(29, 1, 'Karsu', 'karsu', 'Karsu brings soulful vocals, elegant piano, and a cinematic jazz-pop atmosphere to Haarlem Jazz.', 'karsu-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(30, 1, 'Evolve', 'evolve', 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.', 'evolve-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(31, 1, 'Gumbo Kings', 'gumbo-kings', 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.', 'gumbo-kings-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(32, 1, 'Wicked Jazz Sounds', 'wicked-jazz-sounds', 'Wicked Jazz Sounds mixes jazz, soul, hip-hop and club energy into a dynamic crossover live show.', 'wicked-jazz-sounds-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(33, 1, 'Eric Vloeimans & Hotspot', 'eric-vloeimans-hotspot', 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', 'eric-vloeimans-hotspot-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(34, 1, 'Myles Sanko', 'myles-sanko', 'Myles Sanko brings smooth soul-jazz songwriting, emotional vocals and refined live presence to the festival.', 'myles-sanko-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(35, 1, 'The Nordanians', 'the-nordanians', 'The Nordanians deliver a tight, energetic set with jazz attitude, stage chemistry and strong festival momentum.', 'the-nordanians-card.png', 1, '2026-03-17 14:43:21', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -343,7 +380,42 @@ INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `
 (74, 8, 'gare-du-nord-hero.png', 'detail_hero', NULL, 0),
 (75, 8, 'gare-gallery-1.png', 'gallery_1', NULL, 0),
 (76, 8, 'gare-gallery-2.png', 'gallery_2', NULL, 0),
-(77, 8, 'gare-gallery-3.png', 'gallery_3', NULL, 0);
+(77, 8, 'gare-gallery-3.png', 'gallery_3', NULL, 0),
+(78, 29, 'karsu-card.png', 'card_image', 'Karsu card image', 1),
+(79, 29, 'karsu-hero.png', 'detail_hero', 'Karsu hero image', 1),
+(80, 29, 'karsu-gallery-1.png', 'gallery_1', 'Karsu gallery image 1', 1),
+(81, 29, 'karsu-gallery-2.png', 'gallery_2', 'Karsu gallery image 2', 2),
+(82, 29, 'karsu-gallery-3.png', 'gallery_3', 'Karsu gallery image 3', 3),
+(83, 30, 'evolve-card.png', 'card_image', 'Evolve card image', 1),
+(84, 30, 'evolve-hero.png', 'detail_hero', 'Evolve hero image', 1),
+(85, 30, 'evolve-gallery-1.png', 'gallery_1', 'Evolve gallery image 1', 1),
+(86, 30, 'evolve-gallery-2.png', 'gallery_2', 'Evolve gallery image 2', 2),
+(87, 30, 'evolve-gallery-3.png', 'gallery_3', 'Evolve gallery image 3', 3),
+(88, 31, 'gumbo-kings-card.png', 'card_image', 'Gumbo Kings card image', 1),
+(89, 31, 'gumbo-kings-hero.png', 'detail_hero', 'Gumbo Kings hero image', 1),
+(90, 31, 'gumbo-kings-gallery-1.png', 'gallery_1', 'Gumbo Kings gallery image 1', 1),
+(91, 31, 'gumbo-kings-gallery-2.png', 'gallery_2', 'Gumbo Kings gallery image 2', 2),
+(92, 31, 'gumbo-kings-gallery-3.png', 'gallery_3', 'Gumbo Kings gallery image 3', 3),
+(93, 32, 'wicked-jazz-sounds-card.png', 'card_image', 'Wicked Jazz Sounds card image', 1),
+(94, 32, 'wicked-jazz-sounds-hero.png', 'detail_hero', 'Wicked Jazz Sounds hero image', 1),
+(95, 32, 'wicked-jazz-sounds-gallery-1.png', 'gallery_1', 'Wicked Jazz Sounds gallery image 1', 1),
+(96, 32, 'wicked-jazz-sounds-gallery-2.png', 'gallery_2', 'Wicked Jazz Sounds gallery image 2', 2),
+(97, 32, 'wicked-jazz-sounds-gallery-3.png', 'gallery_3', 'Wicked Jazz Sounds gallery image 3', 3),
+(98, 33, 'eric-vloeimans-hotspot-card.png', 'card_image', 'Eric Vloeimans & Hotspot card image', 1),
+(99, 33, 'eric-vloeimans-hotspot-hero.png', 'detail_hero', 'Eric Vloeimans & Hotspot hero image', 1),
+(100, 33, 'eric-vloeimans-hotspot-gallery-1.png', 'gallery_1', 'Eric Vloeimans & Hotspot gallery image 1', 1),
+(101, 33, 'eric-vloeimans-hotspot-gallery-2.png', 'gallery_2', 'Eric Vloeimans & Hotspot gallery image 2', 2),
+(102, 33, 'eric-vloeimans-hotspot-gallery-3.png', 'gallery_3', 'Eric Vloeimans & Hotspot gallery image 3', 3),
+(103, 34, 'myles-sanko-card.png', 'card_image', 'Myles Sanko card image', 1),
+(104, 34, 'myles-sanko-hero.png', 'detail_hero', 'Myles Sanko hero image', 1),
+(105, 34, 'myles-sanko-gallery-1.png', 'gallery_1', 'Myles Sanko gallery image 1', 1),
+(106, 34, 'myles-sanko-gallery-2.png', 'gallery_2', 'Myles Sanko gallery image 2', 2),
+(107, 34, 'myles-sanko-gallery-3.png', 'gallery_3', 'Myles Sanko gallery image 3', 3),
+(108, 35, 'the-nordanians-card.png', 'card_image', 'The Nordanians card image', 1),
+(109, 35, 'the-nordanians-hero.png', 'detail_hero', 'The Nordanians hero image', 1),
+(110, 35, 'the-nordanians-gallery-1.png', 'gallery_1', 'The Nordanians gallery image 1', 1),
+(111, 35, 'the-nordanians-gallery-2.png', 'gallery_2', 'The Nordanians gallery image 2', 2),
+(112, 35, 'the-nordanians-gallery-3.png', 'gallery_3', 'The Nordanians gallery image 3', 3);
 
 -- --------------------------------------------------------
 
@@ -375,7 +447,13 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (10, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
 (11, 'Kweekcafé', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
 (12, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
-(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen');
+(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen'),
+(14, 'Lichtfabriek', 'Minckelersweg 2, 2031 EM', 'Haarlem'),
+(15, 'Slachthuis', 'Rockplein 6, 2033 KK', 'Haarlem'),
+(16, 'Puncher comedy club', 'Grote Markt 10, 2011 RD', 'Haarlem'),
+(17, 'XO the Club', 'Grote Markt 8, 2011 RD', 'Haarlem'),
+(18, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
+(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal');
 
 -- --------------------------------------------------------
 
@@ -449,7 +527,22 @@ INSERT INTO `pages` (`id`, `event_id`, `event_type_id`, `title`, `slug`, `create
 (110, 18, NULL, NULL, NULL, 1),
 (111, 19, NULL, NULL, NULL, 1),
 (112, 20, NULL, NULL, NULL, 1),
-(113, 21, NULL, NULL, NULL, 1);
+(113, 21, NULL, NULL, NULL, 1),
+(114, NULL, 3, 'Dance', 'dance', 1),
+(115, 22, NULL, NULL, NULL, 1),
+(116, 23, NULL, NULL, NULL, 1),
+(117, 24, NULL, NULL, NULL, 1),
+(118, 25, NULL, NULL, NULL, 1),
+(119, 26, NULL, NULL, NULL, 1),
+(120, 27, NULL, NULL, NULL, 1),
+(121, 28, NULL, NULL, NULL, 1),
+(122, 33, NULL, NULL, NULL, 1),
+(123, 30, NULL, NULL, NULL, 1),
+(124, 31, NULL, NULL, NULL, 1),
+(125, 29, NULL, NULL, NULL, 1),
+(126, 34, NULL, NULL, NULL, 1),
+(127, 35, NULL, NULL, NULL, 1),
+(128, 32, NULL, NULL, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -479,11 +572,11 @@ CREATE TABLE `page_sections` (
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
 (1, 1, 'hero_banner', 'Haarlem Festival 2026', 'Four days of jazz, dance, food, history and stories in the heart of Haarlem.', 'home_hero_main.png', 0, 1, NULL, NULL, NULL, NULL),
 (2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', 'about_us_main.png', 0, 1, NULL, NULL, NULL, NULL),
-(3, 1, 'event_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(4, 1, 'event_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(5, 1, 'event_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(6, 1, 'event_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(7, 1, 'event_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(3, 1, 'jazz_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', 'jazz_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(4, 1, 'yummy_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(5, 1, 'dance_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(6, 1, 'stories_card', 'Stories', 'Fascinating stories from the heart of Haarlem.', 'stories_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(7, 1, 'history_card', 'History', 'Explore the rich history of Haarlem.', 'history_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png', 0, 1, NULL, NULL, NULL, NULL),
 (9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg', 0, 1, NULL, NULL, NULL, 'About'),
 (10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
@@ -499,7 +592,7 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (20, 4, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
 (21, 4, 'about_us', 'About us', 'Ratatouille Food & Wine is one of Haarlem\'s most celebrated fine dining restaurants, holding a prestigious Michelin star since 2014. Chef Jozua Jaring leads the kitchen with a focus on creative, seasonal cuisine.', 'about_ratatouille.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (22, 4, 'sessions_timing', 'Sessions & Timing', 'Ratatouille offers three dining sessions on the festival day. Each session lasts 2 hours, allowing enough time for a full fine dining experience.', NULL, 0, 1, NULL, NULL, NULL, NULL),
-(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the refined taste of French and European cuisine at Ratatouille during The Festival. An exquisite fine dining menu for adults and children.', NULL, 0, 1, NULL, NULL, NULL, NULL),
+(23, 4, 'pricing', 'Available Food & Pricing', 'Discover the vibrant taste of plant-based cuisine at New Vegas during The Festival. The restaurant offers a fully vegan menu with creative dishes for both adults and children, combined with clear and affordable pricing for a relaxed dining experience.', NULL, 0, 1, NULL, NULL, NULL, NULL),
 (24, 4, 'chef', 'Jozua Jaring', 'Jozua Jaring is chef and owner of Ratatouille Food & Wine in Haarlem. He opened Ratatouille in 2013, earning a Michelin star in 2014 for his modern and accessible approach to fine dining.', 'ratatouille_chef.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (25, 4, 'gallery', 'Gallery', NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
 (26, 5, 'hero', NULL, NULL, NULL, 0, 1, NULL, NULL, NULL, NULL),
@@ -572,7 +665,45 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (125, 1, 'explore_tile_c', 'text', 'Create your own festival rhythm...', NULL, 0, 1, NULL, NULL, NULL, NULL),
 (126, 1, 'explore_tile_d', 'image', 'Culture, atmosphere, and discovery', '/assets/media/festival_food.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (127, 1, 'history', 'Step into Haarlem\'s past', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Discover the people, places, and events...</p>\", \"buttonLabel\": \"Explore History\", \"buttonHref\": \"/history\"}', '/assets/media/festival_city.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(128, 1, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination...</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png', 0, 1, NULL, NULL, NULL, NULL);
+(128, 1, 'stories', 'Stories that connect the city', '{\"kicker\": \"Explore\", \"bodyHtml\": \"<p>Stories in Haarlem brings together imagination...</p>\", \"buttonLabel\": \"Discover Stories\", \"buttonHref\": \"/events/stories\"}', '/assets/media/mr anasi sotry teller no texts.png', 0, 1, NULL, NULL, NULL, NULL),
+(129, 114, 'hero_banner', 'DANCE!', NULL, '/assets/dance/hero-bg.jpg', 1, 1, 'SEE THE FESTIVAL’S DANCE EVENTS', '#dance-events', 'OF HAARLEM', 'THE'),
+(130, 114, 'about_section', 'The DANCE Experience', 'DANCE celebrates the energy of nightlife, electronic music, and shared moments on the dancefloor. Local clubs and DJs create unique festival nights, giving visitors the chance to experience Haarlem after dark in an exciting and unforgettable way from intimate club sets to large-scale dance events.\n\nLocal venues and international artists create unique festival nights that move from intimate late-night club sets to large-scale dance events filled with lights, beats, and collective energy. Whether you’re discovering a new DJ, or dancing until sunrise, DANCE offers an unforgettable way to experience Haarlem after dark.', '/assets/dance/about-dance.jpg', 2, 1, 'About', NULL, 'A Taste of Drive', '● Where flavor meets experience'),
+(132, 114, 'artists_section', 'DJs of Haarlem Nights', NULL, NULL, 3, 1, NULL, NULL, NULL, NULL),
+(133, 122, 'event_hero', NULL, 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(134, 123, 'event_hero', NULL, 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(135, 124, 'event_hero', NULL, 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(136, 125, 'event_hero', NULL, 'Karsu brings soulful vocals, elegant piano, and a cinematic jazz-pop atmosphere to Haarlem Jazz.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(137, 126, 'event_hero', NULL, 'Myles Sanko brings smooth soul-jazz songwriting, emotional vocals and refined live presence to the festival.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(138, 127, 'event_hero', NULL, 'The Nordanians deliver a tight, energetic set with jazz attitude, stage chemistry and strong festival momentum.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(139, 128, 'event_hero', NULL, 'Wicked Jazz Sounds mixes jazz, soul, hip-hop and club energy into a dynamic crossover live show.', NULL, 1, 1, '← Back to main', '/jazz', NULL, NULL),
+(140, 122, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(141, 123, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(142, 124, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(143, 125, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(144, 126, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(145, 127, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(146, 128, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
+(147, 122, 'event_description', 'About this performance', 'A refined jazz performance centered around expressive trumpet work and elegant ensemble dynamics.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(148, 123, 'event_description', 'About this performance', 'A sleek performance with modern jazz colors, rhythmic tension, and a fresh live sound.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(149, 124, 'event_description', 'About this performance', 'A joyful brass-heavy set full of groove, rhythm and celebration.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(150, 125, 'event_description', 'About this performance', 'A warm and expressive set with piano-led arrangements, rich vocals, and contemporary jazz influences.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(151, 126, 'event_description', 'About this performance', 'A soulful and intimate set with warm vocals, groove-led arrangements and strong melodic hooks.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(152, 127, 'event_description', 'About this performance', 'A lively set with confident ensemble playing, rhythmic drive and a strong festival-stage feel.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(153, 128, 'event_description', 'About this performance', 'A hybrid performance where jazz meets urban rhythm, club atmosphere and festival energy.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(154, 122, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(155, 123, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(156, 124, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(157, 125, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(158, 126, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(159, 127, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(160, 128, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(161, 122, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(162, 123, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(163, 124, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(164, 125, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(165, 126, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(166, 127, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(167, 128, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -637,7 +768,28 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (19, 7, 7, NULL, 7, '2026-07-26', '19:00:00', '20:30:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
 (20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
 (21, 8, 8, 1, NULL, '2026-07-25', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-09 20:05:37'),
-(22, 8, 6, NULL, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-09 20:05:37');
+(22, 8, 6, NULL, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-09 20:05:37'),
+(23, 22, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1500, 'Friday dance event', '2026-03-11 18:11:53'),
+(24, 23, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(25, 24, 16, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(26, 25, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(27, 26, 18, NULL, NULL, '2026-07-25', '22:00:00', '23:30:00', 'ENG', 300, 300, 'Saturday dance event', '2026-03-11 18:15:09'),
+(28, 27, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
+(29, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
+(30, 29, 8, 1, NULL, '2026-07-24', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-17 14:43:21'),
+(31, 29, 6, NULL, NULL, '2026-07-25', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(32, 30, 8, 2, NULL, '2026-07-24', '20:00:00', '21:00:00', 'English', 250, 250, NULL, '2026-03-17 14:43:21'),
+(33, 30, 6, NULL, NULL, '2026-07-25', '18:30:00', '19:30:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(34, 31, 6, NULL, NULL, '2026-07-25', '18:00:00', '19:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(35, 31, 8, 1, NULL, '2026-07-26', '16:00:00', '17:00:00', 'English', 850, 850, NULL, '2026-03-17 14:43:21'),
+(36, 32, 8, 1, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 850, 850, NULL, '2026-03-17 14:43:21'),
+(37, 32, 6, NULL, NULL, '2026-07-24', '22:00:00', '23:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(38, 33, 8, 2, NULL, '2026-07-26', '21:00:00', '22:00:00', 'English', 250, 250, NULL, '2026-03-17 14:43:21'),
+(39, 33, 6, NULL, NULL, '2026-07-25', '21:00:00', '22:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(40, 34, 8, 1, NULL, '2026-07-24', '19:00:00', '20:00:00', 'English', 850, 850, NULL, '2026-03-17 14:43:21'),
+(41, 34, 6, NULL, NULL, '2026-07-26', '18:00:00', '19:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
+(42, 35, 8, 2, NULL, '2026-07-25', '19:30:00', '20:30:00', 'English', 250, 250, NULL, '2026-03-17 14:43:21'),
+(43, 35, 6, NULL, NULL, '2026-07-26', '17:00:00', '18:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21');
 
 -- --------------------------------------------------------
 
@@ -656,7 +808,33 @@ CREATE TABLE `session_artists` (
 
 INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
 (21, 1),
-(22, 1);
+(22, 1),
+(23, 15),
+(29, 15),
+(23, 16),
+(29, 16),
+(26, 17),
+(28, 17),
+(24, 18),
+(29, 18),
+(27, 19),
+(28, 19),
+(25, 20),
+(28, 20),
+(30, 21),
+(31, 21),
+(32, 22),
+(33, 22),
+(34, 23),
+(35, 23),
+(36, 24),
+(37, 24),
+(38, 25),
+(39, 25),
+(40, 26),
+(41, 26),
+(42, 27),
+(43, 27);
 
 -- --------------------------------------------------------
 
@@ -718,7 +896,28 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (39, 20, 1, 35.00, 0.00),
 (40, 20, 2, 17.50, 0.00),
 (41, 21, 1, 15.00, 0.00),
-(42, 22, 1, 0.00, 0.00);
+(42, 22, 1, 0.00, 0.00),
+(43, 23, 1, 75.00, 0.00),
+(44, 24, 1, 60.00, 0.00),
+(45, 25, 1, 60.00, 0.00),
+(46, 26, 1, 60.00, 0.00),
+(47, 27, 1, 60.00, 0.00),
+(48, 28, 1, 110.00, 0.00),
+(49, 29, 1, 110.00, 0.00),
+(50, 38, 1, 15.00, 0.00),
+(51, 39, 1, 15.00, 0.00),
+(52, 32, 1, 15.00, 0.00),
+(53, 33, 1, 15.00, 0.00),
+(54, 34, 1, 0.00, 0.00),
+(55, 35, 1, 0.00, 0.00),
+(56, 30, 1, 15.00, 0.00),
+(57, 31, 1, 15.00, 0.00),
+(58, 40, 1, 15.00, 0.00),
+(59, 41, 1, 15.00, 0.00),
+(60, 42, 1, 0.00, 0.00),
+(61, 43, 1, 0.00, 0.00),
+(62, 36, 1, 0.00, 0.00),
+(63, 37, 1, 0.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -977,13 +1176,13 @@ ALTER TABLE `yummy_cuisines`
 -- AUTO_INCREMENT for table `artists`
 --
 ALTER TABLE `artists`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `artist_albums`
 --
 ALTER TABLE `artist_albums`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `chefs`
@@ -1001,7 +1200,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -1025,13 +1224,13 @@ ALTER TABLE `halls`
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=113;
 
 --
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -1049,13 +1248,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=168;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1067,13 +1266,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`

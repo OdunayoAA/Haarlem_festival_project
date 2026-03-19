@@ -16,7 +16,6 @@ use App\Services\Image\ImageService;
 use App\Services\Session\SessionService;
 use App\Services\Ticket\TicketService;
 use App\Repositories\Session\SessionRepository;
-use App\Repositories\Location\LocationRepository;
 use App\Repositories\Hall\HallRepository;
 use App\Repositories\Ticket\TicketRepository;
 
@@ -68,6 +67,7 @@ class PageService implements IPageService
         return $page;
     }
 
+    //welcome
     /**
      * Enriches a page section with typed data based on the section type.
      * Returns an array with keys that map to PageSection properties.
