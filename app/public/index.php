@@ -71,6 +71,7 @@ try {
         // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
+        $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
         $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
         $r->addRoute('GET', '/admin/pages/create', ['App\Controllers\Admin\PagesAdminController', 'create']);
         $r->addRoute('POST', '/admin/pages/store', ['App\Controllers\Admin\PagesAdminController', 'store']);

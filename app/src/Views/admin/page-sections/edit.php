@@ -3,6 +3,8 @@
 /** @var \App\ViewModels\Admin\PageSections\PageSectionEditViewModel $viewModel */
 /** @var string $csrfToken */
 
+use App\Enum\SectionType;
+
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
 require_once __DIR__ . '/../../shared/alerts.php';
@@ -40,9 +42,10 @@ $isCreate = $viewModel->id === 0;
             <select id="section_type" name="section_type"
                 class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>" <?= $isCreate ? '' : 'disabled' ?>>
                 <?php foreach ($viewModel->sectionTypeOptions as $sectionTypeOption): ?>
+                <?php $sectionTypeLabel = SectionType::tryFrom($sectionTypeOption)?->label() ?? ucwords(str_replace('_', ' ', $sectionTypeOption)); ?>
                 <option value="<?= htmlspecialchars($sectionTypeOption) ?>"
                     <?= $sectionTypeOption === $viewModel->sectionType ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($sectionTypeOption) ?>
+                    <?= htmlspecialchars($sectionTypeLabel) ?>
                 </option>
                 <?php endforeach; ?>
             </select>

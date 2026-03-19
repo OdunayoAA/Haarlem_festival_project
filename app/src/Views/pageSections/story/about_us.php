@@ -1,17 +1,43 @@
 <?php
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
+
+$firstSession = $viewModel->sessions[0] ?? null;
+$scheduleSummary = array_values(array_filter([
+    $viewModel->event->title,
+    $firstSession?->location ?? '',
+    $firstSession?->language ?? '',
+    $firstSession?->price ?? '',
+], static fn(string $value): bool => trim($value) !== ''));
+
+$hasPreviewCard =
+    $viewModel->mediaLeftTitle !== ''
+    || $viewModel->previewTitle !== ''
+    || $viewModel->previewMeta !== ''
+    || $viewModel->mediaLeftImage !== ''
+    || $viewModel->previewTipPrimary !== ''
+    || $viewModel->previewTipSecondary !== '';
+
+$hasScheduleCard =
+    $viewModel->mediaRightTitle !== ''
+    || $viewModel->scheduleIntro !== ''
+    || $viewModel->sessions !== []
+    || $viewModel->mediaRightImage !== ''
+    || $viewModel->scheduleNote !== '';
 ?>
 
 <section class="story-detail-info container">
-    <article class="story-detail-panel">
+    <article class="story-detail-panel story-detail-panel--info">
         <?php if ($viewModel->leftInfoTitle !== ''): ?>
         <h2><?= htmlspecialchars($viewModel->leftInfoTitle, ENT_QUOTES, 'UTF-8') ?></h2>
         <?php endif; ?>
 
         <?php if ($viewModel->leftInfoBody !== ''): ?>
-        <div class="story-detail-copy story-detail-copy--accent">
-            <p><?= nl2br(htmlspecialchars($viewModel->leftInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+        <div class="story-detail-copy story-detail-copy--panel">
+            <span class="story-detail-copy__rail" aria-hidden="true"></span>
+            <div class="story-detail-copy__body">
+                <p><?= nl2br(htmlspecialchars($viewModel->leftInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+            </div>
         </div>
         <?php endif; ?>
 
@@ -20,14 +46,17 @@
         <?php endif; ?>
     </article>
 
-    <article class="story-detail-panel">
+    <article class="story-detail-panel story-detail-panel--info">
         <?php if ($viewModel->rightInfoTitle !== ''): ?>
         <h2><?= htmlspecialchars($viewModel->rightInfoTitle, ENT_QUOTES, 'UTF-8') ?></h2>
         <?php endif; ?>
 
         <?php if ($viewModel->rightInfoBody !== ''): ?>
-        <div class="story-detail-copy story-detail-copy--accent">
-            <p><?= nl2br(htmlspecialchars($viewModel->rightInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+        <div class="story-detail-copy story-detail-copy--panel">
+            <span class="story-detail-copy__rail" aria-hidden="true"></span>
+            <div class="story-detail-copy__body">
+                <p><?= nl2br(htmlspecialchars($viewModel->rightInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+            </div>
         </div>
         <?php endif; ?>
     </article>
@@ -43,23 +72,28 @@
         <?php foreach ($viewModel->highlightCards as $card): ?>
         <article class="story-detail-highlight-card">
             <?php if ($card->image !== ''): ?>
-            <img src="<?= htmlspecialchars($card->image, ENT_QUOTES, 'UTF-8') ?>"
-                alt="<?= htmlspecialchars($card->title, ENT_QUOTES, 'UTF-8') ?>">
+            <figure class="story-detail-highlight-card__media">
+                <img src="<?= htmlspecialchars($card->image, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars($card->title, ENT_QUOTES, 'UTF-8') ?>">
+            </figure>
             <?php endif; ?>
 
-            <?php if ($card->title !== ''): ?>
-            <h3><?= htmlspecialchars($card->title, ENT_QUOTES, 'UTF-8') ?></h3>
-            <?php endif; ?>
+            <div class="story-detail-highlight-card__body">
+                <?php if ($card->title !== ''): ?>
+                <h3><?= htmlspecialchars($card->title, ENT_QUOTES, 'UTF-8') ?></h3>
+                <?php endif; ?>
 
-            <?php if ($card->body !== ''): ?>
-            <p><?= htmlspecialchars($card->body, ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
+                <?php if ($card->body !== ''): ?>
+                <p><?= htmlspecialchars($card->body, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+            </div>
         </article>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
 
     <div class="story-detail-media-grid">
+        <?php if ($hasPreviewCard): ?>
         <article class="story-detail-media-card">
             <?php if ($viewModel->mediaLeftTitle !== ''): ?>
             <h3><?= htmlspecialchars($viewModel->mediaLeftTitle, ENT_QUOTES, 'UTF-8') ?></h3>
@@ -104,7 +138,9 @@
                 <?php endif; ?>
             </div>
         </article>
+        <?php endif; ?>
 
+        <?php if ($hasScheduleCard): ?>
         <article class="story-detail-media-card">
             <?php if ($viewModel->mediaRightTitle !== ''): ?>
             <h3><?= htmlspecialchars($viewModel->mediaRightTitle, ENT_QUOTES, 'UTF-8') ?></h3>
@@ -115,6 +151,10 @@
                 <p class="story-detail-schedule-intro"><?= htmlspecialchars($viewModel->scheduleIntro, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
 
+                <?php if ($scheduleSummary !== []): ?>
+                <p class="story-detail-schedule-summary"><?= htmlspecialchars(implode(' | ', $scheduleSummary), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+
                 <?php if ($viewModel->sessions !== []): ?>
                 <div class="story-detail-schedule-table-wrap">
                     <table class="story-detail-schedule-table">
@@ -122,8 +162,8 @@
                             <tr>
                                 <th><?= htmlspecialchars($viewModel->scheduleDayLabel, ENT_QUOTES, 'UTF-8') ?></th>
                                 <th><?= htmlspecialchars($viewModel->scheduleTimeLabel, ENT_QUOTES, 'UTF-8') ?></th>
+                                <th><?= htmlspecialchars($viewModel->scheduleShowLabel, ENT_QUOTES, 'UTF-8') ?></th>
                                 <th><?= htmlspecialchars($viewModel->scheduleLanguageLabel, ENT_QUOTES, 'UTF-8') ?></th>
-                                <th><?= htmlspecialchars($viewModel->scheduleLocationLabel, ENT_QUOTES, 'UTF-8') ?></th>
                                 <th><?= htmlspecialchars($viewModel->schedulePriceLabel, ENT_QUOTES, 'UTF-8') ?></th>
                                 <th><?= htmlspecialchars($viewModel->scheduleActionLabel, ENT_QUOTES, 'UTF-8') ?></th>
                             </tr>
@@ -133,10 +173,12 @@
                             <tr>
                                 <td><?= htmlspecialchars($session->day, ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($session->time, ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="story-detail-show-cell">
+                                    <?= htmlspecialchars((string) $viewModel->event->title, ENT_QUOTES, 'UTF-8') ?>
+                                </td>
                                 <td>
                                     <span class="story-detail-lang-pill"><?= htmlspecialchars($session->language, ENT_QUOTES, 'UTF-8') ?></span>
                                 </td>
-                                <td><?= htmlspecialchars($session->location, ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($session->price, ENT_QUOTES, 'UTF-8') ?></td>
                                 <td>
                                     <?php if ($viewModel->scheduleActionLabel !== '' && $viewModel->reserveHref !== ''): ?>
@@ -162,5 +204,6 @@
                 <?php endif; ?>
             </div>
         </article>
+        <?php endif; ?>
     </div>
 </section>

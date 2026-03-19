@@ -246,6 +246,10 @@ final class StoryController extends Controller
                 $this->stringValue($aboutContent['scheduleTimeLabel'] ?? null),
                 'Time',
             ]),
+            scheduleShowLabel: $this->firstNonEmpty([
+                $this->stringValue($aboutContent['scheduleShowLabel'] ?? null),
+                'Show',
+            ]),
             scheduleLanguageLabel: $this->firstNonEmpty([
                 $this->stringValue($aboutContent['scheduleLanguageLabel'] ?? null),
                 'Language',

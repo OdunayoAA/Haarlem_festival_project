@@ -17,6 +17,11 @@ abstract class Controller
         header("Location: $to"); exit;
     }
 
+    protected function fail(string $to, string $msg): void {
+        TempData::set('error', $msg);
+        header("Location: $to"); exit;
+    }
+
     //role based access control helpers
 
     protected function requireLogin(): void

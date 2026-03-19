@@ -18,7 +18,7 @@
             <?php endif; ?>
 
             <?php if ($viewModel->heroImageCaption !== ''): ?>
-            <figcaption class="visually-hidden">
+            <figcaption class="story-detail-hero__caption">
                 <?= htmlspecialchars($viewModel->heroImageCaption, ENT_QUOTES, 'UTF-8') ?>
             </figcaption>
             <?php endif; ?>
@@ -29,18 +29,21 @@
             <h1><?= htmlspecialchars($viewModel->event->title, ENT_QUOTES, 'UTF-8') ?></h1>
             <?php endif; ?>
 
-            <div class="story-detail-copy story-detail-copy--accent">
-                <?php if ($viewModel->heroParagraphOne !== ''): ?>
-                <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphOne, ENT_QUOTES, 'UTF-8')) ?></p>
-                <?php endif; ?>
+            <div class="story-detail-copy story-detail-copy--hero">
+                <span class="story-detail-copy__rail" aria-hidden="true"></span>
+                <div class="story-detail-copy__body">
+                    <?php if ($viewModel->heroParagraphOne !== ''): ?>
+                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphOne, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <?php endif; ?>
 
-                <?php if ($viewModel->heroParagraphTwo !== ''): ?>
-                <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphTwo, ENT_QUOTES, 'UTF-8')) ?></p>
-                <?php endif; ?>
+                    <?php if ($viewModel->heroParagraphTwo !== ''): ?>
+                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphTwo, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <?php endif; ?>
 
-                <?php if ($viewModel->heroParagraphThree !== ''): ?>
-                <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphThree, ENT_QUOTES, 'UTF-8')) ?></p>
-                <?php endif; ?>
+                    <?php if ($viewModel->heroParagraphThree !== ''): ?>
+                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphThree, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <?php if ($viewModel->reserveLabel !== '' && $viewModel->reserveHref !== ''): ?>

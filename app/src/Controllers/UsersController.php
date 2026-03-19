@@ -27,10 +27,6 @@ final class UsersController extends Controller
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile(null)]);
-        } catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->error('Something went wrong. Please try again.');
-            $this->view('users/profile', ['model' => UsersViewModel::userProfile(null)]);
         }
     }
 
@@ -65,17 +61,8 @@ final class UsersController extends Controller
             $this->userService->create($_POST);
             $this->ok('/users', 'User created');
         }
-        // catch validation and expected errors to provide user feedback(This includes validation errors from the UserService)
         catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $viewModel = UsersViewModel::createUser();
-            $viewModel->fillFromPost($_POST);
-            $this->view('users/create', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message
-        catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->error('Something went wrong. Please try again.');
             $viewModel = UsersViewModel::createUser();
             $viewModel->fillFromPost($_POST);
             $this->view('users/create', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
@@ -92,12 +79,7 @@ final class UsersController extends Controller
                 'csrfToken' => $this->csrfToken(),
             ]);
         } catch (\Exception $exception) {
-            $this->ok('/users', $exception->getMessage());
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->ok('/users', 'Something went wrong. Please try again.');
+            $this->fail('/users', $exception->getMessage());
         }
     }
 
@@ -109,15 +91,8 @@ final class UsersController extends Controller
             $this->userService->update((int)($vars['id'] ?? 0), $_POST);
             $this->ok('/users', 'User updated');
         }
-        // catch validation and expected errors to provide user feedback(This includes validation errors from the UserService)
         catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $this->editForm($vars);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message
-        catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->error('Something went wrong. Please try again.');
             $this->editForm($vars);
         }
     }
@@ -130,12 +105,7 @@ final class UsersController extends Controller
             $this->userService->delete((int)($vars['id'] ?? 0));
             $this->ok('/users', 'User deleted');
         } catch (\Exception $exception) {
-            $this->ok('/users', $exception->getMessage());
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message
-        catch (\Throwable $exception) {
-            error_log((string)$exception);
-            $this->ok('/users', 'Something went wrong. Please try again.');
+            $this->fail('/users', $exception->getMessage());
         }
     }
 

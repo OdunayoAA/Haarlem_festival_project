@@ -2,30 +2,47 @@
 
 namespace App\Controllers\Admin;
 
+use App\Enum\CmsPageKind;
+use App\Enum\EventType;
 use App\Framework\Controller;
+use App\Models\Event;
 use App\Models\Page;
 use App\Services\Cms\CmsPageService;
 use App\Services\Cms\ICmsPageService;
+use App\Services\Event\EventService;
+use App\Services\Event\IEventService;
+use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Pages\PageFormViewModel;
 use App\ViewModels\Admin\Pages\PageListItemViewModel;
+use RuntimeException;
 
 class PagesAdminController extends Controller
 {
     private ICmsPageService $cmsPageService;
+    private IEventService $eventService;
 
-    public function __construct(?ICmsPageService $cmsPageService = null)
-    {
+    public function __construct(
+        ?ICmsPageService $cmsPageService = null,
+        ?IEventService $eventService = null,
+    ) {
         $this->cmsPageService = $cmsPageService ?? new CmsPageService();
+        $this->eventService = $eventService ?? new EventService();
     }
 
     public static function createDefault(): self
     {
-        return new self(new CmsPageService());
+        return new self(new CmsPageService(), new EventService());
     }
 
     public function index(): void
     {
         $this->admin();
+        $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
+        $selectedPageKind = trim((string) ($_GET['page_kind'] ?? CmsPageKind::All->value));
+        $landingPageItems = [];
+        $eventPageItems = [];
+        $fixedPageItems = [];
+        $csrfToken = $this->csrfToken();
 
         try {
             $pages = $this->cmsPageService->getPages();
@@ -34,14 +51,34 @@ class PagesAdminController extends Controller
                 fn(Page $page): PageListItemViewModel => $this->mapPageToListItemViewModel($page),
                 $pages
             );
-            $csrfToken = $this->csrfToken();
 
-            require __DIR__ . '/../../Views/admin/pages/index.php';
-        } catch (\Exception $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            http_response_code(400);
-            echo 'Failed to load pages.';
+            $pageItems = array_values(array_filter(
+                $pageItems,
+                fn(PageListItemViewModel $page): bool => $this->matchesPageFilters(
+                    $page,
+                    $selectedEventType,
+                    $selectedPageKind,
+                )
+            ));
+
+            foreach ($pageItems as $pageItem) {
+                if ($pageItem->eventId !== '') {
+                    $eventPageItems[] = $pageItem;
+                    continue;
+                }
+
+                if ($pageItem->eventType !== '') {
+                    $landingPageItems[] = $pageItem;
+                    continue;
+                }
+
+                $fixedPageItems[] = $pageItem;
+            }
+        } catch (RuntimeException $exception) {
+            $this->error($exception->getMessage());
         }
+
+        require __DIR__ . '/../../Views/admin/pages/index.php';
     }
 
     public function create(): void
@@ -60,6 +97,8 @@ class PagesAdminController extends Controller
                 'slug' => '',
             ],
             errors: [],
+            eventTypeOptions: $this->eventTypeOptions(''),
+            eventOptions: $this->eventOptions(''),
         );
 
         require __DIR__ . '/../../Views/admin/pages/create.php';
@@ -88,6 +127,8 @@ class PagesAdminController extends Controller
                     formAction: '/admin/pages/store',
                     inputs: $inputs,
                     errors: $errors,
+                    eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
+                    eventOptions: $this->eventOptions($inputs['event_id']),
                 );
 
                 require __DIR__ . '/../../Views/admin/pages/create.php';
@@ -104,18 +145,18 @@ class PagesAdminController extends Controller
             );
 
             $this->cmsPageService->createPage($page);
-
-            $_SESSION['flash_success'] = 'Page created successfully.';
-            header('Location: /admin/pages');
-            exit;
-        } catch (\Exception $exception) {
+            $this->ok('/admin/pages', 'Page created successfully.');
+        } catch (RuntimeException $exception) {
+            $this->error($exception->getMessage());
             $csrfToken = $this->csrfToken();
             $viewModel = new PageFormViewModel(
                 id: null,
                 heading: 'Create Page',
                 formAction: '/admin/pages/store',
                 inputs: $inputs,
-                errors: ['form' => $exception->getMessage()],
+                errors: [],
+                eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
+                eventOptions: $this->eventOptions($inputs['event_id']),
             );
 
             require __DIR__ . '/../../Views/admin/pages/create.php';
@@ -132,8 +173,7 @@ class PagesAdminController extends Controller
             $page = $this->cmsPageService->getPageById($id);
 
             if ($page === null) {
-                http_response_code(404);
-                echo 'Page not found.';
+                $this->fail('/admin/pages', 'Page not found.');
                 return;
             }
 
@@ -148,14 +188,14 @@ class PagesAdminController extends Controller
                     'slug' => $page->slug ?? '',
                 ],
                 errors: [],
+                eventTypeOptions: $this->eventTypeOptions($page->event_type_id !== null ? (string) $page->event_type_id : ''),
+                eventOptions: $this->eventOptions($page->event_id !== null ? (string) $page->event_id : ''),
             );
             $csrfToken = $this->csrfToken();
 
             require __DIR__ . '/../../Views/admin/pages/edit.php';
-        } catch (\Exception $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            http_response_code(400);
-            echo 'Failed to load page.';
+        } catch (RuntimeException $exception) {
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -170,8 +210,7 @@ class PagesAdminController extends Controller
             $existingPage = $this->cmsPageService->getPageById($id);
 
             if ($existingPage === null) {
-                http_response_code(404);
-                echo 'Page not found.';
+                $this->fail('/admin/pages', 'Page not found.');
                 return;
             }
 
@@ -192,6 +231,8 @@ class PagesAdminController extends Controller
                     formAction: '/admin/pages/' . (int) $existingPage->id . '/update',
                     inputs: $inputs,
                     errors: $errors,
+                    eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
+                    eventOptions: $this->eventOptions($inputs['event_id']),
                 );
 
                 require __DIR__ . '/../../Views/admin/pages/edit.php';
@@ -210,11 +251,9 @@ class PagesAdminController extends Controller
             );
 
             $this->cmsPageService->updatePage($updatedPage);
-
-            $_SESSION['flash_success'] = 'Page updated successfully.';
-            header('Location: /admin/pages');
-            exit;
-        } catch (\Exception $exception) {
+            $this->ok('/admin/pages', 'Page updated successfully.');
+        } catch (RuntimeException $exception) {
+            $this->error($exception->getMessage());
             $csrfToken = $this->csrfToken();
             $viewModel = new PageFormViewModel(
                 id: $id,
@@ -226,7 +265,9 @@ class PagesAdminController extends Controller
                     'title' => trim($_POST['title'] ?? ''),
                     'slug' => trim($_POST['slug'] ?? ''),
                 ],
-                errors: ['form' => $exception->getMessage()],
+                errors: [],
+                eventTypeOptions: $this->eventTypeOptions(trim($_POST['event_type_id'] ?? '')),
+                eventOptions: $this->eventOptions(trim($_POST['event_id'] ?? '')),
             );
 
             require __DIR__ . '/../../Views/admin/pages/edit.php';
@@ -244,20 +285,14 @@ class PagesAdminController extends Controller
             $page = $this->cmsPageService->getPageById($id);
 
             if ($page === null) {
-                http_response_code(404);
-                echo 'Page not found.';
+                $this->fail('/admin/pages', 'Page not found.');
                 return;
             }
 
             $this->cmsPageService->deletePage($id);
-
-            $_SESSION['flash_success'] = 'Page deleted successfully.';
-            header('Location: /admin/pages');
-            exit;
-        } catch (\Exception $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            header('Location: /admin/pages');
-            exit;
+            $this->ok('/admin/pages', 'Page deleted successfully.');
+        } catch (RuntimeException $exception) {
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -302,6 +337,85 @@ class PagesAdminController extends Controller
             eventId: $page->event_id !== null ? (string) $page->event_id : '',
             sectionsCount: count($page->sections),
         );
+    }
+
+    /**
+     * @return AdminSelectOptionViewModel[]
+     */
+    private function eventTypeOptions(string $selectedValue): array
+    {
+        $options = [
+            new AdminSelectOptionViewModel('', 'No event type / fixed page', $selectedValue === ''),
+        ];
+
+        foreach (EventType::cases() as $eventType) {
+            $value = (string) $eventType->id();
+            $options[] = new AdminSelectOptionViewModel(
+                value: $value,
+                label: $eventType->label(),
+                selected: $selectedValue === $value,
+            );
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return AdminSelectOptionViewModel[]
+     */
+    private function eventOptions(string $selectedValue): array
+    {
+        $options = [
+            new AdminSelectOptionViewModel('', 'No linked event', $selectedValue === ''),
+        ];
+
+        foreach ($this->eventService->findAll() as $event) {
+            $eventType = EventType::fromId($event->event_type_id);
+            $options[] = new AdminSelectOptionViewModel(
+                value: (string) ($event->id ?? 0),
+                label: $this->eventOptionLabel($event, $eventType),
+                selected: $selectedValue === (string) ($event->id ?? 0),
+            );
+        }
+
+        return $options;
+    }
+
+    private function eventOptionLabel(Event $event, ?EventType $eventType): string
+    {
+        $prefix = $eventType !== null ? '[' . $eventType->label() . '] ' : '';
+        return $prefix . $event->title . ' (#' . (int) ($event->id ?? 0) . ')';
+    }
+
+    private function matchesPageFilters(
+        PageListItemViewModel $page,
+        string $selectedEventType,
+        string $selectedPageKind,
+    ): bool {
+        if ($selectedEventType !== '' && strcasecmp($page->eventType, $selectedEventType) !== 0) {
+            return false;
+        }
+
+        $pageKind = $this->pageKindForListItem($page);
+
+        if ($selectedPageKind !== '' && $selectedPageKind !== CmsPageKind::All->value && $pageKind !== $selectedPageKind) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function pageKindForListItem(PageListItemViewModel $page): string
+    {
+        if ($page->eventId !== '') {
+            return CmsPageKind::EventDetail->value;
+        }
+
+        if ($page->eventType !== '') {
+            return CmsPageKind::Landing->value;
+        }
+
+        return CmsPageKind::Fixed->value;
     }
 
     private function admin(): void

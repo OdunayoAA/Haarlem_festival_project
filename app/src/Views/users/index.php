@@ -11,7 +11,7 @@ require __DIR__ . '/../partials/navbar.php';
 <main class="container py-4">
       <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
             <h1 class="h3 m-0">Users</h1>
-            <a class="btn btn-outline-secondary btn-sm ms-auto" href="/admin/homepage">Edit pages</a>
+            <a class="btn btn-outline-secondary btn-sm ms-auto" href="/admin/cms">Open CMS dashboard</a>
             <a class="btn btn-primary btn-sm" href="/users/create">Create user</a>
       </div>
 

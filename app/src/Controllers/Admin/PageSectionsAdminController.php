@@ -76,9 +76,7 @@ final class PageSectionsAdminController extends Controller
 
             require __DIR__ . '/../../Views/admin/page-sections/index.php';
         } catch (RuntimeException $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            http_response_code(404);
-            echo 'Page not found.';
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -106,9 +104,7 @@ final class PageSectionsAdminController extends Controller
 
             require __DIR__ . '/../../Views/admin/page-sections/edit.php';
         } catch (RuntimeException $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            http_response_code(404);
-            echo 'Page not found.';
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -143,20 +139,18 @@ final class PageSectionsAdminController extends Controller
 
             $section = $this->buildSectionFromInputs($page, null, $inputs);
             $this->cmsPageService->createSection($section);
-
-            $_SESSION['flash_success'] = 'Section created successfully.';
-            header('Location: /admin/pages/' . $pageId . '/sections');
-            exit;
+            $this->ok('/admin/pages/' . $pageId . '/sections', 'Section created successfully.');
         } catch (RuntimeException $exception) {
             $page = $this->cmsPageService->getPageById($pageId);
             $sectionTypeOptions = $page !== null ? $this->sectionTypeOptionsForPage($page) : [];
             $inputs = $this->collectInputs($page, null, false);
             $csrfToken = $this->csrfToken();
+            $this->error($exception->getMessage());
             $viewModel = $this->buildEditViewModel(
                 page: $page ?? new Page(id: $pageId),
                 section: null,
                 inputs: $inputs,
-                errors: ['form' => $exception->getMessage()],
+                errors: [],
                 heading: 'Create Section',
                 formAction: '/admin/pages/' . $pageId . '/sections/store',
                 sectionTypeOptions: $sectionTypeOptions,
@@ -189,9 +183,7 @@ final class PageSectionsAdminController extends Controller
 
             require __DIR__ . '/../../Views/admin/page-sections/edit.php';
         } catch (RuntimeException $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            http_response_code(404);
-            echo 'Section not found.';
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -227,21 +219,19 @@ final class PageSectionsAdminController extends Controller
 
             $section = $this->buildSectionFromInputs($page, $existingSection, $inputs);
             $this->cmsPageService->updateSection($section);
-
-            $_SESSION['flash_success'] = 'Section updated successfully.';
-            header('Location: /admin/pages/' . $page->id . '/sections');
-            exit;
+            $this->ok('/admin/pages/' . $page->id . '/sections', 'Section updated successfully.');
         } catch (RuntimeException $exception) {
             $existingSection = $this->cmsPageService->getSectionById($sectionId);
             $page = $existingSection !== null ? $this->cmsPageService->getPageById($existingSection->page_id) : null;
             $sectionTypeOptions = $page !== null ? $this->sectionTypeOptionsForPage($page) : [];
             $inputs = $this->collectInputs($page, $existingSection, false);
             $csrfToken = $this->csrfToken();
+            $this->error($exception->getMessage());
             $viewModel = $this->buildEditViewModel(
                 page: $page ?? new Page(id: $existingSection?->page_id),
                 section: $existingSection,
                 inputs: $inputs,
-                errors: ['form' => $exception->getMessage()],
+                errors: [],
                 heading: 'Edit Section #' . $sectionId,
                 formAction: '/admin/sections/' . $sectionId . '/update',
                 sectionTypeOptions: $sectionTypeOptions,
@@ -261,14 +251,12 @@ final class PageSectionsAdminController extends Controller
             $this->requireCsrfToken();
             $section = $this->requireSection($sectionId);
             $this->cmsPageService->deleteSection($sectionId);
-
-            $_SESSION['flash_success'] = 'Section deleted successfully.';
-            header('Location: /admin/pages/' . $section->page_id . '/sections');
-            exit;
+            $this->ok('/admin/pages/' . $section->page_id . '/sections', 'Section deleted successfully.');
         } catch (RuntimeException $exception) {
-            $_SESSION['flash_error'] = $exception->getMessage();
-            header('Location: /admin/pages');
-            exit;
+            $redirectTo = isset($section) && $section instanceof PageSection
+                ? '/admin/pages/' . $section->page_id . '/sections'
+                : '/admin/pages';
+            $this->fail($redirectTo, $exception->getMessage());
         }
     }
 
@@ -717,6 +705,7 @@ final class PageSectionsAdminController extends Controller
                     ['key' => 'scheduleNote', 'label' => 'Schedule Note', 'type' => 'textarea', 'maxLength' => 1000],
                     ['key' => 'scheduleDayLabel', 'label' => 'Schedule Day Label', 'type' => 'text', 'maxLength' => 60],
                     ['key' => 'scheduleTimeLabel', 'label' => 'Schedule Time Label', 'type' => 'text', 'maxLength' => 60],
+                    ['key' => 'scheduleShowLabel', 'label' => 'Schedule Show Label', 'type' => 'text', 'maxLength' => 60],
                     ['key' => 'scheduleLanguageLabel', 'label' => 'Schedule Language Label', 'type' => 'text', 'maxLength' => 60],
                     ['key' => 'scheduleLocationLabel', 'label' => 'Schedule Location Label', 'type' => 'text', 'maxLength' => 60],
                     ['key' => 'schedulePriceLabel', 'label' => 'Schedule Price Label', 'type' => 'text', 'maxLength' => 60],
