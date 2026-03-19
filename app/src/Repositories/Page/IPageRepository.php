@@ -10,6 +10,8 @@ interface IPageRepository
 
     public function findById(int $id): ?Page;
 
+    public function findByEventId(int $eventId): ?Page;
+
     /**
      * @return Page[]
      */

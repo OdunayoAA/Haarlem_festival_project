@@ -77,6 +77,33 @@ final class CmsPageService implements ICmsPageService
         }
     }
 
+    public function createSection(PageSection $section): int
+    {
+        try {
+            return $this->pageSectionRepository->create($section);
+        } catch (Throwable $throwable) {
+            throw new RuntimeException('Failed to create page section.', 0, $throwable);
+        }
+    }
+
+    public function updateSection(PageSection $section): bool
+    {
+        try {
+            return $this->pageSectionRepository->update($section);
+        } catch (Throwable $throwable) {
+            throw new RuntimeException('Failed to update page section.', 0, $throwable);
+        }
+    }
+
+    public function deleteSection(int $id): bool
+    {
+        try {
+            return $this->pageSectionRepository->delete($id);
+        } catch (Throwable $throwable) {
+            throw new RuntimeException('Failed to delete page section.', 0, $throwable);
+        }
+    }
+
     public function createPage(Page $page): int
     {
         try {

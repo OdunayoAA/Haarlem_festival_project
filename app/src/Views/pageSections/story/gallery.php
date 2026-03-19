@@ -7,6 +7,7 @@ $galleryTwo = $viewModel->galleryImages[1] ?? null;
 $galleryThree = $viewModel->galleryImages[2] ?? null;
 ?>
 
+<?php if ($viewModel->galleryTitle !== '' || $galleryOne !== null || $galleryTwo !== null || $galleryThree !== null): ?>
 <section class="story-detail-gallery container">
     <?php if ($viewModel->galleryTitle !== ''): ?>
     <h2><?= htmlspecialchars($viewModel->galleryTitle, ENT_QUOTES, 'UTF-8') ?></h2>
@@ -37,3 +38,4 @@ $galleryThree = $viewModel->galleryImages[2] ?? null;
         <?php endif; ?>
     </div>
 </section>
+<?php endif; ?>

@@ -21,6 +21,12 @@ interface ICmsPageService
 
     public function getSectionById(int $id): ?PageSection;
 
+    public function createSection(PageSection $section): int;
+
+    public function updateSection(PageSection $section): bool;
+
+    public function deleteSection(int $id): bool;
+
     public function createPage(Page $page): int;
 
     public function updatePage(Page $page): bool;

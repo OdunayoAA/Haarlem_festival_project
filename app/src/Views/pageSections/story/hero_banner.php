@@ -3,8 +3,12 @@
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 ?>
 
-<section class="story-hero"
-    style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.2) 100%), url('<?= htmlspecialchars($viewModel->heroImage, ENT_QUOTES, 'UTF-8') ?>');">
+<section class="story-hero">
+    <?php if ($viewModel->heroImage !== ''): ?>
+    <img class="story-hero__background" src="<?= htmlspecialchars($viewModel->heroImage, ENT_QUOTES, 'UTF-8') ?>"
+        alt="<?= htmlspecialchars($viewModel->heroImageAlt, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+
     <div class="story-hero__overlay">
         <div class="container">
             <div class="story-hero__content">
@@ -21,8 +25,7 @@
                 <?php endif; ?>
 
                 <?php if ($viewModel->heroSubtitle !== ''): ?>
-                <p class="story-hero__description">
-                    <?= htmlspecialchars($viewModel->heroSubtitle, ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="story-hero__description"><?= htmlspecialchars($viewModel->heroSubtitle, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
             </div>
         </div>

@@ -13,6 +13,8 @@ interface IStoryService
 {
     public function getLandingPage(): ?Page;
 
+    public function getLandingPageWithSections(): ?Page;
+
     /**
      * @return PageSection[]
      */
@@ -26,6 +28,8 @@ interface IStoryService
     public function getEventBySlug(string $slug): ?Event;
 
     public function getPageByEventId(int $eventId): ?Page;
+
+    public function getPageBySlug(string $slug): ?Page;
 
     /**
      * @return SessionWithLocation[]

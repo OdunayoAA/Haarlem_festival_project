@@ -10,10 +10,9 @@ require __DIR__ . '/../partials/navbar.php';
 ?>
 
 <main class="story-detail-page flex-grow-1">
-    <?php require __DIR__ . '/sections/_detail_hero.php'; ?>
-    <?php require __DIR__ . '/sections/_detail_info.php'; ?>
-    <?php require __DIR__ . '/sections/_detail_highlights.php'; ?>
-    <?php require __DIR__ . '/sections/_detail_gallery.php'; ?>
+    <?php require __DIR__ . '/../pageSections/story/hero.php'; ?>
+    <?php require __DIR__ . '/../pageSections/story/about_us.php'; ?>
+    <?php require __DIR__ . '/../pageSections/story/gallery.php'; ?>
 </main>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>

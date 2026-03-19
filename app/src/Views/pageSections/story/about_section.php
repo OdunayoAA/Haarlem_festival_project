@@ -3,7 +3,6 @@
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 
 $aboutTitleHtml = strip_tags($viewModel->aboutTitle, '<span><strong><em><i><b><br>');
-
 $galleryImages = [
     ['src' => $viewModel->aboutGalleryImage1, 'alt' => $viewModel->aboutGalleryImage1Alt],
     ['src' => $viewModel->aboutGalleryImage2, 'alt' => $viewModel->aboutGalleryImage2Alt],
@@ -20,9 +19,7 @@ $galleryImages = [
         <?php endif; ?>
 
         <?php if ($viewModel->aboutMainImageCaption !== ''): ?>
-        <div class="story-about__caption">
-            <?= htmlspecialchars($viewModel->aboutMainImageCaption, ENT_QUOTES, 'UTF-8') ?>
-        </div>
+        <div class="story-about__caption"><?= htmlspecialchars($viewModel->aboutMainImageCaption, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
     </div>
 

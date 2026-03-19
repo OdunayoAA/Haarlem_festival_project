@@ -1,6 +1,7 @@
 <?php
 
 /** @var string $pageTitle */
+/** @var int $pageId */
 /** @var \App\ViewModels\Admin\PageSections\PageSectionListItemViewModel[] $sectionItems */
 /** @var string $csrfToken */
 
@@ -19,7 +20,13 @@ require_once __DIR__ . '/../../shared/alerts.php';
             </p>
         </div>
 
-        <a href="/admin/pages" class="btn btn-outline-secondary">Back to Pages</a>
+        <div class="d-flex gap-2">
+            <a href="/admin/pages/<?= (int) $pageId ?>/sections/create"
+                class="btn btn-primary">
+                Add Section
+            </a>
+            <a href="/admin/pages" class="btn btn-outline-secondary">Back to Pages</a>
+        </div>
     </div>
 
     <?php if (empty($sectionItems)): ?>
