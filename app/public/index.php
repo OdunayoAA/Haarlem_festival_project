@@ -79,6 +79,10 @@ try {
         $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
         $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
+        //$r->addRoute('GET', '/history', ['App\Controllers\History\HistoryController', 'index']);
+
+        //$r->addRoute('GET', '/history/{slug}', ['App\Controllers\History\HistoryController', 'detail']);
+
         // -----------------------------------------------------------------
         // Admin: Page Sections CMS
         // -----------------------------------------------------------------
