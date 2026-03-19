@@ -2,6 +2,7 @@
 
 /** @var string $pageTitle */
 /** @var \App\ViewModels\Admin\PageSections\PageSectionListItemViewModel[] $sectionItems */
+/** @var string $csrfToken */
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -51,6 +52,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
 
                         <form method="post" action="/admin/sections/<?= (int) $section->id ?>/delete"
                             onsubmit="return confirm('Delete this section?');">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                         </form>
                     </td>

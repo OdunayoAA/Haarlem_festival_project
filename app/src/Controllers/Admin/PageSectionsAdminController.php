@@ -3,12 +3,10 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Repositories\Page\IPageRepository;
-use App\Repositories\Page\PageRepository;
-use App\Repositories\PageSection\IPageSectionRepository;
-use App\Repositories\PageSection\PageSectionRepository;
 use App\Services\Cms\CmsEventService;
 use App\Services\Cms\ICmsEventService;
+use App\Services\Cms\CmsPageService;
+use App\Services\Cms\ICmsPageService;
 use App\ViewModels\Admin\PageSections\PageSectionEditViewModel;
 use App\ViewModels\Admin\PageSections\PageSectionListItemViewModel;
 
@@ -19,25 +17,21 @@ class PageSectionsAdminController extends Controller
         'about_section',
     ];
 
-    private IPageRepository $pageRepository;
-    private IPageSectionRepository $sectionRepository;
+    private ICmsPageService $cmsPageService;
     private ICmsEventService $cmsEventService;
 
     public function __construct(
-        ?IPageRepository $pageRepository = null,
-        ?IPageSectionRepository $sectionRepository = null,
+        ?ICmsPageService $cmsPageService = null,
         ?ICmsEventService $cmsEventService = null,
     ) {
-        $this->pageRepository = $pageRepository ?? new PageRepository();
-        $this->sectionRepository = $sectionRepository ?? new PageSectionRepository();
+        $this->cmsPageService = $cmsPageService ?? new CmsPageService();
         $this->cmsEventService = $cmsEventService ?? new CmsEventService();
     }
 
     public static function createDefault(): self
     {
         return new self(
-            new PageRepository(),
-            new PageSectionRepository(),
+            new CmsPageService(),
             new CmsEventService()
         );
     }
@@ -49,7 +43,7 @@ class PageSectionsAdminController extends Controller
         $pageId = (int) ($vars['pageId'] ?? 0);
 
         try {
-            $page = $this->pageRepository->findById($pageId);
+            $page = $this->cmsPageService->getPageById($pageId);
 
             if ($page === null) {
                 http_response_code(404);
@@ -57,8 +51,9 @@ class PageSectionsAdminController extends Controller
                 return;
             }
 
-            $sections = $this->sectionRepository->findByPageId($pageId);
+            $sections = $this->cmsPageService->getSectionsForPage($pageId);
             $pageTitle = $page->title ?? $page->slug ?? 'Untitled Page';
+            $csrfToken = $this->csrfToken();
 
             $sectionItems = array_map(
                 fn($section) => new PageSectionListItemViewModel(
@@ -87,7 +82,7 @@ class PageSectionsAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $section = $this->sectionRepository->findById($id);
+            $section = $this->cmsPageService->getSectionById($id);
 
             if ($section === null) {
                 http_response_code(404);
@@ -95,7 +90,7 @@ class PageSectionsAdminController extends Controller
                 return;
             }
 
-            $page = $this->pageRepository->findById($section->pageId);
+            $page = $this->cmsPageService->getPageById($section->pageId);
 
             if ($page === null) {
                 http_response_code(404);
@@ -121,6 +116,7 @@ class PageSectionsAdminController extends Controller
                 ],
                 errors: []
             );
+            $csrfToken = $this->csrfToken();
 
             require __DIR__ . '/../../Views/admin/page-sections/edit.php';
         } catch (\Exception $exception) {
@@ -137,7 +133,8 @@ class PageSectionsAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $section = $this->sectionRepository->findById($id);
+            $this->requireCsrfToken();
+            $section = $this->cmsPageService->getSectionById($id);
 
             if ($section === null) {
                 http_response_code(404);
@@ -145,7 +142,7 @@ class PageSectionsAdminController extends Controller
                 return;
             }
 
-            $page = $this->pageRepository->findById($section->pageId);
+            $page = $this->cmsPageService->getPageById($section->pageId);
 
             if ($page === null) {
                 http_response_code(404);
@@ -176,6 +173,7 @@ class PageSectionsAdminController extends Controller
             }
 
             if ($errors !== []) {
+                $csrfToken = $this->csrfToken();
                 $viewModel = $this->buildSectionEditViewModel(
                     sectionId: $section->id ?? 0,
                     pageId: $section->pageId,
@@ -205,6 +203,7 @@ class PageSectionsAdminController extends Controller
             header('Location: /admin/pages/' . $section->pageId . '/sections');
             exit;
         } catch (\Exception $exception) {
+            $csrfToken = $this->csrfToken();
             $viewModel = $this->buildSectionEditViewModel(
                 sectionId: $id,
                 pageId: isset($section) && $section !== null ? $section->pageId : 0,
@@ -224,7 +223,8 @@ class PageSectionsAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $section = $this->sectionRepository->findById($id);
+            $this->requireCsrfToken();
+            $section = $this->cmsPageService->getSectionById($id);
 
             if ($section === null) {
                 http_response_code(404);

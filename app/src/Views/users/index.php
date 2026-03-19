@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\UserViewModel $model */
+/** @var string $csrfToken */
 
 $title = $model->title;
 require __DIR__ . '/../partials/head.php';
@@ -40,6 +41,7 @@ require __DIR__ . '/../partials/navbar.php';
                                                 href="/users/<?= (int)$u->id ?>/edit">Edit</a>
                                           <form method="post" action="/users/<?= (int)$u->id ?>/delete" class="m-0"
                                                 onsubmit="return confirm('Delete this user? This cannot be undone.');">
+                                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                                                 <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
                                           </form>
                                     </td>

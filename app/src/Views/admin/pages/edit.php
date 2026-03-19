@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Admin\Pages\PageFormViewModel $viewModel */
+/** @var string $csrfToken */
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';

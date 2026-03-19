@@ -4,23 +4,23 @@ namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
 use App\Models\Page;
-use App\Repositories\Page\IPageRepository;
-use App\Repositories\Page\PageRepository;
+use App\Services\Cms\CmsPageService;
+use App\Services\Cms\ICmsPageService;
 use App\ViewModels\Admin\Pages\PageFormViewModel;
 use App\ViewModels\Admin\Pages\PageListItemViewModel;
 
 class PagesAdminController extends Controller
 {
-    private IPageRepository $pageRepository;
+    private ICmsPageService $cmsPageService;
 
-    public function __construct(?IPageRepository $pageRepository = null)
+    public function __construct(?ICmsPageService $cmsPageService = null)
     {
-        $this->pageRepository = $pageRepository ?? new PageRepository();
+        $this->cmsPageService = $cmsPageService ?? new CmsPageService();
     }
 
     public static function createDefault(): self
     {
-        return new self(new PageRepository());
+        return new self(new CmsPageService());
     }
 
     public function index(): void
@@ -28,12 +28,13 @@ class PagesAdminController extends Controller
         $this->admin();
 
         try {
-            $pages = $this->pageRepository->findAll();
+            $pages = $this->cmsPageService->getPages();
 
             $pageItems = array_map(
                 fn(Page $page): PageListItemViewModel => $this->mapPageToListItemViewModel($page),
                 $pages
             );
+            $csrfToken = $this->csrfToken();
 
             require __DIR__ . '/../../Views/admin/pages/index.php';
         } catch (\Exception $exception) {
@@ -46,6 +47,7 @@ class PagesAdminController extends Controller
     public function create(): void
     {
         $this->admin();
+        $csrfToken = $this->csrfToken();
 
         $viewModel = new PageFormViewModel(
             id: null,
@@ -74,22 +76,24 @@ class PagesAdminController extends Controller
             'slug' => trim($_POST['slug'] ?? ''),
         ];
 
-        $errors = $this->validatePageInputs($inputs);
-
-        if ($errors !== []) {
-            $viewModel = new PageFormViewModel(
-                id: null,
-                heading: 'Create Page',
-                formAction: '/admin/pages/store',
-                inputs: $inputs,
-                errors: $errors,
-            );
-
-            require __DIR__ . '/../../Views/admin/pages/create.php';
-            return;
-        }
-
         try {
+            $this->requireCsrfToken();
+            $errors = $this->validatePageInputs($inputs);
+
+            if ($errors !== []) {
+                $csrfToken = $this->csrfToken();
+                $viewModel = new PageFormViewModel(
+                    id: null,
+                    heading: 'Create Page',
+                    formAction: '/admin/pages/store',
+                    inputs: $inputs,
+                    errors: $errors,
+                );
+
+                require __DIR__ . '/../../Views/admin/pages/create.php';
+                return;
+            }
+
             $page = new Page(
                 id: null,
                 event_id: $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
@@ -99,12 +103,13 @@ class PagesAdminController extends Controller
                 created_by: (int) ($_SESSION['user']['id'] ?? 1),
             );
 
-            $this->pageRepository->create($page);
+            $this->cmsPageService->createPage($page);
 
             $_SESSION['flash_success'] = 'Page created successfully.';
             header('Location: /admin/pages');
             exit;
         } catch (\Exception $exception) {
+            $csrfToken = $this->csrfToken();
             $viewModel = new PageFormViewModel(
                 id: null,
                 heading: 'Create Page',
@@ -124,7 +129,7 @@ class PagesAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $page = $this->pageRepository->findById($id);
+            $page = $this->cmsPageService->getPageById($id);
 
             if ($page === null) {
                 http_response_code(404);
@@ -144,6 +149,7 @@ class PagesAdminController extends Controller
                 ],
                 errors: [],
             );
+            $csrfToken = $this->csrfToken();
 
             require __DIR__ . '/../../Views/admin/pages/edit.php';
         } catch (\Exception $exception) {
@@ -160,7 +166,8 @@ class PagesAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $existingPage = $this->pageRepository->findById($id);
+            $this->requireCsrfToken();
+            $existingPage = $this->cmsPageService->getPageById($id);
 
             if ($existingPage === null) {
                 http_response_code(404);
@@ -178,6 +185,7 @@ class PagesAdminController extends Controller
             $errors = $this->validatePageInputs($inputs);
 
             if ($errors !== []) {
+                $csrfToken = $this->csrfToken();
                 $viewModel = new PageFormViewModel(
                     id: $existingPage->id,
                     heading: 'Edit Page #' . (int) $existingPage->id,
@@ -201,12 +209,13 @@ class PagesAdminController extends Controller
                 sections: $existingPage->sections,
             );
 
-            $this->pageRepository->update($updatedPage);
+            $this->cmsPageService->updatePage($updatedPage);
 
             $_SESSION['flash_success'] = 'Page updated successfully.';
             header('Location: /admin/pages');
             exit;
         } catch (\Exception $exception) {
+            $csrfToken = $this->csrfToken();
             $viewModel = new PageFormViewModel(
                 id: $id,
                 heading: 'Edit Page #' . $id,
@@ -231,7 +240,8 @@ class PagesAdminController extends Controller
         $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $page = $this->pageRepository->findById($id);
+            $this->requireCsrfToken();
+            $page = $this->cmsPageService->getPageById($id);
 
             if ($page === null) {
                 http_response_code(404);
@@ -239,7 +249,7 @@ class PagesAdminController extends Controller
                 return;
             }
 
-            $this->pageRepository->delete($id);
+            $this->cmsPageService->deletePage($id);
 
             $_SESSION['flash_success'] = 'Page deleted successfully.';
             header('Location: /admin/pages');

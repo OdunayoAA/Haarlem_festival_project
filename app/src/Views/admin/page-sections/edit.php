@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Admin\PageSections\PageSectionEditViewModel $viewModel */
+/** @var string $csrfToken */
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -29,6 +30,7 @@ $errors = $viewModel->errors;
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
         <input type="hidden" name="section_type"
             value="<?= htmlspecialchars((string) ($inputs['section_type'] ?? '')) ?>">
         <input type="hidden" name="existing_image_url"
@@ -103,7 +105,7 @@ $errors = $viewModel->errors;
                 <?php if (!empty($inputs['image_url'])): ?>
                 <div class="small text-muted mb-2"><?= htmlspecialchars((string) $inputs['image_url']) ?></div>
                 <img src="/assets/jazz/<?= htmlspecialchars((string) $inputs['image_url']) ?>"
-                    alt="Current section image" style="max-width: 240px; border-radius: 12px;">
+                    alt="Current section image" class="img-fluid rounded-4">
                 <?php else: ?>
                 <div class="text-muted">No image selected.</div>
                 <?php endif; ?>

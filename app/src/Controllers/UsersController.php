@@ -39,7 +39,10 @@ final class UsersController extends Controller
     {
         $this->admin();
         $users = $this->userService->all();
-        $this->view('users/index', ['model' => UsersViewModel::userIndex($users)]);
+        $this->view('users/index', [
+            'model' => UsersViewModel::userIndex($users),
+            'csrfToken' => $this->csrfToken(),
+        ]);
     }
 
     // Create user GET method that renders the create user form view for admin
@@ -47,7 +50,10 @@ final class UsersController extends Controller
     {
         // Only admin can access the create user form
         $this->admin();
-        $this->view('users/create', ['model' => UsersViewModel::createUser()]);
+        $this->view('users/create', [
+            'model' => UsersViewModel::createUser(),
+            'csrfToken' => $this->csrfToken(),
+        ]);
     }
 
     // Create user POST method that processes the create user form submission, validates input through the UserService, creates the user, and provides user feedback on success or failure.
@@ -55,6 +61,7 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
+            $this->requireCsrfToken();
             $this->userService->create($_POST);
             $this->ok('/users', 'User created');
         }
@@ -63,7 +70,7 @@ final class UsersController extends Controller
             $this->error($exception->getMessage());
             $viewModel = UsersViewModel::createUser();
             $viewModel->fillFromPost($_POST);
-            $this->view('users/create', ['model' => $viewModel]);
+            $this->view('users/create', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
         }
         // catch any unexpected errors to prevent information leakage and provide a generic error message
         catch (\Throwable $exception) {
@@ -71,7 +78,7 @@ final class UsersController extends Controller
             $this->error('Something went wrong. Please try again.');
             $viewModel = UsersViewModel::createUser();
             $viewModel->fillFromPost($_POST);
-            $this->view('users/create', ['model' => $viewModel]);
+            $this->view('users/create', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
         }
     }
 
@@ -80,7 +87,10 @@ final class UsersController extends Controller
         $this->admin();
         try {
             $user = $this->userService->find((int)($vars['id'] ?? 0));
-            $this->view('users/edit', ['model' => UsersViewModel::editUser($user)]);
+            $this->view('users/edit', [
+                'model' => UsersViewModel::editUser($user),
+                'csrfToken' => $this->csrfToken(),
+            ]);
         } catch (\Exception $exception) {
             $this->ok('/users', $exception->getMessage());
         }
@@ -95,6 +105,7 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
+            $this->requireCsrfToken();
             $this->userService->update((int)($vars['id'] ?? 0), $_POST);
             $this->ok('/users', 'User updated');
         }
@@ -115,6 +126,7 @@ final class UsersController extends Controller
     {
         $this->admin();
         try {
+            $this->requireCsrfToken();
             $this->userService->delete((int)($vars['id'] ?? 0));
             $this->ok('/users', 'User deleted');
         } catch (\Exception $exception) {

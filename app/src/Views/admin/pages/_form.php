@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Admin\Pages\PageFormViewModel $viewModel */
+/** @var string $csrfToken */
 
 $inputs = $viewModel->inputs;
 $errors = $viewModel->errors;
@@ -9,6 +10,8 @@ $errors = $viewModel->errors;
 <?php if (isset($errors['form'])): ?>
 <div class="alert alert-danger"><?= htmlspecialchars($errors['form']) ?></div>
 <?php endif; ?>
+
+<input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
 
 <div class="mb-3">
     <label for="event_id" class="form-label">Event ID</label>

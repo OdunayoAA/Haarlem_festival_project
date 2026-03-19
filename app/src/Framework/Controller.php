@@ -49,6 +49,25 @@ abstract class Controller
         exit;
     }
 
+    protected function csrfToken(): string
+    {
+        return Csrf::token();
+    }
+
+    protected function requireCsrfToken(?string $token = null): void
+    {
+        $providedToken = $token;
+
+        if ($providedToken === null) {
+            $postedToken = $_POST['csrf'] ?? null;
+            $providedToken = is_string($postedToken) ? $postedToken : null;
+        }
+
+        if (!Csrf::verify($providedToken)) {
+            throw new \RuntimeException('Invalid CSRF token. Please refresh and try again.');
+        }
+    }
+
     protected function badRequest(string $message = 'Bad request'): void
     {
         $this->json(['error' => $message], 400);
