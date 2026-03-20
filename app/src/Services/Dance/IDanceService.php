@@ -11,6 +11,7 @@ interface IDanceService
      *   albums: array,
      *   media: array,
      *   schedule: array
+     *   stats: array
      * }
      */
     public function getArtistDetailPage(string $slug): array;
