@@ -17,6 +17,7 @@ final class EventListItemViewModel
         public readonly int $sectionsCount,
         public readonly string $editUrl,
         public readonly string $sectionsUrl,
+        public readonly string $deleteAction,
     ) {}
 
     // Maps one managed event into the admin event list card viewmodel.
@@ -39,6 +40,7 @@ final class EventListItemViewModel
             sectionsUrl: $managedEvent->pageId !== null
                 ? '/admin/pages/' . (int) $managedEvent->pageId . '/sections'
                 : '',
+            deleteAction: '/admin/events/' . (int) ($event->id ?? 0) . '/delete',
         );
     }
 }

@@ -8,6 +8,9 @@ final class CmsEventFormErrors
         public readonly string $form = '',
         public readonly string $eventTypeId = '',
         public readonly string $title = '',
+        public readonly string $heroImage = '',
+        public readonly string $promoVideoUrl = '',
+        public readonly string $promoVideoThumbnail = '',
     ) {}
 
     // Tells the controller whether the event form has any validation problems to show.
@@ -15,13 +18,23 @@ final class CmsEventFormErrors
     {
         return $this->form !== ''
             || $this->eventTypeId !== ''
-            || $this->title !== '';
+            || $this->title !== ''
+            || $this->heroImage !== ''
+            || $this->promoVideoUrl !== ''
+            || $this->promoVideoThumbnail !== '';
     }
 
     // Returns the first validation message that should be shown as the save failure.
     public function firstMessage(): string
     {
-        foreach ([$this->form, $this->eventTypeId, $this->title] as $message) {
+        foreach ([
+            $this->form,
+            $this->eventTypeId,
+            $this->title,
+            $this->heroImage,
+            $this->promoVideoUrl,
+            $this->promoVideoThumbnail,
+        ] as $message) {
             if ($message !== '') {
                 return $message;
             }

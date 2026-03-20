@@ -33,4 +33,7 @@ interface ICmsEventService
 
     // Updates one event and its linked detail page from the typed CMS event form input.
     public function updateEventFromInput(int $eventId, CmsEventFormInput $input): bool;
+
+    // Deletes one event together with its linked shared CMS records.
+    public function deleteEvent(int $eventId): bool;
 }

@@ -13,6 +13,9 @@ final class CmsEventFormInput
         public readonly string $heroImage = '',
         public readonly string $promoVideoUrl = '',
         public readonly string $promoVideoThumbnail = '',
+        public readonly CmsUploadedFile $heroImageUpload = new CmsUploadedFile(),
+        public readonly CmsUploadedFile $promoVideoUpload = new CmsUploadedFile(),
+        public readonly CmsUploadedFile $promoVideoThumbnailUpload = new CmsUploadedFile(),
     ) {}
 
     // Creates an empty event form input for the admin create screen.
@@ -21,16 +24,19 @@ final class CmsEventFormInput
         return new self();
     }
 
-    // Builds typed event form input from the admin request body.
-    public static function fromRequest(array $request): self
+    // Builds typed event form input from the admin request body and uploaded files.
+    public static function fromRequest(array $request, array $files = []): self
     {
         return new self(
             eventTypeId: self::parseNullableInt($request['event_type_id'] ?? null),
             title: trim((string) ($request['title'] ?? '')),
             description: trim((string) ($request['description'] ?? '')),
-            heroImage: trim((string) ($request['hero_image'] ?? '')),
-            promoVideoUrl: trim((string) ($request['promo_video_url'] ?? '')),
-            promoVideoThumbnail: trim((string) ($request['promo_video_thumbnail'] ?? '')),
+            heroImage: trim((string) ($request['current_hero_image'] ?? '')),
+            promoVideoUrl: trim((string) ($request['current_promo_video_url'] ?? '')),
+            promoVideoThumbnail: trim((string) ($request['current_promo_video_thumbnail'] ?? '')),
+            heroImageUpload: CmsUploadedFile::fromArray($files['hero_image_upload'] ?? null),
+            promoVideoUpload: CmsUploadedFile::fromArray($files['promo_video_upload'] ?? null),
+            promoVideoThumbnailUpload: CmsUploadedFile::fromArray($files['promo_video_thumbnail_upload'] ?? null),
         );
     }
 

@@ -77,6 +77,7 @@ try {
         $r->addRoute('POST', '/admin/events/store', ['App\Controllers\Admin\EventsAdminController', 'store']);
         $r->addRoute('GET', '/admin/events/{id:\d+}/edit', ['App\Controllers\Admin\EventsAdminController', 'edit']);
         $r->addRoute('POST', '/admin/events/{id:\d+}/update', ['App\Controllers\Admin\EventsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/events/{id:\d+}/delete', ['App\Controllers\Admin\EventsAdminController', 'delete']);
 
         // -----------------------------------------------------------------
         // Admin: Pages CMS
@@ -139,6 +140,3 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
-
-
-

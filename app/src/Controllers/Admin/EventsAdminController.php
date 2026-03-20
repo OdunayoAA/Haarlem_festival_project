@@ -57,6 +57,7 @@ final class EventsAdminController extends Controller
 
             $this->view('admin/events/index', [
                 'viewModel' => $viewModel,
+                'csrfToken' => $this->csrfToken(),
             ]);
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
@@ -68,6 +69,7 @@ final class EventsAdminController extends Controller
                     totalEvents: 0,
                     eventsWithPages: 0,
                 ),
+                'csrfToken' => $this->csrfToken(),
             ]);
         }
     }
@@ -83,7 +85,7 @@ final class EventsAdminController extends Controller
     public function store(): void
     {
         $this->requireRole('admin');
-        $input = CmsEventFormInput::fromRequest($_POST);
+        $input = CmsEventFormInput::fromRequest($_POST, $_FILES);
 
         try {
             $this->requireCsrfToken();
@@ -127,7 +129,7 @@ final class EventsAdminController extends Controller
     {
         $this->requireRole('admin');
         $id = (int) ($vars['id'] ?? 0);
-        $input = CmsEventFormInput::fromRequest($_POST);
+        $input = CmsEventFormInput::fromRequest($_POST, $_FILES);
 
         try {
             $this->requireCsrfToken();
@@ -143,6 +145,21 @@ final class EventsAdminController extends Controller
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
             $this->renderEditForm($id, $input, new CmsEventFormErrors(form: $exception->getMessage()));
+        }
+    }
+
+    // Deletes one shared event and its linked CMS data.
+    public function delete(array $vars = []): void
+    {
+        $this->requireRole('admin');
+        $id = (int) ($vars['id'] ?? 0);
+
+        try {
+            $this->requireCsrfToken();
+            $this->cmsEventService->deleteEvent($id);
+            $this->ok('/admin/events', 'Event deleted successfully.');
+        } catch (RuntimeException $exception) {
+            $this->fail('/admin/events', $exception->getMessage());
         }
     }
 

@@ -9,6 +9,9 @@
 <?php endif; ?>
 
 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+<input type="hidden" name="current_hero_image" value="<?= htmlspecialchars($viewModel->heroImage) ?>">
+<input type="hidden" name="current_promo_video_url" value="<?= htmlspecialchars($viewModel->promoVideoUrl) ?>">
+<input type="hidden" name="current_promo_video_thumbnail" value="<?= htmlspecialchars($viewModel->promoVideoThumbnail) ?>">
 
 <div class="row g-3">
     <div class="col-12 col-lg-6">
@@ -47,7 +50,7 @@
         <?php if ($viewModel->titleError !== ''): ?>
         <div class="invalid-feedback"><?= htmlspecialchars($viewModel->titleError) ?></div>
         <?php endif; ?>
-        <div class="form-text">The CMS derives the event slug from this title when a new event is created.</div>
+        <div class="form-text">The CMS derives the event slug from this title when a new event is created or renamed.</div>
     </div>
 
     <div class="col-12 col-lg-6">
@@ -63,18 +66,58 @@
     </div>
 
     <div class="col-12 col-lg-4">
-        <label for="hero_image" class="form-label">Hero Image Path</label>
-        <input type="text" class="form-control" id="hero_image" name="hero_image" value="<?= htmlspecialchars($viewModel->heroImage) ?>">
+        <label for="hero_image_upload" class="form-label">Hero Image</label>
+        <?php if ($viewModel->heroImage !== ''): ?>
+        <div class="mb-2 rounded border p-2 bg-light">
+            <div class="small text-muted mb-2">Current hero image</div>
+            <img src="<?= htmlspecialchars($viewModel->heroImage) ?>" alt="Current hero image" class="img-fluid rounded mb-2">
+            <div class="small text-break"><?= htmlspecialchars($viewModel->heroImage) ?></div>
+        </div>
+        <?php endif; ?>
+        <input type="file" class="form-control <?= $viewModel->heroImageError !== '' ? 'is-invalid' : '' ?>"
+            id="hero_image_upload" name="hero_image_upload" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml">
+        <?php if ($viewModel->heroImageError !== ''): ?>
+        <div class="invalid-feedback"><?= htmlspecialchars($viewModel->heroImageError) ?></div>
+        <?php endif; ?>
+        <div class="form-text">Upload a new hero image to replace the current one.</div>
     </div>
 
     <div class="col-12 col-lg-4">
-        <label for="promo_video_url" class="form-label">Promo Video URL</label>
-        <input type="text" class="form-control" id="promo_video_url" name="promo_video_url" value="<?= htmlspecialchars($viewModel->promoVideoUrl) ?>">
+        <label for="promo_video_upload" class="form-label">Promo Video</label>
+        <?php if ($viewModel->promoVideoUrl !== ''): ?>
+        <div class="mb-2 rounded border p-2 bg-light">
+            <div class="small text-muted mb-2">Current promo video</div>
+            <?php if (preg_match('/\.(mp4|webm|ogv)$/i', $viewModel->promoVideoUrl)): ?>
+            <video controls class="w-100 rounded">
+                <source src="<?= htmlspecialchars($viewModel->promoVideoUrl) ?>">
+            </video>
+            <?php endif; ?>
+            <div class="small text-break mt-2"><?= htmlspecialchars($viewModel->promoVideoUrl) ?></div>
+        </div>
+        <?php endif; ?>
+        <input type="file" class="form-control <?= $viewModel->promoVideoUrlError !== '' ? 'is-invalid' : '' ?>"
+            id="promo_video_upload" name="promo_video_upload" accept="video/mp4,video/webm,video/ogg">
+        <?php if ($viewModel->promoVideoUrlError !== ''): ?>
+        <div class="invalid-feedback"><?= htmlspecialchars($viewModel->promoVideoUrlError) ?></div>
+        <?php endif; ?>
+        <div class="form-text">Upload a promo video file directly instead of typing a URL.</div>
     </div>
 
     <div class="col-12 col-lg-4">
-        <label for="promo_video_thumbnail" class="form-label">Promo Video Thumbnail</label>
-        <input type="text" class="form-control" id="promo_video_thumbnail" name="promo_video_thumbnail" value="<?= htmlspecialchars($viewModel->promoVideoThumbnail) ?>">
+        <label for="promo_video_thumbnail_upload" class="form-label">Promo Video Thumbnail</label>
+        <?php if ($viewModel->promoVideoThumbnail !== ''): ?>
+        <div class="mb-2 rounded border p-2 bg-light">
+            <div class="small text-muted mb-2">Current promo thumbnail</div>
+            <img src="<?= htmlspecialchars($viewModel->promoVideoThumbnail) ?>" alt="Current promo thumbnail" class="img-fluid rounded mb-2">
+            <div class="small text-break"><?= htmlspecialchars($viewModel->promoVideoThumbnail) ?></div>
+        </div>
+        <?php endif; ?>
+        <input type="file" class="form-control <?= $viewModel->promoVideoThumbnailError !== '' ? 'is-invalid' : '' ?>"
+            id="promo_video_thumbnail_upload" name="promo_video_thumbnail_upload" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml">
+        <?php if ($viewModel->promoVideoThumbnailError !== ''): ?>
+        <div class="invalid-feedback"><?= htmlspecialchars($viewModel->promoVideoThumbnailError) ?></div>
+        <?php endif; ?>
+        <div class="form-text">Upload the thumbnail image used by the shared promo video block.</div>
     </div>
 </div>
 

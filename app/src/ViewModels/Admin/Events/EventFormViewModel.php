@@ -29,6 +29,9 @@ final class EventFormViewModel
         public readonly string $formError,
         public readonly string $eventTypeError,
         public readonly string $titleError,
+        public readonly string $heroImageError,
+        public readonly string $promoVideoUrlError,
+        public readonly string $promoVideoThumbnailError,
         public readonly array $eventTypeOptions,
         public readonly array $eventTypeTemplates,
     ) {}
@@ -82,6 +85,9 @@ final class EventFormViewModel
             formError: $errors->form,
             eventTypeError: $errors->eventTypeId,
             titleError: $errors->title,
+            heroImageError: $errors->heroImage,
+            promoVideoUrlError: $errors->promoVideoUrl,
+            promoVideoThumbnailError: $errors->promoVideoThumbnail,
             eventTypeOptions: self::buildEventTypeOptions($input, $options->eventTypes),
             eventTypeTemplates: self::buildTemplateViewModels($options->templates),
         );

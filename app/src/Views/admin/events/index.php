@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Admin\Events\EventIndexViewModel $viewModel */
+/** @var string $csrfToken */
 
 $title = $viewModel->title;
 $css = $viewModel->css;
@@ -19,7 +20,7 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Event CMS</p>
                     <h1>Manage festival events</h1>
                     <p class="cms-dashboard-intro">
-                        Create and edit events through one shared CMS flow, then continue into sections for the linked detail page.
+                        Create, edit, upload media, and delete events through one shared CMS flow, then continue into sections for the linked detail page.
                     </p>
                 </div>
 
@@ -97,6 +98,11 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     <a href="<?= htmlspecialchars($item->sectionsUrl) ?>" class="btn btn-outline-dark">Edit Sections</a>
                     <?php endif; ?>
                 </div>
+
+                <form method="post" action="<?= htmlspecialchars($item->deleteAction) ?>" class="mt-3" onsubmit="return confirm('Delete this event and its linked CMS data?');">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+                    <button type="submit" class="btn btn-outline-danger w-100">Delete Event</button>
+                </form>
             </article>
             <?php endforeach; ?>
         </div>
