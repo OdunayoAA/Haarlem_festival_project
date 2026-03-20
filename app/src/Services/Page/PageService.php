@@ -16,7 +16,6 @@ use App\Services\Image\ImageService;
 use App\Services\Session\SessionService;
 use App\Services\Ticket\TicketService;
 use App\Repositories\Session\SessionRepository;
-use App\Repositories\Location\LocationRepository;
 use App\Repositories\Hall\HallRepository;
 use App\Repositories\Ticket\TicketRepository;
 
@@ -120,6 +119,13 @@ class PageService implements IPageService
             SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
             SectionType::FestivalPasses => $this->buildFestivalPasses($eventType),
+
+            SectionType::ArtistHero,
+            SectionType::ArtistTracks,
+            SectionType::ArtistCareer,
+            SectionType::ArtistSchedule,
+            SectionType::ArtistGallery,
+            SectionType::ArtistPlatforms => [],
 
             default => [],
         };

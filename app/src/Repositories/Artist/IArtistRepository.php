@@ -18,9 +18,16 @@ interface IArtistRepository
      */
     public function findByEventIdsGrouped(array $eventIds): array;
 
+    public function findBySlug(string $slug): ?Artist;
+
     /**
      * @return ArtistAlbum[]
      */
+
+    public function findAlbumsByArtistId(int $artistId): array;
+
+    public function findScheduleByArtistId(int $artistId): array;
+
     public function findAlbumsByEventId(int $eventId): array;
 
     public function create(Artist $artist): int;

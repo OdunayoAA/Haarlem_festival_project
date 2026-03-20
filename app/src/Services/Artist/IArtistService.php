@@ -17,6 +17,11 @@ interface IArtistService
      * @return array<int, Artist[]>
      */
     public function findByEventIdsGrouped(array $eventIds): array;
+    
+    public function findBySlug(string $slug): ?Artist;
+    public function findAlbumsByArtistId(int $artistId): array;
+    public function findScheduleByArtistId(int $artistId): array;
+    public function findMediaByArtistId(int $artistId): array;
 
     /**
      * @return ArtistAlbum[]

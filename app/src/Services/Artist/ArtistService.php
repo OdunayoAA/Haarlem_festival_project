@@ -4,6 +4,7 @@ namespace App\Services\Artist;
 
 use App\Models\Artist;
 use App\Repositories\Artist\ArtistRepository;
+use App\Repositories\Artist\ArtistMediaRepository;
 
 class ArtistService implements IArtistService
 {
@@ -18,6 +19,26 @@ class ArtistService implements IArtistService
     public function findByEventId(int $eventId): array
     {
         return $this->repo()->findByEventId($eventId);
+    }
+
+    public function findBySlug(string $slug): ?Artist
+    {
+        return $this->repo()->findBySlug($slug);
+    }
+
+    public function findAlbumsByArtistId(int $artistId): array
+    {
+        return $this->repo()->findAlbumsByArtistId($artistId);
+    }
+
+    public function findScheduleByArtistId(int $artistId): array
+    {
+        return $this->repo()->findScheduleByArtistId($artistId);
+    }
+
+    public function findMediaByArtistId(int $artistId): array
+    {
+        return (new ArtistMediaRepository())->findByArtistId($artistId);
     }
 
     /**

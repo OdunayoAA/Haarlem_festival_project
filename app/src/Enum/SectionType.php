@@ -41,4 +41,11 @@ enum SectionType: string
     case ArtistsSection   = 'artists_section';
     case ProgramSection   = 'program_section';
     case PassesSection    = 'passes_section';
+
+    case ArtistHero = 'artist_hero';
+    case ArtistTracks = 'artist_tracks';
+    case ArtistCareer = 'artist_career';
+    case ArtistSchedule = 'artist_schedule';
+    case ArtistGallery = 'artist_gallery';
+    case ArtistPlatforms = 'artist_platforms';
 }
