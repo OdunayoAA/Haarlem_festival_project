@@ -4,6 +4,7 @@ namespace App\Repositories\Artist;
 
 use App\Models\Artist;
 use App\Models\ArtistAlbum;
+use App\Models\Dance\ArtistStat;
 
 interface IArtistRepository
 {
@@ -26,6 +27,8 @@ interface IArtistRepository
      * @return array<int, Artist[]>
      */
     public function findByEventIdsGrouped(array $eventIds): array;
+
+    public function findStatsByArtistId(int $artistId): array;
 
     public function findBySlug(string $slug): ?Artist;
 

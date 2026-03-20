@@ -35,6 +35,7 @@ final class ArtistController
         $albums = $data['albums'];
         $media = $data['media'];
         $schedule = $data['schedule'];
+        $stats = $data['stats'];
 
         $title = $artist->name . ' - Dance - Haarlem Festival';
         $css = '/css/dance/artist-detail.css';

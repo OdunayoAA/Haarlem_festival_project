@@ -29,6 +29,7 @@ interface IArtistService
     public function findAlbumsByArtistId(int $artistId): array;
     public function findScheduleByArtistId(int $artistId): array;
     public function findMediaByArtistId(int $artistId): array;
+    public function findStatsByArtistId(int $artistId): array;
 
     /**
      * @return ArtistAlbum[]
