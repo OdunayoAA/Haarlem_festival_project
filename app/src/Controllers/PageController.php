@@ -4,9 +4,7 @@ namespace App\Controllers;
 
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
-use App\Services\Page\PageService;
 use App\Services\Story\IStoryService;
-use App\Services\Story\StoryService;
 use App\ViewModels\Homepage\HomepageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
@@ -18,22 +16,21 @@ final class PageController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(PageService::createDefault(), new StoryService());
+        return new self(self::defaultPageService(), self::defaultStoryService());
     }
 
     public function __construct(
         private ?IPageService $pageService = null,
         private ?IStoryService $storyService = null,
     ) {
-        $this->pageService = $pageService ?? PageService::createDefault();
-        $this->storyService = $storyService ?? new StoryService();
+        $this->pageService = $pageService ?? self::defaultPageService();
+        $this->storyService = $storyService ?? self::defaultStoryService();
     }
 
     public function home(array $vars = []): void
     {
         try {
-            $page = $this->pageService->getPage('home');
-            $viewModel = HomepageViewModel::fromPage($page);
+            $viewModel = HomepageViewModel::fromData($this->pageService->getHomepageData());
 
             $this->view('Home/Index', [
                 'viewModel' => $viewModel,
@@ -106,6 +103,26 @@ final class PageController extends Controller
         } catch (RuntimeException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
+    }
+
+    private static function defaultPageService(): IPageService
+    {
+        $serviceClass = 'App\\Services\\Page\\PageService';
+
+        /** @var IPageService $service */
+        $service = new $serviceClass();
+
+        return $service;
+    }
+
+    private static function defaultStoryService(): IStoryService
+    {
+        $serviceClass = 'App\\Services\\Story\\StoryService';
+
+        /** @var IStoryService $service */
+        $service = new $serviceClass();
+
+        return $service;
     }
 
     private function resolveViewFolder(?string $eventType): string

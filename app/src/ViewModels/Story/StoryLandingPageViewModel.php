@@ -125,7 +125,7 @@ final class StoryLandingPageViewModel
             promoTitle: $cardsContent->promoTitle,
             promoBody: $cardsContent->promoBody,
             promoButtonLabel: $cardsContent->promoButtonLabel,
-            promoButtonHref: $cardsContent->promoButtonHref,
+            promoButtonHref: self::normalizeLandingHref($cardsContent->promoButtonHref, '/stories/schedule'),
             cards: array_map(
                 static fn(\App\Models\Story\StoryLandingCardData $card): StoryCardViewModel => new StoryCardViewModel(
                     eventId: $card->eventId,
@@ -170,14 +170,25 @@ final class StoryLandingPageViewModel
 
     private static function resolveLandingHighlightsHref(StoryLandingAboutContent $aboutContent): string
     {
-        return $aboutContent->primaryButtonHref !== '' && str_starts_with($aboutContent->primaryButtonHref, '#')
-            ? $aboutContent->primaryButtonHref
-            : '#story-highlights';
+        $href = self::normalizeLandingHref($aboutContent->primaryButtonHref, '#story-highlights');
+
+        return str_starts_with($href, '#') ? $href : '#story-highlights';
     }
 
     private static function resolveLandingScheduleHref(StoryLandingAboutContent $aboutContent): string
     {
-        return $aboutContent->secondaryButtonHref !== '' ? $aboutContent->secondaryButtonHref : '/stories/schedule';
+        return self::normalizeLandingHref($aboutContent->secondaryButtonHref, '/stories/schedule');
+    }
+
+    private static function normalizeLandingHref(string $href, string $fallback): string
+    {
+        $value = trim($href);
+
+        if ($value === '' || str_starts_with($value, '/events/stories')) {
+            return $fallback;
+        }
+
+        return $value;
     }
 
     private static function normalizeImagePath(mixed $value): string

@@ -3,23 +3,27 @@
 namespace App\Services\Page;
 
 use App\Enum\SectionType;
+use App\Models\Event;
+use App\Models\Homepage\HomepagePageData;
+use App\Models\Homepage\HomepagePromoCardData;
 use App\Models\Page;
+use App\Models\PageSection;
+use App\Models\Session;
+use App\Repositories\FestivalPass\FestivalPassRepository;
+use App\Repositories\Hall\HallRepository;
+use App\Repositories\Location\LocationRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
-use App\Repositories\Location\LocationRepository;
-use App\Repositories\FestivalPass\FestivalPassRepository;
+use App\Repositories\Session\SessionRepository;
 use App\Services\Artist\ArtistService;
 use App\Services\Event\EventService;
 use App\Services\Image\ImageService;
 use App\Services\Session\SessionService;
 use App\Services\Ticket\TicketService;
-use App\Repositories\Session\SessionRepository;
-use App\Repositories\Hall\HallRepository;
-use App\Repositories\Ticket\TicketRepository;
 
-class PageService implements IPageService
+final class PageService implements IPageService
 {
     private IPageRepository $pageRepo;
     private IPageSectionRepository $sectionRepo;
@@ -30,11 +34,6 @@ class PageService implements IPageService
     ) {
         $this->pageRepo = $pageRepo ?? new PageRepository();
         $this->sectionRepo = $sectionRepo ?? new PageSectionRepository();
-    }
-
-    public static function createDefault(): self
-    {
-        return new self();
     }
 
     public function getPage(string $slug): Page
@@ -48,17 +47,19 @@ class PageService implements IPageService
         $sections = $this->sectionRepo->findByPageId($page->id ?? 0);
 
         foreach ($sections as $section) {
+            $sectionType = SectionType::tryFrom($section->sectionType);
+
+            if ($sectionType === null) {
+                continue;
+            }
+
             $enrichedData = $this->enrichSection(
-                SectionType::from($section->sectionType),
+                $sectionType,
                 $page->eventId ?? 0,
                 $page->eventType ?? null
             );
-            
-            // Store enriched data array for backward compatibility
+
             $section->data = $enrichedData;
-            
-            // Safely assign enriched data to typed properties
-            // This replaces the unsafe dynamic property assignment and maintains type safety
             $section->enrichWithData($enrichedData);
         }
 
@@ -67,15 +68,36 @@ class PageService implements IPageService
         return $page;
     }
 
-    //welcome
+    public function getHomepageData(): HomepagePageData
+    {
+        $page = $this->getPage('home');
+        $events = (new EventService())->findAll();
+        $eventIds = array_values(array_filter(
+            array_map(static fn(Event $event): ?int => $event->id, $events),
+            static fn(?int $eventId): bool => $eventId !== null
+        ));
+        $sessions = (new SessionRepository())->findByEventIds($eventIds);
+        $locations = (new LocationRepository())->findAll();
+        $dayCount = count(array_unique(array_map(
+            static fn(Session $session): string => $session->sessionDate,
+            $sessions
+        )));
+
+        return new HomepagePageData(
+            page: $page,
+            dayCount: $dayCount,
+            eventTypeCount: count($this->homepageCardSections($page->sections)),
+            venueCount: count($locations),
+            cards: $this->mapHomepageCards($page->sections),
+            locations: $locations,
+        );
+    }
+
     /**
-     * Enriches a page section with typed data based on the section type.
-     * Returns an array with keys that map to PageSection properties.
-     *
-     * @param SectionType $type The section type to enrich
-     * @param int $eventId The event ID for context
-     * @param ?string $eventType Optional event type (Jazz, Yummy, Dance, Stories, History)
-     * @return array<string, mixed> Enriched data with keys matching PageSection properties
+     * @param SectionType $type
+     * @param int $eventId
+     * @param ?string $eventType
+     * @return array<string, mixed>
      */
     private function enrichSection(SectionType $type, int $eventId, ?string $eventType = null): array
     {
@@ -87,7 +109,6 @@ class PageService implements IPageService
             SectionType::Chef,
             SectionType::JazzCard,
             SectionType::YummyCard,
-            SectionType::DanceCard,
             SectionType::StoriesCard,
             SectionType::Stories,
             SectionType::HistoryCard,
@@ -129,10 +150,10 @@ class PageService implements IPageService
     {
         $eventService = new EventService();
         $imageService = new ImageService();
-        
+
         $event = $eventService->findById($eventId);
         $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
-        
+
         $data = [
             'event' => $event,
             'detail_hero' => $detailHeroImage?->fileName ?? 'placeholder-detail.jpg',
@@ -171,7 +192,7 @@ class PageService implements IPageService
     private function buildSessions(int $eventId): array
     {
         return [
-            'sessions' => [], // session details feature removed
+            'sessions' => [],
             'image' => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
         ];
     }
@@ -237,7 +258,6 @@ class PageService implements IPageService
         $artistService = new ArtistService();
         $ticketService = new TicketService();
 
-        // Use eventType to filter Jazz events
         $events = $eventService->findByType($eventType ?? 'Jazz');
         $eventIds = array_map(fn($event) => $event->id, $events);
 
@@ -252,13 +272,13 @@ class PageService implements IPageService
 
         return [
             'events' => array_map(
-                fn($event) => (object)[
+                fn($event) => (object) [
                     'id' => $event->id,
                     'title' => $event->title,
                     'slug' => $event->slug,
                     'description' => $event->description,
-                    'cardImage' => (($images[$event->id] ?? [])[0]) ? (object)['fileName' => (($images[$event->id] ?? [])[0])?->fileName] : null,
-                    'sessions' => array_map(fn($s) => (object)[
+                    'cardImage' => (($images[$event->id] ?? [])[0]) ? (object) ['fileName' => (($images[$event->id] ?? [])[0])?->fileName] : null,
+                    'sessions' => array_map(fn($s) => (object) [
                         'sessionDate' => $s->sessionDate,
                         'startTime' => $s->startTime,
                         'endTime' => $s->endTime,
@@ -291,24 +311,20 @@ class PageService implements IPageService
         $locationRepo = new LocationRepository();
         $hallRepo = new HallRepository();
         $ticketService = new TicketService();
-        
+
         $sessions = $sessionRepo->findByEventId($eventId);
         $prices = $ticketService->findMinPriceByEventIds([$eventId]);
-
-        // Collects all hall IDs to load them
         $hallIds = array_filter(
             array_map(fn($s) => $s->hallId, $sessions),
             fn($id) => $id !== null
         );
         $halls = !empty($hallIds) ? $hallRepo->findByIds($hallIds) : [];
 
-        // Enriches sessions with location and hall data
         $enrichedSessions = array_map(function ($session) use ($locationRepo, $halls, $prices) {
             $location = $locationRepo->findById($session->locationId);
             $hall = $session->hallId !== null ? ($halls[$session->hallId] ?? null) : null;
-            
-            // Creates a dynamic object with all needed properties for the view
-            $data = (object)[
+
+            return (object) [
                 'id' => $session->id,
                 'eventId' => $session->eventId,
                 'sessionDate' => $session->sessionDate,
@@ -316,11 +332,9 @@ class PageService implements IPageService
                 'endTime' => $session->endTime,
                 'language' => $session->language,
                 'minPrice' => $prices[$session->eventId] ?? null,
-                'location' => $location ? (object)['name' => $location->name] : null,
-                'hall' => $hall ? (object)['name' => $hall->name] : null,
+                'location' => $location ? (object) ['name' => $location->name] : null,
+                'hall' => $hall ? (object) ['name' => $hall->name] : null,
             ];
-            
-            return $data;
         }, $sessions);
 
         return [
@@ -395,7 +409,6 @@ class PageService implements IPageService
         }
 
         $locations = $locationRepo->findByIds(array_values(array_unique($locationIds)));
-
         $cards = [];
 
         foreach ($events as $event) {
@@ -411,8 +424,8 @@ class PageService implements IPageService
             }
 
             $eventArtists = $artists[$event->id] ?? [];
-
             $locationName = 'Venue';
+
             if (isset($locations[$firstSession->locationId])) {
                 $locationName = $locations[$firstSession->locationId]->name;
             }
@@ -450,9 +463,9 @@ class PageService implements IPageService
 
         return [
             'cards' => $cards,
-          ];
+        ];
     }
-  
+
     private function buildFestivalPasses(?string $eventType = null): array
     {
         $eventTypeMap = [
@@ -462,9 +475,9 @@ class PageService implements IPageService
             'Stories' => 4,
             'History' => 5,
         ];
-        
+
         $eventTypeId = $eventTypeMap[$eventType] ?? null;
-        
+
         if ($eventTypeId === null) {
             return ['passes' => []];
         }
@@ -472,7 +485,6 @@ class PageService implements IPageService
         $festivalPassRepo = new FestivalPassRepository();
         $passes = $festivalPassRepo->findVisibleByEventTypeId($eventTypeId);
 
-        // (IMPORTANT: FestivalPass model properties should be in camelCase to match view expectations :) )
         return [
             'passes' => $passes,
         ];
@@ -487,5 +499,89 @@ class PageService implements IPageService
         }
 
         return null;
+    }
+
+    /**
+     * @param PageSection[] $sections
+     * @return PageSection[]
+     */
+    private function homepageCardSections(array $sections): array
+    {
+        return array_values(array_filter(
+            $sections,
+            static fn(PageSection $section): bool => in_array($section->sectionType, [
+                'jazz_card',
+                'yummy_card',
+                'dance_card',
+                'stories_card',
+                'history_card',
+            ], true)
+        ));
+    }
+
+    /**
+     * @param PageSection[] $sections
+     * @return HomepagePromoCardData[]
+     */
+    private function mapHomepageCards(array $sections): array
+    {
+        $defaults = [
+            'jazz_card' => '/jazz',
+            'yummy_card' => '/yummy',
+            'dance_card' => '/dance',
+            'stories_card' => '/stories',
+            'history_card' => '/history',
+        ];
+
+        $cards = [];
+
+        foreach ($defaults as $sectionType => $defaultHref) {
+            $section = $this->findSectionByType($sections, $sectionType);
+
+            if ($section === null) {
+                continue;
+            }
+
+            $payload = $this->decodeHomepagePayload($section->content);
+            $cards[] = new HomepagePromoCardData(
+                sectionType: $sectionType,
+                title: trim((string) ($section->title ?? '')),
+                body: trim((string) ($payload['bodyHtml'] ?? $section->content ?? '')),
+                imagePath: trim((string) ($section->imageUrl ?? '')),
+                imageAlt: trim((string) ($payload['imageAlt'] ?? $section->title ?? '')),
+                buttonLabel: trim((string) ($payload['buttonLabel'] ?? $section->buttonText ?? 'Explore now')),
+                buttonHref: trim((string) ($payload['buttonHref'] ?? $section->buttonUrl ?? $defaultHref)),
+            );
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @param PageSection[] $sections
+     */
+    private function findSectionByType(array $sections, string $sectionType): ?PageSection
+    {
+        foreach ($sections as $section) {
+            if ($section->sectionType === $sectionType && ($section->isVisible ?? true)) {
+                return $section;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<string, mixed> */
+    private function decodeHomepagePayload(?string $content): array
+    {
+        $text = trim((string) $content);
+
+        if ($text === '' || !str_starts_with($text, '{')) {
+            return [];
+        }
+
+        $decoded = json_decode($text, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

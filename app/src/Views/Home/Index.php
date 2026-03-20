@@ -13,8 +13,12 @@ require __DIR__ . '/../partials/navbar.php';
     <?php require __DIR__ . '/sections/homepage_hero.php'; ?>
 
     <div class="container hf-wrap">
-        <?php require __DIR__ . '/sections/homepage_about.php'; ?>
-        <?php require __DIR__ . '/sections/homepage_cards.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_stats_about.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_experience.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_story_blocks.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_night.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_yummy.php'; ?>
+        <?php require __DIR__ . '/sections/homepage_locations.php'; ?>
     </div>
 </main>
 

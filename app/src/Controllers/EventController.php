@@ -4,9 +4,7 @@ namespace App\Controllers;
 
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
-use App\Services\Page\PageService;
 use App\Services\Story\IStoryService;
-use App\Services\Story\StoryService;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryDetailPageViewModel;
 use InvalidArgumentException;
@@ -16,15 +14,15 @@ final class EventController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(PageService::createDefault(), new StoryService());
+        return new self(self::defaultPageService(), self::defaultStoryService());
     }
 
     public function __construct(
         private ?IPageService $pageService = null,
         private ?IStoryService $storyService = null,
     ) {
-        $this->pageService = $pageService ?? PageService::createDefault();
-        $this->storyService = $storyService ?? new StoryService();
+        $this->pageService = $pageService ?? self::defaultPageService();
+        $this->storyService = $storyService ?? self::defaultStoryService();
     }
 
     public function show(array $vars): void
@@ -65,6 +63,26 @@ final class EventController extends Controller
         $uri = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '';
 
         return str_starts_with($uri, '/stories/');
+    }
+
+    private static function defaultPageService(): IPageService
+    {
+        $serviceClass = 'App\\Services\\Page\\PageService';
+
+        /** @var IPageService $service */
+        $service = new $serviceClass();
+
+        return $service;
+    }
+
+    private static function defaultStoryService(): IStoryService
+    {
+        $serviceClass = 'App\\Services\\Story\\StoryService';
+
+        /** @var IStoryService $service */
+        $service = new $serviceClass();
+
+        return $service;
     }
 
     private function resolveViewFolder(?string $eventType): string

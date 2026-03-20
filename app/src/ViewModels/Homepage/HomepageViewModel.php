@@ -3,25 +3,38 @@
 namespace App\ViewModels\Homepage;
 
 use App\Models\Homepage\HomepageHeroContent;
+use App\Models\Homepage\HomepagePageData;
 use App\Models\Homepage\HomepageTextSectionContent;
-use App\Models\Page;
 use App\Models\PageSection;
 
 final class HomepageViewModel
 {
     /**
-     * @param PromoSectionViewModel[] $cards
+     * @param PromoSectionViewModel[] $experienceCards
+     * @param string[] $locationFilters
+     * @param string[] $locationNames
      */
     public function __construct(
         public HeroSectionViewModel $hero,
+        public StatsSectionViewModel $stats,
         public AboutSectionViewModel $about,
-        public array $cards,
+        public array $experienceCards,
+        public PromoSectionViewModel $history,
+        public PromoSectionViewModel $stories,
+        public PromoSectionViewModel $jazz,
+        public PromoSectionViewModel $dance,
+        public PromoSectionViewModel $yummy,
+        public array $locationFilters,
+        public array $locationNames,
+        public string $locationsTitle,
+        public string $locationsSubtitle,
         public string $title = 'Haarlem Festival',
         public string $css = '/css/homepage/index.css',
     ) {}
 
-    public static function fromPage(Page $page): self
+    public static function fromData(HomepagePageData $data): self
     {
+        $page = $data->page;
         $heroSection = self::findFirstSection($page->sections, 'hero_banner');
         $aboutSection = self::findFirstSection($page->sections, 'about_section');
         $heroContent = HomepageHeroContent::fromPayload(self::decodePayload($heroSection?->content));
@@ -29,6 +42,26 @@ final class HomepageViewModel
             self::decodePayload($aboutSection?->content),
             self::stringValue($aboutSection?->title)
         );
+
+        $cardsByType = [];
+        foreach ($data->cards as $card) {
+            $cardsByType[$card->sectionType] = new PromoSectionViewModel(
+                kicker: self::labelFromSectionType($card->sectionType),
+                title: $card->title,
+                body: $card->body,
+                buttonLabel: $card->buttonLabel,
+                buttonHref: $card->buttonHref,
+                imagePath: self::normalizeImagePath($card->imagePath),
+                imageAlt: $card->imageAlt,
+            );
+        }
+
+        $experienceCards = [];
+        foreach (['history_card', 'stories_card', 'jazz_card', 'dance_card'] as $sectionType) {
+            if (isset($cardsByType[$sectionType])) {
+                $experienceCards[] = $cardsByType[$sectionType];
+            }
+        }
 
         return new self(
             hero: new HeroSectionViewModel(
@@ -44,6 +77,19 @@ final class HomepageViewModel
                     self::stringValue($heroSection?->title),
                 ]),
             ),
+            stats: new StatsSectionViewModel(
+                days: $data->dayCount,
+                eventCount: $data->eventTypeCount,
+                venueCountLabel: (string) $data->venueCount,
+                venueCountSubLabel: 'venues',
+                imageLeftPath: self::normalizeImagePath($cardsByType['history_card']->imagePath ?? $cardsByType['stories_card']->imagePath ?? ''),
+                imageLeftAlt: $cardsByType['history_card']->imageAlt ?? '',
+                imageRightPath: self::normalizeImagePath($cardsByType['jazz_card']->imagePath ?? $cardsByType['dance_card']->imagePath ?? ''),
+                imageRightAlt: $cardsByType['jazz_card']->imageAlt ?? '',
+                daysLabel: 'days',
+                eventsLabel: 'event types',
+                venuesLabel: 'venues',
+            ),
             about: new AboutSectionViewModel(
                 kicker: self::firstNonEmpty([
                     self::stringValue($aboutSection?->labelText),
@@ -56,7 +102,26 @@ final class HomepageViewModel
                     self::stringValue($aboutSection?->content),
                 ]),
             ),
-            cards: self::buildCards($page),
+            experienceCards: $experienceCards,
+            history: $cardsByType['history_card'] ?? self::emptyPromo(),
+            stories: $cardsByType['stories_card'] ?? self::emptyPromo(),
+            jazz: $cardsByType['jazz_card'] ?? self::emptyPromo(),
+            dance: $cardsByType['dance_card'] ?? self::emptyPromo(),
+            yummy: $cardsByType['yummy_card'] ?? self::emptyPromo(),
+            locationFilters: array_values(array_filter([
+                'All',
+                $cardsByType['yummy_card']->title ?? '',
+                $cardsByType['jazz_card']->title ?? '',
+                $cardsByType['stories_card']->title ?? '',
+                $cardsByType['history_card']->title ?? '',
+                $cardsByType['dance_card']->title ?? '',
+            ], static fn(string $value): bool => $value !== '')),
+            locationNames: array_map(
+                static fn(\App\Models\Location $location): string => $location->name,
+                array_slice($data->locations, 0, 8)
+            ),
+            locationsTitle: 'Check locations',
+            locationsSubtitle: 'Filter by event type and explore the venues behind the festival.',
             title: self::firstNonEmpty([
                 self::stringValue($page->title),
                 'Haarlem Festival',
@@ -64,62 +129,21 @@ final class HomepageViewModel
         );
     }
 
-    /**
-     * @return PromoSectionViewModel[]
-     */
-    private static function buildCards(Page $page): array
+    private static function emptyPromo(): PromoSectionViewModel
     {
-        $cardMap = [
-            'jazz_card' => '/jazz',
-            'yummy_card' => '/yummy',
-            'dance_card' => '/dance',
-            'stories_card' => '/stories',
-            'history_card' => '/history',
-        ];
+        return new PromoSectionViewModel('', '', '', '', '', '', '');
+    }
 
-        $cards = [];
-
-        foreach ($cardMap as $sectionType => $defaultHref) {
-            $section = self::findFirstSection($page->sections, $sectionType);
-
-            if ($section === null) {
-                continue;
-            }
-
-            $content = HomepageTextSectionContent::fromPayload(
-                self::decodePayload($section->content),
-                self::stringValue($section->title)
-            );
-
-            $cards[] = new PromoSectionViewModel(
-                kicker: $content->kicker,
-                title: self::firstNonEmpty([
-                    $content->title,
-                    self::stringValue($section->title),
-                ]),
-                body: self::firstNonEmpty([
-                    $content->body,
-                    self::stringValue($section->content),
-                ]),
-                buttonLabel: self::firstNonEmpty([
-                    $content->buttonLabel,
-                    self::stringValue($section->buttonText),
-                    'Explore',
-                ]),
-                buttonHref: self::firstNonEmpty([
-                    $content->buttonHref,
-                    self::stringValue($section->buttonUrl),
-                    $defaultHref,
-                ]),
-                imagePath: self::normalizeImagePath($section->imageUrl),
-                imageAlt: self::firstNonEmpty([
-                    $content->imageAlt,
-                    self::stringValue($section->title),
-                ]),
-            );
-        }
-
-        return $cards;
+    private static function labelFromSectionType(string $sectionType): string
+    {
+        return match ($sectionType) {
+            'history_card' => 'History',
+            'stories_card' => 'Stories',
+            'jazz_card' => 'Jazz',
+            'dance_card' => 'Dance',
+            'yummy_card' => 'Yummy',
+            default => '',
+        };
     }
 
     private static function findFirstSection(array $sections, string $sectionType): ?PageSection
