@@ -2,16 +2,12 @@
 
 namespace App\Controllers\Admin;
 
-use App\Enum\CmsPageKind;
-use App\Enum\EventType;
+use App\Enum\CmsPageType;
 use App\Framework\Controller;
-use App\Models\Event;
-use App\Models\Page;
+use App\Models\Cms\CmsPageFormErrors;
+use App\Models\Cms\CmsPageFormInput;
 use App\Services\Cms\CmsPageService;
 use App\Services\Cms\ICmsPageService;
-use App\Services\Event\EventService;
-use App\Services\Event\IEventService;
-use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Pages\PageFormViewModel;
 use App\ViewModels\Admin\Pages\PageListItemViewModel;
 use RuntimeException;
@@ -19,37 +15,35 @@ use RuntimeException;
 class PagesAdminController extends Controller
 {
     private ICmsPageService $cmsPageService;
-    private IEventService $eventService;
 
-    public function __construct(
-        ?ICmsPageService $cmsPageService = null,
-        ?IEventService $eventService = null,
-    ) {
+    public function __construct(?ICmsPageService $cmsPageService = null)
+    {
         $this->cmsPageService = $cmsPageService ?? new CmsPageService();
-        $this->eventService = $eventService ?? new EventService();
     }
 
     public static function createDefault(): self
     {
-        return new self(new CmsPageService(), new EventService());
+        return new self(new CmsPageService());
     }
 
+    // Loads the shared CMS page library for fixed and landing pages.
     public function index(): void
     {
         $this->admin();
         $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
-        $selectedPageKind = trim((string) ($_GET['page_kind'] ?? CmsPageKind::All->value));
+        $selectedPageType = trim((string) ($_GET['page_type'] ?? CmsPageType::All->value));
         $landingPageItems = [];
-        $eventPageItems = [];
         $fixedPageItems = [];
         $csrfToken = $this->csrfToken();
 
         try {
             $pages = $this->cmsPageService->getPages();
-
             $pageItems = array_map(
-                fn(Page $page): PageListItemViewModel => $this->mapPageToListItemViewModel($page),
-                $pages
+                static fn($page): PageListItemViewModel => PageListItemViewModel::fromPage($page),
+                array_filter(
+                    $pages,
+                    static fn($page): bool => $page->event_id === null
+                )
             );
 
             $pageItems = array_values(array_filter(
@@ -57,16 +51,11 @@ class PagesAdminController extends Controller
                 fn(PageListItemViewModel $page): bool => $this->matchesPageFilters(
                     $page,
                     $selectedEventType,
-                    $selectedPageKind,
+                    $selectedPageType,
                 )
             ));
 
             foreach ($pageItems as $pageItem) {
-                if ($pageItem->eventId !== '') {
-                    $eventPageItems[] = $pageItem;
-                    continue;
-                }
-
                 if ($pageItem->eventType !== '') {
                     $landingPageItems[] = $pageItem;
                     continue;
@@ -78,91 +67,45 @@ class PagesAdminController extends Controller
             $this->error($exception->getMessage());
         }
 
-        require __DIR__ . '/../../Views/admin/pages/index.php';
+        $this->view('admin/pages/index', [
+            'fixedPageItems' => $fixedPageItems,
+            'landingPageItems' => $landingPageItems,
+            'eventPageItems' => [],
+            'csrfToken' => $csrfToken,
+        ]);
     }
 
+    // Loads the create-page screen with the shared CMS page form options.
     public function create(): void
     {
         $this->admin();
-        $csrfToken = $this->csrfToken();
-
-        $viewModel = new PageFormViewModel(
-            id: null,
-            heading: 'Create Page',
-            formAction: '/admin/pages/store',
-            inputs: [
-                'event_id' => '',
-                'event_type_id' => '',
-                'title' => '',
-                'slug' => '',
-            ],
-            errors: [],
-            eventTypeOptions: $this->eventTypeOptions(''),
-            eventOptions: $this->eventOptions(''),
-        );
-
-        require __DIR__ . '/../../Views/admin/pages/create.php';
+        $this->renderCreateForm(CmsPageFormInput::empty(), CmsPageFormErrors::empty());
     }
 
+    // Stores a new shared CMS page from the typed admin form input.
     public function store(): void
     {
         $this->admin();
-
-        $inputs = [
-            'event_id' => trim($_POST['event_id'] ?? ''),
-            'event_type_id' => trim($_POST['event_type_id'] ?? ''),
-            'title' => trim($_POST['title'] ?? ''),
-            'slug' => trim($_POST['slug'] ?? ''),
-        ];
+        $input = CmsPageFormInput::fromRequest($_POST);
 
         try {
             $this->requireCsrfToken();
-            $errors = $this->validatePageInputs($inputs);
+            $errors = $this->cmsPageService->validatePageFormInput($input);
 
-            if ($errors !== []) {
-                $csrfToken = $this->csrfToken();
-                $viewModel = new PageFormViewModel(
-                    id: null,
-                    heading: 'Create Page',
-                    formAction: '/admin/pages/store',
-                    inputs: $inputs,
-                    errors: $errors,
-                    eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
-                    eventOptions: $this->eventOptions($inputs['event_id']),
-                );
-
-                require __DIR__ . '/../../Views/admin/pages/create.php';
+            if ($errors->hasAny()) {
+                $this->renderCreateForm($input, $errors);
                 return;
             }
 
-            $page = new Page(
-                id: null,
-                event_id: $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
-                event_type_id: $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
-                title: $inputs['title'] !== '' ? $inputs['title'] : null,
-                slug: $inputs['slug'] !== '' ? $inputs['slug'] : null,
-                created_by: (int) ($_SESSION['user']['id'] ?? 1),
-            );
-
-            $this->cmsPageService->createPage($page);
+            $this->cmsPageService->createPageFromInput($input, (int) ($_SESSION['user']['id'] ?? 1));
             $this->ok('/admin/pages', 'Page created successfully.');
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
-            $csrfToken = $this->csrfToken();
-            $viewModel = new PageFormViewModel(
-                id: null,
-                heading: 'Create Page',
-                formAction: '/admin/pages/store',
-                inputs: $inputs,
-                errors: [],
-                eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
-                eventOptions: $this->eventOptions($inputs['event_id']),
-            );
-
-            require __DIR__ . '/../../Views/admin/pages/create.php';
+            $this->renderCreateForm($input, new CmsPageFormErrors(form: $exception->getMessage()));
         }
     }
 
+    // Loads one shared CMS page into the edit form.
     public function edit(array $vars = []): void
     {
         $this->admin();
@@ -177,103 +120,50 @@ class PagesAdminController extends Controller
                 return;
             }
 
-            $viewModel = new PageFormViewModel(
-                id: $page->id,
-                heading: 'Edit Page #' . (int) $page->id,
-                formAction: '/admin/pages/' . (int) $page->id . '/update',
-                inputs: [
-                    'event_id' => $page->event_id !== null ? (string) $page->event_id : '',
-                    'event_type_id' => $page->event_type_id !== null ? (string) $page->event_type_id : '',
-                    'title' => $page->title ?? '',
-                    'slug' => $page->slug ?? '',
-                ],
-                errors: [],
-                eventTypeOptions: $this->eventTypeOptions($page->event_type_id !== null ? (string) $page->event_type_id : ''),
-                eventOptions: $this->eventOptions($page->event_id !== null ? (string) $page->event_id : ''),
-            );
-            $csrfToken = $this->csrfToken();
+            if ($page->event_id !== null) {
+                $this->ok('/admin/events/' . (int) $page->event_id . '/edit');
+                return;
+            }
 
-            require __DIR__ . '/../../Views/admin/pages/edit.php';
+            $this->renderEditForm((int) $page->id, $this->cmsPageService->buildPageFormInputFromPage($page), CmsPageFormErrors::empty());
         } catch (RuntimeException $exception) {
             $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
+    // Updates one shared CMS page from the typed admin form input.
     public function update(array $vars = []): void
     {
         $this->admin();
 
         $id = (int) ($vars['id'] ?? 0);
+        $input = CmsPageFormInput::fromRequest($_POST);
 
         try {
             $this->requireCsrfToken();
-            $existingPage = $this->cmsPageService->getPageById($id);
+            $page = $this->cmsPageService->getPageById($id);
 
-            if ($existingPage === null) {
-                $this->fail('/admin/pages', 'Page not found.');
+            if ($page !== null && $page->event_id !== null) {
+                $this->fail('/admin/events/' . (int) $page->event_id . '/edit', 'Event detail pages are managed through the shared event CMS.');
                 return;
             }
 
-            $inputs = [
-                'event_id' => trim($_POST['event_id'] ?? ''),
-                'event_type_id' => trim($_POST['event_type_id'] ?? ''),
-                'title' => trim($_POST['title'] ?? ''),
-                'slug' => trim($_POST['slug'] ?? ''),
-            ];
+            $errors = $this->cmsPageService->validatePageFormInput($input, $id);
 
-            $errors = $this->validatePageInputs($inputs);
-
-            if ($errors !== []) {
-                $csrfToken = $this->csrfToken();
-                $viewModel = new PageFormViewModel(
-                    id: $existingPage->id,
-                    heading: 'Edit Page #' . (int) $existingPage->id,
-                    formAction: '/admin/pages/' . (int) $existingPage->id . '/update',
-                    inputs: $inputs,
-                    errors: $errors,
-                    eventTypeOptions: $this->eventTypeOptions($inputs['event_type_id']),
-                    eventOptions: $this->eventOptions($inputs['event_id']),
-                );
-
-                require __DIR__ . '/../../Views/admin/pages/edit.php';
+            if ($errors->hasAny()) {
+                $this->renderEditForm($id, $input, $errors);
                 return;
             }
 
-            $updatedPage = new Page(
-                id: $existingPage->id,
-                event_id: $inputs['event_id'] !== '' ? (int) $inputs['event_id'] : null,
-                event_type_id: $inputs['event_type_id'] !== '' ? (int) $inputs['event_type_id'] : null,
-                title: $inputs['title'] !== '' ? $inputs['title'] : null,
-                slug: $inputs['slug'] !== '' ? $inputs['slug'] : null,
-                created_by: $existingPage->created_by,
-                event_type: $existingPage->eventType,
-                sections: $existingPage->sections,
-            );
-
-            $this->cmsPageService->updatePage($updatedPage);
+            $this->cmsPageService->updatePageFromInput($id, $input);
             $this->ok('/admin/pages', 'Page updated successfully.');
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
-            $csrfToken = $this->csrfToken();
-            $viewModel = new PageFormViewModel(
-                id: $id,
-                heading: 'Edit Page #' . $id,
-                formAction: '/admin/pages/' . $id . '/update',
-                inputs: [
-                    'event_id' => trim($_POST['event_id'] ?? ''),
-                    'event_type_id' => trim($_POST['event_type_id'] ?? ''),
-                    'title' => trim($_POST['title'] ?? ''),
-                    'slug' => trim($_POST['slug'] ?? ''),
-                ],
-                errors: [],
-                eventTypeOptions: $this->eventTypeOptions(trim($_POST['event_type_id'] ?? '')),
-                eventOptions: $this->eventOptions(trim($_POST['event_id'] ?? '')),
-            );
-
-            require __DIR__ . '/../../Views/admin/pages/edit.php';
+            $this->renderEditForm($id, $input, new CmsPageFormErrors(form: $exception->getMessage()));
         }
     }
 
+    // Deletes one shared CMS page and sends admin back to the page library.
     public function delete(array $vars = []): void
     {
         $this->admin();
@@ -289,6 +179,11 @@ class PagesAdminController extends Controller
                 return;
             }
 
+            if ($page->event_id !== null) {
+                $this->fail('/admin/events/' . (int) $page->event_id . '/edit', 'Event detail pages are managed through the shared event CMS.');
+                return;
+            }
+
             $this->cmsPageService->deletePage($id);
             $this->ok('/admin/pages', 'Page deleted successfully.');
         } catch (RuntimeException $exception) {
@@ -296,128 +191,55 @@ class PagesAdminController extends Controller
         }
     }
 
-    /**
-     * @param array<string, string> $inputs
-     * @return array<string, string>
-     */
-    private function validatePageInputs(array $inputs): array
-    {
-        $errors = [];
-
-        if ($inputs['event_id'] !== '' && !ctype_digit($inputs['event_id'])) {
-            $errors['event_id'] = 'Event ID must be a number.';
-        }
-
-        if ($inputs['event_type_id'] !== '' && !ctype_digit($inputs['event_type_id'])) {
-            $errors['event_type_id'] = 'Event Type ID must be a number.';
-        }
-
-        if ($inputs['title'] !== '' && mb_strlen($inputs['title']) > 200) {
-            $errors['title'] = 'Title cannot be longer than 200 characters.';
-        }
-
-        if ($inputs['slug'] !== '' && mb_strlen($inputs['slug']) > 200) {
-            $errors['slug'] = 'Slug cannot be longer than 200 characters.';
-        }
-
-        if ($inputs['event_id'] === '' && $inputs['event_type_id'] === '' && $inputs['slug'] === '') {
-            $errors['form'] = 'Please provide at least an event type or a slug.';
-        }
-
-        return $errors;
-    }
-
-    private function mapPageToListItemViewModel(Page $page): PageListItemViewModel
-    {
-        return new PageListItemViewModel(
-            id: $page->id ?? 0,
-            title: $page->title ?? '',
-            slug: $page->slug ?? '',
-            eventType: $page->eventType,
-            eventId: $page->event_id !== null ? (string) $page->event_id : '',
-            sectionsCount: count($page->sections),
-        );
-    }
-
-    /**
-     * @return AdminSelectOptionViewModel[]
-     */
-    private function eventTypeOptions(string $selectedValue): array
-    {
-        $options = [
-            new AdminSelectOptionViewModel('', 'No event type / fixed page', $selectedValue === ''),
-        ];
-
-        foreach (EventType::cases() as $eventType) {
-            $value = (string) $eventType->id();
-            $options[] = new AdminSelectOptionViewModel(
-                value: $value,
-                label: $eventType->label(),
-                selected: $selectedValue === $value,
-            );
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return AdminSelectOptionViewModel[]
-     */
-    private function eventOptions(string $selectedValue): array
-    {
-        $options = [
-            new AdminSelectOptionViewModel('', 'No linked event', $selectedValue === ''),
-        ];
-
-        foreach ($this->eventService->findAll() as $event) {
-            $eventType = EventType::fromId($event->event_type_id);
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) ($event->id ?? 0),
-                label: $this->eventOptionLabel($event, $eventType),
-                selected: $selectedValue === (string) ($event->id ?? 0),
-            );
-        }
-
-        return $options;
-    }
-
-    private function eventOptionLabel(Event $event, ?EventType $eventType): string
-    {
-        $prefix = $eventType !== null ? '[' . $eventType->label() . '] ' : '';
-        return $prefix . $event->title . ' (#' . (int) ($event->id ?? 0) . ')';
-    }
-
+    // Applies the current admin page-library filters to one page card.
     private function matchesPageFilters(
         PageListItemViewModel $page,
         string $selectedEventType,
-        string $selectedPageKind,
+        string $selectedPageType,
     ): bool {
         if ($selectedEventType !== '' && strcasecmp($page->eventType, $selectedEventType) !== 0) {
             return false;
         }
 
-        $pageKind = $this->pageKindForListItem($page);
-
-        if ($selectedPageKind !== '' && $selectedPageKind !== CmsPageKind::All->value && $pageKind !== $selectedPageKind) {
+        if ($selectedPageType !== '' && $selectedPageType !== CmsPageType::All->value && $page->pageType !== $selectedPageType) {
             return false;
         }
 
         return true;
     }
 
-    private function pageKindForListItem(PageListItemViewModel $page): string
+    // Renders the create-page screen with the typed page form viewmodel.
+    private function renderCreateForm(CmsPageFormInput $input, CmsPageFormErrors $errors): void
     {
-        if ($page->eventId !== '') {
-            return CmsPageKind::EventDetail->value;
-        }
+        $viewModel = PageFormViewModel::forCreate(
+            input: $input,
+            options: $this->cmsPageService->getPageFormOptions(),
+            errors: $errors,
+        );
 
-        if ($page->eventType !== '') {
-            return CmsPageKind::Landing->value;
-        }
-
-        return CmsPageKind::Fixed->value;
+        $this->view('admin/pages/create', [
+            'viewModel' => $viewModel,
+            'csrfToken' => $this->csrfToken(),
+        ]);
     }
 
+    // Renders the edit-page screen with the typed page form viewmodel.
+    private function renderEditForm(int $id, CmsPageFormInput $input, CmsPageFormErrors $errors): void
+    {
+        $viewModel = PageFormViewModel::forEdit(
+            id: $id,
+            input: $input,
+            options: $this->cmsPageService->getPageFormOptions(),
+            errors: $errors,
+        );
+
+        $this->view('admin/pages/edit', [
+            'viewModel' => $viewModel,
+            'csrfToken' => $this->csrfToken(),
+        ]);
+    }
+
+    // Protects the shared CMS pages area so only admins can use it.
     private function admin(): void
     {
         $this->requireRole('admin');

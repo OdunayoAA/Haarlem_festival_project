@@ -2,11 +2,12 @@
 
 namespace App\Controllers\Admin;
 
-use App\Enum\EventType;
 use App\Enum\SectionType;
 use App\Framework\Controller;
 use App\Models\Event;
 use App\Models\Page;
+use App\Repositories\EventType\EventTypeRepository;
+use App\Repositories\EventType\IEventTypeRepository;
 use App\Services\Cms\CmsPageService;
 use App\Services\Cms\ICmsPageService;
 use App\Services\Event\EventService;
@@ -21,11 +22,14 @@ final class CmsDashboardController extends Controller
     public function __construct(
         private ?ICmsPageService $cmsPageService = null,
         private ?IEventService $eventService = null,
+        private ?IEventTypeRepository $eventTypeRepository = null,
     ) {
         $this->cmsPageService = $this->cmsPageService ?? new CmsPageService();
         $this->eventService = $this->eventService ?? new EventService();
+        $this->eventTypeRepository = $this->eventTypeRepository ?? new EventTypeRepository();
     }
 
+    // Loads the shared CMS dashboard.
     public function index(array $vars = []): void
     {
         $this->requireRole('admin');
@@ -69,6 +73,7 @@ final class CmsDashboardController extends Controller
      * @param Page[] $pages
      * @param array<int, Event> $eventsById
      */
+    // Builds the dashboard viewmodel from the shared page and event records.
     private function buildViewModel(
         array $pages,
         array $eventsById,
@@ -117,6 +122,7 @@ final class CmsDashboardController extends Controller
     /**
      * @return array<int, Event>
      */
+    // Loads every event and maps it by id for dashboard card labels.
     private function eventsById(): array
     {
         $events = $this->eventService->findAll();
@@ -131,6 +137,7 @@ final class CmsDashboardController extends Controller
         return $mapped;
     }
 
+    // Applies the current event type and section filters to one dashboard page card.
     private function matchesFilters(Page $page, string $selectedEventType, string $selectedSectionType): bool
     {
         if ($selectedEventType !== '' && strcasecmp($page->eventType, $selectedEventType) !== 0) {
@@ -150,6 +157,7 @@ final class CmsDashboardController extends Controller
         return true;
     }
 
+    // Maps one shared page into a dashboard card.
     private function mapPageCard(Page $page, ?Event $event): CmsDashboardPageCardViewModel
     {
         $isEventDetailPage = $page->event_id !== null;
@@ -175,12 +183,15 @@ final class CmsDashboardController extends Controller
             pageKindLabel: $this->pageKindLabel($page),
             sectionsCount: count($page->sections),
             sectionSummary: $sectionSummary,
-            editUrl: '/admin/pages/' . (int) $page->id . '/edit',
+            editUrl: $isEventDetailPage && $event !== null
+                ? '/admin/events/' . (int) $event->id . '/edit'
+                : '/admin/pages/' . (int) $page->id . '/edit',
             sectionsUrl: '/admin/pages/' . (int) $page->id . '/sections',
             isEventDetailPage: $isEventDetailPage,
         );
     }
 
+    // Builds the page kind label shown on dashboard cards.
     private function pageKindLabel(Page $page): string
     {
         if (($page->slug ?? '') === 'home') {
@@ -201,17 +212,18 @@ final class CmsDashboardController extends Controller
     /**
      * @return AdminSelectOptionViewModel[]
      */
+    // Builds the DB-backed event type filter options for the dashboard.
     private function eventTypeOptions(string $selectedEventType): array
     {
         $options = [
             new AdminSelectOptionViewModel('', 'All event types', $selectedEventType === ''),
         ];
 
-        foreach (EventType::cases() as $eventType) {
+        foreach ($this->eventTypeRepository->findAll() as $eventType) {
             $options[] = new AdminSelectOptionViewModel(
-                value: $eventType->value,
-                label: $eventType->label(),
-                selected: strcasecmp($selectedEventType, $eventType->value) === 0,
+                value: $eventType->name,
+                label: $eventType->name,
+                selected: strcasecmp($selectedEventType, $eventType->name) === 0,
             );
         }
 
@@ -221,6 +233,7 @@ final class CmsDashboardController extends Controller
     /**
      * @return AdminSelectOptionViewModel[]
      */
+    // Builds the shared section type filter options for the dashboard.
     private function sectionTypeOptions(string $selectedSectionType): array
     {
         $options = [

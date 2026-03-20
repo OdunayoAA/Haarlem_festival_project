@@ -103,6 +103,38 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         return $grouped;
     }
 
+    /**
+     * @return string[]
+     */
+    // Loads the first existing detail-page section set for one event type so new events can reuse it.
+    public function findDefaultSectionTypesForEventTypeId(int $eventTypeId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ps.section_type
+             FROM page_sections ps
+             WHERE ps.page_id = (
+                 SELECT p.id
+                 FROM pages p
+                 JOIN events e ON e.id = p.event_id
+                 JOIN page_sections seed_ps ON seed_ps.page_id = p.id
+                 WHERE e.event_type_id = ?
+                 GROUP BY p.id
+                 ORDER BY p.id ASC
+                 LIMIT 1
+             )
+             ORDER BY ps.sort_order ASC, ps.id ASC',
+            [$eventTypeId]
+        );
+
+        return array_map(
+            static fn(array $row): string => (string) ($row['section_type'] ?? ''),
+            array_values(array_filter(
+                $rows,
+                static fn(array $row): bool => trim((string) ($row['section_type'] ?? '')) !== ''
+            ))
+        );
+    }
+
     public function findById(int $id): ?PageSection
     {
         $row = $this->fetch(

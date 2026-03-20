@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
     <h1 class="mb-4"><?= htmlspecialchars($viewModel->heading) ?></h1>
 
     <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>">
-        <?php require __DIR__ . '/_form.php'; ?>
+        <?php require __DIR__ . '/form.php'; ?>
 
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Create</button>

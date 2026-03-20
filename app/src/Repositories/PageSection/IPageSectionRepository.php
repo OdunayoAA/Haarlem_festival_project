@@ -23,6 +23,11 @@ interface IPageSectionRepository
      */
     public function findByPageIdsGrouped(array $pageIds): array;
 
+    /**
+     * @return string[]
+     */
+    public function findDefaultSectionTypesForEventTypeId(int $eventTypeId): array;
+
     public function findById(int $id): ?PageSection;
 
     public function create(PageSection $section): int;

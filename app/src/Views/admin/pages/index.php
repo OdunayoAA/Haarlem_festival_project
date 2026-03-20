@@ -1,6 +1,6 @@
 <?php
 
-use App\Enum\CmsPageKind;
+use App\Enum\CmsPageType;
 use App\Enum\EventType;
 
 /** @var \App\ViewModels\Admin\Pages\PageListItemViewModel[] $fixedPageItems */
@@ -12,8 +12,8 @@ $title = 'All Pages - Haarlem Festival CMS';
 $css = '/css/admin/cms-dashboard.css';
 
 $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
-$selectedPageKind = trim((string) ($_GET['page_kind'] ?? CmsPageKind::All->value));
-$totalPages = count($fixedPageItems) + count($landingPageItems) + count($eventPageItems);
+$selectedPageType = trim((string) ($_GET['page_type'] ?? CmsPageType::All->value));
+$totalPages = count($fixedPageItems) + count($landingPageItems);
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -27,15 +27,16 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <div class="cms-dashboard-hero__panel">
                 <div>
                     <p class="cms-dashboard-eyebrow">Page Library</p>
-                    <h1>All CMS pages</h1>
+                    <h1>Shared pages</h1>
                     <p class="cms-dashboard-intro">
-                        Browse every fixed page, landing page, and event detail page in the shared CMS without falling back to the old table layout.
+                        Manage homepage and landing pages here. Individual event records now live in the shared event CMS.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
                     <a href="/admin/cms" class="btn btn-outline-light btn-lg">Back to Dashboard</a>
                     <a href="/admin/pages/create" class="btn btn-light btn-lg">Create Page</a>
+                    <a href="/admin/events" class="btn btn-outline-light btn-lg">Manage Events</a>
                 </div>
             </div>
 
@@ -51,10 +52,6 @@ require_once __DIR__ . '/../../partials/navbar.php';
                 <article class="cms-stat-card">
                     <span>Landing Pages</span>
                     <strong><?= (int) count($landingPageItems) ?></strong>
-                </article>
-                <article class="cms-stat-card">
-                    <span>Event Detail Pages</span>
-                    <strong><?= (int) count($eventPageItems) ?></strong>
                 </article>
             </div>
         </div>
@@ -76,12 +73,12 @@ require_once __DIR__ . '/../../partials/navbar.php';
             </div>
 
             <div class="cms-dashboard-filter">
-                <label for="page_kind">Page Kind</label>
-                <select id="page_kind" name="page_kind" class="form-select">
-                    <?php foreach (CmsPageKind::cases() as $pageKind): ?>
-                    <option value="<?= htmlspecialchars($pageKind->value) ?>"
-                        <?= $selectedPageKind === $pageKind->value ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($pageKind->label()) ?>
+                <label for="page_type">Page Type</label>
+                <select id="page_type" name="page_type" class="form-select">
+                    <?php foreach ([CmsPageType::All, CmsPageType::Fixed, CmsPageType::Landing] as $pageType): ?>
+                    <option value="<?= htmlspecialchars($pageType->value) ?>"
+                        <?= $selectedPageType === $pageType->value ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($pageType->label()) ?>
                     </option>
                     <?php endforeach; ?>
                 </select>
@@ -110,10 +107,10 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <?php else: ?>
             <div class="cms-dashboard-grid">
                 <?php foreach ($items as $page): ?>
-                <article class="cms-page-card<?= $page->eventId !== '' ? ' cms-page-card--detail' : '' ?>">
+                <article class="cms-page-card">
                     <div class="cms-page-card__top">
                         <span class="cms-page-card__kind">
-                            <?= htmlspecialchars($page->eventId !== '' ? 'Event Detail' : ($page->eventType !== '' ? 'Landing Page' : 'Fixed Page')) ?>
+                            <?= htmlspecialchars($page->eventType !== '' ? 'Landing Page' : 'Fixed Page') ?>
                         </span>
                         <span class="cms-page-card__badge">
                             <?= htmlspecialchars($page->eventType !== '' ? $page->eventType : 'Generic') ?>
@@ -123,9 +120,7 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     <h3><?= htmlspecialchars($page->title) ?></h3>
                     <p class="cms-page-card__slug">/<?= htmlspecialchars($page->slug) ?></p>
                     <p class="cms-page-card__meta">
-                        <?php if ($page->eventId !== ''): ?>
-                        Linked to event #<?= htmlspecialchars($page->eventId) ?>
-                        <?php elseif ($page->eventType !== ''): ?>
+                        <?php if ($page->eventType !== ''): ?>
                         <?= htmlspecialchars($page->eventType) ?> landing page
                         <?php else: ?>
                         Shared fixed page
@@ -157,7 +152,6 @@ require_once __DIR__ . '/../../partials/navbar.php';
 
     <?php $renderGroup('Fixed content', 'Homepage and fixed pages', $fixedPageItems, 'No fixed pages match the current filters.'); ?>
     <?php $renderGroup('Landing content', 'Landing pages', $landingPageItems, 'No landing pages match the current filters.'); ?>
-    <?php $renderGroup('Event content', 'Event detail pages', $eventPageItems, 'No event detail pages match the current filters.'); ?>
 </main>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

@@ -2,6 +2,9 @@
 
 namespace App\ViewModels\Admin\Pages;
 
+use App\Enum\CmsPageType;
+use App\Models\Page;
+
 final class PageListItemViewModel
 {
     public function __construct(
@@ -10,6 +13,35 @@ final class PageListItemViewModel
         public readonly string $slug,
         public readonly string $eventType,
         public readonly string $eventId,
+        public readonly string $pageType,
         public readonly int $sectionsCount,
     ) {}
+
+    // Maps one shared page model into the page-library card viewmodel.
+    public static function fromPage(Page $page): self
+    {
+        return new self(
+            id: $page->id ?? 0,
+            title: $page->title ?? '',
+            slug: $page->slug ?? '',
+            eventType: $page->eventType,
+            eventId: $page->event_id !== null ? (string) $page->event_id : '',
+            pageType: self::detectPageType($page),
+            sectionsCount: count($page->sections),
+        );
+    }
+
+    // Detects the page type label used by the admin page library filters.
+    private static function detectPageType(Page $page): string
+    {
+        if ($page->event_id !== null) {
+            return CmsPageType::EventDetail->value;
+        }
+
+        if ($page->event_type_id !== null) {
+            return CmsPageType::Landing->value;
+        }
+
+        return CmsPageType::Fixed->value;
+    }
 }

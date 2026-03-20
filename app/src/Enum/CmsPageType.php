@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum CmsPageKind: string
+enum CmsPageType: string
 {
     case All = 'all';
     case Fixed = 'fixed';
@@ -12,7 +12,7 @@ enum CmsPageKind: string
     public function label(): string
     {
         return match ($this) {
-            self::All => 'All page kinds',
+            self::All => 'All page types',
             self::Fixed => 'Fixed pages',
             self::Landing => 'Landing pages',
             self::EventDetail => 'Event detail pages',

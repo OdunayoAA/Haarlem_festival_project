@@ -70,6 +70,15 @@ try {
         $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
 
         // -----------------------------------------------------------------
+        // Admin: Events CMS
+        // -----------------------------------------------------------------
+        $r->addRoute('GET', '/admin/events', ['App\Controllers\Admin\EventsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/events/create', ['App\Controllers\Admin\EventsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/events/store', ['App\Controllers\Admin\EventsAdminController', 'store']);
+        $r->addRoute('GET', '/admin/events/{id:\d+}/edit', ['App\Controllers\Admin\EventsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/events/{id:\d+}/update', ['App\Controllers\Admin\EventsAdminController', 'update']);
+
+        // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
@@ -130,3 +139,6 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+
+
+

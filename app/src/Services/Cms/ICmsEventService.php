@@ -2,19 +2,35 @@
 
 namespace App\Services\Cms;
 
+use App\Models\Cms\CmsEventFormErrors;
+use App\Models\Cms\CmsEventFormInput;
+use App\Models\Cms\CmsEventFormOptions;
+use App\Models\Cms\CmsManagedEvent;
+use App\Models\Event;
+
 interface ICmsEventService
 {
-    public function createEvent(array $data, int $createdBy): int;
+    /**
+     * @return CmsManagedEvent[]
+     */
+    // Loads every managed event with its linked detail page metadata for the admin CMS.
+    public function getManagedEvents(): array;
 
-    public function updateEvent(int $eventId, array $data): bool;
+    // Loads one event by id for the admin edit flow.
+    public function getEventById(int $id): ?Event;
 
-    public function updatePageMeta(int $pageId, array $data): bool;
+    // Loads the shared metadata needed to build the CMS event form.
+    public function getEventFormOptions(): CmsEventFormOptions;
 
-    public function updateSection(int $sectionId, array $data): bool;
+    // Resolves the typed event form input for an existing event.
+    public function buildEventFormInputFromEvent(Event $event): CmsEventFormInput;
 
-    public function addSection(int $pageId, array $data): int;
+    // Validates one typed event form input against the shared DB rules.
+    public function validateEventFormInput(CmsEventFormInput $input, ?int $eventId = null): CmsEventFormErrors;
 
-    public function deleteSection(int $sectionId): bool;
+    // Creates one event and its linked detail page from the typed CMS event form input.
+    public function createEventFromInput(CmsEventFormInput $input, int $createdBy): int;
 
-    public function deleteEvent(int $eventId, int $pageId): bool;
+    // Updates one event and its linked detail page from the typed CMS event form input.
+    public function updateEventFromInput(int $eventId, CmsEventFormInput $input): bool;
 }

@@ -19,13 +19,14 @@ require __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Admin CMS</p>
                     <h1>Festival content dashboard</h1>
                     <p class="cms-dashboard-intro">
-                        Manage homepage content, fixed landing pages, and event detail pages from the shared CMS pipeline.
+                        Manage homepage content, landing pages, and event detail pages from one shared CMS flow.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
-                    <a href="/admin/pages/create" class="btn btn-light btn-lg">Create Page</a>
-                    <a href="/admin/pages" class="btn btn-outline-light btn-lg">Open All Pages</a>
+                    <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
+                    <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
+                    <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
                     <a href="/users" class="btn btn-outline-light btn-lg">Manage Users</a>
                 </div>
             </div>
@@ -88,7 +89,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 <p class="cms-dashboard-section-kicker">Fixed content</p>
                 <h2>Homepage and landing pages</h2>
             </div>
-            <a href="/admin/pages" class="btn btn-outline-dark">Browse all pages</a>
+            <a href="/admin/pages" class="btn btn-outline-dark">Browse pages</a>
         </div>
 
         <?php if ($viewModel->landingPages === []): ?>
@@ -127,6 +128,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 <p class="cms-dashboard-section-kicker">Event content</p>
                 <h2>Event detail pages</h2>
             </div>
+            <a href="/admin/events" class="btn btn-outline-dark">Browse events</a>
         </div>
 
         <?php if ($viewModel->eventPages === []): ?>
@@ -150,7 +152,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 </div>
 
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark">Edit Page</a>
+                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark">Edit Event</a>
                     <a href="<?= htmlspecialchars($page->sectionsUrl) ?>" class="btn btn-outline-dark">Edit Sections</a>
                 </div>
             </article>
