@@ -4,7 +4,10 @@ namespace App\ViewModels\Story;
 
 use App\Models\Image;
 use App\Models\PageSection;
-use App\Models\Story\StoryDetailContent;
+use App\Models\Story\StoryDetailHeroContent;
+use App\Models\Story\StoryDetailHighlightsContent;
+use App\Models\Story\StoryDetailInfoPanelsContent;
+use App\Models\Story\StoryDetailMediaScheduleContent;
 use App\Models\Story\StoryDetailPageData;
 use App\Models\TicketPrice;
 
@@ -63,16 +66,20 @@ final class StoryDetailPageViewModel
     public static function fromData(StoryDetailPageData $data): self
     {
         $heroSection = self::findFirstSection($data->page->sections, 'hero');
-        $aboutSection = self::findFirstSection($data->page->sections, 'about_us');
+        $infoPanelsSection = self::findFirstSection($data->page->sections, 'story_info_panels');
+        $highlightsSection = self::findFirstSection($data->page->sections, 'story_highlights');
+        $mediaScheduleSection = self::findFirstSection($data->page->sections, 'story_media_schedule');
         $gallerySection = self::findFirstSection($data->page->sections, 'gallery');
-        $heroContent = self::decodePayload($heroSection?->content);
-        $detailContent = StoryDetailContent::fromPayload(self::decodePayload($aboutSection?->content));
+
+        $heroContent = StoryDetailHeroContent::fromPayload(self::decodePayload($heroSection?->content));
+        $infoPanelsContent = StoryDetailInfoPanelsContent::fromPayload(self::decodePayload($infoPanelsSection?->content));
+        $highlightsContent = StoryDetailHighlightsContent::fromPayload(self::decodePayload($highlightsSection?->content));
+        $mediaScheduleContent = StoryDetailMediaScheduleContent::fromPayload(self::decodePayload($mediaScheduleSection?->content));
         $galleryContent = self::decodePayload($gallerySection?->content);
 
         $event = $data->event;
         $resolvedHeroImage = self::firstNonEmpty([
             $heroSection?->imageUrl,
-            $aboutSection?->imageUrl,
             $event->hero_image,
             self::findImageByType($data->images, 'detail_hero')?->fileName,
         ]);
@@ -83,82 +90,55 @@ final class StoryDetailPageViewModel
         return new self(
             event: $event,
             heroImageAlt: self::firstNonEmpty([
-                self::stringValue($heroContent['imageAlt'] ?? null),
-                $detailContent->imageAlt,
-                self::stringValue($heroSection?->title),
-                self::stringValue($aboutSection?->title),
+                $heroContent->imageAlt,
                 $event->title,
             ]),
-            backLabel: self::firstNonEmpty([$detailContent->backLabel, 'Back']),
-            backHref: self::firstNonEmpty([$detailContent->backHref, '/stories']),
-            heroParagraphOne: self::firstNonEmpty([
-                self::stringValue($heroContent['paragraphOne'] ?? null),
-                self::stringValue($heroSection?->subtitle),
-                $detailContent->paragraphOne,
-                self::stringValue($heroSection?->content),
-            ]),
-            heroParagraphTwo: self::firstNonEmpty([
-                self::stringValue($heroContent['paragraphTwo'] ?? null),
-                $detailContent->paragraphTwo,
-            ]),
-            heroParagraphThree: self::firstNonEmpty([
-                self::stringValue($heroContent['paragraphThree'] ?? null),
-                $detailContent->paragraphThree,
-                self::stringValue($aboutSection?->content),
-            ]),
-            heroImageCaption: self::firstNonEmpty([
-                self::stringValue($heroContent['imageCaption'] ?? null),
-                $detailContent->imageCaption,
-            ]),
-            reserveLabel: self::firstNonEmpty([
-                self::stringValue($heroSection?->buttonText),
-                $detailContent->reserveLabel,
-                'Reserve',
-            ]),
-            reserveHref: self::firstNonEmpty([
-                self::stringValue($heroSection?->buttonUrl),
-                $detailContent->reserveHref,
-                '/stories',
-            ]),
-            leftInfoTitle: $detailContent->leftInfoTitle,
-            leftInfoBody: $detailContent->leftInfoBody,
-            leftInfoNote: $detailContent->leftInfoNote,
-            rightInfoTitle: $detailContent->rightInfoTitle,
-            rightInfoBody: $detailContent->rightInfoBody,
-            highlightsTitle: $detailContent->highlightsTitle,
-            highlightCards: self::buildHighlightCards($detailContent),
-            mediaLeftTitle: $detailContent->mediaLeftTitle,
-            mediaLeftImage: self::normalizeImagePath($detailContent->mediaLeftImage),
-            mediaLeftImageAlt: $detailContent->mediaLeftImageAlt,
-            previewTitle: $detailContent->previewTitle,
-            previewMeta: $detailContent->previewMeta,
-            previewTipPrimary: $detailContent->previewTipPrimary,
-            previewTipSecondary: $detailContent->previewTipSecondary,
-            previewPlayLabel: self::firstNonEmpty([$detailContent->previewPlayLabel, 'Play preview']),
-            mediaRightTitle: $detailContent->mediaRightTitle,
-            mediaRightImage: self::normalizeImagePath($detailContent->mediaRightImage),
-            mediaRightImageAlt: $detailContent->mediaRightImageAlt,
-            scheduleIntro: $detailContent->scheduleIntro,
-            scheduleNote: $detailContent->scheduleNote,
-            scheduleDayLabel: self::firstNonEmpty([$detailContent->scheduleDayLabel, 'Day']),
-            scheduleTimeLabel: self::firstNonEmpty([$detailContent->scheduleTimeLabel, 'Time']),
-            scheduleShowLabel: self::firstNonEmpty([$detailContent->scheduleShowLabel, 'Show']),
-            scheduleLanguageLabel: self::firstNonEmpty([$detailContent->scheduleLanguageLabel, 'Language']),
-            scheduleLocationLabel: self::firstNonEmpty([$detailContent->scheduleLocationLabel, 'Location']),
-            schedulePriceLabel: self::firstNonEmpty([$detailContent->schedulePriceLabel, 'Price']),
-            scheduleActionLabel: self::firstNonEmpty([$detailContent->scheduleActionLabel, 'Reserve']),
+            backLabel: self::firstNonEmpty([$heroContent->backLabel, 'Back']),
+            backHref: self::firstNonEmpty([$heroContent->backHref, '/stories']),
+            heroParagraphOne: $heroContent->paragraphOne,
+            heroParagraphTwo: $heroContent->paragraphTwo,
+            heroParagraphThree: $heroContent->paragraphThree,
+            heroImageCaption: $heroContent->imageCaption,
+            reserveLabel: self::firstNonEmpty([$heroContent->reserveLabel, 'Reserve']),
+            reserveHref: self::firstNonEmpty([$heroContent->reserveHref, '/stories']),
+            leftInfoTitle: $infoPanelsContent->leftInfoTitle,
+            leftInfoBody: $infoPanelsContent->leftInfoBody,
+            leftInfoNote: $infoPanelsContent->leftInfoNote,
+            rightInfoTitle: $infoPanelsContent->rightInfoTitle,
+            rightInfoBody: $infoPanelsContent->rightInfoBody,
+            highlightsTitle: $highlightsContent->highlightsTitle,
+            highlightCards: self::buildHighlightCards($highlightsContent),
+            mediaLeftTitle: $mediaScheduleContent->mediaLeftTitle,
+            mediaLeftImage: self::normalizeImagePath($mediaScheduleContent->mediaLeftImage),
+            mediaLeftImageAlt: $mediaScheduleContent->mediaLeftImageAlt,
+            previewTitle: $mediaScheduleContent->previewTitle,
+            previewMeta: $mediaScheduleContent->previewMeta,
+            previewTipPrimary: $mediaScheduleContent->previewTipPrimary,
+            previewTipSecondary: $mediaScheduleContent->previewTipSecondary,
+            previewPlayLabel: self::firstNonEmpty([$mediaScheduleContent->previewPlayLabel, 'Play preview']),
+            mediaRightTitle: $mediaScheduleContent->mediaRightTitle,
+            mediaRightImage: self::normalizeImagePath($mediaScheduleContent->mediaRightImage),
+            mediaRightImageAlt: $mediaScheduleContent->mediaRightImageAlt,
+            scheduleIntro: $mediaScheduleContent->scheduleIntro,
+            scheduleNote: $mediaScheduleContent->scheduleNote,
+            scheduleDayLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleDayLabel, 'Day']),
+            scheduleTimeLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleTimeLabel, 'Time']),
+            scheduleShowLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleShowLabel, 'Show']),
+            scheduleLanguageLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleLanguageLabel, 'Language']),
+            scheduleLocationLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleLocationLabel, 'Location']),
+            schedulePriceLabel: self::firstNonEmpty([$mediaScheduleContent->schedulePriceLabel, 'Price']),
+            scheduleActionLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleActionLabel, 'Reserve']),
             sessions: self::buildSessionViewModels($data->sessions, $data->prices, $event->title),
             galleryTitle: self::firstNonEmpty([
                 self::stringValue($gallerySection?->title),
                 self::stringValue($galleryContent['galleryTitle'] ?? null),
-                $detailContent->galleryTitle,
             ]),
-            galleryImages: self::buildGalleryImages($galleryContent !== [] ? $galleryContent : self::decodePayload($aboutSection?->content), $data->images),
+            galleryImages: self::buildGalleryImages($galleryContent, $data->images),
             title: $event->title !== '' ? $event->title : 'Story Detail',
         );
     }
 
-    private static function buildHighlightCards(StoryDetailContent $content): array
+    private static function buildHighlightCards(StoryDetailHighlightsContent $content): array
     {
         $source = [
             [$content->highlight1Title, $content->highlight1Body, $content->highlight1Image],
@@ -321,9 +301,9 @@ final class StoryDetailPageViewModel
     private static function firstNonEmpty(array $values): string
     {
         foreach ($values as $value) {
-            $text = trim((string) $value);
-            if ($text !== '') {
-                return $text;
+            $trimmed = trim((string) $value);
+            if ($trimmed !== '') {
+                return $trimmed;
             }
         }
 

@@ -2,6 +2,9 @@
 
 namespace App\ViewModels\Story;
 
+use App\Models\Story\StoryLandingAboutContent;
+use App\Models\Story\StoryLandingCardsContent;
+use App\Models\Story\StoryLandingInfoContent;
 use App\Models\Story\StorySchedulePageData;
 
 final class StorySchedulePageViewModel
@@ -27,9 +30,11 @@ final class StorySchedulePageViewModel
     public static function fromData(StorySchedulePageData $data): self
     {
         $aboutSection = self::findFirstSection($data->page->sections, 'about_section');
+        $infoSection = self::findFirstSection($data->page->sections, 'story_info');
         $cardsSection = self::findFirstSection($data->page->sections, 'story_cards');
-        $aboutContent = \App\Models\Story\StoryLandingAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
-        $cardsContent = \App\Models\Story\StoryLandingCardsContent::fromPayload(self::decodePayload($cardsSection?->content));
+        $aboutContent = StoryLandingAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
+        $infoContent = self::resolveInfoContent($infoSection, $aboutContent);
+        $cardsContent = StoryLandingCardsContent::fromPayload(self::decodePayload($cardsSection?->content));
 
         return new self(
             heading: trim((string) ($data->page->title ?? 'Stories')) . ' - Full schedule',
@@ -41,8 +46,8 @@ final class StorySchedulePageViewModel
             backLabel: 'Back',
             backHref: '/stories',
             filtersLabel: $cardsContent->filtersLabel,
-            noticeTitle: $aboutContent->budgetTitle,
-            noticeBody: $aboutContent->budgetBody,
+            noticeTitle: $infoContent->budgetTitle,
+            noticeBody: $infoContent->budgetBody,
             noticeFootnote: $cardsContent->promoBody,
             groups: array_map(
                 static fn(\App\Models\Story\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
@@ -95,6 +100,24 @@ final class StorySchedulePageViewModel
 
         $decoded = json_decode($trimmed, true);
         return is_array($decoded) ? $decoded : [];
+    }
+
+    // Resolves the Story landing info copy for schedule notices while the CMS data is transitioning.
+    private static function resolveInfoContent(?\App\Models\PageSection $infoSection, StoryLandingAboutContent $aboutContent): StoryLandingInfoContent
+    {
+        $payload = StoryLandingInfoContent::fromPayload(self::decodePayload($infoSection?->content));
+
+        if (self::firstNonEmpty([
+            $payload->budgetTitle,
+            $payload->budgetBody,
+            $payload->expectTitle,
+            $payload->expectBody,
+            $payload->buttonLabel,
+        ]) !== '') {
+            return $payload;
+        }
+
+        return StoryLandingInfoContent::fromLegacyAboutContent($aboutContent);
     }
 
     /** @param array<int, string> $values */

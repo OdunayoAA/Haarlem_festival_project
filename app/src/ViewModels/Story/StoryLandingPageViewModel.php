@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Story\StoryLandingAboutContent;
 use App\Models\Story\StoryLandingCardsContent;
+use App\Models\Story\StoryLandingInfoContent;
 use App\Models\Story\StoryLandingPageData;
 
 final class StoryLandingPageViewModel
@@ -28,23 +29,24 @@ final class StoryLandingPageViewModel
         public string $aboutParagraphTwo,
         public string $aboutImage,
         public string $aboutImageAlt,
-        public string $aboutMainImageCaption,
+        public string $aboutImageCardLabel,
+        public string $aboutImageCardTitle,
         public string $aboutButtonLabel,
         public string $aboutButtonHref,
-        public string $aboutSecondaryButtonLabel,
-        public string $aboutSecondaryButtonHref,
-        public string $aboutGalleryImage1,
-        public string $aboutGalleryImage1Alt,
-        public string $aboutGalleryImage2,
-        public string $aboutGalleryImage2Alt,
-        public string $aboutGalleryImage3,
-        public string $aboutGalleryImage3Alt,
-        public string $aboutGalleryImage4,
-        public string $aboutGalleryImage4Alt,
-        public string $aboutExpectTitle,
-        public string $aboutExpectBody,
-        public string $aboutBudgetTitle,
-        public string $aboutBudgetBody,
+        public string $infoGalleryImage1,
+        public string $infoGalleryImage1Alt,
+        public string $infoGalleryImage2,
+        public string $infoGalleryImage2Alt,
+        public string $infoGalleryImage3,
+        public string $infoGalleryImage3Alt,
+        public string $infoGalleryImage4,
+        public string $infoGalleryImage4Alt,
+        public string $infoExpectTitle,
+        public string $infoExpectBody,
+        public string $infoBudgetTitle,
+        public string $infoBudgetBody,
+        public string $infoButtonLabel,
+        public string $infoButtonHref,
         public string $cardsIntroTitle,
         public string $cardsIntroBody,
         public string $filtersLabel,
@@ -63,10 +65,12 @@ final class StoryLandingPageViewModel
         $page = $data->page;
         $heroSection = self::findFirstSection($page, 'hero_banner');
         $aboutSection = self::findFirstSection($page, 'about_section');
+        $infoSection = self::findFirstSection($page, 'story_info');
         $cardsSection = self::findFirstSection($page, 'story_cards');
 
         $heroContent = self::decodePayload($heroSection?->content);
         $aboutContent = StoryLandingAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
+        $infoContent = self::resolveInfoContent($infoSection, $aboutContent);
         $cardsContent = StoryLandingCardsContent::fromPayload(self::decodePayload($cardsSection?->content));
 
         return new self(
@@ -84,7 +88,7 @@ final class StoryLandingPageViewModel
             ]),
             aboutChipLabel: self::firstNonEmpty([
                 $aboutContent->chipLabel,
-                self::stringValue($aboutSection?->labelText),
+                'About',
             ]),
             aboutTitle: self::stringValue($aboutSection?->title),
             aboutBody: self::firstNonEmpty([
@@ -98,26 +102,33 @@ final class StoryLandingPageViewModel
                 $aboutContent->imageAlt,
                 self::stringValue($aboutSection?->title),
             ]),
-            aboutMainImageCaption: $aboutContent->mainImageCaption,
-            aboutButtonLabel: self::firstNonEmpty([
-                $aboutContent->primaryButtonLabel,
-                self::stringValue($aboutSection?->buttonText),
+            aboutImageCardLabel: self::stringValue($aboutSection?->labelText),
+            aboutImageCardTitle: self::firstNonEmpty([
+                self::stringValue($aboutSection?->subtitle),
+                $aboutContent->mainImageCaption,
             ]),
-            aboutButtonHref: self::resolveLandingHighlightsHref($aboutContent),
-            aboutSecondaryButtonLabel: $aboutContent->secondaryButtonLabel,
-            aboutSecondaryButtonHref: self::resolveLandingScheduleHref($aboutContent),
-            aboutGalleryImage1: self::normalizeImagePath($aboutContent->galleryImage1),
-            aboutGalleryImage1Alt: $aboutContent->galleryImage1Alt,
-            aboutGalleryImage2: self::normalizeImagePath($aboutContent->galleryImage2),
-            aboutGalleryImage2Alt: $aboutContent->galleryImage2Alt,
-            aboutGalleryImage3: self::normalizeImagePath($aboutContent->galleryImage3),
-            aboutGalleryImage3Alt: $aboutContent->galleryImage3Alt,
-            aboutGalleryImage4: self::normalizeImagePath($aboutContent->galleryImage4),
-            aboutGalleryImage4Alt: $aboutContent->galleryImage4Alt,
-            aboutExpectTitle: $aboutContent->expectTitle,
-            aboutExpectBody: $aboutContent->expectBody,
-            aboutBudgetTitle: $aboutContent->budgetTitle,
-            aboutBudgetBody: $aboutContent->budgetBody,
+            aboutButtonLabel: self::firstNonEmpty([
+                self::stringValue($aboutSection?->buttonText),
+                $aboutContent->primaryButtonLabel,
+            ]),
+            aboutButtonHref: self::normalizeLandingHref(self::firstNonEmpty([
+                self::stringValue($aboutSection?->buttonUrl),
+                $aboutContent->primaryButtonHref,
+            ]), '/stories#story-highlights'),
+            infoGalleryImage1: self::normalizeImagePath($infoContent->galleryImage1),
+            infoGalleryImage1Alt: $infoContent->galleryImage1Alt,
+            infoGalleryImage2: self::normalizeImagePath($infoContent->galleryImage2),
+            infoGalleryImage2Alt: $infoContent->galleryImage2Alt,
+            infoGalleryImage3: self::normalizeImagePath($infoContent->galleryImage3),
+            infoGalleryImage3Alt: $infoContent->galleryImage3Alt,
+            infoGalleryImage4: self::normalizeImagePath($infoContent->galleryImage4),
+            infoGalleryImage4Alt: $infoContent->galleryImage4Alt,
+            infoExpectTitle: $infoContent->expectTitle,
+            infoExpectBody: $infoContent->expectBody,
+            infoBudgetTitle: $infoContent->budgetTitle,
+            infoBudgetBody: $infoContent->budgetBody,
+            infoButtonLabel: $infoContent->buttonLabel,
+            infoButtonHref: self::normalizeLandingHref($infoContent->buttonHref, '/stories/schedule'),
             cardsIntroTitle: self::stringValue($cardsSection?->title),
             cardsIntroBody: $cardsContent->introBody,
             filtersLabel: $cardsContent->filtersLabel,
@@ -168,16 +179,32 @@ final class StoryLandingPageViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    private static function resolveLandingHighlightsHref(StoryLandingAboutContent $aboutContent): string
+    // Resolves the new Story info section and falls back to the legacy about payload until the CMS data is split.
+    private static function resolveInfoContent(?PageSection $infoSection, StoryLandingAboutContent $aboutContent): StoryLandingInfoContent
     {
-        $href = self::normalizeLandingHref($aboutContent->primaryButtonHref, '#story-highlights');
+        $payload = StoryLandingInfoContent::fromPayload(self::decodePayload($infoSection?->content));
 
-        return str_starts_with($href, '#') ? $href : '#story-highlights';
+        if (self::infoContentHasValues($payload)) {
+            return $payload;
+        }
+
+        return StoryLandingInfoContent::fromLegacyAboutContent($aboutContent);
     }
 
-    private static function resolveLandingScheduleHref(StoryLandingAboutContent $aboutContent): string
+    private static function infoContentHasValues(StoryLandingInfoContent $content): bool
     {
-        return self::normalizeLandingHref($aboutContent->secondaryButtonHref, '/stories/schedule');
+        return self::firstNonEmpty([
+            $content->expectTitle,
+            $content->expectBody,
+            $content->budgetTitle,
+            $content->budgetBody,
+            $content->buttonLabel,
+            $content->buttonHref,
+            $content->galleryImage1,
+            $content->galleryImage2,
+            $content->galleryImage3,
+            $content->galleryImage4,
+        ]) !== '';
     }
 
     private static function normalizeLandingHref(string $href, string $fallback): string

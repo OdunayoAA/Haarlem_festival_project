@@ -1,9 +1,13 @@
 <?php
 
-/** @var string $pageTitle */
-/** @var int $pageId */
-/** @var \App\ViewModels\Admin\PageSections\PageSectionListItemViewModel[] $sectionItems */
+use App\ViewModels\Admin\PageSections\PageSectionIndexViewModel;
+use App\ViewModels\Admin\PageSections\PageSectionListItemViewModel;
+
+/** @var PageSectionIndexViewModel $viewModel */
 /** @var string $csrfToken */
+
+$title = $viewModel->title;
+$css = $viewModel->css;
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -16,20 +20,19 @@ require_once __DIR__ . '/../../shared/alerts.php';
             <h1 class="mb-1">Page Sections</h1>
             <p class="mb-0">
                 <strong>Page:</strong>
-                <?= htmlspecialchars($pageTitle) ?>
+                <?= htmlspecialchars($viewModel->pageTitle) ?>
             </p>
         </div>
 
         <div class="d-flex gap-2">
-            <a href="/admin/pages/<?= (int) $pageId ?>/sections/create"
-                class="btn btn-primary">
+            <a href="/admin/pages/<?= (int) $viewModel->pageId ?>/sections/create" class="btn btn-primary">
                 Add Section
             </a>
             <a href="/admin/pages" class="btn btn-outline-secondary">Back to Pages</a>
         </div>
     </div>
 
-    <?php if (empty($sectionItems)): ?>
+    <?php if ($viewModel->sectionItems === []): ?>
     <p>No sections found for this page.</p>
     <?php else: ?>
     <div class="table-responsive">
@@ -45,7 +48,8 @@ require_once __DIR__ . '/../../shared/alerts.php';
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($sectionItems as $section): ?>
+                <?php foreach ($viewModel->sectionItems as $section): ?>
+                <?php /** @var PageSectionListItemViewModel $section */ ?>
                 <tr>
                     <td><?= (int) $section->id ?></td>
                     <td><?= htmlspecialchars($section->sectionType) ?></td>

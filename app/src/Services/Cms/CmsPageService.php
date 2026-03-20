@@ -178,8 +178,8 @@ final class CmsPageService implements ICmsPageService
 
         return match ($eventType) {
             'stories' => $hasEvent
-                ? ['hero', 'about_us', 'gallery']
-                : ['hero_banner', 'about_section', 'how_it_works', 'story_cards'],
+                ? ['hero', 'story_info_panels', 'story_highlights', 'story_media_schedule', 'gallery']
+                : ['hero_banner', 'about_section', 'story_info', 'story_cards'],
             'jazz' => $hasEvent
                 ? ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery']
                 : ['hero_banner', 'about_section', 'artist_overview', 'festival_passes'],

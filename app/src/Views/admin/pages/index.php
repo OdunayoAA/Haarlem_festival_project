@@ -1,19 +1,13 @@
 <?php
 
-use App\Enum\CmsPageType;
-use App\Enum\EventType;
+use App\ViewModels\Admin\Pages\PageIndexViewModel;
+use App\ViewModels\Admin\Pages\PageListItemViewModel;
 
-/** @var \App\ViewModels\Admin\Pages\PageListItemViewModel[] $fixedPageItems */
-/** @var \App\ViewModels\Admin\Pages\PageListItemViewModel[] $landingPageItems */
-/** @var \App\ViewModels\Admin\Pages\PageListItemViewModel[] $eventPageItems */
+/** @var PageIndexViewModel $viewModel */
 /** @var string $csrfToken */
 
-$title = 'All Pages - Haarlem Festival CMS';
-$css = '/css/admin/cms-dashboard.css';
-
-$selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
-$selectedPageType = trim((string) ($_GET['page_type'] ?? CmsPageType::All->value));
-$totalPages = count($fixedPageItems) + count($landingPageItems);
+$title = $viewModel->title;
+$css = $viewModel->css;
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -42,15 +36,15 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <div class="cms-dashboard-stats">
                 <article class="cms-stat-card">
                     <span>Visible In This View</span>
-                    <strong><?= (int) $totalPages ?></strong>
+                    <strong><?= (int) $viewModel->totalPages ?></strong>
                 </article>
                 <article class="cms-stat-card">
                     <span>Fixed Pages</span>
-                    <strong><?= (int) count($fixedPageItems) ?></strong>
+                    <strong><?= (int) count($viewModel->fixedPageItems) ?></strong>
                 </article>
                 <article class="cms-stat-card">
                     <span>Landing Pages</span>
-                    <strong><?= (int) count($landingPageItems) ?></strong>
+                    <strong><?= (int) count($viewModel->landingPageItems) ?></strong>
                 </article>
             </div>
         </div>
@@ -61,11 +55,9 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <div class="cms-dashboard-filter">
                 <label for="event_type">Event Type</label>
                 <select id="event_type" name="event_type" class="form-select">
-                    <option value="" <?= $selectedEventType === '' ? 'selected' : '' ?>>All event types</option>
-                    <?php foreach (EventType::cases() as $eventType): ?>
-                    <option value="<?= htmlspecialchars($eventType->value) ?>"
-                        <?= strcasecmp($selectedEventType, $eventType->value) === 0 ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($eventType->label()) ?>
+                    <?php foreach ($viewModel->eventTypeOptions as $option): ?>
+                    <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($option->label) ?>
                     </option>
                     <?php endforeach; ?>
                 </select>
@@ -74,10 +66,9 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <div class="cms-dashboard-filter">
                 <label for="page_type">Page Type</label>
                 <select id="page_type" name="page_type" class="form-select">
-                    <?php foreach ([CmsPageType::All, CmsPageType::Fixed, CmsPageType::Landing] as $pageType): ?>
-                    <option value="<?= htmlspecialchars($pageType->value) ?>"
-                        <?= $selectedPageType === $pageType->value ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($pageType->label()) ?>
+                    <?php foreach ($viewModel->pageTypeOptions as $option): ?>
+                    <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($option->label) ?>
                     </option>
                     <?php endforeach; ?>
                 </select>
@@ -106,6 +97,7 @@ require_once __DIR__ . '/../../partials/navbar.php';
             <?php else: ?>
             <div class="cms-dashboard-grid">
                 <?php foreach ($items as $page): ?>
+                <?php /** @var PageListItemViewModel $page */ ?>
                 <article class="cms-page-card">
                     <div class="cms-page-card__top">
                         <span class="cms-page-card__kind">
@@ -148,8 +140,8 @@ require_once __DIR__ . '/../../partials/navbar.php';
     };
     ?>
 
-    <?php $renderGroup('Fixed content', 'Homepage and fixed pages', $fixedPageItems, 'No fixed pages match the current filters.'); ?>
-    <?php $renderGroup('Landing content', 'Landing pages', $landingPageItems, 'No landing pages match the current filters.'); ?>
+    <?php $renderGroup('Fixed Pages', 'Shared platform pages', $viewModel->fixedPageItems, 'No fixed pages match the current filters.'); ?>
+    <?php $renderGroup('Landing Pages', 'Event landing pages', $viewModel->landingPageItems, 'No landing pages match the current filters.'); ?>
 </main>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

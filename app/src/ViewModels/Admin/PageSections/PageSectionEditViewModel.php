@@ -2,12 +2,13 @@
 
 namespace App\ViewModels\Admin\PageSections;
 
+use App\Models\Cms\CmsSectionFieldDefinition;
+use App\Models\Cms\CmsSectionFormState;
+use App\Models\Cms\CmsSectionImageFieldDefinition;
+
 final class PageSectionEditViewModel
 {
     /**
-     * @param array<string, mixed> $inputs
-     * @param array<string, string> $errors
-     * @param string[] $sectionTypeOptions
      * @param array<int, array<string, mixed>> $structuredFields
      * @param array<int, array<string, mixed>> $structuredImageFields
      */
@@ -31,4 +32,109 @@ final class PageSectionEditViewModel
         public readonly array $structuredFields,
         public readonly array $structuredImageFields,
     ) {}
+
+    // Builds the page-section edit viewmodel from the typed generic section form state.
+    public static function fromState(CmsSectionFormState $state): self
+    {
+        $structuredFields = array_map(
+            static function (CmsSectionFieldDefinition $field) use ($state): array {
+                return [
+                    'key' => $field->key,
+                    'label' => $field->label,
+                    'type' => $field->type,
+                    'kind' => $field->kind,
+                    'value' => $state->input->structuredValue($field->key),
+                ];
+            },
+            $state->schema->fields,
+        );
+
+        $structuredImageFields = array_map(
+            static function (CmsSectionImageFieldDefinition $field) use ($state): array {
+                $storedValue = $state->input->structuredImagePath($field->key);
+                return [
+                    'key' => $field->key,
+                    'label' => $field->label,
+                    'currentValue' => $storedValue,
+                    'currentPreviewUrl' => self::resolvePublicImagePath($storedValue),
+                ];
+            },
+            $state->schema->imageFields,
+        );
+
+        return new self(
+            id: (int) ($state->section?->id ?? 0),
+            pageId: (int) ($state->page->id ?? 0),
+            sectionType: $state->input->sectionType,
+            eventType: $state->eventContext,
+            heading: $state->heading,
+            formAction: $state->formAction,
+            inputs: [
+                'section_type' => $state->input->sectionType,
+                'title' => $state->input->title,
+                'subtitle' => $state->input->subtitle,
+                'label_text' => $state->input->labelText,
+                'content' => $state->input->content,
+                'button_text' => $state->input->buttonText,
+                'button_url' => $state->input->buttonUrl,
+                'image_url' => $state->input->imageUrl,
+                'sort_order' => $state->input->sortOrder,
+                'is_visible' => $state->input->isVisible ? '1' : '0',
+            ],
+            errors: [
+                'form' => $state->errors->form,
+                'section_type' => $state->errors->sectionType,
+                'sort_order' => $state->errors->sortOrder,
+                'title' => $state->errors->title,
+                'subtitle' => $state->errors->subtitle,
+                'label_text' => $state->errors->labelText,
+                'button_text' => $state->errors->buttonText,
+                'button_url' => $state->errors->buttonUrl,
+            ],
+            sectionTypeOptions: $state->sectionTypeOptions,
+            showTitle: $state->schema->showTitle,
+            showContent: $state->schema->showContent,
+            showImageUpload: $state->schema->showImageUpload,
+            showButton: $state->schema->showButton,
+            showLabelText: $state->schema->showLabelText,
+            showSubtitle: $state->schema->showSubtitle,
+            currentImagePreviewUrl: $state->currentImagePreviewUrl,
+            structuredFields: $structuredFields,
+            structuredImageFields: $structuredImageFields,
+        );
+    }
+
+    // Resolves the public preview URL used by the generic section image fields.
+    // Builds the render-ready generic section error map from the typed section error bag.
+    private static function buildErrors(CmsSectionFormState $state): array
+    {
+        $errors = [
+            'form' => $state->errors->form,
+            'section_type' => $state->errors->sectionType,
+            'sort_order' => $state->errors->sortOrder,
+            'title' => $state->errors->title,
+            'subtitle' => $state->errors->subtitle,
+            'label_text' => $state->errors->labelText,
+            'button_text' => $state->errors->buttonText,
+            'button_url' => $state->errors->buttonUrl,
+        ];
+
+        foreach ($state->errors->structured as $key => $message) {
+            $errors['structured.' . $key] = $message;
+        }
+
+        return $errors;
+    }
+
+    private static function resolvePublicImagePath(string $path): string
+    {
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return '';
+        }
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+        return '/uploads/' . ltrim($trimmed, '/');
+    }
 }

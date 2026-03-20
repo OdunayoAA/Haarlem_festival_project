@@ -37,6 +37,10 @@ enum SectionType: string
     case ArtistOverview = 'artist_overview';
     case FestivalPasses = 'festival_passes';
     case StoryCards = 'story_cards';
+    case StoryInfo = 'story_info';
+    case StoryInfoPanels = 'story_info_panels';
+    case StoryHighlights = 'story_highlights';
+    case StoryMediaSchedule = 'story_media_schedule';
     case ArtistsSection = 'artists_section';
     case ProgramSection = 'program_section';
     case PassesSection = 'passes_section';
@@ -72,6 +76,10 @@ enum SectionType: string
             self::ArtistOverview => 'Artist Overview',
             self::FestivalPasses => 'Festival Passes',
             self::StoryCards => 'Story Cards',
+            self::StoryInfo => 'Story Info',
+            self::StoryInfoPanels => 'Story Info Panels',
+            self::StoryHighlights => 'Story Highlights',
+            self::StoryMediaSchedule => 'Story Media Schedule',
             self::ArtistsSection => 'Artists Section',
             self::ProgramSection => 'Program Section',
             self::PassesSection => 'Passes Section',

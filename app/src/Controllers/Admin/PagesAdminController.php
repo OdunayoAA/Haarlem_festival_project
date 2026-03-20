@@ -6,7 +6,7 @@ use App\Enum\CmsPageType;
 use App\Framework\Controller;
 use App\Services\Cms\CmsPageService;
 use App\Services\Cms\ICmsPageService;
-use App\ViewModels\Admin\Pages\PageListItemViewModel;
+use App\ViewModels\Admin\Pages\PageIndexViewModel;
 use RuntimeException;
 
 class PagesAdminController extends Controller
@@ -29,46 +29,18 @@ class PagesAdminController extends Controller
         $this->admin();
         $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
         $selectedPageType = trim((string) ($_GET['page_type'] ?? CmsPageType::All->value));
-        $landingPageItems = [];
-        $fixedPageItems = [];
-        $csrfToken = $this->csrfToken();
 
         try {
             $pages = $this->cmsPageService->getPages();
-            $pageItems = array_map(
-                static fn($page): PageListItemViewModel => PageListItemViewModel::fromPage($page),
-                array_filter(
-                    $pages,
-                    static fn($page): bool => $page->event_id === null
-                )
-            );
-
-            $pageItems = array_values(array_filter(
-                $pageItems,
-                fn(PageListItemViewModel $page): bool => $this->matchesPageFilters(
-                    $page,
-                    $selectedEventType,
-                    $selectedPageType,
-                )
-            ));
-
-            foreach ($pageItems as $pageItem) {
-                if ($pageItem->eventType !== '') {
-                    $landingPageItems[] = $pageItem;
-                    continue;
-                }
-
-                $fixedPageItems[] = $pageItem;
-            }
+            $viewModel = PageIndexViewModel::fromPages($pages, $selectedEventType, $selectedPageType);
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
+            $viewModel = PageIndexViewModel::empty($selectedEventType, $selectedPageType);
         }
 
         $this->view('admin/pages/index', [
-            'fixedPageItems' => $fixedPageItems,
-            'landingPageItems' => $landingPageItems,
-            'eventPageItems' => [],
-            'csrfToken' => $csrfToken,
+            'viewModel' => $viewModel,
+            'csrfToken' => $this->csrfToken(),
         ]);
     }
 
@@ -99,24 +71,6 @@ class PagesAdminController extends Controller
             $this->fail('/admin/pages', $exception->getMessage());
         }
     }
-
-    // Applies the current admin page-library filters to one page card.
-    private function matchesPageFilters(
-        PageListItemViewModel $page,
-        string $selectedEventType,
-        string $selectedPageType,
-    ): bool {
-        if ($selectedEventType !== '' && strcasecmp($page->eventType, $selectedEventType) !== 0) {
-            return false;
-        }
-
-        if ($selectedPageType !== '' && $selectedPageType !== CmsPageType::All->value && $page->pageType !== $selectedPageType) {
-            return false;
-        }
-
-        return true;
-    }
-
     // Protects the shared CMS pages area so only admins can use it.
     private function admin(): void
     {

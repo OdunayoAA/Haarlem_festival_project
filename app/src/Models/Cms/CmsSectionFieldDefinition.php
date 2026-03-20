@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models\Cms;
+
+final class CmsSectionFieldDefinition
+{
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly string $type = 'text',
+        public readonly string $kind = 'text',
+        public readonly int $maxLength = 2000,
+        public readonly bool $required = false,
+    ) {}
+}

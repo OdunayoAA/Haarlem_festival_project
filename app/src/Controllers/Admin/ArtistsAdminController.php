@@ -7,10 +7,8 @@ use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Services\Cms\CmsArtistService;
 use App\Services\Cms\ICmsArtistService;
-use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Artists\ArtistFormViewModel;
 use App\ViewModels\Admin\Artists\ArtistIndexViewModel;
-use App\ViewModels\Admin\Artists\ArtistListItemViewModel;
 use RuntimeException;
 
 final class ArtistsAdminController extends Controller
@@ -30,32 +28,11 @@ final class ArtistsAdminController extends Controller
         try {
             $managedArtists = $this->cmsArtistService->getManagedArtists();
             $options = $this->cmsArtistService->getArtistFormOptions();
-            $items = array_map(
-                static fn($managedArtist): ArtistListItemViewModel => ArtistListItemViewModel::fromManagedArtist($managedArtist),
-                $managedArtists
-            );
-
-            $items = array_values(array_filter(
-                $items,
-                static function (ArtistListItemViewModel $item) use ($selectedType, $search): bool {
-                    if ($selectedType !== '' && strcasecmp($item->type, $selectedType) !== 0) {
-                        return false;
-                    }
-
-                    if ($search !== '' && stripos($item->name, $search) === false) {
-                        return false;
-                    }
-
-                    return true;
-                }
-            ));
-
-            $viewModel = new ArtistIndexViewModel(
-                items: $items,
-                typeOptions: $this->buildTypeOptions($options->artistTypes, $selectedType),
+            $viewModel = ArtistIndexViewModel::fromManagedArtists(
+                managedArtists: $managedArtists,
+                artistTypes: $options->artistTypes,
                 selectedType: $selectedType,
                 search: $search,
-                totalArtists: count($items),
             );
 
             $this->view('admin/artists/index', [
@@ -65,13 +42,7 @@ final class ArtistsAdminController extends Controller
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
             $this->view('admin/artists/index', [
-                'viewModel' => new ArtistIndexViewModel(
-                    items: [],
-                    typeOptions: [new AdminSelectOptionViewModel('', 'All artist types', true)],
-                    selectedType: $selectedType,
-                    search: $search,
-                    totalArtists: 0,
-                ),
+                'viewModel' => ArtistIndexViewModel::empty($selectedType, $search),
                 'csrfToken' => $this->csrfToken(),
             ]);
         }
@@ -195,27 +166,5 @@ final class ArtistsAdminController extends Controller
             'viewModel' => $viewModel,
             'csrfToken' => $this->csrfToken(),
         ]);
-    }
-
-    /**
-     * @param string[] $artistTypes
-     * @return AdminSelectOptionViewModel[]
-     */
-    // Builds the DB-backed artist type filter for the artist library.
-    private function buildTypeOptions(array $artistTypes, string $selectedType): array
-    {
-        $options = [
-            new AdminSelectOptionViewModel('', 'All artist types', $selectedType === ''),
-        ];
-
-        foreach ($artistTypes as $artistType) {
-            $options[] = new AdminSelectOptionViewModel(
-                value: $artistType,
-                label: $artistType,
-                selected: strcasecmp($selectedType, $artistType) === 0,
-            );
-        }
-
-        return $options;
     }
 }

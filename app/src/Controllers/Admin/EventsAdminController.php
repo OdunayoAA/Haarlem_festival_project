@@ -7,10 +7,8 @@ use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Services\Cms\CmsEventService;
 use App\Services\Cms\ICmsEventService;
-use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Events\EventFormViewModel;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
-use App\ViewModels\Admin\Events\EventListItemViewModel;
 use RuntimeException;
 
 final class EventsAdminController extends Controller
@@ -35,24 +33,10 @@ final class EventsAdminController extends Controller
         try {
             $managedEvents = $this->cmsEventService->getManagedEvents();
             $options = $this->cmsEventService->getEventFormOptions();
-            $items = array_map(
-                static fn($managedEvent): EventListItemViewModel => EventListItemViewModel::fromManagedEvent($managedEvent),
-                $managedEvents
-            );
-
-            if ($selectedEventTypeId !== '') {
-                $items = array_values(array_filter(
-                    $items,
-                    static fn(EventListItemViewModel $item): bool => (string) self::resolveEventTypeIdForItem($managedEvents, $item->id) === $selectedEventTypeId
-                ));
-            }
-
-            $viewModel = new EventIndexViewModel(
-                items: $items,
-                eventTypeOptions: $this->buildEventTypeOptions($options->eventTypes, $selectedEventTypeId),
+            $viewModel = EventIndexViewModel::fromManagedEvents(
+                managedEvents: $managedEvents,
+                eventTypes: $options->eventTypes,
                 selectedEventTypeId: $selectedEventTypeId,
-                totalEvents: count($items),
-                eventsWithPages: count(array_filter($items, static fn(EventListItemViewModel $item): bool => $item->hasDetailPage)),
             );
 
             $this->view('admin/events/index', [
@@ -62,13 +46,7 @@ final class EventsAdminController extends Controller
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
             $this->view('admin/events/index', [
-                'viewModel' => new EventIndexViewModel(
-                    items: [],
-                    eventTypeOptions: [new AdminSelectOptionViewModel('', 'All event types', true)],
-                    selectedEventTypeId: $selectedEventTypeId,
-                    totalEvents: 0,
-                    eventsWithPages: 0,
-                ),
+                'viewModel' => EventIndexViewModel::empty($selectedEventTypeId),
                 'csrfToken' => $this->csrfToken(),
             ]);
         }
@@ -192,42 +170,5 @@ final class EventsAdminController extends Controller
             'viewModel' => $viewModel,
             'csrfToken' => $this->csrfToken(),
         ]);
-    }
-
-    /**
-     * @param \App\Models\EventType[] $eventTypes
-     * @return AdminSelectOptionViewModel[]
-     */
-    // Builds the DB-backed event type filter for the event library.
-    private function buildEventTypeOptions(array $eventTypes, string $selectedEventTypeId): array
-    {
-        $options = [
-            new AdminSelectOptionViewModel('', 'All event types', $selectedEventTypeId === ''),
-        ];
-
-        foreach ($eventTypes as $eventType) {
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) ($eventType->id ?? 0),
-                label: $eventType->name,
-                selected: $selectedEventTypeId === (string) ($eventType->id ?? 0),
-            );
-        }
-
-        return $options;
-    }
-
-    /**
-     * @param \App\Models\Cms\CmsManagedEvent[] $managedEvents
-     */
-    // Resolves the event type id for one event list item.
-    private static function resolveEventTypeIdForItem(array $managedEvents, int $eventId): ?int
-    {
-        foreach ($managedEvents as $managedEvent) {
-            if (($managedEvent->event->id ?? 0) === $eventId) {
-                return $managedEvent->event->event_type_id;
-            }
-        }
-
-        return null;
     }
 }

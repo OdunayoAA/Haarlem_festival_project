@@ -255,8 +255,6 @@ class StoryService implements IStoryService
                 continue;
             }
 
-            $aboutSection = $this->findFirstSection($eventPage->sections, 'about_us');
-            $aboutContent = $this->decodePayload($aboutSection?->content);
             $legacyCard = $this->resolveLegacyCardOverride($legacyCards, $index, $eventPage, $event);
             $sessions = $this->getSessionsForEvent($event->id);
             $prices = $this->getPricesForEvent($event->id);
@@ -276,7 +274,6 @@ class StoryService implements IStoryService
                 ]),
                 meta: $this->firstNonEmpty([
                     $this->stringValue($legacyCard['meta'] ?? null),
-                    $this->stringValue($aboutContent['cardMeta'] ?? null),
                     $this->stringValue($event->description),
                 ]),
                 time: $this->firstNonEmpty([
@@ -295,12 +292,11 @@ class StoryService implements IStoryService
                     $this->stringValue($legacyCard['image'] ?? null),
                     $event->hero_image,
                     $this->findImageByType($images, 'card_image')?->fileName,
-                    $aboutSection?->imageUrl,
+                    $this->findImageByType($images, 'detail_hero')?->fileName,
                 ])),
                 imageAlt: $this->firstNonEmpty([
                     $this->stringValue($legacyCard['imageAlt'] ?? null),
-                    $this->stringValue($aboutContent['imageAlt'] ?? null),
-                    $this->stringValue($aboutSection?->title),
+                    $this->findImageByType($images, 'card_image')?->altText ?? '',
                     $event->title,
                 ]),
                 actionLabel: $this->firstNonEmpty([
@@ -328,8 +324,6 @@ class StoryService implements IStoryService
                 continue;
             }
 
-            $aboutSection = $this->findFirstSection($page->sections, 'about_us');
-            $aboutPayload = $this->decodePayload($aboutSection?->content);
             $sessions = $this->getSessionsForEvent($event->id);
 
             if ($sessions === []) {
@@ -338,15 +332,14 @@ class StoryService implements IStoryService
 
             $prices = $this->getPricesForEvent($event->id);
             $images = $this->getImagesForEvent($event->id);
-            $imagePath = $this->resolveScheduleImagePath($images, $aboutSection?->imageUrl, $event->hero_image);
+            $imagePath = $this->resolveScheduleImagePath($images, $event->hero_image);
             $imageAlt = $this->firstNonEmpty([
-                $this->stringValue($aboutPayload['imageAlt'] ?? null),
-                $this->stringValue($aboutSection?->title),
+                $this->findImageByType($images, 'card_image')?->altText ?? '',
                 $event->title,
             ]);
-            $eventSummary = $this->resolveSummary($aboutPayload, $event);
-            $ageLabel = $this->resolveAgeLabel($aboutPayload, $sessions);
-            $priceLabel = $this->resolvePriceLabel($prices, $aboutPayload);
+            $eventSummary = $this->resolveSummary($event);
+            $ageLabel = $this->resolveAgeLabel($sessions);
+            $priceLabel = $this->resolvePriceLabel($prices);
             $detailHref = '/stories/' . $page->slug;
 
             foreach ($sessions as $session) {
@@ -365,7 +358,7 @@ class StoryService implements IStoryService
                     venueName: $session->locationName,
                     venueAddress: $this->formatVenueAddress($session),
                     ageLabel: $ageLabel,
-                    languageLabel: $this->resolveLanguageLabel($aboutPayload, $session),
+                    languageLabel: $this->resolveLanguageLabel($session),
                     priceLabel: $priceLabel,
                     detailHref: $detailHref,
                     detailLabel: 'View details',
@@ -426,7 +419,7 @@ class StoryService implements IStoryService
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function resolveScheduleImagePath(array $images, ?string $sectionImage, ?string $eventImage): string
+    private function resolveScheduleImagePath(array $images, ?string $eventImage): string
     {
         if ($this->stringValue($eventImage) !== '') {
             return $this->normalizeImagePath($eventImage);
@@ -440,31 +433,16 @@ class StoryService implements IStoryService
             }
         }
 
-        return $this->normalizeImagePath($this->firstNonEmpty([$sectionImage, $eventImage]));
+        return $this->normalizeImagePath($this->firstNonEmpty([$eventImage]));
     }
 
-    private function resolveSummary(array $aboutPayload, Event $event): string
+    private function resolveSummary(Event $event): string
     {
-        $cardMeta = $this->stringValue($aboutPayload['cardMeta'] ?? null);
-        if ($cardMeta !== '') {
-            $parts = array_values(array_filter(array_map('trim', explode('|', $cardMeta))));
-            return $parts[0] ?? $cardMeta;
-        }
-
         return $this->stringValue($event->description);
     }
 
-    private function resolveAgeLabel(array $aboutPayload, array $sessions): string
+    private function resolveAgeLabel(array $sessions): string
     {
-        $cardMeta = $this->stringValue($aboutPayload['cardMeta'] ?? null);
-        if ($cardMeta !== '') {
-            $parts = array_values(array_filter(array_map('trim', explode('|', $cardMeta))));
-            $ageLabel = $parts[2] ?? '';
-            if ($ageLabel !== '') {
-                return $ageLabel;
-            }
-        }
-
         foreach ($sessions as $session) {
             if ($session->remarks !== null && preg_match('/(\d+\+|\d+-\d+)/', $session->remarks, $matches) === 1) {
                 return $matches[1];
@@ -474,44 +452,17 @@ class StoryService implements IStoryService
         return '';
     }
 
-    private function resolvePriceLabel(array $prices, array $aboutPayload): string
+    private function resolvePriceLabel(array $prices): string
     {
         if ($prices !== []) {
             return $this->formatPriceRange($prices);
         }
 
-        $priceSource = $this->firstNonEmpty([
-            $this->stringValue($aboutPayload['leftInfoBody'] ?? null),
-            $this->stringValue($aboutPayload['leftInfoNote'] ?? null),
-            $this->stringValue($aboutPayload['scheduleNote'] ?? null),
-        ]);
-
-        if ($priceSource === '') {
-            return '';
-        }
-
-        if (stripos($priceSource, 'pay as you like') !== false) {
-            return 'Pay as you like';
-        }
-
-        if (preg_match('/EUR\s*[0-9]+(?:[.,][0-9]+)?/i', $priceSource, $matches) === 1) {
-            return strtoupper(str_replace(',', '.', $matches[0]));
-        }
-
         return '';
     }
 
-    private function resolveLanguageLabel(array $aboutPayload, SessionWithLocation $session): string
+    private function resolveLanguageLabel(SessionWithLocation $session): string
     {
-        $cardMeta = $this->stringValue($aboutPayload['cardMeta'] ?? null);
-        if ($cardMeta !== '') {
-            $parts = array_values(array_filter(array_map('trim', explode('|', $cardMeta))));
-            $language = $parts[1] ?? '';
-            if ($language !== '') {
-                return strtoupper($language);
-            }
-        }
-
         return strtoupper($this->stringValue($session->language));
     }
 

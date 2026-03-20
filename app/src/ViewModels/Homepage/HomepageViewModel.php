@@ -68,8 +68,9 @@ final class HomepageViewModel
                 kicker: $heroContent->kicker,
                 title: self::stringValue($heroSection?->title),
                 subtitle: self::firstNonEmpty([
+                    $heroContent->subline,
                     $heroContent->subtitle,
-                    self::stringValue($heroSection?->content),
+                    self::stringValue($heroSection?->subtitle),
                 ]),
                 imagePath: self::normalizeImagePath($heroSection?->imageUrl),
                 imageAlt: self::firstNonEmpty([
