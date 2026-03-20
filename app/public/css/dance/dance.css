@@ -748,151 +748,217 @@
 }
 
 /* =========================
-    ALL-ACCESS PASS
+   ALL-ACCESS PASS
 ========================= */
 
+/* FULL WIDTH BACKGROUND */
 .dance-pass {
     background: #032f31;
-    padding: 34px 0 76px;
+    padding: 0 0 90px;
 }
 
+/* CENTERED CONTENT */
 .dance-pass__inner {
-    width: min(1280px, calc(100% - 48px));
+    width: min(1200px, calc(100% - 48px));
     margin: 0 auto;
 }
 
-.dance-pass .dance-section-title {
-    margin-bottom: 22px;
+/* TITLE + INTRO */
+.dance-pass-section__intro {
+    margin-bottom: 40px;
 }
 
-.dance-pass__intro {
-    max-width: 1120px;
-    margin: 0 0 34px;
+.dance-pass-section__title {
+    margin: 0 0 24px;
+    font-size: 3rem;
+    line-height: 1.1;
+    font-weight: 700;
+    color: #7BDADA;
 }
 
-.dance-pass__intro p {
-    margin: 0 0 16px;
-    font-family: 'Inter', sans-serif;
-    font-size: 17px;
-    font-weight: 400;
-    line-height: 1.55;
-    color: #edfdfd;
+.dance-pass-section__text {
+    max-width: 1500px;
 }
 
-.dance-pass__intro p:last-child {
-    margin-bottom: 0;
+.dance-pass-section__text p {
+    margin: 0 0 20px;
+    font-size: 1.3rem;
+    line-height: 1.7;
+    color: #EDFDFF;
 }
 
-.dance-pass__grid {
+.dance-pass-section__empty {
+    color: #c7edf0;
+    font-size: 1rem;
+}
+
+/* GRID */
+.dance-pass-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(280px, 1fr));
-    gap: 24px;
-    max-width: 860px;
+    grid-template-columns: repeat(2, minmax(360px, 440px));
+    gap: 32px 44px;
+    justify-content: center;
+    max-width: 960px;
     margin: 0 auto;
 }
 
+/* CARD */
 .dance-pass-card {
     position: relative;
-    min-height: 500px;
-    background: #021516;
+    min-height: 600px;
     border-radius: 20px;
-    padding: 26px 22px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    overflow: hidden;
+    background: rgba(0, 15, 18, 0.95);
+    box-shadow: inset 0 0 0 1px rgba(54, 222, 235, 0.2);
 }
 
-.dance-pass-card--featured {
-    border: 1px solid #56dfe5;
+/* OVERLAY */
+.dance-pass-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 20, 24, 0.92) 0%,
+        rgba(0, 10, 12, 0.96) 100%
+    );
 }
 
-.dance-pass-card::before {
-    content: "";
-    width: 84px;
-    height: 16px;
+/* TOP DECOR LINE */
+.dance-pass-card__ticket {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 24px;
     border-radius: 999px;
-    background: rgba(86, 223, 229, 0.10);
-    margin-bottom: 22px;
+    background: rgba(110, 209, 219, 0.08);
+    z-index: 2;
 }
 
+/* BADGE */
 .dance-pass-card__badge {
     position: absolute;
     top: 0;
     right: 0;
-    transform: translateY(-50%);
-    background: #56dfe5;
-    color: #051517;
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
+    z-index: 3;
+    min-width: 130px;
+    padding: 12px 20px;
+    border-bottom-left-radius: 16px;
+    background: #49d3dc;
+    color: #03181b;
+    text-align: center;
+    font-size: 1rem;
     font-weight: 700;
-    padding: 8px 14px;
-    border-radius: 0 16px 0 16px;
 }
 
+/* CONTENT */
+.dance-pass-card__content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 90px 34px 36px;
+    text-align: center;
+}
+
+/* TITLE */
 .dance-pass-card__title {
-    margin: 0 0 10px;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 44px;
-    font-weight: 400;
-    line-height: 1;
-    color: #3ed0d0;
-    letter-spacing: 0.01em;
-}
-
-.dance-pass-card__subtitle {
-    margin: 0 0 28px;
-    font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.35;
-    color: #3ed0d0;
-}
-
-.dance-pass-card__price {
-    margin: 0 0 34px;
-    font-family: 'Inter', sans-serif;
-    font-size: 40px;
+    margin: 0 0 44px;
+    color: #36deeb;
+    font-size: 1.55rem;
+    line-height: 1.6;
     font-weight: 700;
+}
+
+/* PRICE */
+.dance-pass-card__price {
+    margin-bottom: 56px;
+    color: #36deeb;
+    font-size: 2.6rem;
     line-height: 1;
-    color: #3ed0d0;
+    font-weight: 800;
 }
 
+/* BUTTON */
 .dance-pass-card__button {
-    min-width: 160px;
-    min-height: 46px;
-    border: none;
-    background: #56dfe5;
-    color: #061719;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    cursor: pointer;
-    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 190px;
+    height: 48px;
+    padding: 0 24px;
+    background: #49d3dc;
+    color: #041316;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.dance-pass-card__note {
-    margin: 16px 0 0;
-    font-family: 'Inter', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    color: #56dfe5;
+.dance-pass-card__button:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
 }
+
+/* NOTE */
+.dance-pass-card__note {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    margin: 0;
+    color: #36deeb;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    font-weight: 700;
+    opacity: 0.9;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (max-width: 900px) {
-    .dance-pass__grid {
+    .dance-pass-grid {
         grid-template-columns: 1fr;
-        max-width: 460px;
+        max-width: 420px;
+    }
+
+    .dance-pass-section__title {
+        font-size: 2.4rem;
+    }
+
+    .dance-pass-section__text p {
+        font-size: 1.05rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .dance-pass {
+        padding: 48px 0 70px;
     }
 
     .dance-pass-card {
-        min-height: 290px;
+        min-height: 460px;
     }
 
     .dance-pass-card__title {
-        font-size: 38px;
+        font-size: 1.3rem;
+        margin-bottom: 34px;
     }
 
     .dance-pass-card__price {
-        font-size: 34px;
+        font-size: 2.2rem;
+        margin-bottom: 42px;
+    }
+
+    .dance-pass-card__button {
+        min-width: 160px;
+        height: 44px;
     }
 }
