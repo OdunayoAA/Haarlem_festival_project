@@ -135,6 +135,60 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
     }
 
+    /**
+     * @return string[]
+     */
+    // Loads the distinct section types already used by pages in the same shared CMS context.
+    public function findSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array
+    {
+        $conditions = [];
+        $params = [];
+
+        if ($isFixedPage) {
+            $conditions[] = 'p.event_id IS NULL';
+            $conditions[] = 'p.event_type_id IS NULL';
+
+            if ($slug !== null && trim($slug) !== '') {
+                $conditions[] = 'LOWER(p.slug) = ?';
+                $params[] = strtolower(trim($slug));
+            }
+        } elseif ($isDetailPage) {
+            if ($eventTypeId === null) {
+                return [];
+            }
+
+            $conditions[] = 'p.event_id IS NOT NULL';
+            $conditions[] = 'p.event_type_id = ?';
+            $params[] = $eventTypeId;
+        } else {
+            if ($eventTypeId === null) {
+                return [];
+            }
+
+            $conditions[] = 'p.event_id IS NULL';
+            $conditions[] = 'p.event_type_id = ?';
+            $params[] = $eventTypeId;
+        }
+
+        $rows = $this->fetchAll(
+            'SELECT ps.section_type
+             FROM page_sections ps
+             INNER JOIN pages p ON p.id = ps.page_id
+             WHERE ' . implode(' AND ', $conditions) . '
+             GROUP BY ps.section_type
+             ORDER BY MIN(ps.sort_order) ASC, MIN(ps.id) ASC',
+            $params
+        );
+
+        return array_map(
+            static fn(array $row): string => (string) ($row['section_type'] ?? ''),
+            array_values(array_filter(
+                $rows,
+                static fn(array $row): bool => trim((string) ($row['section_type'] ?? '')) !== ''
+            ))
+        );
+    }
+
     public function findById(int $id): ?PageSection
     {
         $row = $this->fetch(

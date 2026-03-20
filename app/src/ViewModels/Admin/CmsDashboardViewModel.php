@@ -19,6 +19,7 @@ final class CmsDashboardViewModel
         public readonly int $landingPagesCount,
         public readonly int $eventPagesCount,
         public readonly int $totalSections,
+        public readonly int $totalArtists,
         public readonly string $selectedEventType,
         public readonly string $selectedSectionType,
         public readonly string $title = 'CMS Dashboard - Haarlem Festival',

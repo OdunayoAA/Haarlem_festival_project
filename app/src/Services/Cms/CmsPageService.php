@@ -145,6 +145,39 @@ final class CmsPageService implements ICmsPageService
         }
     }
 
+    /**
+     * @return string[]
+     */
+    // Loads the section-type choices that belong to one shared CMS page context.
+    public function getSectionTypeOptionsForPage(Page $page): array
+    {
+        try {
+            $contextTypes = $this->pageSectionRepository->findSectionTypesForContext(
+                eventTypeId: $page->eventTypeId,
+                isDetailPage: $page->eventId !== null,
+                isFixedPage: $page->eventId === null && $page->eventTypeId === null,
+                slug: $page->slug,
+            );
+
+            if ($contextTypes === [] && $page->eventTypeId !== null && $page->eventId !== null) {
+                $contextTypes = $this->pageSectionRepository->findDefaultSectionTypesForEventTypeId($page->eventTypeId);
+            }
+
+            $existingTypes = array_map(
+                static fn(PageSection $section): string => $section->section_type,
+                $page->sections
+            );
+
+            return $this->uniqueSectionTypes([
+                ...$contextTypes,
+                ...$existingTypes,
+                ...$this->defaultSectionTypesForPage($page),
+            ]);
+        } catch (Throwable $throwable) {
+            throw new RuntimeException('Failed to load section type options.', 0, $throwable);
+        }
+    }
+
     // Loads one CMS page section by id.
     public function getSectionById(int $id): ?PageSection
     {
@@ -318,6 +351,80 @@ final class CmsPageService implements ICmsPageService
             slug: $event->slug,
             created_by: $createdBy,
         );
+    }
+
+    /**
+     * @return string[]
+     */
+    // Provides the fallback section types when the live DB context is still sparse.
+    private function defaultSectionTypesForPage(Page $page): array
+    {
+        $slug = strtolower(trim((string) ($page->slug ?? '')));
+        $eventType = strtolower(trim((string) $page->eventType));
+        $hasEvent = $page->eventId !== null;
+
+        if ($slug === 'home' || ($slug === '' && !$hasEvent && $eventType === '')) {
+            return [
+                'hero',
+                'stats',
+                'about',
+                'explore',
+                'explore_tile_a',
+                'explore_tile_b',
+                'explore_tile_c',
+                'explore_tile_d',
+                'history',
+                'stories',
+                'hero_banner',
+                'about_section',
+                'jazz_card',
+                'yummy_card',
+                'dance_card',
+                'stories_card',
+                'history_card',
+            ];
+        }
+
+        return match ($eventType) {
+            'stories' => $hasEvent
+                ? ['hero', 'about_us', 'gallery']
+                : ['hero_banner', 'about_section', 'how_it_works', 'story_cards'],
+            'jazz' => $hasEvent
+                ? ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery']
+                : ['hero_banner', 'about_section', 'artist_overview', 'festival_passes'],
+            'yummy' => $hasEvent
+                ? ['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery']
+                : ['hero_banner', 'about_section', 'how_it_works', 'restaurant_cards'],
+            'dance' => $hasEvent
+                ? ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery']
+                : ['hero_banner', 'about_section', 'artists_section', 'program_section', 'passes_section'],
+            'history' => $hasEvent
+                ? ['event_hero', 'event_meta', 'event_description', 'gallery']
+                : ['hero_banner', 'about_section'],
+            default => [],
+        };
+    }
+
+    /**
+     * @param string[] $sectionTypes
+     * @return string[]
+     */
+    // Removes duplicates and empty entries while keeping the first meaningful order.
+    private function uniqueSectionTypes(array $sectionTypes): array
+    {
+        $unique = [];
+
+        foreach ($sectionTypes as $sectionType) {
+            $trimmed = trim((string) $sectionType);
+
+            if ($trimmed === '' || in_array($trimmed, $unique, true)) {
+                continue;
+            }
+
+            $unique[] = $trimmed;
+        }
+
+        return $unique;
     }
 
     // Loads one CMS page definition by id when it is optional for rendering.

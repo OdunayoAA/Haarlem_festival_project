@@ -26,6 +26,8 @@ final class EventFormViewModel
         public readonly string $promoVideoUrl,
         public readonly string $promoVideoThumbnail,
         public readonly string $derivedSlug,
+        public readonly string $eventTypeLabel,
+        public readonly bool $showEventTypeSelector,
         public readonly string $formError,
         public readonly string $eventTypeError,
         public readonly string $titleError,
@@ -82,6 +84,8 @@ final class EventFormViewModel
             promoVideoUrl: $input->promoVideoUrl,
             promoVideoThumbnail: $input->promoVideoThumbnail,
             derivedSlug: $input->derivedSlug(),
+            eventTypeLabel: self::resolveEventTypeLabel($input, $options->eventTypes),
+            showEventTypeSelector: $id === null,
             formError: $errors->form,
             eventTypeError: $errors->eventTypeId,
             titleError: $errors->title,
@@ -91,6 +95,25 @@ final class EventFormViewModel
             eventTypeOptions: self::buildEventTypeOptions($input, $options->eventTypes),
             eventTypeTemplates: self::buildTemplateViewModels($options->templates),
         );
+    }
+
+    /**
+     * @param EventType[] $eventTypes
+     */
+    // Resolves the selected event type label for the shared CMS event form.
+    private static function resolveEventTypeLabel(CmsEventFormInput $input, array $eventTypes): string
+    {
+        if ($input->eventTypeId === null) {
+            return '';
+        }
+
+        foreach ($eventTypes as $eventType) {
+            if ($eventType->id === $input->eventTypeId) {
+                return $eventType->name;
+            }
+        }
+
+        return '';
     }
 
     /**

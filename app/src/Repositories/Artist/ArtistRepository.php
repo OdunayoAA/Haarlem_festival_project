@@ -43,6 +43,38 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     /**
      * @return Artist[]
      */
+    // Loads every artist for the shared CMS artist library.
+    public function findAll(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             ORDER BY a.name ASC'
+        );
+
+        return array_map(
+            fn(array $row): Artist => $this->mapRowToArtist($row),
+            $rows
+        );
+    }
+
+    // Loads one artist by id for the admin edit flow.
+    public function findById(int $id): ?Artist
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             WHERE a.id = ?
+             LIMIT 1',
+            [$id]
+        );
+
+        return $row ? $this->mapRowToArtist($row) : null;
+    }
+
+    /**
+     * @return Artist[]
+     */
     public function findByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -188,14 +220,44 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     public function create(Artist $artist): int
     {
         $this->exec(
-            'INSERT INTO artists (name, type) VALUES (?, ?)',
+            'INSERT INTO artists (name, type, slug, image_url, short_description) VALUES (?, ?, ?, ?, ?)',
             [
                 $artist->name,
                 $artist->type,
+                $artist->slug,
+                $artist->imageUrl,
+                $artist->shortDescription,
             ]
         );
 
         return $this->insertId();
+    }
+
+    // Updates one shared artist row.
+    public function update(Artist $artist): bool
+    {
+        return $this->exec(
+            'UPDATE artists
+             SET name = ?, type = ?, slug = ?, image_url = ?, short_description = ?
+             WHERE id = ?',
+            [
+                $artist->name,
+                $artist->type,
+                $artist->slug,
+                $artist->imageUrl,
+                $artist->shortDescription,
+                $artist->id,
+            ]
+        );
+    }
+
+    // Deletes one shared artist row.
+    public function delete(int $id): bool
+    {
+        return $this->exec(
+            'DELETE FROM artists WHERE id = ?',
+            [$id]
+        );
     }
 
     public function attachToSession(int $sessionId, int $artistId): bool
@@ -226,6 +288,45 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
 
         return array_map(
             fn(array $row): Artist => $this->mapRowToArtist($row),
+            $rows
+        );
+    }
+
+    /**
+     * @return int[]
+     */
+    // Loads the session ids currently linked to one artist.
+    public function findSessionIdsByArtistId(int $artistId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT session_id
+             FROM session_artists
+             WHERE artist_id = ?
+             ORDER BY session_id ASC',
+            [$artistId]
+        );
+
+        return array_map(
+            static fn(array $row): int => (int) ($row['session_id'] ?? 0),
+            $rows
+        );
+    }
+
+    /**
+     * @return string[]
+     */
+    // Loads the distinct artist types used in the shared DB.
+    public function findDistinctTypes(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT type
+             FROM artists
+             WHERE type IS NOT NULL AND TRIM(type) <> \'\'
+             ORDER BY type ASC'
+        );
+
+        return array_map(
+            static fn(array $row): string => (string) ($row['type'] ?? ''),
             $rows
         );
     }

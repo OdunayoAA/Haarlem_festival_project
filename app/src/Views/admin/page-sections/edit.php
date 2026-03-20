@@ -12,6 +12,9 @@ require_once __DIR__ . '/../../shared/alerts.php';
 $inputs = $viewModel->inputs;
 $errors = $viewModel->errors;
 $isCreate = $viewModel->id === 0;
+$sectionTypeReloadUrl = $isCreate
+    ? '/admin/pages/' . (int) $viewModel->pageId . '/sections/create'
+    : str_replace('/update', '/edit', $viewModel->formAction);
 ?>
 
 <div class="container py-4">
@@ -40,7 +43,8 @@ $isCreate = $viewModel->id === 0;
         <div class="mb-3">
             <label for="section_type" class="form-label">Section Type</label>
             <select id="section_type" name="section_type"
-                class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>" <?= $isCreate ? '' : 'disabled' ?>>
+                class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>"
+                data-section-reload-url="<?= htmlspecialchars($sectionTypeReloadUrl) ?>">
                 <?php foreach ($viewModel->sectionTypeOptions as $sectionTypeOption): ?>
                 <?php $sectionTypeLabel = SectionType::tryFrom($sectionTypeOption)?->label() ?? ucwords(str_replace('_', ' ', $sectionTypeOption)); ?>
                 <option value="<?= htmlspecialchars($sectionTypeOption) ?>"
@@ -49,12 +53,11 @@ $isCreate = $viewModel->id === 0;
                 </option>
                 <?php endforeach; ?>
             </select>
-            <?php if (!$isCreate): ?>
-            <input type="hidden" name="section_type" value="<?= htmlspecialchars($viewModel->sectionType) ?>">
-            <?php endif; ?>
+
             <?php if (isset($errors['section_type'])): ?>
             <div class="invalid-feedback"><?= htmlspecialchars($errors['section_type']) ?></div>
             <?php endif; ?>
+            <div class="form-text">Changing the section type reloads the editor fields for this page context.</div>
         </div>
 
         <div class="mb-3">
@@ -226,5 +229,27 @@ $isCreate = $viewModel->id === 0;
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sectionTypeSelect = document.getElementById('section_type');
+
+    if (!sectionTypeSelect) {
+        return;
+    }
+
+    sectionTypeSelect.addEventListener('change', function () {
+        const reloadUrl = sectionTypeSelect.dataset.sectionReloadUrl || '';
+
+        if (reloadUrl === '') {
+            return;
+        }
+
+        const nextUrl = new URL(reloadUrl, window.location.origin);
+        nextUrl.searchParams.set('section_type', sectionTypeSelect.value);
+        window.location.href = nextUrl.toString();
+    });
+});
+</script>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

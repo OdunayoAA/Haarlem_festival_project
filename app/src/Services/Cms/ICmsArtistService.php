@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Services\Cms;
+
+use App\Models\Artist;
+use App\Models\Cms\CmsArtistFormErrors;
+use App\Models\Cms\CmsArtistFormInput;
+use App\Models\Cms\CmsArtistFormOptions;
+use App\Models\Cms\CmsManagedArtist;
+
+interface ICmsArtistService
+{
+    /**
+     * @return CmsManagedArtist[]
+     */
+    // Loads every managed artist together with its shared CMS metadata.
+    public function getManagedArtists(): array;
+
+    // Loads one artist by id for the admin edit flow.
+    public function getArtistById(int $id): ?Artist;
+
+    // Loads the shared metadata needed to build the CMS artist form.
+    public function getArtistFormOptions(): CmsArtistFormOptions;
+
+    // Resolves the typed artist form input for an existing artist.
+    public function buildArtistFormInputFromArtist(Artist $artist): CmsArtistFormInput;
+
+    // Validates one typed artist form input against the shared DB rules.
+    public function validateArtistFormInput(CmsArtistFormInput $input, ?int $artistId = null): CmsArtistFormErrors;
+
+    // Creates one artist and its shared session links from the typed CMS artist form input.
+    public function createArtistFromInput(CmsArtistFormInput $input): int;
+
+    // Updates one artist and its shared session links from the typed CMS artist form input.
+    public function updateArtistFromInput(int $artistId, CmsArtistFormInput $input): bool;
+
+    // Deletes one artist together with its linked shared records.
+    public function deleteArtist(int $artistId): bool;
+}

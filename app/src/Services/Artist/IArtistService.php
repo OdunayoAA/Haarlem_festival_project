@@ -10,6 +10,13 @@ interface IArtistService
     /**
      * @return Artist[]
      */
+    public function findAll(): array;
+
+    public function findById(int $id): ?Artist;
+
+    /**
+     * @return Artist[]
+     */
     public function findByEventId(int $eventId): array;
 
     /**
@@ -30,9 +37,23 @@ interface IArtistService
 
     public function create(Artist $artist): int;
 
+    public function update(Artist $artist): bool;
+
+    public function delete(int $id): bool;
+
     public function attachToSession(int $sessionId, int $artistId): bool;
 
     public function detachFromSession(int $sessionId, int $artistId): bool;
 
     public function findByType(string $type): array;
+
+    /**
+     * @return int[]
+     */
+    public function findSessionIdsByArtistId(int $artistId): array;
+
+    /**
+     * @return string[]
+     */
+    public function findDistinctTypes(): array;
 }

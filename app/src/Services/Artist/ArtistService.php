@@ -16,6 +16,19 @@ class ArtistService implements IArtistService
     /**
      * @return Artist[]
      */
+    public function findAll(): array
+    {
+        return $this->repo()->findAll();
+    }
+
+    public function findById(int $id): ?Artist
+    {
+        return $this->repo()->findById($id);
+    }
+
+    /**
+     * @return Artist[]
+     */
     public function findByEventId(int $eventId): array
     {
         return $this->repo()->findByEventId($eventId);
@@ -60,6 +73,16 @@ class ArtistService implements IArtistService
         return $this->repo()->create($artist);
     }
 
+    public function update(Artist $artist): bool
+    {
+        return $this->repo()->update($artist);
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->repo()->delete($id);
+    }
+
     public function attachToSession(int $sessionId, int $artistId): bool
     {
         return $this->repo()->attachToSession($sessionId, $artistId);
@@ -74,5 +97,21 @@ class ArtistService implements IArtistService
     public function findByType(string $type): array
     {
         return $this->repo()->findByType($type);
+    }
+
+    /**
+     * @return int[]
+     */
+    public function findSessionIdsByArtistId(int $artistId): array
+    {
+        return $this->repo()->findSessionIdsByArtistId($artistId);
+    }
+
+    /**
+     * @return string[]
+     */
+    public function findDistinctTypes(): array
+    {
+        return $this->repo()->findDistinctTypes();
     }
 }

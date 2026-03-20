@@ -89,7 +89,11 @@ final class PageSectionsAdminController extends Controller
         try {
             $page = $this->requirePage($pageId);
             $sectionTypeOptions = $this->sectionTypeOptionsForPage($page);
-            $defaultSectionType = (string) ($_GET['section_type'] ?? ($sectionTypeOptions[0] ?? 'hero_banner'));
+            $defaultSectionType = $this->resolveSelectedSectionType(
+                $sectionTypeOptions,
+                $_GET['section_type'] ?? null,
+                $sectionTypeOptions[0] ?? 'hero_banner',
+            );
             $inputs = $this->buildDefaultInputs($defaultSectionType);
             $viewModel = $this->buildEditViewModel(
                 page: $page,
@@ -170,10 +174,15 @@ final class PageSectionsAdminController extends Controller
             $section = $this->requireSection($sectionId);
             $page = $this->requirePage($section->page_id);
             $sectionTypeOptions = $this->sectionTypeOptionsForPage($page);
+            $selectedSectionType = $this->resolveSelectedSectionType(
+                $sectionTypeOptions,
+                $_GET['section_type'] ?? null,
+                $section->section_type,
+            );
             $viewModel = $this->buildEditViewModel(
                 page: $page,
                 section: $section,
-                inputs: $this->buildInputsFromSection($page, $section),
+                inputs: $this->buildInputsFromSection($page, $section, $selectedSectionType),
                 errors: [],
                 heading: 'Edit Section #' . $sectionId,
                 formAction: '/admin/sections/' . $sectionId . '/update',
@@ -337,9 +346,11 @@ final class PageSectionsAdminController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function buildInputsFromSection(Page $page, PageSection $section): array
+    // Builds the editable input state for one existing section, including schema changes during edit.
+    private function buildInputsFromSection(Page $page, PageSection $section, ?string $selectedSectionType = null): array
     {
-        $inputs = $this->buildDefaultInputs($section->section_type);
+        $sectionType = trim((string) ($selectedSectionType ?? $section->section_type));
+        $inputs = $this->buildDefaultInputs($sectionType);
         $inputs['title'] = $section->title ?? '';
         $inputs['subtitle'] = $section->subtitle ?? '';
         $inputs['label_text'] = $section->label_text ?? '';
@@ -350,7 +361,7 @@ final class PageSectionsAdminController extends Controller
         $inputs['sort_order'] = (string) ($section->sort_order ?? 0);
         $inputs['is_visible'] = ($section->is_visible ?? true) ? '1' : '0';
 
-        $schema = $this->sectionSchema($this->pageContext($page), $section->section_type);
+        $schema = $this->sectionSchema($this->pageContext($page), $sectionType);
         $decoded = $this->decodeJsonObject($section->content);
 
         foreach ($schema['fields'] as $field) {
@@ -752,47 +763,29 @@ final class PageSectionsAdminController extends Controller
     /**
      * @return string[]
      */
+    // Loads the shared section-type choices for one page from the CMS service.
     private function sectionTypeOptionsForPage(Page $page): array
     {
-        $defaults = match ($this->pageContext($page)) {
-            'home' => [
-                'hero',
-                'stats',
-                'about',
-                'explore',
-                'explore_tile_a',
-                'explore_tile_b',
-                'explore_tile_c',
-                'explore_tile_d',
-                'history',
-                'stories',
-                'hero_banner',
-                'about_section',
-                'jazz_card',
-                'yummy_card',
-                'dance_card',
-                'stories_card',
-                'history_card',
-            ],
-            'stories_landing' => ['hero_banner', 'about_section', 'how_it_works', 'story_cards'],
-            'stories_detail' => ['hero', 'about_us', 'gallery'],
-            'jazz_landing' => ['hero_banner', 'about_section', 'artist_overview', 'festival_passes'],
-            'jazz_detail' => ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery'],
-            'yummy_landing' => ['hero_banner', 'about_section', 'how_it_works', 'restaurant_cards'],
-            'yummy_detail' => ['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery'],
-            'dance_landing' => ['hero_banner', 'about_section', 'artists_section', 'program_section', 'passes_section'],
-            default => [],
-        };
+        return $this->cmsPageService->getSectionTypeOptionsForPage($page);
+    }
 
-        $existingTypes = array_map(
-            static fn(PageSection $section): string => $section->section_type,
-            $page->sections
-        );
+    /**
+     * @param string[] $sectionTypeOptions
+     */
+    // Keeps the selected section type inside the allowed options for the current page context.
+    private function resolveSelectedSectionType(array $sectionTypeOptions, mixed $requestedSectionType, string $fallback): string
+    {
+        $selectedSectionType = trim((string) $requestedSectionType);
 
-        $options = array_values(array_unique(array_filter([...$existingTypes, ...$defaults])));
-        sort($options);
+        if ($selectedSectionType !== '' && in_array($selectedSectionType, $sectionTypeOptions, true)) {
+            return $selectedSectionType;
+        }
 
-        return $options;
+        if (in_array($fallback, $sectionTypeOptions, true)) {
+            return $fallback;
+        }
+
+        return $sectionTypeOptions[0] ?? $fallback;
     }
 
     private function pageContext(Page $page): string

@@ -14,6 +14,7 @@
 <input type="hidden" name="current_promo_video_thumbnail" value="<?= htmlspecialchars($viewModel->promoVideoThumbnail) ?>">
 
 <div class="row g-3">
+    <?php if ($viewModel->showEventTypeSelector): ?>
     <div class="col-12 col-lg-6">
         <label for="event_type_id" class="form-label">Event Type</label>
         <select class="form-select <?= $viewModel->eventTypeError !== '' ? 'is-invalid' : '' ?>"
@@ -42,6 +43,14 @@
         </div>
     </div>
     <?php endforeach; ?>
+    <?php else: ?>
+    <input type="hidden" name="event_type_id" value="<?= htmlspecialchars($viewModel->eventTypeId) ?>">
+    <div class="col-12 col-lg-6">
+        <label class="form-label">Event Type</label>
+        <input type="text" class="form-control" value="<?= htmlspecialchars($viewModel->eventTypeLabel) ?>" readonly>
+        <div class="form-text">This event already belongs to its current shared event type, so the template is locked while you edit it.</div>
+    </div>
+    <?php endif; ?>
 
     <div class="col-12 col-lg-6">
         <label for="title" class="form-label">Event Title</label>
@@ -121,6 +130,7 @@
     </div>
 </div>
 
+<?php if ($viewModel->showEventTypeSelector): ?>
 <script>
 (() => {
     const eventTypeSelect = document.querySelector('[data-event-type-select]');
@@ -142,3 +152,4 @@
     applyEventTypeState();
 })();
 </script>
+<?php endif; ?>

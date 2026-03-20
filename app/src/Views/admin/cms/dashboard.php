@@ -26,6 +26,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 <div class="cms-dashboard-actions">
                     <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
                     <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
+                    <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Artists</a>
                     <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
                     <a href="/users" class="btn btn-outline-light btn-lg">Manage Users</a>
                 </div>
@@ -47,6 +48,10 @@ require __DIR__ . '/../../partials/navbar.php';
                 <article class="cms-stat-card">
                     <span>Visible Sections</span>
                     <strong><?= (int) $viewModel->totalSections ?></strong>
+                </article>
+                <article class="cms-stat-card">
+                    <span>Artists</span>
+                    <strong><?= (int) $viewModel->totalArtists ?></strong>
                 </article>
             </div>
         </div>

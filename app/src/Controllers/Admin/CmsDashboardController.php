@@ -6,6 +6,8 @@ use App\Enum\SectionType;
 use App\Framework\Controller;
 use App\Models\Event;
 use App\Models\Page;
+use App\Services\Cms\CmsArtistService;
+use App\Services\Cms\ICmsArtistService;
 use App\Repositories\EventType\EventTypeRepository;
 use App\Repositories\EventType\IEventTypeRepository;
 use App\Services\Cms\CmsPageService;
@@ -23,10 +25,12 @@ final class CmsDashboardController extends Controller
         private ?ICmsPageService $cmsPageService = null,
         private ?IEventService $eventService = null,
         private ?IEventTypeRepository $eventTypeRepository = null,
+        private ?ICmsArtistService $cmsArtistService = null,
     ) {
         $this->cmsPageService = $this->cmsPageService ?? new CmsPageService();
         $this->eventService = $this->eventService ?? new EventService();
         $this->eventTypeRepository = $this->eventTypeRepository ?? new EventTypeRepository();
+        $this->cmsArtistService = $this->cmsArtistService ?? new CmsArtistService();
     }
 
     // Loads the shared CMS dashboard.
@@ -62,6 +66,7 @@ final class CmsDashboardController extends Controller
                     landingPagesCount: 0,
                     eventPagesCount: 0,
                     totalSections: 0,
+                    totalArtists: 0,
                     selectedEventType: $selectedEventType,
                     selectedSectionType: $selectedSectionType,
                 ),
@@ -114,6 +119,7 @@ final class CmsDashboardController extends Controller
                 static fn(Page $page): int => count($page->sections),
                 $filteredPages
             )),
+            totalArtists: count($this->cmsArtistService->getManagedArtists()),
             selectedEventType: $selectedEventType,
             selectedSectionType: $selectedSectionType,
         );

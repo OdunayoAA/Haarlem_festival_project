@@ -28,6 +28,11 @@ interface IPageSectionRepository
      */
     public function findDefaultSectionTypesForEventTypeId(int $eventTypeId): array;
 
+    /**
+     * @return string[]
+     */
+    public function findSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array;
+
     public function findById(int $id): ?PageSection;
 
     public function create(PageSection $section): int;

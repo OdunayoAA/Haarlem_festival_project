@@ -82,6 +82,16 @@ try {
         $r->addRoute('POST', '/admin/events/{id:\d+}/delete', ['App\Controllers\Admin\EventsAdminController', 'delete']);
 
         // -----------------------------------------------------------------
+        // Admin: Artists CMS
+        // -----------------------------------------------------------------
+        $r->addRoute('GET', '/admin/artists', ['App\Controllers\Admin\ArtistsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/artists/create', ['App\Controllers\Admin\ArtistsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/artists/store', ['App\Controllers\Admin\ArtistsAdminController', 'store']);
+        $r->addRoute('GET', '/admin/artists/{id:\d+}/edit', ['App\Controllers\Admin\ArtistsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/artists/{id:\d+}/update', ['App\Controllers\Admin\ArtistsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/artists/{id:\d+}/delete', ['App\Controllers\Admin\ArtistsAdminController', 'delete']);
+
+        // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);

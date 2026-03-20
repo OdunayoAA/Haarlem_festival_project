@@ -25,6 +25,12 @@ interface ICmsPageService
     // Loads every section for one CMS page.
     public function getSectionsForPage(int $pageId): array;
 
+    /**
+     * @return string[]
+     */
+    // Loads the section-type choices that belong to one shared CMS page context.
+    public function getSectionTypeOptionsForPage(Page $page): array;
+
     // Loads one CMS page section by id.
     public function getSectionById(int $id): ?PageSection;
 
