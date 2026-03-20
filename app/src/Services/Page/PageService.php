@@ -121,6 +121,13 @@ class PageService implements IPageService
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
             SectionType::FestivalPasses => $this->buildFestivalPasses($eventType),
 
+            SectionType::ArtistHero,
+            SectionType::ArtistTracks,
+            SectionType::ArtistCareer,
+            SectionType::ArtistSchedule,
+            SectionType::ArtistGallery,
+            SectionType::ArtistPlatforms => [],
+
             default => [],
         };
     }

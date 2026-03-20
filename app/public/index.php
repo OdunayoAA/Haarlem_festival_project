@@ -65,6 +65,7 @@ try {
 
         $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Artist\ArtistController', 'detail']);
         $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
 

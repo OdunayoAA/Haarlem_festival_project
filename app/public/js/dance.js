@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('load', () => {
     const tabs = document.querySelectorAll('.dance-program__tab');
     const cards = document.querySelectorAll('.dance-event-card');
 

@@ -61,6 +61,19 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
+    public function findBySlug(string $slug): ?Artist
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             WHERE a.slug = ?
+             LIMIT 1',
+            [$slug]
+        );
+
+        return $row ? $this->mapRowToArtist($row) : null;
+    }
+    
     /**
      * @param int[] $eventIds
      * @return array<int, Artist[]>
@@ -98,6 +111,61 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     /**
      * @return ArtistAlbum[]
      */
+
+    public function findAlbumsByArtistId(int $artistId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::ALBUM_SELECT_FIELDS . '
+             FROM artist_albums aa
+             JOIN artists a ON a.id = aa.artist_id
+             WHERE aa.artist_id = ?
+             ORDER BY aa.sort_order ASC, aa.id ASC',
+            [$artistId]
+        );
+
+        return array_map(
+            fn(array $row): ArtistAlbum => $this->mapRowToArtistAlbum($row),
+            $rows
+        );
+    }
+
+    public function findScheduleByArtistId(int $artistId): array
+    {
+        return $this->fetchAll(
+            'SELECT
+                s.id AS session_id,
+                s.event_id,
+                s.session_date,
+                s.start_time,
+                s.end_time,
+                e.title AS event_title,
+                e.slug AS event_slug,
+                e.hero_image,
+                l.name AS location_name,
+                l.address AS location_address,
+                MIN(tp.price) AS min_price
+             FROM session_artists sa
+             JOIN sessions s ON s.id = sa.session_id
+             JOIN events e ON e.id = s.event_id
+             LEFT JOIN locations l ON l.id = s.location_id
+             LEFT JOIN ticket_prices tp ON tp.session_id = s.id
+             WHERE sa.artist_id = ?
+             GROUP BY
+                s.id,
+                s.event_id,
+                s.session_date,
+                s.start_time,
+                s.end_time,
+                e.title,
+                e.slug,
+                e.hero_image,
+                l.name,
+                l.address
+             ORDER BY s.session_date ASC, s.start_time ASC',
+            [$artistId]
+        );
+    }
+
     public function findAlbumsByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(

@@ -1,0 +1,972 @@
+/* =========================
+   ARTIST DETAIL PAGE
+========================= */
+
+.dance-artist-page {
+    background: #032f31;
+    min-height: 100vh;
+    padding: 0 0 60px;
+}
+
+.dance-artist-page main,
+.dance-artist-page #mainContent,
+.dance-artist-page .flex-grow-1 {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #032f31;
+}
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.dance-artist-page__back {
+    position: fixed;
+    top: 100px;
+    left: 24px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #C1F5FB;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.dance-artist-page__back:hover {
+    color: #ddfbff;
+    text-decoration: none;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.dance-artist-hero {
+    width: min(1540px, calc(100% - 80px));
+    margin: 0 auto;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    display: grid;
+    grid-template-columns: 300px 720px 300px;
+    gap: 56px;
+    align-items: start;
+    justify-content: center;
+}
+
+.dance-artist-hero__side {
+    padding-top: 125px;
+}
+
+.dance-artist-hero__side-title {
+    margin: 0 0 25px;
+    text-align: center;
+    color: #3ED0D0;
+    font-family: 'Inter', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dance-artist-hero__covers {
+    position: relative;
+    height: 560px;
+}
+
+.dance-artist-hero__cover {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+}
+
+/* LEFT STACK */
+.dance-artist-hero__covers--left .dance-artist-hero__cover--1 {
+    top: 0;
+    left: 34px;
+    z-index: 1;
+}
+
+.dance-artist-hero__covers--left .dance-artist-hero__cover--2 {
+    top: 150px;
+    left: 136px;
+    z-index: 2;
+}
+
+.dance-artist-hero__covers--left .dance-artist-hero__cover--3 {
+    top: 288px;
+    left: 22px;
+    z-index: 3;
+}
+
+/* RIGHT STACK */
+.dance-artist-hero__covers--right .dance-artist-hero__cover--1 {
+    top: 0;
+    right: 34px;
+    z-index: 1;
+}
+
+.dance-artist-hero__covers--right .dance-artist-hero__cover--2 {
+    top: 150px;
+    right: 136px;
+    z-index: 2;
+}
+
+.dance-artist-hero__covers--right .dance-artist-hero__cover--3 {
+    top: 288px;
+    right: 22px;
+    z-index: 3;
+}
+
+.dance-artist-hero__center {
+    display: flex;
+    justify-content: center;
+}
+
+.dance-artist-hero__image-wrap {
+    position: relative;
+    width: 720px;
+    overflow: hidden;
+    background: #d9d9d9;
+}
+
+.dance-artist-hero__image {
+    width: 100%;
+    height: 760px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+.dance-artist-hero__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+}
+
+.dance-artist-hero__name {
+    margin: 0;
+    padding: 18px 24px 14px;
+    background: rgba(20, 20, 20, 0.5);
+    color: #3ED0D0;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+}
+
+.dance-artist-hero__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 56px;
+    background: #41D8E6;
+    color: #041516;
+    text-decoration: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.dance-artist-hero__button:hover {
+    color: #041516;
+    filter: brightness(0.97);
+    text-decoration: none;
+}
+
+.dance-artist-hero__button-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* =========================
+   INTRO
+========================= */
+
+.dance-artist-page__intro {
+    width: min(1260px, calc(100% - 80px));
+    margin: 28px auto 0;
+    text-align: center;
+}
+
+.dance-artist-page__intro p {
+    margin: 0;
+    color: #F3F8F8;
+    font-family: 'Inter', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+/* =========================
+   SHARED SECTION TITLE
+========================= */
+
+.dance-artist-section-title {
+    width: min(1260px, calc(100% - 80px));
+    margin: 0 auto 28px;
+    color: #3ED0D0;
+    font-family: 'Inter', sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* =========================
+   TRACKS
+========================= */
+
+.dance-artist-tracks {
+    width: min(1200px, 100%);
+    margin: 70px auto 0;
+}
+
+.dance-artist-section-title {
+    margin: 0 0 32px;
+    color: #3ED0D0;
+    font-family: 'Inter', sans-serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dance-artist-tracks__grid {
+    display: grid;
+    grid-template-columns: 0.8fr 0.9fr 0.8fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.dance-artist-tracks__card {
+    background: #98D0D0;
+    border-radius: 15px;
+    overflow: hidden;
+    padding: 18px 20px 25px;
+    min-height: 500px;
+}
+
+.dance-artist-tracks__card--large {
+    min-height: 570px;
+}
+
+.dance-artist-tracks__image-wrap {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.dance-artist-tracks__image {
+    width: 100%;
+    height: 382px;
+    object-fit: cover;
+    display: block;
+}
+
+.dance-artist-tracks__card--large .dance-artist-tracks__image {
+    height: 418px;
+}
+
+.dance-artist-tracks__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    background: #F1F1F1;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.dance-artist-tracks__play:hover {
+    text-decoration: none;
+    filter: brightness(0.98);
+}
+
+.dance-artist-tracks__play-icon {
+    width: 0;
+    height: 0;
+    border-top: 16px solid transparent;
+    border-bottom: 16px solid transparent;
+    border-left: 24px solid #000000;
+    margin-left: 4px;
+}
+
+.dance-artist-tracks__content {
+    padding: 0 8px 0 8px;
+}
+
+.dance-artist-tracks__title {
+    margin: 0 0 8px;
+    color: #0F5A51;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.dance-artist-tracks__card--large .dance-artist-tracks__title {
+    font-size: 20px;
+}
+
+.dance-artist-tracks__subtitle {
+    margin: 0 0 10px;
+    color: rgba(15, 90, 81, 0.85);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.dance-artist-tracks__meta {
+    margin: 0;
+    color: rgba(15, 90, 81, 0.88);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* HEADPHONES ICON */
+
+.dance-artist-tracks__meta-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dance-artist-tracks__headphones {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: rgba(15, 90, 81, 0.15); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dance-artist-tracks__headphones svg {
+    width: 16px;
+    height: 16px;
+    fill: #0F5A51;
+}
+
+@media (max-width: 1180px) {
+    .dance-artist-tracks {
+        width: calc(100% - 32px);
+    }
+
+    .dance-artist-tracks__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dance-artist-tracks__card,
+    .dance-artist-tracks__card--large {
+        min-height: auto;
+    }
+
+    .dance-artist-tracks__image,
+    .dance-artist-tracks__card--large .dance-artist-tracks__image {
+        height: 320px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dance-artist-section-title {
+        font-size: 34px;
+    }
+
+    .dance-artist-tracks__title,
+    .dance-artist-tracks__card--large .dance-artist-tracks__title {
+        font-size: 18px;
+    }
+
+    .dance-artist-tracks__subtitle,
+    .dance-artist-tracks__meta {
+        font-size: 13px;
+    }
+
+    .dance-artist-tracks__play {
+        width: 72px;
+        height: 72px;
+    }
+
+    .dance-artist-tracks__play-icon {
+        border-top: 13px solid transparent;
+        border-bottom: 13px solid transparent;
+        border-left: 20px solid #000000;
+    }
+}
+
+/* OVERLAY */
+
+.dance-artist-tracks__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    opacity: 0;
+    transition: 0.2s ease;
+}
+
+.dance-artist-tracks__image-wrap:hover .dance-artist-tracks__overlay {
+    opacity: 1;
+}
+
+/* PLAY BUTTON */
+
+.dance-artist-tracks__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.dance-artist-tracks__image-wrap:hover .dance-artist-tracks__play {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* TEXT */
+
+.dance-artist-tracks__content {
+    padding: 0 6px;
+}
+
+.dance-artist-tracks__title {
+    margin: 0 0 4px;
+    color: #0b2022;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dance-artist-tracks__subtitle {
+    margin: 0 0 6px;
+    color: rgba(11, 32, 34, 0.6);
+    font-size: 14px;
+}
+
+.dance-artist-tracks__meta {
+    margin: 0;
+    color: rgba(11, 32, 34, 0.7);
+    font-size: 13px;
+}
+
+/* =========================
+   CAREER HIGHLIGHTS
+========================= */
+
+.dance-artist-career {
+    width: min(1120px, 100%);
+    margin: 70px auto 0;
+}
+
+.dance-artist-career__text {
+    margin-bottom: 28px;
+}
+
+.dance-artist-career__text p {
+    margin: 0 0 14px;
+    color: #F2F8F8;
+    font-family: 'Inter', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.dance-artist-career__text p:last-child {
+    margin-bottom: 0;
+}
+
+.dance-artist-career__banner {
+    width: 100%;
+}
+
+.dance-artist-career__banner-image {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+}
+
+@media (max-width: 1100px) {
+    .dance-artist-career {
+        width: calc(100% - 32px);
+    }
+
+    .dance-artist-career__text p {
+        font-size: 18px;
+    }
+}
+
+/* =========================
+   EVENT SCHEDULE
+========================= */
+
+.dance-artist-schedule {
+    width: min(1120px, 100%);
+    margin: 70px auto 0;
+}
+
+.dance-artist-schedule__list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dance-artist-schedule__card {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    background: #A8DDE0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dance-artist-schedule__image {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+}
+
+.dance-artist-schedule__content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px 18px 28px;
+    gap: 28px;
+}
+
+.dance-artist-schedule__left {
+    flex: 1;
+    min-width: 0;
+}
+
+.dance-artist-schedule__right {
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+}
+
+.dance-artist-schedule__meta {
+    margin: 0 0 10px;
+    color: #2A4446;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.dance-artist-schedule__title {
+    margin: 0 0 6px;
+    color: #132A2C;
+    font-family: 'Inter', sans-serif;
+    font-size: 31px;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.dance-artist-schedule__address {
+    margin: 0 0 10px;
+    color: #315255;
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.dance-artist-schedule__location {
+    margin: 0;
+    color: #132A2C;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dance-artist-schedule__price {
+    margin: 0;
+    color: #132A2C;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dance-artist-schedule__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 160px;
+    height: 42px;
+    background: #163436;
+    border-radius: 999px;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.dance-artist-schedule__button:hover {
+    color: #ffffff;
+    text-decoration: none;
+    filter: brightness(1.05);
+}
+
+/* PIN ICON */
+.icon-pin {
+    width: 14px;
+    height: 14px;
+    background: #ff4d73;
+    border-radius: 50%;
+    position: relative;
+    flex: 0 0 14px;
+}
+
+.icon-pin::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 6px;
+    background: #ff4d73;
+}
+
+/* TICKET ICON */
+.icon-ticket {
+    width: 18px;
+    height: 12px;
+    border: 2px solid #132A2C;
+    border-radius: 3px;
+    position: relative;
+    flex: 0 0 18px;
+}
+
+.icon-ticket::before,
+.icon-ticket::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #A8DDE0;
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.icon-ticket::before {
+    left: -3px;
+}
+
+.icon-ticket::after {
+    right: -3px;
+}
+
+@media (max-width: 1100px) {
+    .dance-artist-schedule {
+        width: calc(100% - 32px);
+    }
+
+    .dance-artist-schedule__card {
+        grid-template-columns: 1fr;
+    }
+
+    .dance-artist-schedule__image {
+        height: 220px;
+    }
+
+    .dance-artist-schedule__content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dance-artist-schedule__right {
+        width: 100%;
+        align-items: flex-start;
+    }
+}
+
+/* =========================
+   GALLERY
+========================= */
+
+/* =========================
+   GALLERY
+========================= */
+
+.dance-artist-gallery {
+    width: min(1120px, 100%);
+    margin: 70px auto 0;
+}
+
+.dance-artist-gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.dance-artist-gallery__image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    border-radius: 6px;
+}
+
+@media (max-width: 1100px) {
+    .dance-artist-gallery {
+        width: calc(100% - 32px);
+    }
+
+    .dance-artist-gallery__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dance-artist-gallery__image {
+        height: 260px;
+    }
+}
+
+/* =========================
+   PLATFORMS
+========================= */
+
+.dance-artist-platforms {
+    width: 100%;
+    margin: 70px 0 0;
+    background: #BFEFF1;
+    padding: 16px 0;
+}
+
+.dance-artist-platforms__row {
+    width: min(1280px, calc(100% - 80px));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    align-items: center;
+    text-align: center;
+}
+
+.dance-artist-platforms__row span {
+    color: #0D1617;
+    font-family: 'Inter', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .dance-artist-platforms__row {
+        width: calc(100% - 32px);
+        grid-template-columns: 1fr 1fr;
+        row-gap: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dance-artist-platforms__row span {
+        font-size: 18px;
+    }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1440px) {
+    .dance-artist-hero {
+        grid-template-columns: 250px 640px 250px;
+        gap: 36px;
+    }
+
+    .dance-artist-hero__side-title {
+        font-size: 46px;
+    }
+
+    .dance-artist-hero__cover {
+        width: 170px;
+        height: 170px;
+    }
+
+    .dance-artist-hero__covers--left .dance-artist-hero__cover--2 {
+        left: 110px;
+    }
+
+    .dance-artist-hero__covers--right .dance-artist-hero__cover--2 {
+        right: 110px;
+    }
+
+    .dance-artist-hero__image-wrap {
+        width: 640px;
+    }
+
+    .dance-artist-hero__image {
+        height: 690px;
+    }
+
+    .dance-artist-hero__name {
+        font-size: 66px;
+    }
+
+    .dance-artist-page__intro p {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .dance-artist-page__back {
+        position: static;
+        margin: 18px 0 20px 18px;
+    }
+
+    .dance-artist-hero {
+        width: calc(100% - 32px);
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .dance-artist-hero__side {
+        padding-top: 0;
+    }
+
+    .dance-artist-hero__covers {
+        height: auto;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .dance-artist-hero__cover {
+        position: static;
+        width: 150px;
+        height: 150px;
+    }
+
+    .dance-artist-hero__image-wrap {
+        width: 100%;
+    }
+
+    .dance-artist-hero__image {
+        height: 560px;
+    }
+
+    .dance-artist-hero__name {
+        font-size: 58px;
+    }
+
+    .dance-artist-page__intro,
+    .dance-artist-section-title,
+    .dance-artist-tracks,
+    .dance-artist-career,
+    .dance-artist-schedule,
+    .dance-artist-gallery {
+        width: calc(100% - 32px);
+    }
+
+    .dance-artist-tracks__grid,
+    .dance-artist-gallery__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dance-artist-schedule__card {
+        grid-template-columns: 1fr;
+    }
+
+    .dance-artist-schedule__image {
+        height: 220px;
+    }
+
+    .dance-artist-platforms__row {
+        width: calc(100% - 32px);
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dance-artist-hero__side-title {
+        font-size: 34px;
+    }
+
+    .dance-artist-hero__image {
+        height: 430px;
+    }
+
+    .dance-artist-hero__name {
+        font-size: 42px;
+        padding: 12px 16px;
+    }
+
+    .dance-artist-hero__button {
+        height: 46px;
+        font-size: 16px;
+        letter-spacing: 0.14em;
+    }
+
+    .dance-artist-page__intro p {
+        font-size: 18px;
+    }
+
+    .dance-artist-section-title {
+        font-size: 34px;
+    }
+
+    .dance-artist-tracks__title,
+    .dance-artist-schedule__title {
+        font-size: 26px;
+    }
+
+    .dance-artist-tracks__subtitle,
+    .dance-artist-schedule__location,
+    .dance-artist-career__text p {
+        font-size: 18px;
+    }
+
+    .dance-artist-platforms__row {
+        font-size: 18px;
+    }
+}
