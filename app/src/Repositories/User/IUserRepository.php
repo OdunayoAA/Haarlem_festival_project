@@ -1,12 +1,19 @@
 <?php
 namespace App\Repositories\User;
 
-use App\Models\User;
+use App\Models\User\User;
+use App\Models\User\UserAdminFilter;
+use App\Models\User\UserAdminFilterCatalog;
 
 interface IUserRepository
 {
     /** @return User[] */
     public function all(): array;
+
+    /** @return User[] */
+    public function findForAdminListing(UserAdminFilter $filter): array;
+
+    public function getAdminFilterCatalog(): UserAdminFilterCatalog;
 
     public function find(int $id): ?User;
 

@@ -3,7 +3,7 @@
 namespace App\ViewModels;
 
 use App\Enum\UserRole;
-use App\Models\User;
+use App\Models\User\User;
 
 final class UsersViewModel
 {

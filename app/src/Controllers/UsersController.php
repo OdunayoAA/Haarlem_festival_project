@@ -4,8 +4,10 @@ namespace App\Controllers;
 
 use App\Enum\UserRole;
 use App\Framework\Controller;
+use App\Models\User\UserAdminFilter;
 use App\Services\User\IUserService;
 use App\Services\User\UserService;
+use App\ViewModels\Admin\UserAdminIndexViewModel;
 use App\ViewModels\UsersViewModel;
 
 final class UsersController extends Controller
@@ -17,7 +19,7 @@ final class UsersController extends Controller
         $this->userService = UserService::createDefault();
     }
 
-    // User dashboard/profile page
+    // Renders the logged-in user profile using the shared user service.
     public function dashboard(array $vars = []): void
     {
         $this->requireLogin();
@@ -30,21 +32,23 @@ final class UsersController extends Controller
         }
     }
 
-    // Users GET method i,e Admin user management page
+    // Renders the admin users page with search, filter, and sorting applied from the query string.
     public function index(array $vars = []): void
     {
         $this->admin();
-        $users = $this->userService->all();
+
+        $filter = UserAdminFilter::fromQuery($_GET);
+        $listing = $this->userService->getAdminListing($filter);
+
         $this->view('users/index', [
-            'model' => UsersViewModel::userIndex($users),
+            'viewModel' => UserAdminIndexViewModel::fromListing($listing),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
 
-    // Create user GET method that renders the create user form view for admin
+    // Renders the create-user form for administrators.
     public function createForm(array $vars = []): void
     {
-        // Only admin can access the create user form
         $this->admin();
         $this->view('users/create', [
             'model' => UsersViewModel::createUser(),
@@ -52,7 +56,7 @@ final class UsersController extends Controller
         ]);
     }
 
-    // Create user POST method that processes the create user form submission, validates input through the UserService, creates the user, and provides user feedback on success or failure.
+    // Processes the create-user form and shows business validation errors back on the form.
     public function create(array $vars = []): void
     {
         $this->admin();
@@ -69,6 +73,7 @@ final class UsersController extends Controller
         }
     }
 
+    // Renders the edit-user form for the selected admin-managed user.
     public function editForm(array $vars = []): void
     {
         $this->admin();
@@ -83,6 +88,7 @@ final class UsersController extends Controller
         }
     }
 
+    // Processes the edit-user form and redisplays the form when business validation fails.
     public function update(array $vars = []): void
     {
         $this->admin();
@@ -97,6 +103,7 @@ final class UsersController extends Controller
         }
     }
 
+    // Deletes the selected user after CSRF validation and service-layer checks.
     public function delete(array $vars = []): void
     {
         $this->admin();
@@ -109,13 +116,13 @@ final class UsersController extends Controller
         }
     }
 
-    //calls framework/controller method requireRole to check if the current user has the admin role, and if not, it will throw an exception and prevent access to the admin-only functionality
+    // Ensures that only administrators can access the CMS user management actions.
     private function admin(): void
     {
         $this->requireRole(UserRole::Admin->value);
     }
 
-    // helper method to get the current logged in user's ID from the session, which is used for fetching the user's profile and ensuring that users can only access their own profile information.
+    // Returns the current logged-in user id from the session for profile loading.
     private function currentUserId(): int
     {
         return (int)($_SESSION['user']['id'] ?? 0);

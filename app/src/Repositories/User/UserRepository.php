@@ -3,7 +3,9 @@
 namespace App\Repositories\User;
 
 use App\Framework\BaseRepository;
-use App\Models\User;
+use App\Models\User\User;
+use App\Models\User\UserAdminFilter;
+use App\Models\User\UserAdminFilterCatalog;
 
 final class UserRepository extends BaseRepository implements IUserRepository
 {
@@ -27,41 +29,117 @@ final class UserRepository extends BaseRepository implements IUserRepository
     ';
 
     /**
-     * Map a DB row to a User model.
+     * Maps one database row into the shared User model.
      */
     private function mapRowToUser(array $row): User
     {
         return new User(
-            (int)$row['id'],
-            (string)$row['role'],
-            (string)$row['name'],
-            (string)$row['email'],
-            (string)$row['password_hash'],
+            (int) $row['id'],
+            (string) $row['role'],
+            (string) $row['name'],
+            (string) $row['email'],
+            (string) $row['password_hash'],
             $row['phone'] ?? null,
             $row['address'] ?? null,
             $row['reset_token_hash'] ?? null,
             $row['reset_expires_at'] ?? null,
-            (string)($row['created_at'] ?? ''),
+            (string) ($row['created_at'] ?? ''),
             $row['email_verified_at'] ?? null,
             $row['email_verify_token_hash'] ?? null,
             $row['email_verify_expires_at'] ?? null
         );
     }
+
+    /**
+     * Returns the full admin user list without filters.
+     *
+     * @return User[]
+     */
     public function all(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . ' FROM users ORDER BY id DESC'
         );
+
         return array_map(fn($row) => $this->mapRowToUser($row), $rows);
     }
 
+    /**
+     * Returns the admin users list using the current search, filter, and sort options.
+     *
+     * @return User[]
+     */
+    public function findForAdminListing(UserAdminFilter $filter): array
+    {
+        $where = [];
+        $params = [];
+
+        if ($filter->search !== '') {
+            $where[] = '(LOWER(name) LIKE ? OR LOWER(email) LIKE ?)';
+            $searchTerm = '%' . strtolower($filter->search) . '%';
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
+        }
+
+        if ($filter->role !== '') {
+            $where[] = 'role = ?';
+            $params[] = $filter->role;
+        }
+
+        if ($filter->verification === 'verified') {
+            $where[] = 'email_verified_at IS NOT NULL';
+        } elseif ($filter->verification === 'unverified') {
+            $where[] = 'email_verified_at IS NULL';
+        }
+
+        $sql = 'SELECT ' . self::SELECT_FIELDS . ' FROM users';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $sql .= ' ORDER BY ' . $this->sortColumn($filter) . ' ' . strtoupper($filter->sortDirection) . ', id DESC';
+
+        $rows = $this->fetchAll($sql, $params);
+
+        return array_map(fn($row) => $this->mapRowToUser($row), $rows);
+    }
+
+    // Loads the available user filter values directly from the shared users table.
+    public function getAdminFilterCatalog(): UserAdminFilterCatalog
+    {
+        $roleRows = $this->fetchAll('SELECT DISTINCT role FROM users ORDER BY role ASC');
+        $roles = array_values(array_filter(array_map(
+            static fn(array $row): string => trim((string) ($row['role'] ?? '')),
+            $roleRows
+        )));
+
+        $verificationOptions = [];
+        $verifiedCount = $this->fetch('SELECT COUNT(*) AS count FROM users WHERE email_verified_at IS NOT NULL');
+        $unverifiedCount = $this->fetch('SELECT COUNT(*) AS count FROM users WHERE email_verified_at IS NULL');
+
+        if ((int) ($verifiedCount['count'] ?? 0) > 0) {
+            $verificationOptions[] = 'verified';
+        }
+
+        if ((int) ($unverifiedCount['count'] ?? 0) > 0) {
+            $verificationOptions[] = 'unverified';
+        }
+
+        return new UserAdminFilterCatalog(
+            roles: $roles,
+            verificationOptions: $verificationOptions,
+        );
+    }
+
+    // Finds one user by numeric identifier for edit and profile flows.
     public function find(int $id): ?User
     {
-        $row = $this->fetch("SELECT * FROM users WHERE id=?", [$id]);
+        $row = $this->fetch('SELECT * FROM users WHERE id=?', [$id]);
         return $row ? $this->mapRowToUser($row) : null;
     }
 
-    // case-insensitive email lookup
+    // Finds a user by email using a normalized lowercase lookup.
     public function findByEmail(string $email): ?User
     {
         $normalizedEmail = strtolower(trim($email));
@@ -72,52 +150,59 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->mapRowToUser($row) : null;
     }
 
+    // Inserts a new user row into the shared users table.
     public function create(User $user): int
     {
         $email = strtolower(trim($user->email));
-        return $this->insertId(
-            "INSERT INTO users (role,name,email,password_hash,phone,address,email_verified_at)
-             VALUES (?,?,?,?,?,?,?)",
+        $this->exec(
+            'INSERT INTO users (role, name, email, password_hash, phone, address, email_verified_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null]
         );
+
+        return $this->insertId();
     }
 
+    // Updates an existing user and only writes the password when one is supplied.
     public function update(int $id, User $user): void
     {
         if ($user->password_hash !== '') {
             $this->updateWithPassword($id, $user);
             return;
         }
+
         $email = strtolower(trim($user->email));
         $this->exec(
-            "UPDATE users SET role=?, name=?, email=?, phone=?, address=?, email_verified_at=? WHERE id=?",
+            'UPDATE users SET role=?, name=?, email=?, phone=?, address=?, email_verified_at=? WHERE id=?',
             [$user->role, $user->name, $email, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
         );
     }
 
+    // Deletes a user row from the shared users table.
     public function delete(int $id): void
     {
-        $this->exec("DELETE FROM users WHERE id=?", [$id]);
+        $this->exec('DELETE FROM users WHERE id=?', [$id]);
     }
 
+    // Updates only the stored password hash for the selected user.
     public function updatePassword(int $id, string $hash): void
     {
-        $this->exec("UPDATE users SET password_hash=? WHERE id=?", [$hash, $id]);
+        $this->exec('UPDATE users SET password_hash=? WHERE id=?', [$hash, $id]);
     }
 
-    // -----------------------------
-    // Password reset tokens
-    // -----------------------------
+    // Stores the password reset token and expiry for the selected user.
     public function setResetToken(int $id, string $hash, string $exp): void
     {
-        $this->exec("UPDATE users SET reset_token_hash=?, reset_expires_at=? WHERE id=?", [$hash, $exp, $id]);
+        $this->exec('UPDATE users SET reset_token_hash=?, reset_expires_at=? WHERE id=?', [$hash, $exp, $id]);
     }
 
+    // Clears the password reset token fields after a successful reset or expiry.
     public function clearResetToken(int $id): void
     {
-        $this->exec("UPDATE users SET reset_token_hash=NULL, reset_expires_at=NULL WHERE id=?", [$id]);
+        $this->exec('UPDATE users SET reset_token_hash=NULL, reset_expires_at=NULL WHERE id=?', [$id]);
     }
 
+    // Finds a user by a currently valid password reset token.
     public function findByResetToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
@@ -128,19 +213,19 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->mapRowToUser($row) : null;
     }
 
-    // -----------------------------
-    // Email verification
-    // -----------------------------
+    // Stores the email verification token and expiry for the selected user.
     public function setEmailVerifyToken(int $id, string $hash, string $exp): void
     {
-        $this->exec("UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?", [$hash, $exp, $id]);
+        $this->exec('UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?', [$hash, $exp, $id]);
     }
 
+    // Clears the email verification token fields after the email has been confirmed.
     public function clearEmailVerifyToken(int $id): void
     {
-        $this->exec("UPDATE users SET email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?", [$id]);
+        $this->exec('UPDATE users SET email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?', [$id]);
     }
 
+    // Finds a user by a currently valid email verification token.
     public function findByEmailVerifyToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
@@ -151,25 +236,33 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->mapRowToUser($row) : null;
     }
 
+    // Marks the selected user as email-verified and clears the pending token fields.
     public function markEmailVerified(int $id): void
     {
         $this->exec(
-            "UPDATE users SET email_verified_at=NOW(), email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?",
+            'UPDATE users SET email_verified_at=NOW(), email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?',
             [$id]
         );
     }
 
-    // -----------------------------
-    // Helpers
-    // -----------------------------
+    // Updates a user and also writes the new password hash in the same query.
     private function updateWithPassword(int $id, User $user): void
     {
         $email = strtolower(trim($user->email));
         $this->exec(
-            "UPDATE users SET role=?, name=?, email=?, password_hash=?, phone=?, address=?, email_verified_at=? WHERE id=?",
+            'UPDATE users SET role=?, name=?, email=?, password_hash=?, phone=?, address=?, email_verified_at=? WHERE id=?',
             [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
         );
     }
 
-    // ...existing code...
+    // Resolves the safe SQL column to use for the requested admin sort option.
+    private function sortColumn(UserAdminFilter $filter): string
+    {
+        return match ($filter->sortBy) {
+            'name' => 'name',
+            'email' => 'email',
+            'role' => 'role',
+            default => 'created_at',
+        };
+    }
 }

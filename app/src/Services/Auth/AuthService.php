@@ -3,7 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Enum\UserRole;
-use App\Models\User;
+use App\Models\User\User;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
 use App\Services\Mail\IMailService;

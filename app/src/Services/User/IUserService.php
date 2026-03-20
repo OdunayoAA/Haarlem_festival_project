@@ -2,12 +2,16 @@
 
 namespace App\Services\User;
 
-use App\Models\User;
+use App\Models\User\User;
+use App\Models\User\UserAdminFilter;
+use App\Models\User\UserAdminListing;
 
 interface IUserService
 {
     /** @return User[] */
     public function all(): array;
+
+    public function getAdminListing(UserAdminFilter $filter): UserAdminListing;
 
     public function find(int $id): User;
 
