@@ -37,25 +37,36 @@ require __DIR__ . '/../partials/navbar.php';
                                     <input class="form-control" name="name" value="<?= htmlspecialchars($model->name ?? '') ?>" required>
                               </div>
                               <div class="col-12 col-md-6">
-                                    <label class="form-label">Email</label>
-                                    <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>" required>
+                                    <label class="form-label">Username</label>
+                                    <input class="form-control" name="username" value="<?= htmlspecialchars($model->username ?? '') ?>" required>
                               </div>
                         </div>
 
                         <div class="row g-3">
                               <div class="col-12 col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>" required>
+                              </div>
+                              <div class="col-12 col-md-6">
                                     <label class="form-label">Password</label>
                                     <input class="form-control" type="password" name="password" required>
                               </div>
+                        </div>
+
+                        <div class="row g-3">
                               <div class="col-12 col-md-6">
                                     <label class="form-label">Phone</label>
                                     <input class="form-control" name="phone" value="<?= htmlspecialchars($model->phone ?? '') ?>">
                               </div>
+                              <div class="col-12 col-md-6">
+                                    <label class="form-label">Address</label>
+                                    <input class="form-control" name="address" value="<?= htmlspecialchars($model->address ?? '') ?>">
+                              </div>
                         </div>
 
                         <div>
-                              <label class="form-label">Address</label>
-                              <input class="form-control" name="address" value="<?= htmlspecialchars($model->address ?? '') ?>">
+                              <label class="form-label">Profile image path</label>
+                              <input class="form-control" name="profile_image_path" value="<?= htmlspecialchars($model->profileImagePath ?? '') ?>">
                         </div>
 
                         <div class="d-flex gap-2">

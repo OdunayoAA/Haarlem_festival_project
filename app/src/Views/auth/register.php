@@ -17,7 +17,7 @@ $old = $model->old;
                   <div class="auth-body">
 
                         <h1 class="h3 auth-title">Sign up</h1>
-                        <p class="auth-subtitle mb-4">Create an account to book and manage Tickets.</p>
+                        <p class="auth-subtitle mb-4">Create an account to book and manage tickets.</p>
 
                         <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
@@ -27,6 +27,14 @@ $old = $model->old;
                                     <input class="form-control" id="name" name="name"
                                           value="<?= htmlspecialchars($old['name'] ?? '') ?>" required
                                           autocomplete="name">
+                              </div>
+
+                              <div>
+                                    <label class="form-label" for="username">Username</label>
+                                    <input class="form-control" id="username" name="username"
+                                          value="<?= htmlspecialchars($old['username'] ?? '') ?>" required
+                                          autocomplete="username">
+                                    <div class="form-text">Use letters, numbers, dots, underscores, or hyphens.</div>
                               </div>
 
                               <div>
@@ -65,6 +73,14 @@ $old = $model->old;
                                     <label class="form-label" for="confirm">Confirm password</label>
                                     <input class="form-control" id="confirm" type="password" name="confirm" required
                                           minlength="8" autocomplete="new-password">
+                              </div>
+
+                              <input type="hidden" name="captcha_token" value="<?= htmlspecialchars($model->captchaToken) ?>">
+                              <div>
+                                    <label class="form-label" for="captcha_answer">Captcha</label>
+                                    <div class="form-text mb-2"><?= htmlspecialchars($model->captchaQuestion) ?></div>
+                                    <input class="form-control" id="captcha_answer" name="captcha_answer" required
+                                          inputmode="numeric" autocomplete="off">
                               </div>
 
                               <button class="btn btn-primary" type="submit">Create account</button>

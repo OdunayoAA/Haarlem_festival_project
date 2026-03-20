@@ -2,6 +2,7 @@
 
 namespace App\Services\User;
 
+use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\User;
 use App\Models\User\UserAdminFilter;
 use App\Models\User\UserAdminListing;
@@ -18,4 +19,5 @@ interface IUserService
     public function create(array $post): void;
     public function update(int $id, array $post): void;
     public function delete(int $id): void;
+    public function updateProfileImage(int $id, CmsUploadedFile $file): void;
 }

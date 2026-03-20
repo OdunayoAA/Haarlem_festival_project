@@ -1,14 +1,19 @@
 <?php
 namespace App\Services\Auth;
 
+use App\Models\Auth\RegisterUserInput;
+use App\Models\Auth\RegistrationCaptchaChallenge;
+
 interface IAuthService
 {
-    public function login(string $email, string $pass): array;
+    public function login(string $identifier, string $pass): array;
 
     public function logout(): void;
 
+    public function createRegistrationCaptcha(): RegistrationCaptchaChallenge;
+
     // returns void because registration requires verification first
-    public function registerUser(string $name, string $email, string $pass,string $confirm, string $phone, string $address): void;
+    public function registerUser(RegisterUserInput $input): void;
 
     // Email verification
     public function verifyEmail(string $token): void;

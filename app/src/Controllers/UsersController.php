@@ -4,7 +4,10 @@ namespace App\Controllers;
 
 use App\Enum\UserRole;
 use App\Framework\Controller;
+use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\UserAdminFilter;
+use App\Services\Auth\AuthService;
+use App\Services\Auth\IAuthService;
 use App\Services\User\IUserService;
 use App\Services\User\UserService;
 use App\ViewModels\Admin\UserAdminIndexViewModel;
@@ -13,10 +16,12 @@ use App\ViewModels\UsersViewModel;
 final class UsersController extends Controller
 {
     private IUserService $userService;
+    private IAuthService $authService;
 
     public function __construct()
     {
         $this->userService = UserService::createDefault();
+        $this->authService = AuthService::createDefault();
     }
 
     // Renders the logged-in user profile using the shared user service.
@@ -25,10 +30,40 @@ final class UsersController extends Controller
         $this->requireLogin();
         try {
             $user = $this->userService->find($this->currentUserId());
-            $this->view('users/profile', ['model' => UsersViewModel::userProfile($user)]);
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile($user), 'csrfToken' => $this->csrfToken()]);
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $this->view('users/profile', ['model' => UsersViewModel::userProfile(null)]);
+            $this->view('users/profile', ['model' => UsersViewModel::userProfile(null), 'csrfToken' => $this->csrfToken()]);
+        }
+    }
+
+    // Sends the password reset email for the current logged-in user.
+    public function sendPasswordResetLink(array $vars = []): void
+    {
+        $this->requireLogin();
+
+        try {
+            $this->requireCsrfToken();
+            $user = $this->userService->find($this->currentUserId());
+            $this->authService->createResetToken($user->email);
+            $this->ok('/profile', 'A password reset link has been sent to your email address.');
+        } catch (\Exception $exception) {
+            $this->fail('/profile', $exception->getMessage());
+        }
+    }
+
+    // Uploads a new profile image for the current logged-in user.
+    public function updateProfileImage(array $vars = []): void
+    {
+        $this->requireLogin();
+
+        try {
+            $this->requireCsrfToken();
+            $uploadedFile = CmsUploadedFile::fromArray($_FILES['profile_image'] ?? null);
+            $this->userService->updateProfileImage($this->currentUserId(), $uploadedFile);
+            $this->ok('/profile', 'Profile image updated.');
+        } catch (\Exception $exception) {
+            $this->fail('/profile', $exception->getMessage());
         }
     }
 
@@ -99,7 +134,14 @@ final class UsersController extends Controller
         }
         catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $this->editForm($vars);
+            try {
+                $user = $this->userService->find((int)($vars['id'] ?? 0));
+                $viewModel = UsersViewModel::editUser($user);
+                $viewModel->fillFromPost($_POST);
+                $this->view('users/edit', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
+            } catch (\Exception $innerException) {
+                $this->fail('/users', $innerException->getMessage());
+            }
         }
     }
 

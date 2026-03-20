@@ -3,6 +3,9 @@
 namespace App\Services\Auth;
 
 use App\Enum\UserRole;
+use App\Framework\Validator;
+use App\Models\Auth\RegisterUserInput;
+use App\Models\Auth\RegistrationCaptchaChallenge;
 use App\Models\User\User;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
@@ -11,6 +14,9 @@ use App\Services\Mail\MailService;
 
 final class AuthService implements IAuthService
 {
+    private const REGISTRATION_CAPTCHA_SESSION_KEY = 'registration_captcha_challenges';
+    private const REGISTRATION_CAPTCHA_TTL_SECONDS = 600;
+
     private IUserRepository $users;
     private IMailService $mail;
 
@@ -26,19 +32,18 @@ final class AuthService implements IAuthService
         $this->mail  = $mail;
     }
 
-    public function login(string $email, string $pass): array
+    // Authenticates a user using either their email address or username.
+    public function login(string $identifier, string $pass): array
     {
-        // this uses the private method validateLoginInput to validate and normalize email input to ensure consistent format and prevent invalid email input during login.
-        [$email, $pass] = $this->validateLoginInput($email, $pass);
+        [$normalizedIdentifier, $password] = $this->validateLoginInput($identifier, $pass);
 
-        $user = $this->users->findByEmail($email);
-        if (!$user || !password_verify($pass, $user->password_hash)) {
-            throw new \Exception("Invalid email or password");
+        $user = $this->users->findByLoginIdentifier($normalizedIdentifier);
+        if (!$user || !password_verify($password, $user->password_hash)) {
+            throw new \Exception('Invalid username/email or password');
         }
 
-        // Block login unless verified
         if (($user->email_verified_at ?? null) === null) {
-            throw new \Exception("Please verify your email before logging in.");
+            throw new \Exception('Please verify your email before logging in.');
         }
 
         return $this->sessionUser($user);
@@ -49,37 +54,56 @@ final class AuthService implements IAuthService
         unset($_SESSION['user']);
     }
 
-    /**
-     * Register user: create user (unverified), send verify email.
-     * If email exists => throw clear error (do NOT send email).
-     */
-    public function registerUser(string $name, string $email, string $pass, string $confirm, string $phone, string $address): void
+    // Creates a fresh registration captcha challenge for the public sign-up form.
+    public function createRegistrationCaptcha(): RegistrationCaptchaChallenge
     {
-        [$name, $email, $pass, $phone, $address] = $this->validateRegistrationInput($name, $email, $pass, $confirm, $phone, $address);
+        $this->clearExpiredRegistrationCaptchas();
 
-        // Duplicate check (normalized)
-        if ($this->users->findByEmail($email)) {
+        [$question, $answer] = $this->createRegistrationCaptchaQuestion();
+        $token = bin2hex(random_bytes(16));
+
+        $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY][$token] = [
+            'answer_hash' => hash('sha256', $answer),
+            'expires_at' => time() + self::REGISTRATION_CAPTCHA_TTL_SECONDS,
+        ];
+
+        return new RegistrationCaptchaChallenge(
+            question: $question,
+            token: $token,
+        );
+    }
+
+    //Register user: create user (unverified), send verify email.
+     //If email or username exists => throw clear error.
+     
+    public function registerUser(RegisterUserInput $input): void
+    {
+        $this->validateRegistrationCaptcha($input->captchaToken, $input->captchaAnswer);
+
+        [$trimmedName, $normalizedUsername, $validatedEmail, $password, $phoneNumber, $addressValue] = $this->validateRegistrationInput($input);
+
+        if ($this->users->findByEmail($validatedEmail)) {
             throw new \Exception("Email already exists. Please login or use 'Forgot password'.");
         }
 
-        try {
-            // Create user as unverified (email_verified_at stays NULL)
-            $id = $this->users->create($this->newUser($name, $email, $pass, $phone, $address));
-        } catch (\PDOException $exception) {
+        if ($this->users->findByUsername($normalizedUsername)) {
+            throw new \Exception('Username already exists. Please choose another username.');
+        }
 
-            // Ensures email uniqueness at DB level
+        try {
+            $id = $this->users->create($this->newUser($trimmedName, $normalizedUsername, $validatedEmail, $password, $phoneNumber, $addressValue));
+        } catch (\PDOException $exception) {
             if (($exception->getCode() ?? '') === '23000') {
-                throw new \Exception("Email already exists. Please login or use 'Forgot password'.");
+                throw new \Exception('Email or username already exists. Please use another one.');
             }
             throw $exception;
         }
-        //Safety check before sending verification email, first fetch the user to ensure it was created successfully.
+
         $user = $this->users->find($id);
         if (!$user) {
-            throw new \Exception("Registration failed");
+            throw new \Exception('Registration failed');
         }
 
-        // Create verification token and send verification email
         $token = $this->createEmailVerifyToken($user->id);
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
@@ -89,7 +113,6 @@ final class AuthService implements IAuthService
         $tokenValue = trim($token);
         if ($tokenValue === '') throw new \Exception('Missing verification token');
 
-        //
         $user = $this->users->findByEmailVerifyToken($tokenValue);
         if (!$user) throw new \Exception('Invalid or expired verification link');
 
@@ -98,7 +121,6 @@ final class AuthService implements IAuthService
 
     public function createResetToken(string $email): void
     {
-        // Validate and normalize email using the private validEmail method to ensure consistent format and prevent invalid email input.
         $email = $this->validEmail($email);
 
         $user = $this->users->findByEmail($email);
@@ -115,12 +137,11 @@ final class AuthService implements IAuthService
         [$token, $pass] = $this->validateResetInput($token, $pass, $confirm);
 
         $user = $this->users->findByResetToken($token);
-        if (!$user) throw new \Exception("Invalid or expired token");
+        if (!$user) throw new \Exception('Invalid or expired token');
 
         $this->users->updatePassword($user->id, password_hash($pass, PASSWORD_DEFAULT));
         $this->users->clearResetToken($user->id);
     }
-
 
     public function changeEmail(int $userId, string $newEmail, string $confirm, string $password): void
     {
@@ -129,107 +150,158 @@ final class AuthService implements IAuthService
         $password = trim($password);
 
         if ($confirm === '' || $password === '') {
-            throw new \Exception("All fields are required");
+            throw new \Exception('All fields are required');
         }
 
         if ($newEmail !== $confirm) {
-            throw new \Exception("Emails do not match");
+            throw new \Exception('Emails do not match');
         }
 
         $user = $this->users->find($userId);
         if (!$user) {
-            throw new \Exception("User not found");
+            throw new \Exception('User not found');
         }
 
-        // prevent "change" to same email
         if ($this->normalizeEmail($user->email) === $newEmail) {
-            throw new \Exception("New email must be different from current email");
+            throw new \Exception('New email must be different from current email');
         }
 
-        // verify password
         if (!password_verify($password, $user->password_hash)) {
-            throw new \Exception("Incorrect password");
+            throw new \Exception('Incorrect password');
         }
 
-        // unique email check
         $existing = $this->users->findByEmail($newEmail);
         if ($existing && $existing->id !== $user->id) {
-            throw new \Exception("Email already exists. Please use another email.");
+            throw new \Exception('Email already exists. Please use another email.');
         }
 
-        // update email + require re-verification
         $user->email = $newEmail;
         $user->email_verified_at = null;
 
-        // update user row
         $this->users->update($user->id, $user);
 
-        // send new verification link
         $token = $this->createEmailVerifyToken($user->id);
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
 
-    // --------------------------
-    // Helpers
-    // --------------------------
-
-    // This method converts a User object(Model) into an array stored in the session.(stores only necessary info, not password hash or other sensitive data)
+    // This method converts a User object(Model) into an array stored in the session.
     private function sessionUser(User $user): array
     {
         return [
-            'id'    => $user->id,
-            'role'  => $user->role,
-            'name'  => $user->name,
-            'email' => $user->email
+            'id' => $user->id,
+            'role' => $user->role,
+            'name' => $user->name,
+            'username' => $user->username,
+            'email' => $user->email,
         ];
     }
 
-    // Validates login input and normalizes email(clean data and ensure consistent format for login )
-    private function validateLoginInput(string $email, string $pass): array
+    // Validates login input and normalizes the shared username-or-email identifier.
+    private function validateLoginInput(string $identifier, string $pass): array
     {
-        $normalizedEmail = $this->normalizeEmail($email);
+        $normalizedIdentifier = strtolower(trim($identifier));
         $password = trim($pass);
-        if ($normalizedEmail === '' || $password === '') throw new \Exception("Email and password are required");
-        return [$normalizedEmail, $password];
+        if ($normalizedIdentifier === '' || $password === '') throw new \Exception('Username/email and password are required');
+        return [$normalizedIdentifier, $password];
     }
 
-    // Validates registration input, ensures all fields are filled, passwords match, and password strength requirements are met.
-    private function validateRegistrationInput(string $name, string $email, string $pass, string $confirm, string $phone, string $address): array
+    // Validates registration input, ensures all fields are filled, and keeps username/email unique-friendly.
+    private function validateRegistrationInput(RegisterUserInput $input): array
     {
-        $trimmedName = trim($name);
-        $password = trim($pass);
-        $confirmPassword = trim($confirm);
-        $phoneNumber = trim($phone);
-        $addressValue = trim($address);
-        $validatedEmail = $this->validEmail($email);
+        $trimmedName = trim($input->name);
+        $normalizedUsername = Validator::username($input->username);
+        $password = trim($input->password);
+        $confirmPassword = trim($input->confirmPassword);
+        $phoneNumber = trim($input->phone);
+        $addressValue = trim($input->address);
+        $validatedEmail = $this->validEmail($input->email);
 
         if ($trimmedName === '' || $password === '' || $confirmPassword === '' || $phoneNumber === '' || $addressValue === '') {
-            throw new \Exception("All fields are required");
+            throw new \Exception('All fields are required');
         }
-        if ($password !== $confirmPassword) throw new \Exception("Passwords do not match");
+        if ($password !== $confirmPassword) throw new \Exception('Passwords do not match');
         $this->requireStrongPassword($password);
 
-        return [$trimmedName, $validatedEmail, $password, $phoneNumber, $addressValue];
+        return [$trimmedName, $normalizedUsername, $validatedEmail, $password, $phoneNumber, $addressValue];
     }
 
+    // Validates the submitted registration captcha answer and consumes the challenge token.
+    private function validateRegistrationCaptcha(string $token, string $answer): void
+    {
+        $normalizedToken = trim($token);
+        $normalizedAnswer = trim($answer);
+
+        if ($normalizedToken === '' || $normalizedAnswer === '') {
+            throw new \Exception('Captcha answer is required');
+        }
+
+        $this->clearExpiredRegistrationCaptchas();
+        $challenge = $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY][$normalizedToken] ?? null;
+        unset($_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY][$normalizedToken]);
+
+        if (!is_array($challenge)) {
+            throw new \Exception('Captcha expired. Please try again.');
+        }
+
+        if (!hash_equals((string) ($challenge['answer_hash'] ?? ''), hash('sha256', $normalizedAnswer))) {
+            throw new \Exception('Captcha answer is incorrect');
+        }
+    }
+
+    // Removes expired captcha challenges from the current session store.
+    private function clearExpiredRegistrationCaptchas(): void
+    {
+        $challenges = $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY] ?? [];
+        if (!is_array($challenges)) {
+            $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY] = [];
+            return;
+        }
+
+        $activeChallenges = [];
+        $now = time();
+
+        foreach ($challenges as $token => $challenge) {
+            if (is_array($challenge) && (int) ($challenge['expires_at'] ?? 0) >= $now) {
+                $activeChallenges[$token] = $challenge;
+            }
+        }
+
+        $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY] = $activeChallenges;
+    }
+
+    // Creates a simple arithmetic captcha question that can be solved without external services.
+    private function createRegistrationCaptchaQuestion(): array
+    {
+        $left = random_int(1, 9);
+        $right = random_int(1, 9);
+        $useAddition = (bool) random_int(0, 1);
+
+        if ($useAddition) {
+            return ["What is {$left} + {$right}?", (string) ($left + $right)];
+        }
+
+        if ($right > $left) {
+            [$left, $right] = [$right, $left];
+        }
+
+        return ["What is {$left} - {$right}?", (string) ($left - $right)];
+    }
 
     // Validates email format and normalizes it for consistent storage and comparison.
     private function validEmail(string $email): string
     {
         $normalizedEmail = $this->normalizeEmail($email);
         if ($normalizedEmail === '' || !filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL)) {
-            throw new \Exception("Enter a valid email");
+            throw new \Exception('Enter a valid email');
         }
         return $normalizedEmail;
     }
 
-    // Normalizes email by trimming whitespace and converting to lowercase to ensure consistent format for storage and comparison.
+    // Normalizes email by trimming whitespace and converting to lowercase.
     private function normalizeEmail(string $email): string
     {
-        // normalization: trim and lowercase
         return strtolower(trim($email));
     }
-
 
     // Creates a secure random token for password reset, hashes it for storage, and sets an expiration time.
     private function createResetTokenData(): array
@@ -241,76 +313,79 @@ final class AuthService implements IAuthService
         return [$token, $tokenHash, $expiresAt];
     }
 
-    // Validates reset password input, ensuring token and passwords are provided, passwords match, and meet strength requirements.
+    // Validates reset password input, ensuring token and passwords are provided and compatible.
     private function validateResetInput(string $token, string $pass, string $confirm): array
     {
         $tokenValue = trim($token);
         $password = trim($pass);
         $confirmPassword = trim($confirm);
 
-        if ($tokenValue === '' || $password === '' || $confirmPassword === '') throw new \Exception("All fields are required");
-        if ($password !== $confirmPassword) throw new \Exception("Passwords do not match");
+        if ($tokenValue === '' || $password === '' || $confirmPassword === '') throw new \Exception('All fields are required');
+        if ($password !== $confirmPassword) throw new \Exception('Passwords do not match');
         $this->requireStrongPassword($password);
 
         return [$tokenValue, $password];
     }
 
     // Build a new unverified visitor user from registration fields.
-    private function newUser(string $name, string $email, string $pass, string $phone, string $address): User
+    private function newUser(string $name, string $username, string $email, string $pass, string $phone, string $address): User
     {
         return new User(
             0,
             UserRole::Visitor->value,
             $name,
+            $username,
             $email,
             password_hash($pass, PASSWORD_DEFAULT),
             $phone,
             $address,
             null,
             null,
-            ''
+            null,
+            '',
+            null,
+            null,
+            null
         );
     }
 
-    // This method generates a secure random token for email verification, hashes it for storage, sets an expiration time, and updates the user's record with the token details.
+    // This method generates a secure random token for email verification and stores it hashed.
     private function createEmailVerifyToken(int $userId): string
     {
         $token = bin2hex(random_bytes(32));
         $hash  = hash('sha256', $token);
-        $exp   = date('Y-m-d H:i:s', time() + 60 * 60 * 24); // 24 hours
+        $exp   = date('Y-m-d H:i:s', time() + 60 * 60 * 24);
 
         $this->users->setEmailVerifyToken($userId, $hash, $exp);
         return $token;
     }
 
-
-    // This method checks if the provided password meets defined strength requirements, including length, character variety, and common password prevention.
+    // This method checks if the provided password meets defined strength requirements.
     private function requireStrongPassword(string $password): void
     {
         if (strlen($password) < 8) {
-            throw new \Exception("Password must be at least 8 characters");
+            throw new \Exception('Password must be at least 8 characters');
         }
 
         if (!preg_match('/[A-Z]/', $password)) {
-            throw new \Exception("Password must contain at least one uppercase letter (A–Z)");
+            throw new \Exception('Password must contain at least one uppercase letter (A-Z)');
         }
 
         if (!preg_match('/[a-z]/', $password)) {
-            throw new \Exception("Password must contain at least one lowercase letter (a–z)");
+            throw new \Exception('Password must contain at least one lowercase letter (a-z)');
         }
 
         if (!preg_match('/\d/', $password)) {
-            throw new \Exception("Password must contain at least one number (0–9)");
+            throw new \Exception('Password must contain at least one number (0-9)');
         }
 
         if (!preg_match('/[^A-Za-z0-9]/', $password)) {
-            throw new \Exception("Password must contain at least one symbol (e.g. ! @ # $)");
+            throw new \Exception('Password must contain at least one symbol (e.g. ! @ # $)');
         }
 
-        // prevent very common passwords
         $common = ['password', 'password1', '12345678', 'qwerty123', 'letmein', 'welcome1'];
         if (in_array(strtolower($password), $common, true)) {
-            throw new \Exception("Please choose a less common password");
+            throw new \Exception('Please choose a less common password');
         }
     }
 }

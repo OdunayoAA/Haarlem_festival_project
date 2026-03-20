@@ -24,7 +24,7 @@ require __DIR__ . '/../partials/navbar.php';
                               <label class="form-label">Search</label>
                               <input class="form-control" type="text" name="search"
                                     value="<?= htmlspecialchars($viewModel->search, ENT_QUOTES, 'UTF-8') ?>"
-                                    placeholder="Search by name or email">
+                                    placeholder="Search by name, username, or email">
                         </div>
 
                         <div class="col-12 col-md-6 col-lg-2">
@@ -89,6 +89,7 @@ require __DIR__ . '/../partials/navbar.php';
                               <th>ID</th>
                               <th>Role</th>
                               <th>Name</th>
+                              <th>Username</th>
                               <th>Email</th>
                               <th>Registered</th>
                               <th>Verification</th>
@@ -98,7 +99,7 @@ require __DIR__ . '/../partials/navbar.php';
                   <tbody>
                         <?php if ($viewModel->rows === []): ?>
                               <tr>
-                                    <td colspan="7" class="text-center text-secondary py-4">No users match the current filters.</td>
+                                    <td colspan="8" class="text-center text-secondary py-4">No users match the current filters.</td>
                               </tr>
                         <?php endif; ?>
 
@@ -107,6 +108,7 @@ require __DIR__ . '/../partials/navbar.php';
                                     <td><?= $row->id ?></td>
                                     <td><?= htmlspecialchars($row->role, ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($row->name, ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($row->username, ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($row->email, ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($row->registrationDate, ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
@@ -114,8 +116,7 @@ require __DIR__ . '/../partials/navbar.php';
                                                 <?= htmlspecialchars($row->verificationLabel, ENT_QUOTES, 'UTF-8') ?>
                                           </span>
                                     </td>
-                                    <td
-                                          class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center users-actions">
+                                    <td class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center users-actions">
                                           <a class="btn btn-outline-primary btn-sm"
                                                 href="<?= htmlspecialchars($row->editUrl, ENT_QUOTES, 'UTF-8') ?>">Edit</a>
                                           <form method="post" action="<?= htmlspecialchars($row->deleteUrl, ENT_QUOTES, 'UTF-8') ?>" class="m-0"

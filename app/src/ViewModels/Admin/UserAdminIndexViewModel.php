@@ -34,6 +34,7 @@ final class UserAdminIndexViewModel
                     id: $user->id,
                     role: ucfirst($user->role),
                     name: $user->name,
+                    username: $user->username,
                     email: $user->email,
                     registrationDate: self::formatDate($user->created_at),
                     verificationLabel: $user->email_verified_at !== null ? 'Verified' : 'Pending',
@@ -108,6 +109,7 @@ final class UserAdminIndexViewModel
         return [
             new AdminSelectOptionViewModel('created_at', 'Registration date', $selectedSortBy === 'created_at'),
             new AdminSelectOptionViewModel('name', 'Name', $selectedSortBy === 'name'),
+            new AdminSelectOptionViewModel('username', 'Username', $selectedSortBy === 'username'),
             new AdminSelectOptionViewModel('email', 'Email', $selectedSortBy === 'email'),
             new AdminSelectOptionViewModel('role', 'Role', $selectedSortBy === 'role'),
         ];

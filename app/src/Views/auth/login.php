@@ -16,16 +16,16 @@ $old = $model->old;
                   <div class="auth-body">
 
                         <h1 class="h3 auth-title">Welcome back</h1>
-                        <p class="auth-subtitle mb-4">Sign in to manage your Tickets and Profile.</p>
+                        <p class="auth-subtitle mb-4">Sign in to manage your tickets and profile.</p>
 
                         <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
                         <form method="post" action="/login" class="vstack gap-3 auth-actions">
                               <div>
-                                    <label class="form-label" for="email">Email</label>
-                                    <input class="form-control" id="email" type="email" name="email"
-                                          value="<?= htmlspecialchars($old['email'] ?? '') ?>" required
-                                          autocomplete="email">
+                                    <label class="form-label" for="identifier">Email or username</label>
+                                    <input class="form-control" id="identifier" name="identifier"
+                                          value="<?= htmlspecialchars($old['identifier'] ?? '') ?>" required
+                                          autocomplete="username">
                               </div>
 
                               <div>

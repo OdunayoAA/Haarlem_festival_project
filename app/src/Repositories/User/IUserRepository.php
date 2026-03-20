@@ -19,6 +19,10 @@ interface IUserRepository
 
     public function findByEmail(string $email): ?User;
 
+    public function findByUsername(string $username): ?User;
+
+    public function findByLoginIdentifier(string $identifier): ?User;
+
     /** returns new user id */
     public function create(User $user): int;
 
@@ -28,14 +32,12 @@ interface IUserRepository
 
     public function updatePassword(int $id, string $hash): void;
 
-    // Password reset tokens
     public function setResetToken(int $id, string $hash, string $exp): void;
 
     public function clearResetToken(int $id): void;
 
     public function findByResetToken(string $token): ?User;
 
-    // Email verification
     public function setEmailVerifyToken(int $id, string $hash, string $exp): void;
 
     public function clearEmailVerifyToken(int $id): void;

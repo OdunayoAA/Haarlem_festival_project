@@ -37,6 +37,8 @@ try {
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/profile', ['App\Controllers\UsersController', 'dashboard']);
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']);
+        $r->addRoute('POST', '/profile/password-reset-link', ['App\Controllers\UsersController', 'sendPasswordResetLink']);
+        $r->addRoute('POST', '/profile/image', ['App\Controllers\UsersController', 'updateProfileImage']);
 
         // -----------------------------------------------------------------
         // Admin: Users CRUD

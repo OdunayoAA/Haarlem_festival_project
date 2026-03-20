@@ -16,10 +16,12 @@ final class UserRepository extends BaseRepository implements IUserRepository
         id,
         role,
         name,
+        username,
         email,
         password_hash,
         phone,
         address,
+        profile_image_path,
         reset_token_hash,
         reset_expires_at,
         created_at,
@@ -37,10 +39,12 @@ final class UserRepository extends BaseRepository implements IUserRepository
             (int) $row['id'],
             (string) $row['role'],
             (string) $row['name'],
+            (string) ($row['username'] ?? ''),
             (string) $row['email'],
             (string) $row['password_hash'],
             $row['phone'] ?? null,
             $row['address'] ?? null,
+            $row['profile_image_path'] ?? null,
             $row['reset_token_hash'] ?? null,
             $row['reset_expires_at'] ?? null,
             (string) ($row['created_at'] ?? ''),
@@ -75,8 +79,9 @@ final class UserRepository extends BaseRepository implements IUserRepository
         $params = [];
 
         if ($filter->search !== '') {
-            $where[] = '(LOWER(name) LIKE ? OR LOWER(email) LIKE ?)';
+            $where[] = '(LOWER(name) LIKE ? OR LOWER(username) LIKE ? OR LOWER(email) LIKE ?)';
             $searchTerm = '%' . strtolower($filter->search) . '%';
+            $params[] = $searchTerm;
             $params[] = $searchTerm;
             $params[] = $searchTerm;
         }
@@ -135,7 +140,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     // Finds one user by numeric identifier for edit and profile flows.
     public function find(int $id): ?User
     {
-        $row = $this->fetch('SELECT * FROM users WHERE id=?', [$id]);
+        $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id=?', [$id]);
         return $row ? $this->mapRowToUser($row) : null;
     }
 
@@ -150,14 +155,37 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->mapRowToUser($row) : null;
     }
 
+    // Finds a user by username using a normalized lowercase lookup.
+    public function findByUsername(string $username): ?User
+    {
+        $normalizedUsername = strtolower(trim($username));
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(username)=? LIMIT 1',
+            [$normalizedUsername]
+        );
+        return $row ? $this->mapRowToUser($row) : null;
+    }
+
+    // Finds a user by login identifier so auth can support both email and username.
+    public function findByLoginIdentifier(string $identifier): ?User
+    {
+        $normalizedIdentifier = strtolower(trim($identifier));
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(email)=? OR LOWER(username)=? LIMIT 1',
+            [$normalizedIdentifier, $normalizedIdentifier]
+        );
+        return $row ? $this->mapRowToUser($row) : null;
+    }
+
     // Inserts a new user row into the shared users table.
     public function create(User $user): int
     {
         $email = strtolower(trim($user->email));
+        $username = strtolower(trim($user->username));
         $this->exec(
-            'INSERT INTO users (role, name, email, password_hash, phone, address, email_verified_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null]
+            'INSERT INTO users (role, name, username, email, password_hash, phone, address, profile_image_path, email_verified_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$user->role, $user->name, $username, $email, $user->password_hash, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null]
         );
 
         return $this->insertId();
@@ -172,9 +200,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
         }
 
         $email = strtolower(trim($user->email));
+        $username = strtolower(trim($user->username));
         $this->exec(
-            'UPDATE users SET role=?, name=?, email=?, phone=?, address=?, email_verified_at=? WHERE id=?',
-            [$user->role, $user->name, $email, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
+            'UPDATE users SET role=?, name=?, username=?, email=?, phone=?, address=?, profile_image_path=?, email_verified_at=? WHERE id=?',
+            [$user->role, $user->name, $username, $email, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $id]
         );
     }
 
@@ -249,9 +278,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
     private function updateWithPassword(int $id, User $user): void
     {
         $email = strtolower(trim($user->email));
+        $username = strtolower(trim($user->username));
         $this->exec(
-            'UPDATE users SET role=?, name=?, email=?, password_hash=?, phone=?, address=?, email_verified_at=? WHERE id=?',
-            [$user->role, $user->name, $email, $user->password_hash, $user->phone, $user->address, $user->email_verified_at ?? null, $id]
+            'UPDATE users SET role=?, name=?, username=?, email=?, password_hash=?, phone=?, address=?, profile_image_path=?, email_verified_at=? WHERE id=?',
+            [$user->role, $user->name, $username, $email, $user->password_hash, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $id]
         );
     }
 
@@ -260,6 +290,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     {
         return match ($filter->sortBy) {
             'name' => 'name',
+            'username' => 'username',
             'email' => 'email',
             'role' => 'role',
             default => 'created_at',

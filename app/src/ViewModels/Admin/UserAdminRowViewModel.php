@@ -8,6 +8,7 @@ final class UserAdminRowViewModel
         public readonly int $id,
         public readonly string $role,
         public readonly string $name,
+        public readonly string $username,
         public readonly string $email,
         public readonly string $registrationDate,
         public readonly string $verificationLabel,
