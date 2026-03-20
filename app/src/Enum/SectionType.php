@@ -49,3 +49,35 @@ enum SectionType: string
     case ArtistGallery = 'artist_gallery';
     case ArtistPlatforms = 'artist_platforms';
 }
+    public function label(): string
+    {
+        return match ($this) {
+            self::AboutUs => 'About Us',
+            self::HeroBanner => 'Hero Banner',
+            self::AboutSection => 'About Section',
+            self::ExploreTileA => 'Explore Tile A',
+            self::ExploreTileB => 'Explore Tile B',
+            self::ExploreTileC => 'Explore Tile C',
+            self::ExploreTileD => 'Explore Tile D',
+            self::HowItWorks => 'How It Works',
+            self::RestaurantCards => 'Restaurant Cards',
+            self::JazzCard => 'Jazz Card',
+            self::YummyCard => 'Yummy Card',
+            self::DanceCard => 'Dance Card',
+            self::StoriesCard => 'Stories Card',
+            self::HistoryCard => 'History Card',
+            self::HistoryCards => 'History Cards',
+            self::EventHero => 'Event Hero',
+            self::EventMeta => 'Event Meta',
+            self::EventDescription => 'Event Description',
+            self::AlbumsHighlights => 'Albums Highlights',
+            self::ArtistOverview => 'Artist Overview',
+            self::FestivalPasses => 'Festival Passes',
+            self::StoryCards => 'Story Cards',
+            self::ArtistsSection => 'Artists Section',
+            self::ProgramSection => 'Program Section',
+            self::PassesSection => 'Passes Section',
+            default => ucwords(str_replace('_', ' ', $this->value)),
+        };
+    }
+}

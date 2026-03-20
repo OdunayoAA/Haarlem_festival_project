@@ -1,0 +1,1994 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:wght@400;500;600&display=swap');
+
+:root 
+{
+  --color-bg-dark:  #190900;
+  --color-accent:   #FFBD7B;
+  --color-btn-text: #24140C;
+  --color-white:    #ffffff;
+  --font-display:   'Playfair Display', serif;
+  --font-body:      'Cormorant Garamond', serif;
+}
+
+
+.hero-section 
+{
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--color-bg-dark);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.hero-section::before 
+{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/history/Hero_Section_History_Landing_Page.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.38;
+  z-index: 0;
+}
+
+/* All direct children above the pseudo-element */
+.hero-section > * 
+{
+  position: relative;
+  z-index: 1;
+}
+
+.hero-inner 
+{
+  width: 100%;
+  padding: 6rem 0;
+}
+
+/* HERO LEFT — Typography block*/
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 4rem;
+}
+
+/* Shrink-wraps to the width of HISTORY, anchoring THE and OF HAARLEM */
+.hero-title-group {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 2.8rem;
+}
+
+/* "THE" — top-left above the H */
+.hero-the {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.2em;
+  line-height: 1;
+  margin-bottom: 0.1em;
+  text-align: left;
+}
+
+/* "HISTORY" — biggest, boldest, white background */
+.hero-history {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 9vw, 8rem);
+  font-weight: 900;
+  color: var(--color-white);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  padding: 0.04em 0.15em;
+  white-space: nowrap;
+}
+
+/* "OF HAARLEM" — bottom-right, M sits beneath the Y */
+.hero-of-haarlem {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-align: right;
+  margin-top: 0.7em; /* was 0.1em — increase to clear the y descender */
+}
+
+/* ------------------------------------------------------------------
+   HERO BUTTON
+   ------------------------------------------------------------------ */
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-accent);
+  color: var(--color-btn-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 50px;
+  padding: 0.65rem 0.65rem 0.65rem 1.6rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.hero-btn:hover {
+  background-color: #f5a85a;
+  transform: translateY(-2px);
+  color: var(--color-btn-text);
+  text-decoration: none;
+}
+
+/* Arrow circle */
+.hero-btn-arrow {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: var(--color-btn-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hero-btn-arrow svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: var(--color-accent);
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------------
+   HERO RIGHT — Spherical image card
+   ------------------------------------------------------------------ */
+
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 4rem;
+}
+
+.hero-sphere-wrapper {
+  position: relative;
+  width: clamp(260px, 28vw, 420px);
+  height: clamp(260px, 28vw, 420px);
+}
+
+/* Circular image */
+.hero-sphere {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 5px rgba(255, 189, 123, 0.2),
+    0 30px 80px rgba(0, 0, 0, 0.7);
+}
+
+.hero-sphere img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* SVG curved caption beneath the sphere */
+.hero-sphere-svg-caption {
+  position: absolute;
+  bottom: -2.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110%;
+  overflow: visible;
+}
+
+.hero-sphere-svg-caption text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  fill: var(--color-accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   RESPONSIVE — stack on mobile
+   ------------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+  .hero-left {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+  }
+
+  .hero-right {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .hero-sphere-wrapper {
+    width: clamp(220px, 70vw, 320px);
+    height: clamp(220px, 70vw, 320px);
+  }
+}
+
+
+/*ABOUT SECTION BEGINS HERE*/
+
+/* --------------------------------------------------------------------------
+   SECTION: ABOUT
+   -------------------------------------------------------------------------- */
+
+.about-section {
+  padding: 6rem 0;
+  background-color: #ffffff;
+}
+
+/* ------------------------------------------------------------------
+   ABOUT LEFT — Image card with inner transparent card + blur footer
+   ------------------------------------------------------------------ */
+
+.about-left {
+  display: flex;
+  align-items: stretch;
+  padding-left: 4rem;
+}
+
+/* Outer card — background image */
+.about-image-card {
+  position: relative;
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+ /* background-image: url('/assets/history/A_legacy_in_stone_History_Landing_Page.jpg');*/
+  background-size: cover;
+  background-position: center;
+  min-height: 100%;
+}
+
+/* Inner transparent card — only the border is visible */
+.about-inner-card {
+  position: absolute;
+  inset: 1.2rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+/* Blurred bottom strip inside the inner card */
+.about-inner-card-footer {
+  backdrop-filter: blur(44px);
+  -webkit-backdrop-filter: blur(44px);
+  background-color: rgba(255, 255, 255, 0.08);
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Bullet + "Where History Lives" row */
+.about-card-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.about-card-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.about-card-label-text {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* "A Legacy in Stone" */
+.about-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------
+   ABOUT RIGHT — Text content
+   ------------------------------------------------------------------ */
+
+.about-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 4rem 2rem 3rem;
+}
+
+/* "About" pill badge */
+.about-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #555;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 50px;
+  padding: 0.3rem 1rem;
+  margin-bottom: 1.2rem;
+  width: fit-content;
+  color: #131735;
+}
+
+/* Heading — "A City Of Resilience & Creation" */
+.about-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #111111;
+  line-height: 1.15;
+  margin-bottom: 1.4rem;
+}
+
+/* Paragraph */
+.about-paragraph {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-weight: 400;
+  color: #444444;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+  .about-left {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    min-height: 380px;
+  }
+
+  .about-image-card {
+    min-height: 380px;
+  }
+
+  .about-right {
+    padding: 2.5rem 1.5rem;
+  }
+}
+
+
+
+/*HISTORY SECTION*/
+
+
+/* --------------------------------------------------------------------------
+   SECTION: EXPLORE
+   -------------------------------------------------------------------------- */
+
+.explore-section {
+  background-color: #24140C;
+  border-radius: 2rem;
+  margin: 2rem 1rem;
+  padding: 5rem 3rem;
+}
+
+/* ------------------------------------------------------------------
+   EXPLORE LEFT — Text content
+   ------------------------------------------------------------------ */
+
+.explore-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-right: 3rem;
+  gap: 1.6rem;
+}
+
+/* "Explore" badge */
+.explore-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #F2EEE5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid rgba(242, 238, 229, 0.4);
+  border-radius: 50px;
+  padding: 0.3rem 1rem;
+  width: fit-content;
+}
+
+/* Heading — three lines, left aligned */
+.explore-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 900;
+  color: #F2EEE5;
+  line-height: 1.2;
+  margin: 0;
+  text-align: left;
+}
+
+/* Paragraph */
+.explore-paragraph {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  font-weight: 400;
+  color: #F2EEE5;
+  line-height: 1.85;
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Button — same style as hero button */
+.explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-accent);
+  color: var(--color-btn-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 50px;
+  padding: 0.65rem 0.65rem 0.65rem 1.6rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.explore-btn:hover {
+  background-color: #f5a85a;
+  transform: translateY(-2px);
+  color: var(--color-btn-text);
+  text-decoration: none;
+}
+
+.explore-btn-arrow {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: var(--color-btn-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.explore-btn-arrow svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: var(--color-accent);
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------------
+   EXPLORE RIGHT — 2x2 Grid
+   ------------------------------------------------------------------ */
+
+.explore-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.8rem;
+  align-items: stretch;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+/* Shared card base */
+.explore-card {
+  border-radius: 0.9rem;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Image cards — square (0,0 and 1,1) */
+.explore-card-image {
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+}
+
+.explore-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Overlay text at the bottom of image cards */
+.explore-card-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2rem 1rem 1rem 1rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 100%);
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1vw, 0.95rem);
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+/* Text cards — taller rectangles (0,1 and 1,0) */
+.explore-card-text {
+  background-color: #F2EEE5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem 1rem;
+  aspect-ratio: 1 / 1.2;
+}
+
+.explore-card-text p {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 700;
+  color: #24140C;
+  line-height: 1.5;
+  margin: 0;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------------ */
+
+@media (max-width: 991px) {
+  .explore-left {
+    padding-right: 0;
+    margin-bottom: 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .explore-section {
+    margin: 1rem 0.5rem;
+    padding: 3.5rem 1.5rem;
+    border-radius: 1.2rem;
+  }
+
+  .explore-right {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-right {
+    grid-template-columns: 1fr;
+  }
+
+  .explore-card-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .explore-card-text {
+    aspect-ratio: unset;
+    min-height: 160px;
+  }
+}
+
+
+
+/* --------------------------------------------------------------------------
+   SECTION: STROLL — Section 4
+   -------------------------------------------------------------------------- */
+
+.stroll-section {
+  padding: 5rem 0;
+  background-color: #ffffff;
+  text-align: center;
+}
+
+.stroll-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  color: #24140C;
+  margin-bottom: 1rem;
+}
+
+.stroll-subtext {
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem); /* was clamp(1rem, 1.4vw, 1.2rem) */
+  font-style: italic;
+  color: #24140C;
+  line-height: 1.7;
+  margin: 0 auto;
+  max-width: 540px;
+}
+
+
+/*Location data */
+
+/* --------------------------------------------------------------------------
+   SECTION: LOCATIONS — Section 5
+   -------------------------------------------------------------------------- */
+
+.locations-section {
+  padding: 5rem 0;
+  background-color: #ffffff;
+}
+
+/* ------------------------------------------------------------------
+   LOCATIONS LEFT — Cards grid
+   ------------------------------------------------------------------ */
+
+.locations-left {
+  padding-right: 2rem;
+}
+
+.locations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+/* Individual location card */
+.location-card {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid #f0ece4;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 12px rgba(36, 20, 12, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.location-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(36, 20, 12, 0.13);
+}
+
+/* Card image */
+.location-card-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Card body */
+.location-card-body {
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+/* Title */
+.location-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  color: #24140C;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Subtitle */
+.location-card-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 1vw, 0.95rem);
+  font-weight: bold;
+  color: #24140C;
+  margin: 0;
+  opacity: 0.75;
+}
+
+/* Address row — icon + text */
+.location-card-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-weight: bold;
+  margin-top: 0.2rem;
+}
+
+.location-card-address svg {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  stroke: #FFBD7B;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-top: 2px;
+}
+
+.location-card-address span {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: #24140C;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* Buttons row */
+.location-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+/* Map icon button */
+.location-card-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFBD7B;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.location-card-map-btn:hover {
+  background-color: #f5a85a;
+}
+
+.location-card-map-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: #24140C;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* View Venue button */
+.location-card-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFBD7B;
+  color: #24140C;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  flex: 1;
+  transition: background-color 0.2s ease;
+  text-align: center;
+}
+
+.location-card-view-btn:hover {
+  background-color: #f5a85a;
+  color: #24140C;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------
+   LOCATIONS RIGHT — Sticky map
+   ------------------------------------------------------------------ */
+
+.locations-right {
+  padding-left: 1rem;
+}
+
+.locations-map-sticky {
+  position: sticky;
+  top: 2rem;
+}
+
+.locations-map-label {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #24140C;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+  opacity: 0.6;
+}
+
+#locations-map {
+  width: 100%;
+  height: 520px;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid #f0ece4;
+  box-shadow: 0 2px 12px rgba(36, 20, 12, 0.08);
+  z-index: 0;
+}
+
+/* ------------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------------ */
+
+@media (max-width: 991px) {
+  .locations-left {
+    padding-right: 0;
+    margin-bottom: 3rem;
+  }
+
+  .locations-right {
+    padding-left: 0;
+  }
+
+  .locations-map-sticky {
+    position: relative;
+    top: unset;
+  }
+
+  #locations-map {
+    height: 360px;
+  }
+}
+
+@media (max-width: 576px) {
+  .locations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Ticketting section*/
+
+/* --------------------------------------------------------------------------
+   SECTION: TICKETS & PRICING — Section 6
+   -------------------------------------------------------------------------- */
+
+.tickets-section {
+  padding: 5rem 0;
+  background-color: #ffffff;
+}
+
+/* Section header */
+.tickets-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #24140C;
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+
+/* Section subheading */
+.tickets-subheading {
+  font-family: var(--font-body);
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  font-weight: 600;
+  color: #24140C;
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 3rem;
+}
+
+/* ------------------------------------------------------------------
+   TICKETS CARDS WRAPPER
+   ------------------------------------------------------------------ */
+
+.tickets-cards-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 1.8rem;
+  flex-wrap: wrap;
+}
+
+/* Individual ticket card */
+.ticket-card {
+  background-color: #ffffff;
+  border-radius: 1.2rem;
+  border: 2px solid #24140C;
+  padding: 2rem;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Family ticket card overrides */
+.ticket-card--family {
+  background-color: #F2EEE5;
+  border-color: #FFBD7B;
+}
+
+/* ------------------------------------------------------------------
+   CARD SECTION 1 — Title + subtitle + optional image overlay
+   ------------------------------------------------------------------ */
+
+.ticket-card-header {
+  position: relative;
+  z-index: 1;
+}
+
+.ticket-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 900;
+  color: #24140C;
+  margin: 0 0 0.3rem;
+  line-height: 1.1;
+}
+
+.ticket-card-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #24140C;
+  opacity: 0.7;
+  margin: 0;
+}
+
+/* Decorative image — Regular ticket only, floats right of header */
+.ticket-card-overlay-image {
+  position: absolute;
+  top: 50%;
+  right: -1rem;
+  transform: translateY(-50%);
+  width: 130px;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Hide overlay image on mobile */
+@media (max-width: 576px) {
+  .ticket-card-overlay-image {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   CARD SECTION 2 — Price
+   ------------------------------------------------------------------ */
+
+.ticket-card-price {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #24140C;
+  margin: 0;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------
+   CARD SECTION 3 — Checklist (perks)
+   ------------------------------------------------------------------ */
+
+.ticket-card-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ticket-card-perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+/* Check icon */
+.ticket-card-perk svg {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  stroke: #FFBD7B;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-top: 2px;
+}
+
+.ticket-card-perk span {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #24140C;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------
+   CARD SECTION 4 — Book button
+   ------------------------------------------------------------------ */
+
+.ticket-card-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  margin-top: auto;
+}
+
+.ticket-card-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+/* Regular ticket button */
+.ticket-card-btn--dark {
+  background-color: #24140C;
+  color: #F2EEE5;
+}
+
+/* Family ticket button */
+.ticket-card-btn--warm {
+  background-color: #FFBD7B;
+  color: #24140C;
+}
+
+/* ------------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+  .tickets-cards-wrapper {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ticket-card {
+    max-width: 100%;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   TICKET DROPDOWNS
+   -------------------------------------------------------------------------- */
+
+.ticket-card-selects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ticket-select {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #24140C;
+  background-color: #ffffff;
+  border: 1.5px solid #d0c8be;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2324140C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.ticket-select:focus {
+  outline: none;
+  border-color: #FFBD7B;
+}
+
+/* Grey out the placeholder option */
+.ticket-select option[value=""] {
+  color: #999;
+}
+
+/* Family card selects — slightly different background to match card */
+.ticket-card--family .ticket-select {
+  background-color: #F2EEE5;
+}
+
+/* Disabled buy button state */
+.ticket-card-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  pointer-events: none;
+}
+
+
+/*All modal related information style*/
+
+/* --------------------------------------------------------------------------
+   MODAL: TICKET BOOKING
+   -------------------------------------------------------------------------- */
+
+/* Overlay — darkens background */
+.ticket-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(25, 9, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.ticket-modal-overlay.is-open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Modal box — sized to content */
+.ticket-modal {
+  background-color: #F2EEE5;
+  border-radius: 1.2rem;
+  width: 100%;
+  max-width: 520px;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  transform: translateY(16px);
+  transition: transform 0.25s ease;
+}
+
+.ticket-modal-overlay.is-open .ticket-modal {
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------
+   SECTION 1 — Header: icon + title/subtitle + close button
+   ------------------------------------------------------------------ */
+
+.tm-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.tm-header-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.tm-header-text {
+  flex: 1;
+}
+
+.tm-header-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #24140C;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.tm-header-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #24140C;
+  opacity: 0.7;
+  margin: 0;
+}
+
+.tm-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1.5px solid #24140C;
+  background: transparent;
+  color: #24140C;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+  line-height: 1;
+}
+
+.tm-close-btn:hover {
+  background-color: rgba(36, 20, 12, 0.1);
+}
+
+/* ------------------------------------------------------------------
+   SECTION 2 — Available spots bar
+   ------------------------------------------------------------------ */
+
+.tm-spots-bar {
+  background-color: #F5DFC7;
+  border-radius: 0.7rem;
+  padding: 0.75rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tm-spots-label {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #24140C;
+}
+
+/* The booked\max display */
+.tm-spots-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  font-family: var(--font-display);
+  color: #24140C;
+}
+
+.tm-spots-booked {
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tm-spots-slash {
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.5;
+  margin: 0 0.1rem;
+}
+
+.tm-spots-max {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.6;
+  vertical-align: super;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------
+   SECTION 3 & 4 — Ticket cards
+   ------------------------------------------------------------------ */
+
+.tm-ticket-card {
+  border: 1.5px solid #FFBD7B;
+  border-radius: 0.9rem;
+  background-color: #F2EEE5;
+  padding: 1rem 1.1rem;
+}
+
+/* Top row — left info + right counter */
+.tm-ticket-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Left info */
+.tm-ticket-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.tm-ticket-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 900;
+  color: #24140C;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* Best Value badge */
+.tm-ticket-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #24140C;
+  background-color: #FFBD7B;
+  border-radius: 50px;
+  padding: 0.15rem 0.6rem;
+  margin-top: 0.2rem;
+  width: fit-content;
+  letter-spacing: 0.04em;
+}
+
+.tm-ticket-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: #24140C;
+  opacity: 0.7;
+  margin: 0;
+}
+
+.tm-ticket-price {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #24140C;
+  margin: 0.4rem 0 0;
+}
+
+/* Hidden subtotal — shown after Next is clicked */
+.tm-ticket-subtotal {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #24140C;
+  margin: 0.2rem 0 0;
+  display: none;
+}
+
+.tm-ticket-subtotal.is-visible {
+  display: block;
+}
+
+/* Right counter */
+.tm-ticket-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.tm-counter-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tm-counter-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+
+.tm-counter-btn:hover {
+  opacity: 0.85;
+}
+
+.tm-counter-btn--minus {
+  background-color: #FFBD7B;
+  color: #24140C;
+}
+
+.tm-counter-btn--plus {
+  background-color: #24140C;
+  color: #ffffff;
+}
+
+.tm-counter-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #24140C;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+/* Hidden remove row — shown after Next is clicked */
+.tm-ticket-remove {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 0.3rem;
+}
+
+.tm-ticket-remove.is-visible {
+  display: flex;
+}
+
+.tm-ticket-remove svg {
+  width: 14px;
+  height: 14px;
+  stroke: #24140C;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tm-ticket-remove span {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #24140C;
+}
+
+/* Bottom row — subtotal left, remove right */
+.tm-ticket-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+/* ------------------------------------------------------------------
+   SECTION 5 — Summary card (hidden by default)
+   ------------------------------------------------------------------ */
+
+.tm-summary {
+  border: 1.5px solid #FFBD7B;
+  border-radius: 0.9rem;
+  background-color: #F2EEE5;
+  padding: 1rem 1.1rem;
+  display: none;
+}
+
+.tm-summary.is-visible {
+  display: block;
+}
+
+.tm-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tm-summary-row + .tm-summary-row {
+  margin-top: 0.5rem;
+}
+
+.tm-summary-label {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #24140C;
+}
+
+.tm-summary-value {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #24140C;
+}
+
+.tm-summary-total-label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 900;
+  color: #24140C;
+}
+
+.tm-summary-total-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #24140C;
+}
+
+/* ------------------------------------------------------------------
+   SECTION 6 — Action buttons
+   ------------------------------------------------------------------ */
+
+.tm-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.tm-actions-btn {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.tm-actions-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.tm-browse-btn {
+  background-color: #F2EEE5;
+  color: #24140C;
+  border: 1.5px solid #24140C;
+}
+
+.tm-next-btn {
+  background-color: #FFBD7B;
+  color: #24140C;
+}
+
+.tm-next-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  pointer-events: none;
+}
+
+.tm-next-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: #24140C;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+
+/*DETAIL PAGE DESIGN*/
+
+/* --------------------------------------------------------------------------
+   DETAIL PAGES — Reusable location detail template
+   -------------------------------------------------------------------------- */
+
+/* HERO */
+.detail-hero {
+  position: relative;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background-color: var(--color-bg-dark);
+}
+
+.detail-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(25, 9, 0, 0.55);
+  z-index: 0;
+}
+
+.detail-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.detail-hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  margin: 0;
+}
+
+.detail-hero-line1 {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  display: block;
+}
+
+.detail-hero-line2 {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 900;
+  color: #FFBD7B;
+  line-height: 1;
+  display: block;
+}
+
+/* Hero button — same style as landing page */
+.detail-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: #FFBD7B;
+  color: #24140C;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 50px;
+  padding: 0.65rem 0.65rem 0.65rem 1.6rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.detail-hero-btn:hover {
+  background-color: #f5a85a;
+  transform: translateY(-2px);
+  color: #24140C;
+  text-decoration: none;
+}
+
+.detail-hero-btn-arrow {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: #24140C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.detail-hero-btn-arrow svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: #FFBD7B;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* SECTIONS */
+.detail-section {
+  padding: 5rem 0;
+  background-color: #ffffff;
+}
+
+
+/* Image card with caption overlay */
+.detail-image-card {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  width: 100%;
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.detail-image-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #24140C;
+  color: #FFBD7B;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 0.7rem 1rem;
+  text-align: left;
+}
+
+/* Text block */
+.detail-text-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Section title */
+.detail-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 900;
+  color: #24140C;
+  line-height: 1.15;
+  margin: 0;
+}
+
+/* Badge — rounded gray border like landing page */
+.detail-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #131735;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 50px;
+  padding: 0.3rem 1rem;
+  width: fit-content;
+}
+
+/* Body text with thick left yellow border */
+.detail-body-bordered {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  font-weight: 400;
+  color: #24140C;
+  line-height: 1.9;
+  border-left: 4px solid #FFBD7B;
+  padding-left: 1.2rem;
+  margin: 0;
+}
+
+/* Detail map */
+.detail-map {
+  width: 100%;
+  height: 420px;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid #f0ece4;
+  box-shadow: 0 2px 12px rgba(36, 20, 12, 0.08);
+  z-index: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .detail-hero-line1,
+  .detail-hero-line2 {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+
+  .detail-map {
+    height: 300px;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   UNDER CONSTRUCTION PAGE
+   -------------------------------------------------------------------------- */
+
+.uc-page {
+  min-height: calc(100vh - 80px); /* 80px = approximate navbar height, adjust to yours */
+  width: 100%;
+  background-color: #190900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden; /* scoped to just this div, not html/body */
+}
+
+.uc-page::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,189,123,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.uc-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.uc-icon {
+  width: 64px;
+  height: 64px;
+  color: #FFBD7B;
+}
+
+.uc-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #FFBD7B;
+  opacity: 0.7;
+}
+
+.uc-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  font-weight: 900;
+  color: #F2EEE5;
+  line-height: 1.05;
+}
+
+.uc-heading span {
+  color: #FFBD7B;
+}
+
+.uc-divider {
+  width: 60px;
+  height: 2px;
+  background-color: #FFBD7B;
+  opacity: 0.4;
+  border-radius: 2px;
+}
+
+.uc-subtext {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 400;
+  color: #F2EEE5;
+  opacity: 0.55;
+  max-width: 420px;
+  line-height: 1.7;
+  font-style: italic;
+}
+
+.uc-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  background-color: transparent;
+  border: 1.5px solid rgba(255, 189, 123, 0.4);
+  border-radius: 50px;
+  padding: 0.6rem 1.4rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFBD7B;
+  text-decoration: none;
+  transition: border-color 0.25s ease,
+              background-color 0.25s ease,
+              transform 0.2s ease;
+}
+
+.uc-back-btn:hover {
+  border-color: #FFBD7B;
+  background-color: rgba(255, 189, 123, 0.08);
+  transform: translateY(-2px);
+  color: #FFBD7B;
+  text-decoration: none;
+}
+
+.uc-back-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: #FFBD7B;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/*the back button on details section hero_banner*/
+
+.detail-hero-back {
+  position: absolute;
+  top: 2rem;
+  left: 2.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #F2EEE5;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.detail-hero-back:hover {
+  opacity: 1;
+  transform: translateX(-4px);
+  color: #FFBD7B;
+  text-decoration: none;
+}
+
+.detail-hero-back svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .detail-hero-back {
+    top: 1.2rem;
+    left: 1.2rem;
+  }
+}

@@ -1,6 +1,9 @@
 <?php
 
 /** @var \App\ViewModels\Admin\PageSections\PageSectionEditViewModel $viewModel */
+/** @var string $csrfToken */
+
+use App\Enum\SectionType;
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -8,6 +11,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
 
 $inputs = $viewModel->inputs;
 $errors = $viewModel->errors;
+$isCreate = $viewModel->id === 0;
 ?>
 
 <div class="container py-4">
@@ -15,7 +19,7 @@ $errors = $viewModel->errors;
         <div>
             <h1 class="mb-1"><?= htmlspecialchars($viewModel->heading) ?></h1>
             <p class="mb-0">
-                <strong>Type:</strong> <?= htmlspecialchars($viewModel->sectionType) ?>
+                <strong>Context:</strong> <?= htmlspecialchars($viewModel->eventType) ?>
             </p>
         </div>
 
@@ -29,14 +33,29 @@ $errors = $viewModel->errors;
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>" enctype="multipart/form-data">
-        <input type="hidden" name="section_type"
-            value="<?= htmlspecialchars((string) ($inputs['section_type'] ?? '')) ?>">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
         <input type="hidden" name="existing_image_url"
             value="<?= htmlspecialchars((string) ($inputs['image_url'] ?? '')) ?>">
 
-        <?php if (isset($errors['section_type'])): ?>
-        <div class="alert alert-danger"><?= htmlspecialchars($errors['section_type']) ?></div>
-        <?php endif; ?>
+        <div class="mb-3">
+            <label for="section_type" class="form-label">Section Type</label>
+            <select id="section_type" name="section_type"
+                class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>" <?= $isCreate ? '' : 'disabled' ?>>
+                <?php foreach ($viewModel->sectionTypeOptions as $sectionTypeOption): ?>
+                <?php $sectionTypeLabel = SectionType::tryFrom($sectionTypeOption)?->label() ?? ucwords(str_replace('_', ' ', $sectionTypeOption)); ?>
+                <option value="<?= htmlspecialchars($sectionTypeOption) ?>"
+                    <?= $sectionTypeOption === $viewModel->sectionType ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($sectionTypeLabel) ?>
+                </option>
+                <?php endforeach; ?>
+            </select>
+            <?php if (!$isCreate): ?>
+            <input type="hidden" name="section_type" value="<?= htmlspecialchars($viewModel->sectionType) ?>">
+            <?php endif; ?>
+            <?php if (isset($errors['section_type'])): ?>
+            <div class="invalid-feedback"><?= htmlspecialchars($errors['section_type']) ?></div>
+            <?php endif; ?>
+        </div>
 
         <div class="mb-3">
             <label for="sort_order" class="form-label">Sort Order</label>
@@ -88,6 +107,33 @@ $errors = $viewModel->errors;
         </div>
         <?php endif; ?>
 
+        <?php foreach ($viewModel->structuredFields as $field): ?>
+        <?php
+            $fieldKey = (string) $field['key'];
+            $fieldName = 'structured[' . $fieldKey . ']';
+            $fieldId = 'structured_' . $fieldKey;
+            $fieldLabel = (string) $field['label'];
+            $fieldType = (string) ($field['type'] ?? 'text');
+            $fieldValue = (string) ($field['value'] ?? '');
+            $fieldError = $errors['structured.' . $fieldKey] ?? null;
+        ?>
+        <div class="mb-3">
+            <label for="<?= htmlspecialchars($fieldId) ?>" class="form-label"><?= htmlspecialchars($fieldLabel) ?></label>
+            <?php if ($fieldType === 'textarea'): ?>
+            <textarea id="<?= htmlspecialchars($fieldId) ?>" name="<?= htmlspecialchars($fieldName) ?>"
+                class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
+                rows="4"><?= htmlspecialchars($fieldValue) ?></textarea>
+            <?php else: ?>
+            <input type="text" id="<?= htmlspecialchars($fieldId) ?>" name="<?= htmlspecialchars($fieldName) ?>"
+                class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
+                value="<?= htmlspecialchars($fieldValue) ?>">
+            <?php endif; ?>
+            <?php if ($fieldError !== null): ?>
+            <div class="invalid-feedback"><?= htmlspecialchars((string) $fieldError) ?></div>
+            <?php endif; ?>
+        </div>
+        <?php endforeach; ?>
+
         <?php if ($viewModel->showContent): ?>
         <div class="mb-3">
             <label for="content" class="form-label">Content</label>
@@ -97,13 +143,13 @@ $errors = $viewModel->errors;
         <?php endif; ?>
 
         <?php if ($viewModel->showImageUpload): ?>
-        <div class="mb-3">
+        <div class="mb-4">
             <label class="form-label">Current Image</label>
             <div class="mb-2">
-                <?php if (!empty($inputs['image_url'])): ?>
-                <div class="small text-muted mb-2"><?= htmlspecialchars((string) $inputs['image_url']) ?></div>
-                <img src="/assets/jazz/<?= htmlspecialchars((string) $inputs['image_url']) ?>"
-                    alt="Current section image" style="max-width: 240px; border-radius: 12px;">
+                <?php if ($viewModel->currentImagePreviewUrl !== ''): ?>
+                <div class="small text-muted mb-2"><?= htmlspecialchars((string) ($inputs['image_url'] ?? '')) ?></div>
+                <img src="<?= htmlspecialchars($viewModel->currentImagePreviewUrl) ?>" alt="Current section image"
+                    class="img-fluid rounded-4">
                 <?php else: ?>
                 <div class="text-muted">No image selected.</div>
                 <?php endif; ?>
@@ -111,12 +157,44 @@ $errors = $viewModel->errors;
 
             <label for="image_file" class="form-label">Upload New Image</label>
             <input type="file" class="form-control <?= isset($errors['image_file']) ? 'is-invalid' : '' ?>"
-                id="image_file" name="image_file" accept=".jpg,.jpeg,.png,.webp,.svg">
+                id="image_file" name="image_file" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
             <?php if (isset($errors['image_file'])): ?>
             <div class="invalid-feedback"><?= htmlspecialchars($errors['image_file']) ?></div>
             <?php endif; ?>
         </div>
         <?php endif; ?>
+
+        <?php foreach ($viewModel->structuredImageFields as $field): ?>
+        <?php
+            $fieldKey = (string) $field['key'];
+            $fieldLabel = (string) $field['label'];
+            $fieldError = $errors['structured.' . $fieldKey] ?? null;
+            $currentValue = (string) ($field['currentValue'] ?? '');
+            $currentPreviewUrl = (string) ($field['currentPreviewUrl'] ?? '');
+        ?>
+        <div class="mb-4">
+            <label class="form-label"><?= htmlspecialchars($fieldLabel) ?></label>
+            <input type="hidden" name="structured_existing_images[<?= htmlspecialchars($fieldKey) ?>]"
+                value="<?= htmlspecialchars($currentValue) ?>">
+
+            <?php if ($currentPreviewUrl !== ''): ?>
+            <div class="mb-2">
+                <div class="small text-muted mb-2"><?= htmlspecialchars($currentValue) ?></div>
+                <img src="<?= htmlspecialchars($currentPreviewUrl) ?>" alt="<?= htmlspecialchars($fieldLabel) ?>"
+                    class="img-fluid rounded-4">
+            </div>
+            <?php else: ?>
+            <div class="text-muted mb-2">No image selected.</div>
+            <?php endif; ?>
+
+            <input type="file" class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
+                id="structured_image_<?= htmlspecialchars($fieldKey) ?>"
+                name="structured_images[<?= htmlspecialchars($fieldKey) ?>]" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
+            <?php if ($fieldError !== null): ?>
+            <div class="invalid-feedback"><?= htmlspecialchars((string) $fieldError) ?></div>
+            <?php endif; ?>
+        </div>
+        <?php endforeach; ?>
 
         <?php if ($viewModel->showButton): ?>
         <div class="mb-3">
@@ -141,7 +219,7 @@ $errors = $viewModel->errors;
         <?php endif; ?>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="submit" class="btn btn-primary"><?= $isCreate ? 'Create Section' : 'Save Changes' ?></button>
             <a href="/admin/pages/<?= (int) $viewModel->pageId ?>/sections" class="btn btn-outline-secondary">
                 Cancel
             </a>

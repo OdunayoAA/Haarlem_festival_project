@@ -17,6 +17,11 @@ abstract class Controller
         header("Location: $to"); exit;
     }
 
+    protected function fail(string $to, string $msg): void {
+        TempData::set('error', $msg);
+        header("Location: $to"); exit;
+    }
+
     //role based access control helpers
 
     protected function requireLogin(): void
@@ -47,6 +52,25 @@ abstract class Controller
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
         exit;
+    }
+
+    protected function csrfToken(): string
+    {
+        return Csrf::token();
+    }
+
+    protected function requireCsrfToken(?string $token = null): void
+    {
+        $providedToken = $token;
+
+        if ($providedToken === null) {
+            $postedToken = $_POST['csrf'] ?? null;
+            $providedToken = is_string($postedToken) ? $postedToken : null;
+        }
+
+        if (!Csrf::verify($providedToken)) {
+            throw new \RuntimeException('Invalid CSRF token. Please refresh and try again.');
+        }
     }
 
     protected function badRequest(string $message = 'Bad request'): void

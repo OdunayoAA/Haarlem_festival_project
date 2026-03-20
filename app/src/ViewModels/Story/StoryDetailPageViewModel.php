@@ -52,6 +52,7 @@ final class StoryDetailPageViewModel
 
         public string $scheduleDayLabel,
         public string $scheduleTimeLabel,
+        public string $scheduleShowLabel,
         public string $scheduleLanguageLabel,
         public string $scheduleLocationLabel,
         public string $schedulePriceLabel,

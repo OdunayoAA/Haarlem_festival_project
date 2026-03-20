@@ -1,7 +1,9 @@
 <?php
 
 /** @var string $pageTitle */
+/** @var int $pageId */
 /** @var \App\ViewModels\Admin\PageSections\PageSectionListItemViewModel[] $sectionItems */
+/** @var string $csrfToken */
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
@@ -18,7 +20,13 @@ require_once __DIR__ . '/../../shared/alerts.php';
             </p>
         </div>
 
-        <a href="/admin/pages" class="btn btn-outline-secondary">Back to Pages</a>
+        <div class="d-flex gap-2">
+            <a href="/admin/pages/<?= (int) $pageId ?>/sections/create"
+                class="btn btn-primary">
+                Add Section
+            </a>
+            <a href="/admin/pages" class="btn btn-outline-secondary">Back to Pages</a>
+        </div>
     </div>
 
     <?php if (empty($sectionItems)): ?>
@@ -51,6 +59,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
 
                         <form method="post" action="/admin/sections/<?= (int) $section->id ?>/delete"
                             onsubmit="return confirm('Delete this section?');">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                         </form>
                     </td>

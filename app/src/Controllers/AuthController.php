@@ -38,12 +38,8 @@ final class AuthController extends Controller
                 return;
             }
             $this->ok('/profile', 'Logged in');
-        } catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $this->view('auth/login', ['model' => AuthViewModel::login($_POST)]);
-        } catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
             $this->view('auth/login', ['model' => AuthViewModel::login($_POST)]);
         }
     }
@@ -74,14 +70,8 @@ final class AuthController extends Controller
             );
 
             $this->ok('/login', 'Account created. Please check your email to verify before logging in.');
-        } // catch validation and expected errors to provide user feedback 
-        catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $this->view('auth/register', ['model' => AuthViewModel::register($_POST)]);
-        } // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
             $this->view('auth/register', ['model' => AuthViewModel::register($_POST)]);
         }
     }
@@ -93,15 +83,8 @@ final class AuthController extends Controller
             $token = (string)($_GET['token'] ?? '');
             $this->authService->verifyEmail($token);
             $this->ok('/login', 'Email verified. You can now login.');
-        } // catch validation and expected errors to provide user feedback 
-        catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $this->ok('/login', '');
-        } // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
-            $this->ok('/login', '');
+        } catch (\Exception $exception) {
+            $this->fail('/login', $exception->getMessage());
         }
     }
 
@@ -118,15 +101,8 @@ final class AuthController extends Controller
             $this->authService->createResetToken($_POST['email'] ?? '');
             $this->ok('/login', 'If that email exists, we sent a reset link.');
         }
-        // catch validation and expected errors to provide user feedback 
-        catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $this->view('auth/forgetPassword', ['model' => AuthViewModel::forgotPassword($_POST)]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
+        catch (\Exception $exception) {
+            $this->error($exception->getMessage());
             $this->view('auth/forgetPassword', ['model' => AuthViewModel::forgotPassword($_POST)]);
         }
     }
@@ -148,17 +124,8 @@ final class AuthController extends Controller
                 $_POST['confirm'] ?? ''
             );
             $this->ok('/login', 'Password updated');
-        }
-        // catch validation and expected errors to provide user feedback(This includes invalid/expired token, password validation errors, etc. from the AuthService) 
-        catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $token = (string)($_POST['token'] ?? '');
-            $this->view('auth/resetPassword', ['model' => AuthViewModel::resetPassword($token)]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
             $token = (string)($_POST['token'] ?? '');
             $this->view('auth/resetPassword', ['model' => AuthViewModel::resetPassword($token)]);
         }
@@ -189,16 +156,8 @@ final class AuthController extends Controller
             // force user to verify new email before next login
             $this->authService->logout();
             $this->ok('/login', 'Email updated. Please check your inbox to verify your new email before logging in.');
-        }
-        // catch validation and expected errors to provide user feedback(This includes invalid email format, email already in use, incorrect password, etc. from the AuthService) 
-        catch (\Exception $e) {
-            $this->error($e->getMessage());
-            $this->view('auth/changeEmail', ['model' => AuthViewModel::changeEmail($_POST)]);
-        }
-        // catch any unexpected errors to prevent information leakage and provide a generic error message 
-        catch (\Throwable $e) {
-            error_log((string)$e);
-            $this->error('Something went wrong. Please try again.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
             $this->view('auth/changeEmail', ['model' => AuthViewModel::changeEmail($_POST)]);
         }
     }

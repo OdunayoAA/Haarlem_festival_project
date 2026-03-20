@@ -54,12 +54,12 @@ try {
         $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
         $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
 
-        $r->addRoute('GET', '/stories', ['App\Controllers\PageController', 'overview']);
-        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/stories', ['App\Controllers\StoryController', 'index']);
+        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\StoryController', 'detail']);
 
         $r->addRoute(
             'GET',
-            '/{slug:yummy|jazz|dance|history|stories}',
+            '/{slug:yummy|jazz|dance|history}',
             ['App\Controllers\PageController', 'overview']
         );
 
@@ -72,6 +72,7 @@ try {
         // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
+        $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
         $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
         $r->addRoute('GET', '/admin/pages/create', ['App\Controllers\Admin\PagesAdminController', 'create']);
         $r->addRoute('POST', '/admin/pages/store', ['App\Controllers\Admin\PagesAdminController', 'store']);
@@ -79,10 +80,16 @@ try {
         $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
         $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
+        //$r->addRoute('GET', '/history', ['App\Controllers\History\HistoryController', 'index']);
+
+        //$r->addRoute('GET', '/history/{slug}', ['App\Controllers\History\HistoryController', 'detail']);
+
         // -----------------------------------------------------------------
         // Admin: Page Sections CMS
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections/create', ['App\Controllers\Admin\PageSectionsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/pages/{pageId:\d+}/sections/store', ['App\Controllers\Admin\PageSectionsAdminController', 'store']);
         $r->addRoute('GET', '/admin/sections/{id:\d+}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
         $r->addRoute('POST', '/admin/sections/{id:\d+}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
         $r->addRoute('POST', '/admin/sections/{id:\d+}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);

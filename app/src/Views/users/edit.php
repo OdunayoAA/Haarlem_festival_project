@@ -3,6 +3,7 @@
 use App\Enum\UserRole;
 
 /** @var \App\ViewModels\UserViewModel $model */
+/** @var string $csrfToken */
 
 $title = $model->title;
 require __DIR__ . '/../partials/head.php';
@@ -12,51 +13,56 @@ $user = $model->user;
 $id = (int)($user->id ?? 0);
 ?>
 
-<main class="container py-4" style="max-width:760px;">
-    <h1 class="h3 mb-3">Edit user <?= $id ?></h1>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h1 class="h3 mb-3">Edit user <?= $id ?></h1>
 
-    <?php require __DIR__ . '/../shared/alerts.php'; ?>
+            <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
-    <form method="post" action="/users/<?= $id ?>/edit" class="vstack gap-3">
-        <div>
-            <label class="form-label">Role</label>
-            <select class="form-select" name="role">
-                <?php foreach (UserRole::cases() as $role): ?>
-                <?php $r = $role->value; ?>
-                <option value="<?= $r ?>" <?= (($model->role ?? UserRole::Visitor->value) === $r) ? 'selected' : '' ?>>
-                    <?= ucfirst($r) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
+            <form method="post" action="/users/<?= $id ?>/edit" class="vstack gap-3">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+                <div>
+                    <label class="form-label">Role</label>
+                    <select class="form-select" name="role">
+                        <?php foreach (UserRole::cases() as $role): ?>
+                        <?php $r = $role->value; ?>
+                        <option value="<?= $r ?>" <?= (($model->role ?? UserRole::Visitor->value) === $r) ? 'selected' : '' ?>>
+                            <?= ucfirst($r) ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Name</label>
+                        <input class="form-control" name="name" value="<?= htmlspecialchars($model->name ?? '') ?>" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>" required>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input class="form-control" name="phone" value="<?= htmlspecialchars($model->phone ?? '') ?>">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Address</label>
+                        <input class="form-control" name="address" value="<?= htmlspecialchars($model->address ?? '') ?>">
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                    <a class="btn btn-outline-secondary" href="/users">Back</a>
+                </div>
+            </form>
         </div>
-
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label">Name</label>
-                <input class="form-control" name="name" value="<?= htmlspecialchars($model->name ?? '') ?>" required>
-            </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label">Email</label>
-                <input class="form-control" name="email" value="<?= htmlspecialchars($model->email ?? '') ?>" required>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label">Phone</label>
-                <input class="form-control" name="phone" value="<?= htmlspecialchars($model->phone ?? '') ?>">
-            </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label">Address</label>
-                <input class="form-control" name="address" value="<?= htmlspecialchars($model->address ?? '') ?>">
-            </div>
-        </div>
-
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary" type="submit">Save</button>
-            <a class="btn btn-outline-secondary" href="/users">Back</a>
-        </div>
-    </form>
+    </div>
 </main>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>

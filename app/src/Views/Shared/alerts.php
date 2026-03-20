@@ -1,6 +1,9 @@
 <?php
 $success = \App\Framework\TempData::get('success');
-$error = (string)($ViewBag['error'] ?? '');
+$flashError = \App\Framework\TempData::get('error');
+$error = $flashError !== null && $flashError !== ''
+    ? $flashError
+    : (string)($ViewBag['error'] ?? '');
 ?>
 
 <?php if ($success): ?>

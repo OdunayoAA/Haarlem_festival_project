@@ -67,6 +67,7 @@ class PageService implements IPageService
         return $page;
     }
 
+    //welcome
     /**
      * Enriches a page section with typed data based on the section type.
      * Returns an array with keys that map to PageSection properties.
