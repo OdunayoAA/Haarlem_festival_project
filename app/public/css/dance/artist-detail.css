@@ -492,6 +492,7 @@
 }
 
 .dance-artist-career__text {
+    max-width: 980px;
     margin-bottom: 28px;
 }
 
@@ -509,13 +510,63 @@
 }
 
 .dance-artist-career__banner {
+    position: relative !important;
+    display: block !important;
     width: 100%;
+    max-width: 950px;
+    height: 210px;
+    margin: 70px auto 0;
+    border-radius: 16px;
+    overflow: visible;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
-.dance-artist-career__banner-image {
-    width: 100%;
-    display: block;
-    border-radius: 12px;
+.dance-artist-career__stats { 
+    position: absolute !important; 
+    left: 45px !important; 
+    top: 70% !important; 
+    transform: translateY(-60%) !important; 
+    display: flex !important; 
+    gap: 50px !important; 
+    z-index: 2 !important; 
+}
+
+.dance-artist-career__stat {
+    width: 132px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.dance-artist-career__value {
+    margin-top: 26px;
+    margin-bottom: 8px;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.dance-artist-career__label {
+    color: #F2F8F8;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.dance-artist-career__artist-image {
+    position: absolute !important;
+    right: 70px !important;
+    bottom: 0 !important;
+    height: 250px !important;
+    width: auto !important;
+    z-index: 2 !important;
+    display: block !important;
 }
 
 @media (max-width: 1100px) {
@@ -525,6 +576,64 @@
 
     .dance-artist-career__text p {
         font-size: 18px;
+    }
+
+    .dance-artist-career__banner {
+        max-width: 100%;
+        height: 190px;
+    }
+
+    .dance-artist-career__stats {
+        left: 24px !important;
+        gap: 24px !important;
+    }
+
+    .dance-artist-career__stat {
+        width: 105px;
+    }
+
+    .dance-artist-career__value {
+        font-size: 26px;
+        margin-top: 18px;
+    }
+
+    .dance-artist-career__label {
+        font-size: 12px;
+    }
+
+    .dance-artist-career__artist-image {
+        height: 180px !important;
+        right: 6px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .dance-artist-career__banner {
+        min-height: 170px;
+        height: auto;
+        padding: 24px 16px;
+    }
+
+    .dance-artist-career__stats {
+        position: static !important;
+        transform: none !important;
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 18px !important;
+    }
+
+    .dance-artist-career__stat {
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .dance-artist-career__value {
+        margin-top: 10px;
+    }
+
+    .dance-artist-career__artist-image {
+        display: none !important;
     }
 }
 

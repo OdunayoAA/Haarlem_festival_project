@@ -28,6 +28,7 @@ final class DanceService implements IDanceService
         $albums = $this->artistService->findAlbumsByArtistId($artist->id);
         $media = $this->artistService->findMediaByArtistId($artist->id);
         $schedule = $this->artistService->findScheduleByArtistId($artist->id);
+        $stats = $this->artistService->findStatsByArtistId($artist->id);
 
         return [
             'artist' => $artist,
@@ -35,6 +36,7 @@ final class DanceService implements IDanceService
             'albums' => $albums,
             'media' => $media,
             'schedule' => $schedule,
+            'stats' => $stats,
         ];
     }
 }

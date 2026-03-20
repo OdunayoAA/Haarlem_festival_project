@@ -1,13 +1,22 @@
 <?php
 /** @var \App\Models\PageSection $section */
 
-$careerBanner = null;
+$careerBg = null;
+$careerImage = null;
 
 foreach ($media as $item) {
-    if (($item->mediaType ?? null) === 'career_banner') {
-        $careerBanner = $item;
-        break;
+    if (($item->mediaType ?? null) === 'career_bg' && $careerBg === null) {
+        $careerBg = $item;
     }
+
+    if (($item->mediaType ?? null) === 'career_image' && $careerImage === null) {
+        $careerImage = $item;
+    }
+}
+
+$bannerStyle = '';
+if ($careerBg?->fileName) {
+    $bannerStyle = "background-image: url('" . htmlspecialchars($careerBg->fileName, ENT_QUOTES) . "');";
 }
 ?>
 
@@ -24,13 +33,26 @@ foreach ($media as $item) {
         <?php endforeach; ?>
     </div>
 
-    <?php if ($careerBanner): ?>
-        <div class="dance-artist-career__banner">
-            <img
-                src="<?= htmlspecialchars($careerBanner->fileName) ?>"
-                alt="<?= htmlspecialchars($careerBanner->altText ?? 'Career highlights banner') ?>"
-                class="dance-artist-career__banner-image"
-            >
+    <div class="dance-artist-career__banner" style="<?= $bannerStyle ?> position: relative;">
+        <div class="dance-artist-career__stats">
+            <?php foreach ($stats as $stat): ?>
+                <div class="dance-artist-career__stat">
+                    <div class="dance-artist-career__value">
+                        <?= htmlspecialchars($stat->statValue) ?>
+                    </div>
+                    <div class="dance-artist-career__label">
+                        <?= htmlspecialchars($stat->statLabel) ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
-    <?php endif; ?>
+
+        <?php if ($careerImage): ?>
+            <img
+                src="<?= htmlspecialchars($careerImage->fileName) ?>"
+                alt="<?= htmlspecialchars($careerImage->altText ?? $artist->name) ?>"
+                class="dance-artist-career__artist-image"
+            >
+        <?php endif; ?>
+    </div>
 </section>

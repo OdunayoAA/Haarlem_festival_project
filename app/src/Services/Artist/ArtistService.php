@@ -54,6 +54,10 @@ class ArtistService implements IArtistService
         return (new ArtistMediaRepository())->findByArtistId($artistId);
     }
 
+    public function findStatsByArtistId(int $artistId): array{
+        return $this->repo()->findStatsByArtistId($artistId);
+    }
+
     /**
      * @param int[] $eventIds
      * @return array<int, Artist[]>
