@@ -45,10 +45,21 @@ $galleryImages = [
             <p><?= htmlspecialchars($viewModel->aboutBody, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
-            <?php if ($viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref !== ''): ?>
-            <a class="story-button" href="<?= htmlspecialchars($viewModel->aboutButtonHref, ENT_QUOTES, 'UTF-8') ?>">
-                <?= htmlspecialchars($viewModel->aboutButtonLabel, ENT_QUOTES, 'UTF-8') ?>
-            </a>
+            <?php if (($viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref !== '') || ($viewModel->aboutSecondaryButtonLabel !== '' && $viewModel->aboutSecondaryButtonHref !== '')): ?>
+            <div class="story-about__actions">
+                <?php if ($viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref !== ''): ?>
+                <a class="story-button" href="<?= htmlspecialchars($viewModel->aboutButtonHref, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($viewModel->aboutButtonLabel, ENT_QUOTES, 'UTF-8') ?>
+                </a>
+                <?php endif; ?>
+
+                <?php if ($viewModel->aboutSecondaryButtonLabel !== '' && $viewModel->aboutSecondaryButtonHref !== ''): ?>
+                <a class="story-button story-button--secondary"
+                    href="<?= htmlspecialchars($viewModel->aboutSecondaryButtonHref, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($viewModel->aboutSecondaryButtonLabel, ENT_QUOTES, 'UTF-8') ?>
+                </a>
+                <?php endif; ?>
+            </div>
             <?php endif; ?>
         </div>
 
@@ -77,13 +88,6 @@ $galleryImages = [
 
                 <?php if ($viewModel->aboutBudgetBody !== ''): ?>
                 <p><?= htmlspecialchars($viewModel->aboutBudgetBody, ENT_QUOTES, 'UTF-8') ?></p>
-                <?php endif; ?>
-
-                <?php if ($viewModel->aboutSecondaryButtonLabel !== '' && $viewModel->aboutSecondaryButtonHref !== ''): ?>
-                <a class="story-button story-button--small"
-                    href="<?= htmlspecialchars($viewModel->aboutSecondaryButtonHref, ENT_QUOTES, 'UTF-8') ?>">
-                    <?= htmlspecialchars($viewModel->aboutSecondaryButtonLabel, ENT_QUOTES, 'UTF-8') ?>
-                </a>
                 <?php endif; ?>
             </div>
         </div>

@@ -12,9 +12,6 @@ use function FastRoute\simpleDispatcher;
 
 try {
     $dispatcher = simpleDispatcher(function (RouteCollector $r): void {
-        // -----------------------------------------------------------------
-        // Auth
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/login', ['App\Controllers\AuthController', 'showLogin']);
         $r->addRoute('POST', '/login', ['App\Controllers\AuthController', 'login']);
         $r->addRoute('POST', '/logout', ['App\Controllers\AuthController', 'logout']);
@@ -32,15 +29,9 @@ try {
         $r->addRoute('GET', '/changeEmail', ['App\Controllers\AuthController', 'changeEmailForm']);
         $r->addRoute('POST', '/changeEmail', ['App\Controllers\AuthController', 'changeEmail']);
 
-        // -----------------------------------------------------------------
-        // Profile
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/profile', ['App\Controllers\UsersController', 'dashboard']);
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']);
 
-        // -----------------------------------------------------------------
-        // Admin: Users CRUD
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/users', ['App\Controllers\UsersController', 'index']);
         $r->addRoute('GET', '/users/create', ['App\Controllers\UsersController', 'createForm']);
         $r->addRoute('POST', '/users/create', ['App\Controllers\UsersController', 'create']);
@@ -48,14 +39,11 @@ try {
         $r->addRoute('POST', '/users/{id:\d+}/edit', ['App\Controllers\UsersController', 'update']);
         $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\UsersController', 'delete']);
 
-        // -----------------------------------------------------------------
-        // Frontend: homepage + public pages
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
         $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
-
-        $r->addRoute('GET', '/stories', ['App\Controllers\StoryController', 'index']);
-        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\StoryController', 'detail']);
+        $r->addRoute('GET', '/stories', ['App\Controllers\PageController', 'overview']);
+        $r->addRoute('GET', '/stories/schedule', ['App\Controllers\PageController', 'schedule']);
+        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\EventController', 'show']);
 
         $r->addRoute(
             'GET',
@@ -68,9 +56,6 @@ try {
         $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
 
-        // -----------------------------------------------------------------
-        // Admin: Pages CMS
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
         $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
         $r->addRoute('GET', '/admin/pages/create', ['App\Controllers\Admin\PagesAdminController', 'create']);
@@ -79,9 +64,6 @@ try {
         $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
         $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
-        // -----------------------------------------------------------------
-        // Admin: Page Sections CMS
-        // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
         $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections/create', ['App\Controllers\Admin\PageSectionsAdminController', 'create']);
         $r->addRoute('POST', '/admin/pages/{pageId:\d+}/sections/store', ['App\Controllers\Admin\PageSectionsAdminController', 'store']);
@@ -112,15 +94,19 @@ try {
             [$class, $method] = $routeInfo[1];
             $vars = $routeInfo[2] ?? [];
 
+            if ($uri === '/stories') {
+                $vars['slug'] = 'stories';
+            }
+
             $controller = new $class();
             $controller->$method($vars);
             exit;
     }
 } catch (Throwable $e) {
-    // Set response code only if headers not sent yet
     if (!headers_sent()) {
         http_response_code(500);
     }
+
     $ViewBag = ['error' => $e->getMessage()];
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;

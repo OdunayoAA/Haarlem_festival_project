@@ -7,6 +7,11 @@ use App\Models\Image;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\SessionWithLocation;
+use App\Models\Story\StoryDetailPageData;
+use App\Models\Story\StoryLandingCardData;
+use App\Models\Story\StoryLandingPageData;
+use App\Models\Story\StoryScheduleDayGroup;
+use App\Models\Story\StorySchedulePageData;
 use App\Models\TicketPrice;
 
 interface IStoryService
@@ -45,4 +50,20 @@ interface IStoryService
      * @return Image[]
      */
     public function getImagesForEvent(int $eventId): array;
+
+    /**
+     * @return StoryScheduleDayGroup[]
+     */
+    public function getScheduleGroups(): array;
+
+    /**
+     * @return StoryLandingCardData[]
+     */
+    public function getLandingCards(): array;
+
+    public function getLandingPageData(): StoryLandingPageData;
+
+    public function getDetailPageDataBySlug(string $slug): StoryDetailPageData;
+
+    public function getSchedulePageData(): StorySchedulePageData;
 }

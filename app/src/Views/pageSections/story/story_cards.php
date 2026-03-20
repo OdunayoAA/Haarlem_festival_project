@@ -8,7 +8,7 @@ $hasPromo =
     || ($viewModel->promoButtonLabel !== '' && $viewModel->promoButtonHref !== '');
 ?>
 
-<section class="story-highlights container">
+<section id="story-highlights" class="story-highlights container">
     <?php if ($viewModel->cardsIntroTitle !== ''): ?>
     <h2><?= htmlspecialchars($viewModel->cardsIntroTitle, ENT_QUOTES, 'UTF-8') ?></h2>
     <?php endif; ?>
