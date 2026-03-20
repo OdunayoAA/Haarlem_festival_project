@@ -184,14 +184,14 @@ final class CmsDashboardController extends Controller
             slug: trim((string) ($page->slug ?? '')) !== '' ? (string) $page->slug : 'no-slug',
             eventType: trim((string) $page->eventType),
             eventLabel: $event !== null
-                ? $event->title . ' (#' . (int) $event->id . ')'
+                ? $event->title . ' (' . (int) $event->id . ')'
                 : ($page->eventType !== '' ? $page->eventType . ' landing page' : 'Fixed page'),
             pageKindLabel: $this->pageKindLabel($page),
             sectionsCount: count($page->sections),
             sectionSummary: $sectionSummary,
             editUrl: $isEventDetailPage && $event !== null
                 ? '/admin/events/' . (int) $event->id . '/edit'
-                : '/admin/pages/' . (int) $page->id . '/edit',
+                : '/admin/pages/' . (int) $page->id . '/sections',
             sectionsUrl: '/admin/pages/' . (int) $page->id . '/sections',
             isEventDetailPage: $isEventDetailPage,
         );

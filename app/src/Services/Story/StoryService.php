@@ -293,9 +293,9 @@ class StoryService implements IStoryService
                 ]),
                 image: $this->normalizeImagePath($this->firstNonEmpty([
                     $this->stringValue($legacyCard['image'] ?? null),
+                    $event->hero_image,
                     $this->findImageByType($images, 'card_image')?->fileName,
                     $aboutSection?->imageUrl,
-                    $event->hero_image,
                 ])),
                 imageAlt: $this->firstNonEmpty([
                     $this->stringValue($legacyCard['imageAlt'] ?? null),
@@ -428,6 +428,10 @@ class StoryService implements IStoryService
 
     private function resolveScheduleImagePath(array $images, ?string $sectionImage, ?string $eventImage): string
     {
+        if ($this->stringValue($eventImage) !== '') {
+            return $this->normalizeImagePath($eventImage);
+        }
+
         foreach (['card_image', 'detail_hero', 'gallery_1'] as $imageType) {
             foreach ($images as $image) {
                 if ($image->imageType === $imageType && $image->fileName !== '') {

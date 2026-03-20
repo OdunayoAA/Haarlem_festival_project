@@ -118,8 +118,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 </div>
 
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark">Edit Page</a>
-                    <a href="<?= htmlspecialchars($page->sectionsUrl) ?>" class="btn btn-outline-dark">Edit Sections</a>
+                    <a href="<?= htmlspecialchars($page->sectionsUrl) ?>" class="btn btn-dark">Edit Sections</a>
                 </div>
             </article>
             <?php endforeach; ?>

@@ -89,7 +89,7 @@ require_once __DIR__ . '/../../partials/navbar.php';
 
                 <div class="cms-page-card__stats">
                     <span><?= (int) $item->sectionsCount ?> sections</span>
-                    <span>Event ID #<?= (int) $item->id ?></span>
+                    <span>Event ID <?= (int) $item->id ?></span>
                 </div>
 
                 <div class="cms-page-card__actions">

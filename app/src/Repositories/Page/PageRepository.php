@@ -72,39 +72,6 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->mapRowToPage($row) : null;
     }
 
-    // Loads the stored page that belongs to one shared page definition.
-    public function findByPageDefinitionId(int $pageDefinitionId): ?Page
-    {
-        $row = $this->fetch(
-            'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.page_definition_id = ?
-             LIMIT 1',
-            [$pageDefinitionId]
-        );
-
-        return $row ? $this->mapRowToPage($row) : null;
-    }
-
-    // Loads the landing page for one event type when no event is linked.
-    public function findLandingPageByEventTypeId(int $eventTypeId): ?Page
-    {
-        $row = $this->fetch(
-            'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.event_type_id = ?
-               AND p.event_id IS NULL
-             LIMIT 1',
-            [$eventTypeId]
-        );
-
-        return $row ? $this->mapRowToPage($row) : null;
-    }
-
     /**
      * @return Page[]
      */

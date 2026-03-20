@@ -56,7 +56,7 @@ final class EventFormViewModel
     {
         return self::build(
             id: $id,
-            heading: 'Edit Event #' . $id,
+            heading: 'Edit Event ' . $id,
             formAction: '/admin/events/' . $id . '/update',
             input: $input,
             options: $options,

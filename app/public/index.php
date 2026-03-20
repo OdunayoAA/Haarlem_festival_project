@@ -96,10 +96,6 @@ try {
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
         $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
-        $r->addRoute('GET', '/admin/pages/create', ['App\Controllers\Admin\PagesAdminController', 'create']);
-        $r->addRoute('POST', '/admin/pages/store', ['App\Controllers\Admin\PagesAdminController', 'store']);
-        $r->addRoute('GET', '/admin/pages/{id:\d+}/edit', ['App\Controllers\Admin\PagesAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
         $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
         // -----------------------------------------------------------------

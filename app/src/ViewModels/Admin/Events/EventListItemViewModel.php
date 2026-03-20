@@ -33,7 +33,7 @@ final class EventListItemViewModel
             heroImage: trim((string) ($event->hero_image ?? '')),
             hasDetailPage: $managedEvent->pageId !== null,
             detailPageLabel: $managedEvent->pageId !== null
-                ? 'Page #' . $managedEvent->pageId
+                ? 'Page ' . $managedEvent->pageId
                 : 'Detail page will be created automatically',
             sectionsCount: $managedEvent->sectionsCount,
             editUrl: '/admin/events/' . (int) ($event->id ?? 0) . '/edit',

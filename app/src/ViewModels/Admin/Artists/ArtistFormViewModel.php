@@ -48,7 +48,7 @@ final class ArtistFormViewModel
     {
         return self::build(
             id: $id,
-            heading: 'Edit Artist #' . $id,
+            heading: 'Edit Artist ' . $id,
             formAction: '/admin/artists/' . $id . '/update',
             input: $input,
             options: $options,

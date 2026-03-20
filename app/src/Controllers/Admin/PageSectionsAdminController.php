@@ -184,7 +184,7 @@ final class PageSectionsAdminController extends Controller
                 section: $section,
                 inputs: $this->buildInputsFromSection($page, $section, $selectedSectionType),
                 errors: [],
-                heading: 'Edit Section #' . $sectionId,
+                heading: 'Edit Section ' . $sectionId,
                 formAction: '/admin/sections/' . $sectionId . '/update',
                 sectionTypeOptions: $sectionTypeOptions,
             );
@@ -217,7 +217,7 @@ final class PageSectionsAdminController extends Controller
                     section: $existingSection,
                     inputs: $inputs,
                     errors: $errors,
-                    heading: 'Edit Section #' . $sectionId,
+                    heading: 'Edit Section ' . $sectionId,
                     formAction: '/admin/sections/' . $sectionId . '/update',
                     sectionTypeOptions: $sectionTypeOptions,
                 );
@@ -241,7 +241,7 @@ final class PageSectionsAdminController extends Controller
                 section: $existingSection,
                 inputs: $inputs,
                 errors: [],
-                heading: 'Edit Section #' . $sectionId,
+                heading: 'Edit Section ' . $sectionId,
                 formAction: '/admin/sections/' . $sectionId . '/update',
                 sectionTypeOptions: $sectionTypeOptions,
             );
@@ -903,7 +903,7 @@ final class PageSectionsAdminController extends Controller
             return $slug;
         }
 
-        return 'Page #' . (int) ($page->id ?? 0);
+        return 'Page ' . (int) ($page->id ?? 0);
     }
 
     private function resolvePublicImagePath(string $path): string

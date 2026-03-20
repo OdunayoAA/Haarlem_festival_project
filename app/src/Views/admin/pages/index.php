@@ -35,7 +35,6 @@ require_once __DIR__ . '/../../partials/navbar.php';
 
                 <div class="cms-dashboard-actions">
                     <a href="/admin/cms" class="btn btn-outline-light btn-lg">Back to Dashboard</a>
-                    <a href="/admin/pages/create" class="btn btn-light btn-lg">Create Page</a>
                     <a href="/admin/events" class="btn btn-outline-light btn-lg">Manage Events</a>
                 </div>
             </div>
@@ -129,12 +128,11 @@ require_once __DIR__ . '/../../partials/navbar.php';
 
                     <div class="cms-page-card__stats">
                         <span><?= (int) $page->sectionsCount ?> sections</span>
-                        <span>Page ID #<?= (int) $page->id ?></span>
+                        <span>Page ID <?= (int) $page->id ?></span>
                     </div>
 
                     <div class="cms-page-card__actions">
-                        <a href="/admin/pages/<?= (int) $page->id ?>/edit" class="btn btn-dark">Edit Page</a>
-                        <a href="/admin/pages/<?= (int) $page->id ?>/sections" class="btn btn-outline-dark">Edit Sections</a>
+                        <a href="/admin/pages/<?= (int) $page->id ?>/sections" class="btn btn-dark">Edit Sections</a>
                         <form method="post" action="/admin/pages/<?= (int) $page->id ?>/delete" class="m-0"
                             onsubmit="return confirm('Delete this page?');">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">

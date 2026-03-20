@@ -15,12 +15,6 @@ interface IPageRepository
     // Loads the detail page that is linked to one event.
     public function findByEventId(int $eventId): ?Page;
 
-    // Loads the stored page that is linked to one CMS page definition.
-    public function findByPageDefinitionId(int $pageDefinitionId): ?Page;
-
-    // Loads the landing page for one event type.
-    public function findLandingPageByEventTypeId(int $eventTypeId): ?Page;
-
     /**
      * @return Page[]
      */
