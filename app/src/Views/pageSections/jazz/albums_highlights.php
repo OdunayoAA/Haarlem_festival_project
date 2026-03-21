@@ -17,11 +17,11 @@ $emptyText = $section->content ?? 'No albums available yet.';
             <div class="albums-grid">
                   <?php foreach ($albums as $album): ?>
                   <?php
-                    $coverImage = $album->coverImage ?? 'placeholder.jpg';
+                        $coverImage = $album->coverImage ?? '';
                     $buttonText = $album->buttonText ?? 'LISTEN NOW';
                     ?>
                   <article class="album-card">
-                        <img src="/assets/jazz/albums/<?= htmlspecialchars($coverImage) ?>"
+                                                      <img src="<?= htmlspecialchars($coverImage) ?>"
                               alt="<?= htmlspecialchars($album->title) ?>">
 
                         <div class="album-card__content">

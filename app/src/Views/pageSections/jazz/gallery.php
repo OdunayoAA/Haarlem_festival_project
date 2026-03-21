@@ -16,7 +16,7 @@ $emptyText = $section->content ?? 'Gallery coming soon.';
             <?php else: ?>
             <div class="gallery-grid">
                   <?php foreach ($images as $img): ?>
-                  <img src="/assets/jazz/events/gallery/<?= htmlspecialchars($img->fileName) ?>"
+                  <img src="<?= htmlspecialchars($img->fileName ?? '') ?>"
                         alt="<?= htmlspecialchars($img->altText ?? 'Jazz gallery image') ?>">
                   <?php endforeach; ?>
             </div>

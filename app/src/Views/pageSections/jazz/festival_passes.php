@@ -27,8 +27,7 @@ $emptyText = $section->subtitle ?? 'Passes will appear here once they are added 
                   <?php else: ?>
                   <?php foreach ($passes as $pass): ?>
                   <?php
-                    $image = trim($pass->imageUrl ?? 'pass-placeholder.jpg');
-                    $imageUrl = '/assets/jazz/passes/' . $image;
+                                                            $imageUrl = trim((string) ($pass->imageUrl ?? '/assets/jazz/passes/pass-all.png'));
 
                     $title = $pass->title ?: 'Pass';
                     $subtitle = $pass->subtitle;
