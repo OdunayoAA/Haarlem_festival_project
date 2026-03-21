@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms;
+namespace App\Services\Cms\Page;
 
 use App\Models\Page;
 use App\Models\PageSection;

@@ -3,12 +3,12 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Services\Cms\CmsArtistService;
-use App\Services\Cms\ICmsArtistService;
+use App\Services\Cms\Artist\CmsArtistService;
+use App\Services\Cms\Artist\ICmsArtistService;
 use App\Repositories\EventType\EventTypeRepository;
 use App\Repositories\EventType\IEventTypeRepository;
-use App\Services\Cms\CmsPageService;
-use App\Services\Cms\ICmsPageService;
+use App\Services\Cms\Page\CmsPageService;
+use App\Services\Cms\Page\ICmsPageService;
 use App\Services\Event\EventService;
 use App\Services\Event\IEventService;
 use App\ViewModels\Admin\CmsDashboardViewModel;

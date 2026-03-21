@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms;
+namespace App\Services\Cms\Event;
 
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;

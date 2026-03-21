@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms;
+namespace App\Services\Cms\Page;
 
 use App\Models\Page;
 use App\Models\PageSection;
@@ -28,15 +28,12 @@ final class CmsPageService implements ICmsPageService
             $pages = $this->pageRepository->findAll();
             $pageIds = array_values(array_filter(
                 array_map(static fn(Page $page): ?int => $page->id, $pages),
-                static fn(?int $id): bool => $id !== null
+                static fn(?int $id): bool => $id !== null,
             ));
-
             $sectionsByPageId = $this->pageSectionRepository->findByPageIdsGrouped($pageIds);
 
             foreach ($pages as $page) {
-                $page->sections = $page->id !== null
-                    ? ($sectionsByPageId[$page->id] ?? [])
-                    : [];
+                $page->sections = $page->id !== null ? ($sectionsByPageId[$page->id] ?? []) : [];
             }
 
             return $pages;
@@ -71,9 +68,6 @@ final class CmsPageService implements ICmsPageService
         }
     }
 
-    /**
-     * @return string[]
-     */
     // Loads the section-type choices that belong to one shared CMS page context.
     public function getSectionTypeOptionsForPage(Page $page): array
     {
@@ -91,7 +85,7 @@ final class CmsPageService implements ICmsPageService
 
             $existingTypes = array_map(
                 static fn(PageSection $section): string => $section->section_type,
-                $page->sections
+                $page->sections,
             );
 
             return $this->uniqueSectionTypes([
@@ -154,9 +148,6 @@ final class CmsPageService implements ICmsPageService
         }
     }
 
-    /**
-     * @return string[]
-     */
     // Provides the fallback section types when the live DB context is still sparse.
     private function defaultSectionTypesForPage(Page $page): array
     {
@@ -165,15 +156,7 @@ final class CmsPageService implements ICmsPageService
         $hasEvent = $page->eventId !== null;
 
         if ($slug === 'home' || ($slug === '' && !$hasEvent && $eventType === '')) {
-            return [
-                'hero_banner',
-                'about_section',
-                'jazz_card',
-                'yummy_card',
-                'dance_card',
-                'stories_card',
-                'history_card',
-            ];
+            return ['hero_banner', 'about_section', 'jazz_card', 'yummy_card', 'dance_card', 'stories_card', 'history_card'];
         }
 
         return match ($eventType) {
@@ -196,10 +179,6 @@ final class CmsPageService implements ICmsPageService
         };
     }
 
-    /**
-     * @param string[] $sectionTypes
-     * @return string[]
-     */
     // Removes duplicates and empty entries while keeping the first meaningful order.
     private function uniqueSectionTypes(array $sectionTypes): array
     {

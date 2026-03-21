@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms;
+namespace App\Services\Cms\Artist;
 
 use App\Models\Artist;
 use App\Models\Cms\CmsArtistFormErrors;

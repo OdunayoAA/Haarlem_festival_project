@@ -3,13 +3,13 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Models\Cms\CmsSectionFormErrors;
+use App\Models\Cms\CmsSectionFormState;
 use App\Models\Page;
 use App\Models\PageSection;
-use App\Services\Cms\CmsPageService;
-use App\Services\Cms\CmsSectionFormService;
-use App\Services\Cms\ICmsPageService;
-use App\Services\Cms\ICmsSectionFormService;
+use App\Services\Cms\Page\CmsPageService;
+use App\Services\Cms\SectionForm\CmsSectionFormService;
+use App\Services\Cms\Page\ICmsPageService;
+use App\Services\Cms\SectionForm\ICmsSectionFormService;
 use App\ViewModels\Admin\PageSections\PageSectionEditViewModel;
 use App\ViewModels\Admin\PageSections\PageSectionIndexViewModel;
 use RuntimeException;
@@ -27,6 +27,7 @@ final class PageSectionsAdminController extends Controller
     public static function createDefault(): self
     {
         $cmsPageService = new CmsPageService();
+
         return new self($cmsPageService, new CmsSectionFormService($cmsPageService));
     }
 
@@ -64,7 +65,7 @@ final class PageSectionsAdminController extends Controller
         }
     }
 
-    // Stores one new section for the selected shared page.
+    // Stores one new section after the section-form service processes the full create flow.
     public function store(array $vars = []): void
     {
         $this->admin();
@@ -72,29 +73,16 @@ final class PageSectionsAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $page = $this->requirePage($pageId);
-            $input = $this->cmsSectionFormService->collectSubmittedInput($page, null, $_POST, $_FILES);
-            $errors = $this->cmsSectionFormService->validateFormInput($page, $input);
+            $result = $this->cmsSectionFormService->handleCreate($pageId, $_POST, $_FILES);
 
-            if ($errors->hasAny()) {
-                $this->renderSectionForm($this->cmsSectionFormService->buildCreateFormStateFromInput($page, $input, $errors));
+            if (!$result->success) {
+                $this->renderSectionForm($result->formState);
                 return;
             }
 
-            $section = $this->cmsSectionFormService->buildSection($page, null, $input);
-            $this->cmsPageService->createSection($section);
-            $this->ok('/admin/pages/' . $pageId . '/sections', 'Section created successfully.');
+            $this->ok($result->redirectTo, $result->message);
         } catch (RuntimeException $exception) {
-            $page = $this->cmsPageService->getPageById($pageId) ?? new Page(id: $pageId);
-            $input = $this->cmsSectionFormService->collectSubmittedInput($page, null, $_POST, $_FILES, false);
-            $this->error($exception->getMessage());
-            $this->renderSectionForm(
-                $this->cmsSectionFormService->buildCreateFormStateFromInput(
-                    $page,
-                    $input,
-                    new CmsSectionFormErrors(form: $exception->getMessage()),
-                )
-            );
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -114,7 +102,7 @@ final class PageSectionsAdminController extends Controller
         }
     }
 
-    // Updates one shared section after validating the generic section form.
+    // Updates one shared section after the section-form service processes the full update flow.
     public function update(array $vars = []): void
     {
         $this->admin();
@@ -122,32 +110,16 @@ final class PageSectionsAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $existingSection = $this->requireSection($sectionId);
-            $page = $this->requirePage($existingSection->page_id);
-            $input = $this->cmsSectionFormService->collectSubmittedInput($page, $existingSection, $_POST, $_FILES);
-            $errors = $this->cmsSectionFormService->validateFormInput($page, $input);
+            $result = $this->cmsSectionFormService->handleUpdate($sectionId, $_POST, $_FILES);
 
-            if ($errors->hasAny()) {
-                $this->renderSectionForm($this->cmsSectionFormService->buildEditFormStateFromInput($page, $existingSection, $input, $errors));
+            if (!$result->success) {
+                $this->renderSectionForm($result->formState);
                 return;
             }
 
-            $section = $this->cmsSectionFormService->buildSection($page, $existingSection, $input);
-            $this->cmsPageService->updateSection($section);
-            $this->ok('/admin/pages/' . $page->id . '/sections', 'Section updated successfully.');
+            $this->ok($result->redirectTo, $result->message);
         } catch (RuntimeException $exception) {
-            $existingSection = $this->cmsPageService->getSectionById($sectionId);
-            $page = $existingSection !== null ? ($this->cmsPageService->getPageById($existingSection->page_id) ?? new Page(id: $existingSection->page_id)) : new Page();
-            $input = $this->cmsSectionFormService->collectSubmittedInput($page, $existingSection, $_POST, $_FILES, false);
-            $this->error($exception->getMessage());
-            $this->renderSectionForm(
-                $this->cmsSectionFormService->buildEditFormStateFromInput(
-                    $page,
-                    $existingSection ?? new PageSection(page_id: (int) ($page->id ?? 0)),
-                    $input,
-                    new CmsSectionFormErrors(form: $exception->getMessage()),
-                )
-            );
+            $this->fail('/admin/pages', $exception->getMessage());
         }
     }
 
@@ -171,7 +143,7 @@ final class PageSectionsAdminController extends Controller
     }
 
     // Renders the generic section form from the typed section form state.
-    private function renderSectionForm(\App\Models\Cms\CmsSectionFormState $formState): void
+    private function renderSectionForm(CmsSectionFormState $formState): void
     {
         $this->view('admin/page-sections/edit', [
             'viewModel' => PageSectionEditViewModel::fromState($formState),
@@ -183,9 +155,11 @@ final class PageSectionsAdminController extends Controller
     private function requirePage(int $pageId): Page
     {
         $page = $this->cmsPageService->getPageById($pageId);
+
         if ($page === null) {
             throw new RuntimeException('The selected page could not be found.');
         }
+
         return $page;
     }
 
@@ -193,9 +167,11 @@ final class PageSectionsAdminController extends Controller
     private function requireSection(int $sectionId): PageSection
     {
         $section = $this->cmsPageService->getSectionById($sectionId);
+
         if ($section === null) {
             throw new RuntimeException('The selected section could not be found.');
         }
+
         return $section;
     }
 
@@ -203,13 +179,17 @@ final class PageSectionsAdminController extends Controller
     private function pageDisplayTitle(Page $page): string
     {
         $title = trim((string) ($page->title ?? ''));
+
         if ($title !== '') {
             return $title;
         }
+
         $slug = trim((string) ($page->slug ?? ''));
+
         if ($slug !== '') {
             return $slug;
         }
+
         return 'Page ' . (int) ($page->id ?? 0);
     }
 

@@ -4,8 +4,8 @@ namespace App\Controllers\Admin;
 
 use App\Enum\CmsPageType;
 use App\Framework\Controller;
-use App\Services\Cms\CmsPageService;
-use App\Services\Cms\ICmsPageService;
+use App\Services\Cms\Page\CmsPageService;
+use App\Services\Cms\Page\ICmsPageService;
 use App\ViewModels\Admin\Pages\PageIndexViewModel;
 use RuntimeException;
 

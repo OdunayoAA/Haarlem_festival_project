@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Services\Cms\SectionForm;
+
+use App\Models\Cms\CmsSectionFormInput;
+use App\Models\Cms\CmsSectionSchema;
+
+final class CmsSectionContentMapper
+{
+    // Builds the stored section content payload from the typed generic section input.
+    public function buildStoredContent(CmsSectionSchema $schema, CmsSectionFormInput $input, ?string $existingContent): ?string
+    {
+        if ($schema->fields === [] && $schema->imageFields === []) {
+            return $this->nullable($input->content);
+        }
+
+        $payload = $this->decodeJsonObject($existingContent);
+
+        foreach ($schema->fields as $field) {
+            $payload[$field->key] = $input->structuredValue($field->key);
+        }
+
+        foreach ($schema->imageFields as $field) {
+            $payload[$field->key] = $input->structuredImagePath($field->key);
+        }
+
+        if ($schema->preserveRawContent && $input->content !== '') {
+            $payload['body'] = $input->content;
+        }
+
+        $payload = $this->pruneEmptyValues($payload);
+
+        return $payload === [] ? null : json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    // Decodes one stored JSON object used by a structured page section.
+    public function decodeJsonObject(?string $value): array
+    {
+        $trimmed = trim((string) $value);
+        if ($trimmed === '' || !str_starts_with($trimmed, '{')) {
+            return [];
+        }
+
+        $decoded = json_decode($trimmed, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    // Converts one empty section string into the nullable DB value the shared tables expect.
+    public function nullable(string $value): ?string
+    {
+        $trimmed = trim($value);
+
+        return $trimmed !== '' ? $trimmed : null;
+    }
+
+    // Removes empty values from one stored structured section payload.
+    private function pruneEmptyValues(array $payload): array
+    {
+        foreach ($payload as $key => $value) {
+            if (is_array($value)) {
+                $payload[$key] = $this->pruneEmptyValues($value);
+                if ($payload[$key] === []) {
+                    unset($payload[$key]);
+                }
+                continue;
+            }
+
+            if ($value === null || trim((string) $value) === '') {
+                unset($payload[$key]);
+            }
+        }
+
+        return $payload;
+    }
+}
