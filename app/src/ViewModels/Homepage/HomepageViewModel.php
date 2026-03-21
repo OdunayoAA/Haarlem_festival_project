@@ -4,7 +4,6 @@ namespace App\ViewModels\Homepage;
 
 use App\Models\Homepage\HomepageHeroContent;
 use App\Models\Homepage\HomepagePageData;
-use App\Models\Homepage\HomepageTextSectionContent;
 use App\Models\PageSection;
 
 final class HomepageViewModel
@@ -32,16 +31,13 @@ final class HomepageViewModel
         public string $css = '/css/homepage/index.css',
     ) {}
 
+    // Maps the typed homepage data into the render-ready homepage viewmodel.
     public static function fromData(HomepagePageData $data): self
     {
         $page = $data->page;
         $heroSection = self::findFirstSection($page->sections, 'hero_banner');
         $aboutSection = self::findFirstSection($page->sections, 'about_section');
         $heroContent = HomepageHeroContent::fromPayload(self::decodePayload($heroSection?->content));
-        $aboutContent = HomepageTextSectionContent::fromPayload(
-            self::decodePayload($aboutSection?->content),
-            self::stringValue($aboutSection?->title)
-        );
 
         $cardsByType = [];
         foreach ($data->cards as $card) {
@@ -92,16 +88,9 @@ final class HomepageViewModel
                 venuesLabel: 'venues',
             ),
             about: new AboutSectionViewModel(
-                kicker: self::firstNonEmpty([
-                    self::stringValue($aboutSection?->labelText),
-                    $aboutContent->kicker,
-                    'About',
-                ]),
+                kicker: self::stringValue($aboutSection?->labelText),
                 title: self::stringValue($aboutSection?->title),
-                bodyHtml: self::firstNonEmpty([
-                    $aboutContent->body,
-                    self::stringValue($aboutSection?->content),
-                ]),
+                bodyHtml: self::stringValue($aboutSection?->content),
             ),
             experienceCards: $experienceCards,
             history: $cardsByType['history_card'] ?? self::emptyPromo(),
@@ -123,18 +112,17 @@ final class HomepageViewModel
             ),
             locationsTitle: 'Check locations',
             locationsSubtitle: 'Filter by event type and explore the venues behind the festival.',
-            title: self::firstNonEmpty([
-                self::stringValue($page->title),
-                'Haarlem Festival',
-            ]),
+            title: self::stringValue($page->title),
         );
     }
 
+    // Builds one empty homepage promo card when a homepage card row is missing.
     private static function emptyPromo(): PromoSectionViewModel
     {
         return new PromoSectionViewModel('', '', '', '', '', '', '');
     }
 
+    // Maps one homepage card section type into the public card kicker shown in the UI.
     private static function labelFromSectionType(string $sectionType): string
     {
         return match ($sectionType) {
@@ -147,6 +135,7 @@ final class HomepageViewModel
         };
     }
 
+    // Finds the first visible homepage section for the requested section type.
     private static function findFirstSection(array $sections, string $sectionType): ?PageSection
     {
         foreach ($sections as $section) {
@@ -159,6 +148,7 @@ final class HomepageViewModel
     }
 
     /** @return array<string, mixed> */
+    // Decodes one stored homepage section payload into an array.
     private static function decodePayload(?string $value): array
     {
         $trimmed = trim((string) $value);
@@ -172,6 +162,7 @@ final class HomepageViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
+    // Resolves one homepage image path into the public URL used by the frontend.
     private static function normalizeImagePath(mixed $value): string
     {
         $path = trim((string) $value);
@@ -187,12 +178,14 @@ final class HomepageViewModel
         return '/assets/media/' . ltrim($path, '/');
     }
 
+    // Normalizes one homepage payload value into a safe string.
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';
     }
 
     /** @param array<int, string> $values */
+    // Returns the first non-empty homepage value from one ordered list.
     private static function firstNonEmpty(array $values): string
     {
         foreach ($values as $value) {

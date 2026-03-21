@@ -553,7 +553,7 @@ final class PageService implements IPageService
             $cards[] = new HomepagePromoCardData(
                 sectionType: $sectionType,
                 title: trim((string) ($section->title ?? '')),
-                body: trim((string) ($payload['bodyHtml'] ?? $section->content ?? '')),
+                body: trim((string) ($section->content ?? '')),
                 imagePath: trim((string) ($section->imageUrl ?? '')),
                 imageAlt: trim((string) ($payload['imageAlt'] ?? $section->title ?? '')),
                 buttonLabel: trim((string) ($payload['buttonLabel'] ?? $section->buttonText ?? 'Explore now')),

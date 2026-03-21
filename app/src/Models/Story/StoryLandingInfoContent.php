@@ -24,6 +24,7 @@ final class StoryLandingInfoContent
     /**
      * @param array<string, mixed> $payload
      */
+    // Maps the stored Story info payload into the typed landing info content model.
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -44,27 +45,7 @@ final class StoryLandingInfoContent
         );
     }
 
-    // Builds the new Story info section from the legacy Story about payload until the CMS data is split.
-    public static function fromLegacyAboutContent(StoryLandingAboutContent $aboutContent): self
-    {
-        return new self(
-            expectTitle: $aboutContent->expectTitle,
-            expectBody: $aboutContent->expectBody,
-            budgetTitle: $aboutContent->budgetTitle,
-            budgetBody: $aboutContent->budgetBody,
-            buttonLabel: $aboutContent->secondaryButtonLabel,
-            buttonHref: $aboutContent->secondaryButtonHref,
-            galleryImage1: $aboutContent->galleryImage1,
-            galleryImage1Alt: $aboutContent->galleryImage1Alt,
-            galleryImage2: $aboutContent->galleryImage2,
-            galleryImage2Alt: $aboutContent->galleryImage2Alt,
-            galleryImage3: $aboutContent->galleryImage3,
-            galleryImage3Alt: $aboutContent->galleryImage3Alt,
-            galleryImage4: $aboutContent->galleryImage4,
-            galleryImage4Alt: $aboutContent->galleryImage4Alt,
-        );
-    }
-
+    // Normalizes one stored Story info payload value into a safe string.
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

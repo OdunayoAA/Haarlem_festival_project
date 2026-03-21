@@ -2,7 +2,6 @@
 
 namespace App\ViewModels\Story;
 
-use App\Models\Story\StoryLandingAboutContent;
 use App\Models\Story\StoryLandingCardsContent;
 use App\Models\Story\StoryLandingInfoContent;
 use App\Models\Story\StorySchedulePageData;
@@ -27,28 +26,23 @@ final class StorySchedulePageViewModel
         public string $css = '/css/story/schedulePage.css',
     ) {}
 
+    // Maps the typed Story schedule data into the render-ready schedule page viewmodel.
     public static function fromData(StorySchedulePageData $data): self
     {
-        $aboutSection = self::findFirstSection($data->page->sections, 'about_section');
         $infoSection = self::findFirstSection($data->page->sections, 'story_info');
         $cardsSection = self::findFirstSection($data->page->sections, 'story_cards');
-        $aboutContent = StoryLandingAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
-        $infoContent = self::resolveInfoContent($infoSection, $aboutContent);
+        $infoContent = StoryLandingInfoContent::fromPayload(self::decodePayload($infoSection?->content));
         $cardsContent = StoryLandingCardsContent::fromPayload(self::decodePayload($cardsSection?->content));
 
         return new self(
-            heading: trim((string) ($data->page->title ?? 'Stories')) . ' - Full schedule',
-            subtitle: self::firstNonEmpty([
-                $cardsContent->introBody,
-                $aboutContent->body,
-                $aboutContent->paragraphOne,
-            ]),
+            heading: self::stringValue($data->page->title) . ' - Full schedule',
+            subtitle: $cardsContent->introBody,
             backLabel: 'Back',
             backHref: '/stories',
             filtersLabel: $cardsContent->filtersLabel,
             noticeTitle: $infoContent->budgetTitle,
             noticeBody: $infoContent->budgetBody,
-            noticeFootnote: $cardsContent->promoBody,
+            noticeFootnote: '',
             groups: array_map(
                 static fn(\App\Models\Story\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
                     dayKey: $group->dayKey,
@@ -75,10 +69,11 @@ final class StorySchedulePageViewModel
                 ),
                 $data->groups
             ),
-            title: trim((string) ($data->page->title ?? 'Stories')) . ' Schedule',
+            title: self::stringValue($data->page->title) . ' Schedule',
         );
     }
 
+    // Finds the first visible Story schedule section for the requested section type.
     private static function findFirstSection(array $sections, string $sectionType): ?\App\Models\PageSection
     {
         foreach ($sections as $section) {
@@ -91,6 +86,7 @@ final class StorySchedulePageViewModel
     }
 
     /** @return array<string, mixed> */
+    // Decodes one stored Story schedule section payload into an array.
     private static function decodePayload(?string $value): array
     {
         $trimmed = trim((string) $value);
@@ -102,34 +98,9 @@ final class StorySchedulePageViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    // Resolves the Story landing info copy for schedule notices while the CMS data is transitioning.
-    private static function resolveInfoContent(?\App\Models\PageSection $infoSection, StoryLandingAboutContent $aboutContent): StoryLandingInfoContent
+    // Normalizes one Story schedule payload value into a safe string.
+    private static function stringValue(mixed $value): string
     {
-        $payload = StoryLandingInfoContent::fromPayload(self::decodePayload($infoSection?->content));
-
-        if (self::firstNonEmpty([
-            $payload->budgetTitle,
-            $payload->budgetBody,
-            $payload->expectTitle,
-            $payload->expectBody,
-            $payload->buttonLabel,
-        ]) !== '') {
-            return $payload;
-        }
-
-        return StoryLandingInfoContent::fromLegacyAboutContent($aboutContent);
-    }
-
-    /** @param array<int, string> $values */
-    private static function firstNonEmpty(array $values): string
-    {
-        foreach ($values as $value) {
-            $text = trim((string) $value);
-            if ($text !== '') {
-                return $text;
-            }
-        }
-
-        return '';
+        return is_string($value) ? trim($value) : '';
     }
 }

@@ -16,4 +16,6 @@ require __DIR__ . '/../partials/navbar.php';
     <?php require __DIR__ . '/../pageSections/story/landing/story_cards.php'; ?>
 </main>
 
+<script src="/js/story.js"></script>
+
 <?php require __DIR__ . '/../partials/footer.php'; ?>

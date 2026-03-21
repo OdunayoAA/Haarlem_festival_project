@@ -21,11 +21,9 @@ final class CmsSectionStoryLandingSchemaMapper
                 showSubtitle: true,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('chipLabel', 'Chip Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('body', 'Body', 'textarea', 'text', 2000),
                     new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'text', 2000),
                     new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('mainImageCaption', 'Main Image Caption', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('imageAlt', 'Main Image Alt Text', 'text', 'text', 255),
                 ],
             ),
@@ -67,11 +65,6 @@ final class CmsSectionStoryLandingSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('introBody', 'Intro Body', 'textarea', 'text', 2000),
                     new CmsSectionFieldDefinition('filtersLabel', 'Filters Label', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('filtersCsv', 'Filters (comma separated)', 'text', 'text', 500),
-                    new CmsSectionFieldDefinition('promoTitle', 'Promo Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('promoBody', 'Promo Body', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('promoButtonLabel', 'Promo Button Label', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('promoButtonHref', 'Promo Button URL', 'text', 'url', 255),
                 ],
             ),
             default => null,

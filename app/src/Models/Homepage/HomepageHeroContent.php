@@ -14,33 +14,18 @@ final class HomepageHeroContent
     /**
      * @param array<string, mixed> $payload
      */
+    // Maps the stored homepage hero payload into the typed hero content model.
     public static function fromPayload(array $payload): self
     {
         return new self(
-            kicker: self::firstNonEmpty([
-                self::stringValue($payload['kicker'] ?? null),
-                self::stringValue($payload['eyebrow'] ?? null),
-            ]),
+            kicker: self::stringValue($payload['eyebrow'] ?? null),
             subtitle: self::stringValue($payload['subtitle'] ?? null),
             subline: self::stringValue($payload['subline'] ?? null),
             imageAlt: self::stringValue($payload['imageAlt'] ?? null),
         );
     }
 
-    /**
-     * @param array<int, string> $values
-     */
-    private static function firstNonEmpty(array $values): string
-    {
-        foreach ($values as $value) {
-            if ($value !== '') {
-                return $value;
-            }
-        }
-
-        return '';
-    }
-
+    // Normalizes one stored homepage hero payload value into a safe string.
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

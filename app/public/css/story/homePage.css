@@ -1,4 +1,4 @@
-html {
+﻿html {
   scroll-behavior: smooth;
 }
 
@@ -293,6 +293,10 @@ html {
   background: #4e4e4e;
 }
 
+.story-card--hidden {
+  display: none;
+}
+
 .story-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -533,3 +537,4 @@ html {
     align-items: flex-start;
   }
 }
+

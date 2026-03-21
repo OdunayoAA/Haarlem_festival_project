@@ -2,10 +2,11 @@
 
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 
-$hasPromo =
-    $viewModel->promoTitle !== ''
-    || $viewModel->promoBody !== ''
-    || ($viewModel->promoButtonLabel !== '' && $viewModel->promoButtonHref !== '');
+$filterSlug = static function (string $label): string {
+    $slug = strtolower(trim($label));
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+    return trim($slug, '-');
+};
 ?>
 
 <section id="story-highlights" class="story-highlights container">
@@ -24,16 +25,21 @@ $hasPromo =
         <?php endif; ?>
 
         <?php foreach ($viewModel->filters as $index => $filter): ?>
-        <button type="button" class="<?= $index === 0 ? 'active' : '' ?>">
+        <button type="button"
+            data-story-filter="<?= htmlspecialchars(strtolower($filter), ENT_QUOTES, 'UTF-8') ?>"
+            class="<?= $index === 0 ? 'active' : '' ?>">
             <?= htmlspecialchars($filter, ENT_QUOTES, 'UTF-8') ?>
         </button>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
 
-    <div class="story-cards">
+    <div class="story-cards" data-story-cards>
         <?php foreach ($viewModel->cards as $card): ?>
-        <article class="story-card">
+        <article class="story-card"
+            data-story-day="<?= htmlspecialchars(strtolower(implode(',', $card->dayFilters)), ENT_QUOTES, 'UTF-8') ?>"
+            data-story-language="<?= htmlspecialchars(strtolower(implode(',', $card->languageFilters)), ENT_QUOTES, 'UTF-8') ?>"
+            data-story-age="<?= htmlspecialchars(strtolower($card->ageFilter), ENT_QUOTES, 'UTF-8') ?>">
             <?php if ($card->image !== ''): ?>
             <img src="<?= htmlspecialchars($card->image, ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($card->imageAlt, ENT_QUOTES, 'UTF-8') ?>">
@@ -70,24 +76,4 @@ $hasPromo =
         </article>
         <?php endforeach; ?>
     </div>
-
-    <?php if ($hasPromo): ?>
-    <div class="story-bottom-cta">
-        <div>
-            <?php if ($viewModel->promoTitle !== ''): ?>
-            <strong><?= htmlspecialchars($viewModel->promoTitle, ENT_QUOTES, 'UTF-8') ?></strong>
-            <?php endif; ?>
-
-            <?php if ($viewModel->promoBody !== ''): ?>
-            <p><?= htmlspecialchars($viewModel->promoBody, ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
-        </div>
-
-        <?php if ($viewModel->promoButtonLabel !== '' && $viewModel->promoButtonHref !== ''): ?>
-        <a href="<?= htmlspecialchars($viewModel->promoButtonHref, ENT_QUOTES, 'UTF-8') ?>">
-            <?= htmlspecialchars($viewModel->promoButtonLabel, ENT_QUOTES, 'UTF-8') ?>
-        </a>
-        <?php endif; ?>
-    </div>
-    <?php endif; ?>
 </section>

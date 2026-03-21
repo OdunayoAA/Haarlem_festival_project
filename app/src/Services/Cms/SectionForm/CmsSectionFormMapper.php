@@ -32,7 +32,7 @@ final class CmsSectionFormMapper
         );
     }
 
-    // Builds the typed section input state from one stored section and the selected section type.
+    // Builds the typed section input state from one stored section and the selected section type using the content mapper.
     public function mapInputFromSection(Page $page, PageSection $section, string $selectedSectionType, CmsSectionSchema $schema, string $context): CmsSectionFormInput
     {
         $decoded = $this->contentMapper->decodeJsonObject($section->content);
@@ -41,20 +41,11 @@ final class CmsSectionFormMapper
 
         foreach ($schema->fields as $field) {
             $fieldValue = trim((string) ($decoded[$field->key] ?? ''));
-            $structuredValues[$field->key] = $field->kind === 'url'
-                ? $this->normalizeSectionUrl($context, $selectedSectionType, $fieldValue, $field->key)
-                : $fieldValue;
+            $structuredValues[$field->key] = $field->kind === 'url' ? trim($fieldValue) : $fieldValue;
         }
 
         foreach ($schema->imageFields as $field) {
             $structuredImagePaths[$field->key] = trim((string) ($decoded[$field->key] ?? ''));
-        }
-
-        if ($decoded === [] && $section->content !== null && $selectedSectionType === 'about_section' && $context === 'stories_landing') {
-            $rawContent = trim($section->content);
-            if ($rawContent !== '') {
-                $structuredValues['body'] = $rawContent;
-            }
         }
 
         return new CmsSectionFormInput(
@@ -64,7 +55,7 @@ final class CmsSectionFormMapper
             labelText: trim((string) ($section->label_text ?? '')),
             content: trim((string) ($section->content ?? '')),
             buttonText: trim((string) ($section->button_text ?? '')),
-            buttonUrl: $this->normalizeSectionUrl($context, $selectedSectionType, trim((string) ($section->button_url ?? ''))),
+            buttonUrl: trim((string) ($section->button_url ?? '')),
             imageUrl: trim((string) ($section->image_url ?? '')),
             sortOrder: (string) ($section->sort_order ?? 0),
             isVisible: (bool) ($section->is_visible ?? true),
@@ -73,7 +64,7 @@ final class CmsSectionFormMapper
         );
     }
 
-    // Builds the typed section input state from the submitted request and upload values.
+    // Builds the typed section input state from the submitted request and upload values using the upload mapper.
     public function mapInputFromRequest(Page $page, ?PageSection $existingSection, array $request, array $files, CmsSectionSchema $schema, string $context, CmsSectionUploadMapper $uploadMapper, bool $storeUploads): CmsSectionFormInput
     {
         $sectionType = trim((string) ($request['section_type'] ?? $existingSection?->section_type ?? ''));
@@ -81,9 +72,7 @@ final class CmsSectionFormMapper
 
         foreach ($schema->fields as $field) {
             $value = trim((string) ($request['structured'][$field->key] ?? ''));
-            $structuredValues[$field->key] = $field->kind === 'url'
-                ? $this->normalizeSectionUrl($context, $sectionType, $value, $field->key)
-                : $value;
+            $structuredValues[$field->key] = $field->kind === 'url' ? trim($value) : $value;
         }
 
         $structuredImagePaths = [];
@@ -114,7 +103,7 @@ final class CmsSectionFormMapper
             labelText: trim((string) ($request['label_text'] ?? '')),
             content: trim((string) ($request['content'] ?? '')),
             buttonText: trim((string) ($request['button_text'] ?? '')),
-            buttonUrl: $this->normalizeSectionUrl($context, $sectionType, trim((string) ($request['button_url'] ?? ''))),
+            buttonUrl: trim((string) ($request['button_url'] ?? '')),
             imageUrl: $imageUrl,
             sortOrder: trim((string) ($request['sort_order'] ?? (string) ($existingSection?->sort_order ?? '0'))),
             isVisible: isset($request['is_visible']),
@@ -124,7 +113,7 @@ final class CmsSectionFormMapper
         );
     }
 
-    // Builds the stored shared page section from the typed generic section form input.
+    // Builds the stored shared page section from the typed generic section form input using the content mapper.
     public function mapSection(Page $page, ?PageSection $existingSection, CmsSectionFormInput $input, CmsSectionSchema $schema): PageSection
     {
         return new PageSection(
@@ -142,22 +131,5 @@ final class CmsSectionFormMapper
             label_text: $this->contentMapper->nullable($input->labelText),
             data: $existingSection?->data ?? [],
         );
-    }
-
-    // Normalizes legacy Story landing anchors into the relative URLs accepted by the generic CMS.
-    private function normalizeSectionUrl(string $context, string $sectionType, string $value, ?string $fieldKey = null): string
-    {
-        $trimmed = trim($value);
-        if ($trimmed === '' || $context !== 'stories_landing') {
-            return $trimmed;
-        }
-        if ($sectionType === 'about_section' && $trimmed === '#story-highlights') {
-            return '/stories#story-highlights';
-        }
-        if ($sectionType === 'story_info' && $fieldKey === 'buttonHref' && $trimmed === '#story-highlights') {
-            return '/stories#story-highlights';
-        }
-
-        return $trimmed;
     }
 }
