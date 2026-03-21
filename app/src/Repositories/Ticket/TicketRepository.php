@@ -43,6 +43,37 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     }
 
     /**
+     * @param int[] $sessionIds
+     * @return array<int, TicketPrice[]>
+     */
+    // Loads ticket prices grouped by session so the CMS can map nested pricing rows efficiently.
+    public function findPricingBySessionIds(array $sessionIds): array
+    {
+        if ($sessionIds === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($sessionIds);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             WHERE tp.session_id IN (' . $placeholders . ')
+             ORDER BY tp.session_id ASC, tt.is_all_access ASC, tt.name ASC',
+            $sessionIds
+        );
+
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            $ticketPrice = $this->mapRowToTicketPrice($row);
+            $grouped[$ticketPrice->sessionId][] = $ticketPrice;
+        }
+
+        return $grouped;
+    }
+
+    /**
      * @param int[] $eventIds
      * @return array<int, float>
      */

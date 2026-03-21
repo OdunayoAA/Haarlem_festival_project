@@ -2,6 +2,7 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\Event|null $event */
 
+
 $event = $section->event ?? null;
 
 $titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
@@ -28,7 +29,7 @@ $videoUrl = $event?->promo_video_url ?? '';
             <div class="jazz-detail-hero__bottom">
                   <div class="jazz-detail-hero__content">
                         <h1><?= htmlspecialchars($titleText) ?></h1>
-                        <p><?= nl2br(htmlspecialchars($content)) ?></p>
+                        <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $content) ?></div>
                   </div>
 
                   <div class="jazz-detail-video">
@@ -43,3 +44,5 @@ $videoUrl = $event?->promo_video_url ?? '';
             </div>
       </div>
 </section>
+
+

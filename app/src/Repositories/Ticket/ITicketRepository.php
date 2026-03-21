@@ -12,6 +12,12 @@ interface ITicketRepository
     public function findPricingByEventId(int $eventId): array;
 
     /**
+     * @param int[] $sessionIds
+     * @return array<int, TicketPrice[]>
+     */
+    public function findPricingBySessionIds(array $sessionIds): array;
+
+    /**
      * @param int[] $eventIds
      * @return array<int, float>
      */

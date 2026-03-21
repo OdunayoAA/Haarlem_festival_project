@@ -2,6 +2,7 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
+
 $firstSession = $viewModel->sessions[0] ?? null;
 $scheduleSummary = array_values(array_filter([
     $viewModel->event->title,
@@ -72,7 +73,7 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
             <?php endif; ?>
 
             <?php if ($viewModel->previewTipSecondary !== ''): ?>
-            <p class="story-detail-preview-tip-body"><?= htmlspecialchars($viewModel->previewTipSecondary, ENT_QUOTES, 'UTF-8') ?></p>
+            <div class="story-detail-preview-tip-body"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->previewTipSecondary) ?></div>
             <?php endif; ?>
         </div>
     </article>
@@ -86,7 +87,7 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
 
         <div class="story-detail-schedule-box">
             <?php if ($viewModel->scheduleIntro !== ''): ?>
-            <p class="story-detail-schedule-intro"><?= htmlspecialchars($viewModel->scheduleIntro, ENT_QUOTES, 'UTF-8') ?></p>
+            <div class="story-detail-schedule-intro"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->scheduleIntro) ?></div>
             <?php endif; ?>
 
             <?php if ($scheduleSummary !== []): ?>
@@ -138,9 +139,11 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
             <?php endif; ?>
 
             <?php if ($viewModel->scheduleNote !== ''): ?>
-            <p class="story-detail-schedule-note"><?= nl2br(htmlspecialchars($viewModel->scheduleNote, ENT_QUOTES, 'UTF-8')) ?></p>
+            <div class="story-detail-schedule-note"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->scheduleNote) ?></div>
             <?php endif; ?>
         </div>
     </article>
     <?php endif; ?>
 </section>
+
+

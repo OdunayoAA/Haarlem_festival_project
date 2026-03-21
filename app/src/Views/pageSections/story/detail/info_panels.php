@@ -2,6 +2,7 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
+
 $hasInfoPanels =
     $viewModel->leftInfoTitle !== ''
     || $viewModel->leftInfoBody !== ''
@@ -24,13 +25,13 @@ if (!$hasInfoPanels) {
         <div class="story-detail-copy story-detail-copy--panel">
             <span class="story-detail-copy__rail" aria-hidden="true"></span>
             <div class="story-detail-copy__body">
-                <p><?= nl2br(htmlspecialchars($viewModel->leftInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->leftInfoBody) ?></div>
             </div>
         </div>
         <?php endif; ?>
 
         <?php if ($viewModel->leftInfoNote !== ''): ?>
-        <p class="story-detail-note"><?= htmlspecialchars($viewModel->leftInfoNote, ENT_QUOTES, 'UTF-8') ?></p>
+        <div class="story-detail-note"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->leftInfoNote) ?></div>
         <?php endif; ?>
     </article>
 
@@ -43,9 +44,11 @@ if (!$hasInfoPanels) {
         <div class="story-detail-copy story-detail-copy--panel">
             <span class="story-detail-copy__rail" aria-hidden="true"></span>
             <div class="story-detail-copy__body">
-                <p><?= nl2br(htmlspecialchars($viewModel->rightInfoBody, ENT_QUOTES, 'UTF-8')) ?></p>
+                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->rightInfoBody) ?></div>
             </div>
         </div>
         <?php endif; ?>
     </article>
 </section>
+
+

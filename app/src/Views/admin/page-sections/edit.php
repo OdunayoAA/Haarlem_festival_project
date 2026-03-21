@@ -5,6 +5,8 @@
 
 use App\Enum\SectionType;
 
+$css = '/css/admin/cms-text-editor.css';
+
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
 require_once __DIR__ . '/../../shared/alerts.php';
@@ -119,20 +121,21 @@ $sectionTypeReloadUrl = $isCreate
             $fieldType = (string) ($field['type'] ?? 'text');
             $fieldValue = (string) ($field['value'] ?? '');
             $fieldError = $errors['structured.' . $fieldKey] ?? null;
+            $fieldUsesTextEditor = (bool) ($field['usesTextEditor'] ?? false);
         ?>
         <div class="mb-3">
             <label for="<?= htmlspecialchars($fieldId) ?>" class="form-label"><?= htmlspecialchars($fieldLabel) ?></label>
-            <?php if ($fieldType === 'textarea'): ?>
+            <?php if ($fieldType === 'textarea' ): ?>
             <textarea id="<?= htmlspecialchars($fieldId) ?>" name="<?= htmlspecialchars($fieldName) ?>"
                 class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
-                rows="4"><?= htmlspecialchars($fieldValue) ?></textarea>
+                rows="4" <?= $fieldUsesTextEditor ? 'data-cms-text' : '' ?>><?= htmlspecialchars($fieldValue) ?></textarea>
             <?php else: ?>
             <input type="text" id="<?= htmlspecialchars($fieldId) ?>" name="<?= htmlspecialchars($fieldName) ?>"
                 class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
                 value="<?= htmlspecialchars($fieldValue) ?>">
             <?php endif; ?>
             <?php if ($fieldError !== null): ?>
-            <div class="invalid-feedback"><?= htmlspecialchars((string) $fieldError) ?></div>
+            <div class="invalid-feedback <?= $fieldUsesTextEditor ? 'd-block' : '' ?>"><?= htmlspecialchars((string) $fieldError) ?></div>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
@@ -141,7 +144,7 @@ $sectionTypeReloadUrl = $isCreate
         <div class="mb-3">
             <label for="content" class="form-label">Content</label>
             <textarea class="form-control" id="content" name="content"
-                rows="8"><?= htmlspecialchars((string) ($inputs['content'] ?? '')) ?></textarea>
+                rows="8" <?= $viewModel->showContentEditor ? 'data-cms-text' : '' ?>><?= htmlspecialchars((string) ($inputs['content'] ?? '')) ?></textarea>
         </div>
         <?php endif; ?>
 
@@ -230,6 +233,7 @@ $sectionTypeReloadUrl = $isCreate
     </form>
 </div>
 
+<script src="/js/cms-text-editor.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const sectionTypeSelect = document.getElementById('section_type');
@@ -253,3 +257,5 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>
+
+

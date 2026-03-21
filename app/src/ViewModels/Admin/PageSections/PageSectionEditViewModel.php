@@ -24,6 +24,7 @@ final class PageSectionEditViewModel
         public readonly array $sectionTypeOptions,
         public readonly bool $showTitle,
         public readonly bool $showContent,
+        public readonly bool $showContentEditor,
         public readonly bool $showImageUpload,
         public readonly bool $showButton,
         public readonly bool $showLabelText,
@@ -43,6 +44,7 @@ final class PageSectionEditViewModel
                     'label' => $field->label,
                     'type' => $field->type,
                     'kind' => $field->kind,
+                    'usesTextEditor' => $field->usesTextEditor(),
                     'value' => $state->input->structuredValue($field->key),
                 ];
             },
@@ -81,19 +83,11 @@ final class PageSectionEditViewModel
                 'sort_order' => $state->input->sortOrder,
                 'is_visible' => $state->input->isVisible ? '1' : '0',
             ],
-            errors: [
-                'form' => $state->errors->form,
-                'section_type' => $state->errors->sectionType,
-                'sort_order' => $state->errors->sortOrder,
-                'title' => $state->errors->title,
-                'subtitle' => $state->errors->subtitle,
-                'label_text' => $state->errors->labelText,
-                'button_text' => $state->errors->buttonText,
-                'button_url' => $state->errors->buttonUrl,
-            ],
+            errors: self::buildErrors($state),
             sectionTypeOptions: $state->sectionTypeOptions,
             showTitle: $state->schema->showTitle,
             showContent: $state->schema->showContent,
+            showContentEditor: $state->schema->contentUsesTextEditor,
             showImageUpload: $state->schema->showImageUpload,
             showButton: $state->schema->showButton,
             showLabelText: $state->schema->showLabelText,
@@ -104,7 +98,6 @@ final class PageSectionEditViewModel
         );
     }
 
-    // Resolves the public preview URL used by the generic section image fields.
     // Builds the render-ready generic section error map from the typed section error bag.
     private static function buildErrors(CmsSectionFormState $state): array
     {
@@ -117,6 +110,7 @@ final class PageSectionEditViewModel
             'label_text' => $state->errors->labelText,
             'button_text' => $state->errors->buttonText,
             'button_url' => $state->errors->buttonUrl,
+            'image_file' => $state->errors->imageFile,
         ];
 
         foreach ($state->errors->structured as $key => $message) {
@@ -126,6 +120,7 @@ final class PageSectionEditViewModel
         return $errors;
     }
 
+    // Resolves the public preview URL used by the generic section image fields.
     private static function resolvePublicImagePath(string $path): string
     {
         $trimmed = trim($path);
@@ -138,3 +133,4 @@ final class PageSectionEditViewModel
         return '/uploads/' . ltrim($trimmed, '/');
     }
 }
+

@@ -3,9 +3,14 @@
 namespace App\Models\Cms;
 
 use App\Models\Event;
+use App\Models\TicketType;
 
 final class CmsEventFormInput
 {
+    /**
+     * @param CmsEventSessionFormInput[] $sessions
+     * @param CmsEventPassFormInput[] $passes
+     */
     public function __construct(
         public readonly ?int $eventTypeId = null,
         public readonly string $title = '',
@@ -13,19 +18,30 @@ final class CmsEventFormInput
         public readonly string $heroImage = '',
         public readonly string $promoVideoUrl = '',
         public readonly string $promoVideoThumbnail = '',
+        public readonly array $sessions = [],
+        public readonly array $passes = [],
         public readonly CmsUploadedFile $heroImageUpload = new CmsUploadedFile(),
         public readonly CmsUploadedFile $promoVideoUpload = new CmsUploadedFile(),
         public readonly CmsUploadedFile $promoVideoThumbnailUpload = new CmsUploadedFile(),
     ) {}
 
+    /**
+     * @param TicketType[] $ticketTypes
+     */
     // Creates an empty event form input for the admin create screen.
-    public static function empty(): self
+    public static function empty(array $ticketTypes = []): self
     {
-        return new self();
+        return new self(
+            sessions: $ticketTypes !== [] ? [CmsEventSessionFormInput::empty($ticketTypes)] : [],
+        );
     }
 
+    /**
+     * @param array<int, TicketType> $ticketTypesById
+     * @param TicketType[] $ticketTypes
+     */
     // Builds typed event form input from the admin request body and uploaded files.
-    public static function fromRequest(array $request, array $files = []): self
+    public static function fromRequest(array $request, array $files = [], array $ticketTypesById = [], array $ticketTypes = []): self
     {
         return new self(
             eventTypeId: self::parseNullableInt($request['event_type_id'] ?? null),
@@ -34,6 +50,8 @@ final class CmsEventFormInput
             heroImage: trim((string) ($request['current_hero_image'] ?? '')),
             promoVideoUrl: trim((string) ($request['current_promo_video_url'] ?? '')),
             promoVideoThumbnail: trim((string) ($request['current_promo_video_thumbnail'] ?? '')),
+            sessions: self::parseSessions($request['sessions'] ?? [], $ticketTypesById, $ticketTypes),
+            passes: self::parsePasses($request['passes'] ?? []),
             heroImageUpload: CmsUploadedFile::fromArray($files['hero_image_upload'] ?? null),
             promoVideoUpload: CmsUploadedFile::fromArray($files['promo_video_upload'] ?? null),
             promoVideoThumbnailUpload: CmsUploadedFile::fromArray($files['promo_video_thumbnail_upload'] ?? null),
@@ -71,5 +89,55 @@ final class CmsEventFormInput
         }
 
         return (int) $stringValue;
+    }
+
+    /**
+     * @param mixed $sessions
+     * @param array<int, TicketType> $ticketTypesById
+     * @param TicketType[] $ticketTypes
+     * @return CmsEventSessionFormInput[]
+     */
+    // Parses the posted nested CMS session rows into typed form input models.
+    private static function parseSessions(mixed $sessions, array $ticketTypesById, array $ticketTypes): array
+    {
+        if (!is_array($sessions)) {
+            return [];
+        }
+
+        $items = [];
+
+        foreach ($sessions as $sessionRequest) {
+            if (!is_array($sessionRequest)) {
+                continue;
+            }
+
+            $items[] = CmsEventSessionFormInput::fromRequest($sessionRequest, $ticketTypesById, $ticketTypes);
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param mixed $passes
+     * @return CmsEventPassFormInput[]
+     */
+    // Parses the posted nested CMS festival-pass rows into typed form input models.
+    private static function parsePasses(mixed $passes): array
+    {
+        if (!is_array($passes)) {
+            return [];
+        }
+
+        $items = [];
+
+        foreach ($passes as $passRequest) {
+            if (!is_array($passRequest)) {
+                continue;
+            }
+
+            $items[] = CmsEventPassFormInput::fromRequest($passRequest);
+        }
+
+        return $items;
     }
 }

@@ -33,7 +33,6 @@ $buttonText = $section->buttonText ?? 'Add to program';
                   <?php else: ?>
                   <?php foreach ($events as $event): ?>
                   <?php
-                        // Handle both Image objects and strings
                         $cardImage = $event['card_image'] ?? null;
                         $image = '';
                         if ($cardImage instanceof \App\Models\Image) {
@@ -57,17 +56,17 @@ $buttonText = $section->buttonText ?? 'Add to program';
                         $sessionDays = [];
 
                         foreach ($sessions as $session) {
-                              // Handle both Session objects and arrays
                               if (is_object($session)) {
                                     $sessionDate = new DateTime($session->sessionDate);
                               } else {
                                     $sessionDate = new DateTime((string)$session['session_date']);
                               }
-                              $sessionDays[] = strtolower($sessionDate->format('D')); // thu, fri, sat, sun
+                              $sessionDays[] = strtolower($sessionDate->format('D'));
                         }
 
                         $sessionDays = array_unique($sessionDays);
                         $sessionDaysAttr = implode(' ', $sessionDays);
+                        $descriptionText = \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event['description'] ?? ''));
                     ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
@@ -86,7 +85,7 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               </h3>
 
                               <p class="jazz-event-card__desc">
-                                    <?= htmlspecialchars($event['description'] ?? '') ?>
+                                    <?= htmlspecialchars($descriptionText) ?>
                               </p>
 
                               <div class="jazz-event-card__bottom">

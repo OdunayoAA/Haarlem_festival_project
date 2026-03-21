@@ -2,6 +2,7 @@
 $event = $data['event'] ?? null;
 $detailHero = $data['detail_hero'] ?? 'placeholder-detail.jpg';
 
+
 $titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
 $content    = $section->content ?? ($event?->description ?? '');
 $imageUrl   = trim($detailHero);
@@ -22,6 +23,8 @@ $buttonUrl  = $section->buttonUrl ?? '/jazz';
             </a>
 
             <h1><?= htmlspecialchars($titleText) ?></h1>
-            <p><?= nl2br(htmlspecialchars($content)) ?></p>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $content) ?></div>
       </div>
 </section>
+
+

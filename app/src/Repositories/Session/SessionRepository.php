@@ -124,6 +124,35 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         return $grouped;
     }
 
+    /**
+     * @param int[] $ids
+     * @return array<int, Session>
+     */
+    // Loads several sessions by id so the CMS can validate and sync nested session rows.
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($ids);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM sessions
+             WHERE id IN (' . $placeholders . ')',
+            $ids
+        );
+
+        $sessions = [];
+
+        foreach ($rows as $row) {
+            $session = $this->mapRowToSession($row);
+            $sessions[$session->id] = $session;
+        }
+
+        return $sessions;
+    }
+
     public function create(Session $session): int
     {
         $this->exec(

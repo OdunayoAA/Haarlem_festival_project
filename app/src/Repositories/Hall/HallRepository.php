@@ -24,6 +24,24 @@ class HallRepository extends BaseRepository implements IHallRepository
         );
     }
 
+    /**
+     * @return Hall[]
+     */
+    // Loads every hall so the generic CMS session editor can stay DB-driven.
+    public function findAll(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM halls
+             ORDER BY location_id ASC, name ASC'
+        );
+
+        return array_map(
+            fn(array $row): Hall => $this->mapRowToHall($row),
+            $rows
+        );
+    }
+
     public function findById(int $id): ?Hall
     {
         $row = $this->fetch(

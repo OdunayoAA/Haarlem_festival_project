@@ -22,6 +22,12 @@ interface ICmsEventService
     // Loads the shared metadata needed to build the CMS event form.
     public function getEventFormOptions(): CmsEventFormOptions;
 
+    // Builds one empty typed event form input for the admin create flow.
+    public function buildEmptyEventFormInput(): CmsEventFormInput;
+
+    // Builds typed event form input from the posted admin request and uploaded files.
+    public function buildEventFormInputFromRequest(array $request, array $files = []): CmsEventFormInput;
+
     // Resolves the typed event form input for an existing event.
     public function buildEventFormInputFromEvent(Event $event): CmsEventFormInput;
 

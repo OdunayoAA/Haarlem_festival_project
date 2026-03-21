@@ -21,9 +21,9 @@ final class CmsSectionStoryLandingSchemaMapper
                 showSubtitle: true,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('body', 'Body', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('body', 'Body', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('imageAlt', 'Main Image Alt Text', 'text', 'text', 255),
                 ],
             ),
@@ -37,9 +37,9 @@ final class CmsSectionStoryLandingSchemaMapper
                 preserveRawContent: false,
                 fields: [
                     new CmsSectionFieldDefinition('expectTitle', 'What To Expect Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('expectBody', 'What To Expect Body', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('expectBody', 'What To Expect Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('budgetTitle', 'Budget Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('budgetBody', 'Budget Body', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('budgetBody', 'Budget Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('buttonLabel', 'Schedule Button Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('buttonHref', 'Schedule Button URL', 'text', 'url', 255),
                     new CmsSectionFieldDefinition('galleryImage1Alt', 'Gallery Image 1 Alt Text', 'text', 'text', 255),
@@ -63,7 +63,7 @@ final class CmsSectionStoryLandingSchemaMapper
                 showSubtitle: false,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('introBody', 'Intro Body', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('introBody', 'Intro Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('filtersLabel', 'Filters Label', 'text', 'text', 120),
                 ],
             ),
@@ -71,3 +71,4 @@ final class CmsSectionStoryLandingSchemaMapper
         };
     }
 }
+

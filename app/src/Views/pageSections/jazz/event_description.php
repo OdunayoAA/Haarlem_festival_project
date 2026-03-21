@@ -2,6 +2,7 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\Event|null $event */
 
+
 $event = $section->event ?? null;
 
 $titleText = $section->title ?? 'About this performance';
@@ -13,7 +14,9 @@ $content   = $section->content ?? ($event?->description ?? '');
             <h2><?= htmlspecialchars($titleText) ?></h2>
 
             <div class="jazz-event-description__content">
-                  <?= $content ?>
+                  <?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $content) ?>
             </div>
       </div>
 </section>
+
+

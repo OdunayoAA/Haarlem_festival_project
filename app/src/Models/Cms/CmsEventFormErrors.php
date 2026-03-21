@@ -4,13 +4,20 @@ namespace App\Models\Cms;
 
 final class CmsEventFormErrors
 {
+    /**
+     * @param array<string, string> $sessions
+     * @param array<string, string> $passes
+     */
     public function __construct(
         public readonly string $form = '',
         public readonly string $eventTypeId = '',
         public readonly string $title = '',
+        public readonly string $description = '',
         public readonly string $heroImage = '',
         public readonly string $promoVideoUrl = '',
         public readonly string $promoVideoThumbnail = '',
+        public readonly array $sessions = [],
+        public readonly array $passes = [],
     ) {}
 
     // Tells the controller whether the event form has any validation problems to show.
@@ -19,9 +26,12 @@ final class CmsEventFormErrors
         return $this->form !== ''
             || $this->eventTypeId !== ''
             || $this->title !== ''
+            || $this->description !== ''
             || $this->heroImage !== ''
             || $this->promoVideoUrl !== ''
-            || $this->promoVideoThumbnail !== '';
+            || $this->promoVideoThumbnail !== ''
+            || $this->sessions !== []
+            || $this->passes !== [];
     }
 
     // Returns the first validation message that should be shown as the save failure.
@@ -31,12 +41,21 @@ final class CmsEventFormErrors
             $this->form,
             $this->eventTypeId,
             $this->title,
+            $this->description,
             $this->heroImage,
             $this->promoVideoUrl,
             $this->promoVideoThumbnail,
         ] as $message) {
             if ($message !== '') {
                 return $message;
+            }
+        }
+
+        foreach ([$this->sessions, $this->passes] as $nestedErrors) {
+            foreach ($nestedErrors as $message) {
+                if ($message !== '') {
+                    return $message;
+                }
             }
         }
 
@@ -47,5 +66,17 @@ final class CmsEventFormErrors
     public static function empty(): self
     {
         return new self();
+    }
+
+    // Returns one nested CMS session error message by its dotted field path.
+    public function sessionError(string $path): string
+    {
+        return trim((string) ($this->sessions[$path] ?? ''));
+    }
+
+    // Returns one nested CMS pass error message by its dotted field path.
+    public function passError(string $path): string
+    {
+        return trim((string) ($this->passes[$path] ?? ''));
     }
 }

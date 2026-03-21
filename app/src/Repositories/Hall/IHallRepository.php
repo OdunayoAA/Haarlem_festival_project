@@ -6,6 +6,11 @@ use App\Models\Hall;
 
 interface IHallRepository
 {
+    /**
+     * @return Hall[]
+     */
+    public function findAll(): array;
+
     public function findById(int $id): ?Hall;
 
     /**

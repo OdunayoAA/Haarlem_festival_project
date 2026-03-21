@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
+
 ?>
 
 <section class="story-detail-top container">
@@ -33,15 +34,15 @@
                 <span class="story-detail-copy__rail" aria-hidden="true"></span>
                 <div class="story-detail-copy__body">
                     <?php if ($viewModel->heroParagraphOne !== ''): ?>
-                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphOne, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->heroParagraphOne) ?></div>
                     <?php endif; ?>
 
                     <?php if ($viewModel->heroParagraphTwo !== ''): ?>
-                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphTwo, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->heroParagraphTwo) ?></div>
                     <?php endif; ?>
 
                     <?php if ($viewModel->heroParagraphThree !== ''): ?>
-                    <p><?= nl2br(htmlspecialchars($viewModel->heroParagraphThree, ENT_QUOTES, 'UTF-8')) ?></p>
+                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->heroParagraphThree) ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -54,3 +55,5 @@
         </div>
     </div>
 </section>
+
+

@@ -4,6 +4,7 @@ namespace App\Services\Cms\SectionForm;
 
 use App\Models\Cms\CmsSectionFormInput;
 use App\Models\Cms\CmsSectionSchema;
+use App\Services\Cms\Text\CmsTextSanitizer;
 
 final class CmsSectionContentMapper
 {
@@ -11,13 +12,16 @@ final class CmsSectionContentMapper
     public function buildStoredContent(CmsSectionSchema $schema, CmsSectionFormInput $input, ?string $existingContent): ?string
     {
         if ($schema->fields === [] && $schema->imageFields === []) {
-            return $this->nullable($input->content);
+            $content = $schema->contentUsesTextEditor ? CmsTextSanitizer::sanitize($input->content) : $input->content;
+
+            return $this->nullable($content);
         }
 
         $payload = $this->decodeJsonObject($existingContent);
 
         foreach ($schema->fields as $field) {
-            $payload[$field->key] = $input->structuredValue($field->key);
+            $value = $input->structuredValue($field->key);
+            $payload[$field->key] = $field->usesTextEditor() ? CmsTextSanitizer::sanitize($value) : $value;
         }
 
         foreach ($schema->imageFields as $field) {
@@ -25,7 +29,9 @@ final class CmsSectionContentMapper
         }
 
         if ($schema->preserveRawContent && $input->content !== '') {
-            $payload['body'] = $input->content;
+            $payload['body'] = $schema->contentUsesTextEditor
+                ? CmsTextSanitizer::sanitize($input->content)
+                : $input->content;
         }
 
         $payload = $this->pruneEmptyValues($payload);
@@ -74,3 +80,4 @@ final class CmsSectionContentMapper
         return $payload;
     }
 }
+

@@ -15,4 +15,10 @@ interface IFestivalPassRepository
      * @return FestivalPass[]
      */
     public function findVisibleByEventTypeId(int $eventTypeId): array;
+
+    public function create(FestivalPass $festivalPass): int;
+
+    public function update(FestivalPass $festivalPass): bool;
+
+    public function delete(int $id): bool;
 }

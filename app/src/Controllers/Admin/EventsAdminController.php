@@ -56,14 +56,14 @@ final class EventsAdminController extends Controller
     public function create(): void
     {
         $this->requireRole('admin');
-        $this->renderCreateForm(CmsEventFormInput::empty(), CmsEventFormErrors::empty());
+        $this->renderCreateForm($this->cmsEventService->buildEmptyEventFormInput(), CmsEventFormErrors::empty());
     }
 
     // Stores one new shared event and its linked detail page.
     public function store(): void
     {
         $this->requireRole('admin');
-        $input = CmsEventFormInput::fromRequest($_POST, $_FILES);
+        $input = $this->cmsEventService->buildEventFormInputFromRequest($_POST, $_FILES);
 
         try {
             $this->requireCsrfToken();
@@ -107,7 +107,7 @@ final class EventsAdminController extends Controller
     {
         $this->requireRole('admin');
         $id = (int) ($vars['id'] ?? 0);
-        $input = CmsEventFormInput::fromRequest($_POST, $_FILES);
+        $input = $this->cmsEventService->buildEventFormInputFromRequest($_POST, $_FILES);
 
         try {
             $this->requireCsrfToken();
@@ -172,3 +172,4 @@ final class EventsAdminController extends Controller
         ]);
     }
 }
+

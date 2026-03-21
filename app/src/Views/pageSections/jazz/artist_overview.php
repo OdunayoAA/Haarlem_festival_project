@@ -2,6 +2,7 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\Event[] $events */
 
+
 $events = $section->events ?? [];
 $emptyText = $section->content ?? 'Jazz events will appear here once they are added in the CMS.';
 $buttonText = $section->buttonText ?? 'Add to program';
@@ -57,6 +58,7 @@ $buttonText = $section->buttonText ?? 'Add to program';
 
                     $sessionDays = array_unique($sessionDays);
                     $sessionDaysAttr = implode(' ', $sessionDays);
+                    $descriptionText = \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
                     ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
@@ -73,7 +75,7 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               </h3>
 
                               <p class="jazz-event-card__desc">
-                                    <?= htmlspecialchars($event->description ?? '') ?>
+                                    <?= htmlspecialchars($descriptionText) ?>
                               </p>
 
                               <div class="jazz-event-card__bottom">
@@ -105,3 +107,5 @@ $buttonText = $section->buttonText ?? 'Add to program';
             </div>
       </div>
 </section>
+
+

@@ -39,7 +39,7 @@
 
     <div class="col-12">
         <label for="short_description" class="form-label">Short Description</label>
-        <textarea class="form-control" id="short_description" name="short_description" rows="4"><?= htmlspecialchars($viewModel->shortDescription) ?></textarea>
+        <textarea class="form-control" id="short_description" name="short_description" rows="4" data-cms-text><?= htmlspecialchars($viewModel->shortDescription) ?></textarea>
         <div class="form-text">This description feeds artist overview cards and artist detail content.</div>
     </div>
 

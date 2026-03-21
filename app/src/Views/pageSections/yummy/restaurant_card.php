@@ -8,6 +8,7 @@
 $cardImg = $r['card_image'] ?? null;
 $imgSrc  = $cardImg ? '/assets/yummy/' . htmlspecialchars($cardImg->fileName) : '/assets/yummy/placeholder.png';
 $imgAlt  = htmlspecialchars($r['title'] ?? '');
+$descriptionText = \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($r['description'] ?? ''));
 ?>
 <div class="col-md-6">
     <div class="card restaurant-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
@@ -28,13 +29,12 @@ $imgAlt  = htmlspecialchars($r['title'] ?? '');
 
         <div class="card-body d-flex flex-column">
             <h5 class="fw-semibold mb-1"><?= htmlspecialchars($r['title'] ?? '') ?></h5>
-            <p class="text-muted small mb-3"><?= htmlspecialchars($r['description'] ?? '') ?></p>
+            <p class="text-muted small mb-3"><?= htmlspecialchars($descriptionText) ?></p>
 
             <?php if (!empty($r['sessions'])): ?>
                 <ul class="list-unstyled small text-muted mb-3">
                     <?php foreach ($r['sessions'] as $s): ?>
                         <?php
-                            // Handle both Session objects and array access
                             if (is_object($s)) {
                                 $sessionDate = $s->sessionDate ?? '';
                                 $startTime   = $s->startTime ?? '';
@@ -70,3 +70,4 @@ $imgAlt  = htmlspecialchars($r['title'] ?? '');
 
     </div>
 </div>
+
