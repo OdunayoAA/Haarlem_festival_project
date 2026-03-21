@@ -1,1 +1,179 @@
-/* Yummy detail page styling (intentionally empty for now; add detail-page specific rules here). */
+/* Yummy detail page styling */
+
+.yummy-about-detail-title {
+    font-size: 48px;
+    position: relative;
+    padding-left: 20px;
+}
+
+.yummy-about-detail-title .yummy-about-detail-accent {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 100%;
+    background-color: #E8832C;
+    border-radius: 2px;
+}
+
+.yummy-about-detail-text {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.yummy-pricing-image {
+    height: 250px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.yummy-about-detail-bg {
+    background: #F5FAF9;
+}
+
+/* Gallery */
+.gallery-section {
+    background-color: #FAF4EE;
+}
+
+.gallery-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #1A1A1A;
+    margin-bottom: 24px;
+    position: relative;
+    padding-left: 18px;
+}
+
+.gallery-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    height: 90%;
+    width: 5px;
+    background-color: #E8832C;
+    border-radius: 3px;
+}
+
+.gallery-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.gallery-item-static {
+    display: block;
+    height: 220px;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.gallery-thumb-caption {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.gallery-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    padding: 20px;
+}
+
+.gallery-modal:target {
+    display: flex;
+}
+
+.gallery-modal-dialog {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+.gallery-modal-dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+.gallery-modal-caption {
+    color: #fff;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 15px;
+    background: rgba(0,0,0,0.65);
+}
+
+.gallery-modal-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    color: #fff;
+    font-size: 28px;
+    text-decoration: none;
+    line-height: 1;
+}
+
+/* Detail hero matches landing look */
+.hero-section {
+    background-image: url('/assets/yummy/yummyBG.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 80px;
+    padding-bottom: 100px;
+}
+
+.hero-bg-shape {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45%;
+    height: 100%;
+    background-color: var(--brand-dark, #1a1a1a);
+    border-bottom-left-radius: 100% 50%;
+    z-index: 1;
+}
+
+.hero-img-container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-img {
+    width: 380px;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.hero_btn {
+   
+    top: 20px;
+    right: 20px;
+    background-color: orange;
+    color: var(--brand-dark, #1a1a1a);
+    /* width: 100px; */
+    /* height: 100px; */
+    border-radius: 40px;
+    margin-top: 30px;
+   
+}

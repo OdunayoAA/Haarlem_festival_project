@@ -22,8 +22,27 @@ if (empty($page) || empty($page->sections)) {
     return;
 }
 
+$renderedYummyHiwGroup = false;
+
 foreach ($page->sections as $section):
     $type = $section->sectionType;
+
+    // Special handling: bundle all Yummy how_it_works steps into one row section.
+    if ($viewFolder === 'yummy' && $type === 'how_it_works') {
+        if ($renderedYummyHiwGroup) {
+            continue;
+        }
+        $steps = array_values(array_filter(
+            $page->sections,
+            static fn($s) => ($s->sectionType ?? '') === 'how_it_works'
+        ));
+        $groupView = __DIR__ . '/../pageSections/yummy/how_it_works_group.php';
+        if (is_file($groupView)) {
+            include $groupView;
+        }
+        $renderedYummyHiwGroup = true;
+        continue;
+    }
 
     $specificView = __DIR__ . "/../pageSections/{$viewFolder}/{$type}.php";
     $sharedView   = __DIR__ . "/sections/{$type}.php";

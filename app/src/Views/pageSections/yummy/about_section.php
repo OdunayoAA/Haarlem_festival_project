@@ -1,3 +1,3 @@
 <?php
-// Alias to reuse the existing Yummy about section partial.
-require __DIR__ . '/about_us.php';
+// Use the shared about section (home/landing version) for Yummy landing pages.
+require __DIR__ . '/../../partials/sections/about_section.php';

@@ -138,6 +138,11 @@ h1, h2, h3, h4 {
     margin: 0 auto 15px;
 }
 
+.about-section-title {
+    font-size: 48px;
+    color: var(--brand-orange);
+    margin-bottom: 20px;
+}
 .bg-green-light { background-color: #e8f5e9; color: #2e7d32; }
 .bg-purple-light { background-color: #f3e5f5; color: #7b1fa2; }
 .bg-red-light { background-color: #ffebee; color: #c62828; }
@@ -200,4 +205,215 @@ h1, h2, h3, h4 {
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
     position: sticky;
     top: 20px;
+}
+
+/* Shared about section (landing) */
+.about-section-title {
+    width: 422px;
+    height: 162px;
+    flex-shrink: 0;
+    color: var(--brand-orange) !important;
+    font-family: Inter, sans-serif !important;
+    font-size: 68px !important;
+    font-style: normal;
+    font-weight: 700 !important;
+    line-height: normal;
+}
+
+.about-section-text {
+    color: var(--text-color-dark-grey, var(--800, #212936)) !important;
+    font-family: Inter, sans-serif !important;
+    font-size: 24px !important;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: 0.24px;
+}
+
+/* Hero banner copy */
+.yummy-hero-banner-text {
+    font-size: 24px;
+}
+
+/* Restaurant map */
+.yummy-map {
+    height: 400px;
+    border-radius: 0.5rem;
+}
+
+/* How it works (single step) */
+.yummy-hiw-badge {
+    width: 140px;
+    height: 140px;
+    background: linear-gradient(135deg, #FE8A00 0%, #e3a84a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.yummy-hiw-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+}
+
+.yummy-hiw-text {
+    color: var(--text-color-Black, #000);
+    text-align: center;
+    font-family: Inter, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+}
+
+/* How it works (group) */
+.yummy-hiw-title-em {
+    color: var(--brand-orange);
+    text-decoration: underline wavy;
+}
+
+.yummy-hiw-heading {
+    font-size: 48px !important;
+}
+
+.yummy-hiw-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+}
+
+.yummy-hiw-row::-webkit-scrollbar {
+    height: 6px;
+}
+
+.yummy-hiw-row::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
+}
+
+.yummy-hiw-card {
+    min-width: 200px;
+    max-width: 240px;
+    flex: 0 0 auto;
+}
+
+.yummy-hiw-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #f8f9fa;
+}
+
+.yummy-hiw-icon-img {
+    max-width: 48px;
+    max-height: 48px;
+    object-fit: contain;
+}
+
+/* Pricing imagery */
+.yummy-pricing-image {
+    height: 250px;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* Gallery */
+.gallery-section {
+    background-color: #FAF4EE;
+}
+
+.gallery-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #1A1A1A;
+    margin-bottom: 24px;
+    position: relative;
+    padding-left: 18px;
+}
+
+.gallery-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    height: 90%;
+    width: 5px;
+    background-color: var(--brand-orange);
+    border-radius: 3px;
+}
+
+.gallery-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.gallery-item-static {
+    display: block;
+    height: 220px;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.gallery-thumb-caption {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.gallery-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    padding: 20px;
+}
+
+.gallery-modal:target {
+    display: flex;
+}
+
+.gallery-modal-dialog {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+.gallery-modal-dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+.gallery-modal-caption {
+    color: #fff;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 15px;
+    background: rgba(0,0,0,0.65);
+}
+
+.gallery-modal-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    color: #fff;
+    font-size: 28px;
+    text-decoration: none;
+    line-height: 1;
 }

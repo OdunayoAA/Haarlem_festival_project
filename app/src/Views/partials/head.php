@@ -3,6 +3,16 @@
 // Expects: $title, $css (optional), $viewFolder
 $title = $title ?? 'Haarlem Festival';
 $css = $css ?? '/css/style.css';
+$publicPath = __DIR__ . '/../../public';
+
+// Simple cache-busting helper: appends filemtime as query string if the file exists.
+$versioned = function (string $path) use ($publicPath): string {
+    $full = $publicPath . $path;
+    if (is_file($full)) {
+        return $path . '?v=' . filemtime($full);
+    }
+    return $path;
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -22,10 +32,10 @@ $css = $css ?? '/css/style.css';
             rel="stylesheet">
       <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
       <!-- All links for the style sheets -->
-      <link rel="stylesheet" href="/css/style.css">
+      <link rel="stylesheet" href="<?= htmlspecialchars($versioned('/css/style.css')) ?>">
 
       <?php if (!empty($css)): ?>
-      <link rel="stylesheet" href="<?= htmlspecialchars($css) ?>">
+      <link rel="stylesheet" href="<?= htmlspecialchars($versioned($css)) ?>">
       <?php endif; ?>
 
       <title>Haarlem Festival!</title>

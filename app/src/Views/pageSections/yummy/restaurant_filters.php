@@ -11,7 +11,7 @@ $prices   = $filters['prices']   ?? [];
         <?php foreach ($cuisines as $cuisine): ?>
             <?php $id = strtolower(str_replace([' ', '&'], ['_', 'and'], $cuisine)); ?>
             <div class="form-check mb-2">
-                <input class="form-check-input" type="checkbox" id="<?= htmlspecialchars($id) ?>">
+                <input class="form-check-input filter-cuisine" type="checkbox" id="<?= htmlspecialchars($id) ?>" value="<?= htmlspecialchars($cuisine) ?>">
                 <label class="form-check-label small" for="<?= htmlspecialchars($id) ?>"><?= htmlspecialchars($cuisine) ?></label>
             </div>
         <?php endforeach; ?>
@@ -25,8 +25,15 @@ $prices   = $filters['prices']   ?? [];
         <h6 class="fw-bold mb-3">Price Range</h6>
         <?php if (!empty($prices)): ?>
             <?php foreach ($prices as $price): ?>
-                <?php $label = '$$ (' . number_format((float)$price, 0) . ')'; ?>
-                <button class="btn btn-outline-warning btn-sm fw-bold me-2 mb-2"><?= htmlspecialchars($label) ?></button>
+                <?php
+                    $label = '€' . number_format((float)$price, 2);
+                    $val   = (float)$price;
+                ?>
+                <button type="button"
+                        class="btn btn-outline-warning btn-sm fw-bold me-2 mb-2 filter-price"
+                        data-price="<?= htmlspecialchars($val) ?>">
+                    <?= htmlspecialchars($label) ?>
+                </button>
             <?php endforeach; ?>
         <?php else: ?>
             <p class="text-muted small mb-0">No prices available.</p>
