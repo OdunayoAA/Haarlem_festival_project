@@ -56,7 +56,10 @@ final class EventsAdminController extends Controller
     public function create(): void
     {
         $this->requireRole('admin');
-        $this->renderCreateForm($this->cmsEventService->buildEmptyEventFormInput(), CmsEventFormErrors::empty());
+        $requestedEventTypeId = isset($_GET['event_type_id']) && ctype_digit((string) $_GET['event_type_id'])
+            ? (int) $_GET['event_type_id']
+            : null;
+        $this->renderCreateForm($this->cmsEventService->buildEmptyEventFormInput($requestedEventTypeId), CmsEventFormErrors::empty());
     }
 
     // Stores one new shared event and its linked detail page.
@@ -172,4 +175,6 @@ final class EventsAdminController extends Controller
         ]);
     }
 }
+
+
 

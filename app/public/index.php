@@ -92,6 +92,30 @@ try {
         $r->addRoute('POST', '/admin/artists/{id:\d+}/delete', ['App\Controllers\Admin\ArtistsAdminController', 'delete']);
 
         // -----------------------------------------------------------------
+        // Admin: Supporting entities CMS
+        // -----------------------------------------------------------------
+        $r->addRoute('GET', '/admin/locations', ['App\Controllers\Admin\LocationsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/locations/create', ['App\Controllers\Admin\LocationsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/locations/store', ['App\Controllers\Admin\LocationsAdminController', 'store']);
+        $r->addRoute('GET', '/admin/locations/{id:\d+}/edit', ['App\Controllers\Admin\LocationsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/locations/{id:\d+}/update', ['App\Controllers\Admin\LocationsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/locations/{id:\d+}/delete', ['App\Controllers\Admin\LocationsAdminController', 'delete']);
+
+        $r->addRoute('GET', '/admin/halls', ['App\Controllers\Admin\HallsAdminController', 'index']);
+        $r->addRoute('GET', '/admin/halls/create', ['App\Controllers\Admin\HallsAdminController', 'create']);
+        $r->addRoute('POST', '/admin/halls/store', ['App\Controllers\Admin\HallsAdminController', 'store']);
+        $r->addRoute('GET', '/admin/halls/{id:\d+}/edit', ['App\Controllers\Admin\HallsAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/halls/{id:\d+}/update', ['App\Controllers\Admin\HallsAdminController', 'update']);
+        $r->addRoute('POST', '/admin/halls/{id:\d+}/delete', ['App\Controllers\Admin\HallsAdminController', 'delete']);
+
+        $r->addRoute('GET', '/admin/cuisines', ['App\Controllers\Admin\CuisinesAdminController', 'index']);
+        $r->addRoute('GET', '/admin/cuisines/create', ['App\Controllers\Admin\CuisinesAdminController', 'create']);
+        $r->addRoute('POST', '/admin/cuisines/store', ['App\Controllers\Admin\CuisinesAdminController', 'store']);
+        $r->addRoute('GET', '/admin/cuisines/{id:\d+}/edit', ['App\Controllers\Admin\CuisinesAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/update', ['App\Controllers\Admin\CuisinesAdminController', 'update']);
+        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/delete', ['App\Controllers\Admin\CuisinesAdminController', 'delete']);
+
+        // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);

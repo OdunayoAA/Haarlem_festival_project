@@ -14,14 +14,10 @@ class HallRepository extends BaseRepository implements IHallRepository
         capacity
     ';
 
+    // Maps one hall row from the shared table into the typed hall model.
     private function mapRowToHall(array $row): Hall
     {
-        return new Hall(
-            id: (int) $row['id'],
-            location_id: (int) $row['location_id'],
-            name: (string) $row['name'],
-            capacity: (int) $row['capacity'],
-        );
+        return Hall::fromRow($row);
     }
 
     /**
@@ -42,6 +38,7 @@ class HallRepository extends BaseRepository implements IHallRepository
         );
     }
 
+    // Loads one hall by id for the admin edit flow and session editor.
     public function findById(int $id): ?Hall
     {
         $row = $this->fetch(
@@ -56,6 +53,7 @@ class HallRepository extends BaseRepository implements IHallRepository
      * @param int[] $ids
      * @return array<int, Hall>
      */
+    // Loads a hall map keyed by hall id for cross-service lookups.
     public function findByIds(array $ids): array
     {
         if ($ids === []) {
@@ -77,5 +75,45 @@ class HallRepository extends BaseRepository implements IHallRepository
         }
 
         return $halls;
+    }
+
+    // Creates one hall row from the typed admin form data.
+    public function create(Hall $hall): int
+    {
+        $this->exec(
+            'INSERT INTO halls (location_id, name, capacity) VALUES (?, ?, ?)',
+            [
+                $hall->location_id,
+                $hall->name,
+                $hall->capacity,
+            ]
+        );
+
+        return $this->insertId();
+    }
+
+    // Updates one hall row from the typed admin form data.
+    public function update(Hall $hall): bool
+    {
+        return $this->exec(
+            'UPDATE halls
+             SET location_id = ?, name = ?, capacity = ?
+             WHERE id = ?',
+            [
+                $hall->location_id,
+                $hall->name,
+                $hall->capacity,
+                $hall->id,
+            ]
+        );
+    }
+
+    // Deletes one hall row by id.
+    public function delete(int $id): bool
+    {
+        return $this->exec(
+            'DELETE FROM halls WHERE id = ?',
+            [$id]
+        );
     }
 }

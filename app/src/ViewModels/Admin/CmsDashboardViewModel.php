@@ -25,6 +25,8 @@ final class CmsDashboardViewModel
         public readonly int $totalArtists,
         public readonly string $selectedEventType,
         public readonly string $selectedSectionType,
+        public readonly string $restaurantsUrl,
+        public readonly string $createRestaurantUrl,
         public readonly string $title = 'CMS Dashboard - Haarlem Festival',
         public readonly string $css = '/css/admin/cms-dashboard.css',
     ) {}
@@ -65,6 +67,8 @@ final class CmsDashboardViewModel
             static fn(CmsDashboardPageCardViewModel $card): bool => $card->isEventDetailPage
         ));
 
+        $yummyEventTypeId = self::findEventTypeIdByName($eventTypes, 'Yummy');
+
         return new self(
             eventTypeOptions: self::buildEventTypeOptions($eventTypes, $selectedEventType),
             sectionTypeOptions: self::buildSectionTypeOptions($filteredPages, $selectedSectionType),
@@ -80,6 +84,8 @@ final class CmsDashboardViewModel
             totalArtists: $totalArtists,
             selectedEventType: $selectedEventType,
             selectedSectionType: $selectedSectionType,
+            restaurantsUrl: $yummyEventTypeId !== null ? '/admin/events?event_type_id=' . $yummyEventTypeId : '/admin/events',
+            createRestaurantUrl: $yummyEventTypeId !== null ? '/admin/events/create?event_type_id=' . $yummyEventTypeId : '/admin/events/create',
         );
     }
 
@@ -172,6 +178,21 @@ final class CmsDashboardViewModel
         foreach ($events as $event) {
             if (($event->id ?? 0) === $eventId) {
                 return $event;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param EventType[] $eventTypes
+     */
+    // Finds the database event-type id that matches the requested CMS label.
+    private static function findEventTypeIdByName(array $eventTypes, string $eventTypeName): ?int
+    {
+        foreach ($eventTypes as $eventType) {
+            if (strcasecmp($eventType->name, $eventTypeName) === 0) {
+                return $eventType->id;
             }
         }
 

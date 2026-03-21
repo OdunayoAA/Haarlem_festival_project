@@ -29,9 +29,10 @@ final class CmsEventFormInput
      * @param TicketType[] $ticketTypes
      */
     // Creates an empty event form input for the admin create screen.
-    public static function empty(array $ticketTypes = []): self
+    public static function empty(array $ticketTypes = [], ?int $eventTypeId = null): self
     {
         return new self(
+            eventTypeId: $eventTypeId,
             sessions: $ticketTypes !== [] ? [CmsEventSessionFormInput::empty($ticketTypes)] : [],
         );
     }
@@ -141,3 +142,5 @@ final class CmsEventFormInput
         return $items;
     }
 }
+
+

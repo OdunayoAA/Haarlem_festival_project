@@ -126,9 +126,9 @@ final class CmsEventService implements ICmsEventService
     }
 
     // Builds one empty typed event form input for the admin create flow.
-    public function buildEmptyEventFormInput(): CmsEventFormInput
+    public function buildEmptyEventFormInput(?int $eventTypeId = null): CmsEventFormInput
     {
-        return CmsEventFormInput::empty($this->sessionMapper->getTicketTypes());
+        return CmsEventFormInput::empty($this->sessionMapper->getTicketTypes(), $eventTypeId);
     }
 
     // Builds typed event form input from the posted admin request and uploaded files.
@@ -243,3 +243,4 @@ final class CmsEventService implements ICmsEventService
         }
     }
 }
+

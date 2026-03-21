@@ -23,7 +23,7 @@ interface ICmsEventService
     public function getEventFormOptions(): CmsEventFormOptions;
 
     // Builds one empty typed event form input for the admin create flow.
-    public function buildEmptyEventFormInput(): CmsEventFormInput;
+    public function buildEmptyEventFormInput(?int $eventTypeId = null): CmsEventFormInput;
 
     // Builds typed event form input from the posted admin request and uploaded files.
     public function buildEventFormInputFromRequest(array $request, array $files = []): CmsEventFormInput;
@@ -43,3 +43,4 @@ interface ICmsEventService
     // Deletes one event together with its linked shared CMS records.
     public function deleteEvent(int $eventId): bool;
 }
+
