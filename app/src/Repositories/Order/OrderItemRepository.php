@@ -13,7 +13,12 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         ticket_price_id,
         festival_pass_id,
         quantity,
-        unit_price
+        unit_price,
+        reservation_date,
+        reservation_session AS session_id,
+        adults,
+        children,
+        dietary
     ';
 
     /**
@@ -129,14 +134,19 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     public function create(OrderItem $orderItem): int
     {
         $this->exec(
-            'INSERT INTO order_items (order_id, ticket_price_id, festival_pass_id, quantity, unit_price)
-             VALUES (?, ?, ?, ?, ?)',
+            'INSERT INTO order_items (order_id, ticket_price_id, festival_pass_id, quantity, unit_price, reservation_date, reservation_session, adults, children, dietary)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $orderItem->orderId,
                 $orderItem->ticketPriceId,
                 $orderItem->festivalPassId,
                 $orderItem->quantity,
                 $orderItem->unitPrice,
+                $orderItem->reservationDate,
+                $orderItem->sessionId,
+                $orderItem->adults,
+                $orderItem->children,
+                $orderItem->dietary,
             ]
         );
 
@@ -150,7 +160,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     {
         return $this->exec(
             'UPDATE order_items
-             SET order_id = ?, ticket_price_id = ?, festival_pass_id = ?, quantity = ?, unit_price = ?
+             SET order_id = ?, ticket_price_id = ?, festival_pass_id = ?, quantity = ?, unit_price = ?, reservation_date = ?, reservation_session = ?, adults = ?, children = ?, dietary = ?
              WHERE id = ?',
             [
                 $orderItem->orderId,
@@ -158,6 +168,11 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
                 $orderItem->festivalPassId,
                 $orderItem->quantity,
                 $orderItem->unitPrice,
+                $orderItem->reservationDate,
+                $orderItem->sessionId,
+                $orderItem->adults,
+                $orderItem->children,
+                $orderItem->dietary,
                 $orderItem->id,
             ]
         );

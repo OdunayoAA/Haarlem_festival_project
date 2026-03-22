@@ -13,6 +13,7 @@ $imgAlt  = htmlspecialchars($r['title'] ?? '');
 $minPrice = $r['min_price'] ?? ($r['regular_range']['min'] ?? null);
 $cuisines = $r['cuisines'] ?? [];
 $location = $r['location'] ?? '';
+$descriptionText = $r['description'] ?? '';
 $cuisineAttr = implode(',', array_map('trim', $cuisines));
 $priceAttr = $minPrice !== null ? (float)$minPrice : '';
 ?>

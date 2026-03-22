@@ -30,6 +30,7 @@ enum SectionType: string
     case HistoryCards = 'history_cards';
     case History = 'history';
     case Stats = 'stats';
+    case Reservation = 'reservation';
     case EventHero = 'event_hero';
     case EventMeta = 'event_meta';
     case EventDescription = 'event_description';
@@ -89,6 +90,7 @@ enum SectionType: string
             self::ArtistSchedule => 'Artist Schedule',
             self::ArtistGallery => 'Artist Gallery',
             self::ArtistPlatforms => 'Artist Platforms',
+            self::Reservation => 'Reservation',
             default => ucwords(str_replace('_', ' ', $this->value)),
         };
     }

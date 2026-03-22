@@ -131,6 +131,7 @@ final class PageService implements IPageService
             SectionType::Gallery => $this->buildGallery($eventId, $eventType),
             SectionType::SessionsTiming => $this->buildSessions($eventId),
             SectionType::Pricing => $this->buildPricing($eventId),
+            SectionType::Reservation => $this->buildReservation($eventId),
 
             SectionType::RestaurantCards => $this->buildRestaurantCards(),
 
@@ -256,6 +257,16 @@ final class PageService implements IPageService
                 'pricing_section_img_2',
                 'pricing_section_img_3',
             ]),
+        ];
+    }
+
+    private function buildReservation(int $eventId): array
+    {
+        $sessionService = new SessionService();
+
+        return [
+            'event' => (new EventService())->findById($eventId),
+            'sessions' => $sessionService->findByEventIdWithLocation($eventId),
         ];
     }
 
@@ -698,6 +709,11 @@ final class PageService implements IPageService
     private function isJazzEventType(?string $eventType): bool
     {
         return $eventType !== null && strcasecmp($eventType, 'jazz') === 0;
+    }
+
+    private function isYummyEventType(?string $eventType): bool
+    {
+        return $eventType !== null && strcasecmp($eventType, 'yummy') === 0;
     }
 
     private function resolveLegacyAssetPath(?string $path, string $legacyPrefix, ?string $fallback = null): string

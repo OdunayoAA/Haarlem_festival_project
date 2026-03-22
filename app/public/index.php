@@ -60,6 +60,9 @@ try {
         $r->addRoute('GET', '/payments/cancel', ['App\Controllers\PaymentController', 'cancel']);
         $r->addRoute('POST', '/payments/webhook', ['App\Controllers\PaymentController', 'webhook']);
 
+        // Reservation
+        $r->addRoute('POST', '/reservation', ['App\Controllers\ReservationController', 'store']);
+
         // -----------------------------------------------------------------
         // Admin: Users CRUD
         // -----------------------------------------------------------------
