@@ -378,7 +378,7 @@ final class PageService implements IPageService
                             ? '€' . number_format((float) $prices[$eventId], 2)
                             : 'FREE',
                         'detailUrl' => '/jazz/' . urlencode((string) $event->slug),
-                        'programUrl' => '/program/add/' . urlencode((string) $eventId),
+                        'programUrl' => $this->eventCartHref($eventId),
                     ];
                 },
                 $events
@@ -513,6 +513,16 @@ final class PageService implements IPageService
                 $events
             ),
         ];
+    }
+
+    /**
+     * Builds the shared public cart entry URL for one event.
+     */
+    private function eventCartHref(int $eventId): string
+    {
+        return $eventId > 0
+            ? '/cart?event=' . urlencode((string) $eventId)
+            : '/cart';
     }
 
     private function buildDanceProgram(): array

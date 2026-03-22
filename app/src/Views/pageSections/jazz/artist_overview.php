@@ -40,7 +40,7 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               $imageUrl = $event->cardImageUrl ?? '';
                               $sessions = $event->sessionRows ?? [];
                               $detailHref = $event->detailUrl ?? '/jazz/' . urlencode((string) ($event->slug ?? ''));
-                              $programHref = $event->programUrl ?? '/program/add/' . urlencode((string) ($event->id ?? ''));
+                              $programHref = $event->programUrl ?? '/cart?event=' . urlencode((string) ($event->id ?? ''));
                               $sessionDaysAttr = $event->sessionDaysAttr ?? '';
                               $descriptionText = $event->descriptionPlain
                                     ?? \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));

@@ -64,7 +64,7 @@
                             </a>
                         <?php endif; ?>
 
-                        <a href="/program/add/<?= urlencode((string) ($card['id'] ?? '')) ?>" class="dance-event-card__button">
+                        <a href="/cart?event=<?= urlencode((string) ($card['id'] ?? '')) ?>" class="dance-event-card__button">
                             Add to cart
                         </a>
                     </div>

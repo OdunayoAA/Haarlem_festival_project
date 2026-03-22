@@ -51,7 +51,7 @@ $buttonText = $section->buttonText ?? 'Add to program';
                         $sessions = $event['sessions'] ?? [];
 
                         $detailHref  = '/jazz/' . urlencode($event['slug'] ?? '');
-                        $programHref = '/program/add/' . urlencode($event['id'] ?? '');
+                        $programHref = '/cart?event=' . urlencode($event['id'] ?? '');
 
                         $sessionDays = [];
 
