@@ -36,7 +36,7 @@ require __DIR__ . '/../partials/navbar.php';
             <div class="card-body">
                 <div class="d-flex flex-column flex-md-row justify-content-md-between gap-3 mb-4">
                     <div>
-                        <div class="small text-muted">Order #<?= (int) $order->orderId ?></div>
+                        <div class="small text-muted">Order <?= (int) $order->orderId ?></div>
                         <h2 class="h4 mb-1"><?= htmlspecialchars($order->statusLabel) ?></h2>
                         <div class="text-muted"><?= htmlspecialchars($order->createdAtLabel) ?></div>
                     </div>
@@ -44,14 +44,16 @@ require __DIR__ . '/../partials/navbar.php';
                     <div class="text-md-end">
                         <div class="small text-muted">Total</div>
                         <div class="fs-5 fw-semibold"><?= htmlspecialchars($order->totalAmountLabel) ?></div>
-                        <a href="<?= htmlspecialchars($order->detailHref) ?>" class="btn btn-outline-dark btn-sm mt-2">Open Order</a>
+                        <a href="<?= htmlspecialchars($order->detailHref) ?>"
+                            class="btn btn-outline-dark btn-sm mt-2">Open Order</a>
                     </div>
                 </div>
 
                 <div class="vstack gap-3">
                     <?php foreach ($order->lines as $line): ?>
                     <article class="border rounded p-3">
-                        <div class="small text-muted mb-1"><?= htmlspecialchars($line->isFestivalPass ? 'Festival Pass' : 'Ticket') ?></div>
+                        <div class="small text-muted mb-1">
+                            <?= htmlspecialchars($line->isFestivalPass ? 'Festival Pass' : 'Ticket') ?></div>
                         <h3 class="h5 mb-1">
                             <a href="<?= htmlspecialchars($line->eventHref) ?>" class="text-decoration-none text-dark">
                                 <?= htmlspecialchars($line->eventTitle) ?>
