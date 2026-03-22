@@ -37,28 +37,13 @@ $buttonText = $section->buttonText ?? 'Add to program';
                   <?php else: ?>
                   <?php foreach ($events as $event): ?>
                   <?php
-                    $image = trim($event->cardImage?->fileName ?? 'placeholder.jpg');
-                    $imageUrl = '/assets/jazz/events/' . $image;
-
-                    $price = $event->minPrice !== null && $event->minPrice > 0
-                        ? '€' . number_format($event->minPrice, 2)
-                        : 'FREE';
-
-                    $sessions = $event->sessions;
-
-                    $detailHref  = '/jazz/' . urlencode($event->slug);
-                    $programHref = '/program/add/' . urlencode((string) $event->id);
-
-                    $sessionDays = [];
-
-                    foreach ($sessions as $session) {
-                        $sessionDate = new DateTime($session->sessionDate);
-                        $sessionDays[] = strtolower($sessionDate->format('D'));
-                    }
-
-                    $sessionDays = array_unique($sessionDays);
-                    $sessionDaysAttr = implode(' ', $sessionDays);
-                    $descriptionText = \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
+                              $imageUrl = $event->cardImageUrl ?? '';
+                              $sessions = $event->sessionRows ?? [];
+                              $detailHref = $event->detailUrl ?? '/jazz/' . urlencode((string) ($event->slug ?? ''));
+                              $programHref = $event->programUrl ?? '/program/add/' . urlencode((string) ($event->id ?? ''));
+                              $sessionDaysAttr = $event->sessionDaysAttr ?? '';
+                              $descriptionText = $event->descriptionPlain
+                                    ?? \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
                     ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
@@ -81,15 +66,12 @@ $buttonText = $section->buttonText ?? 'Add to program';
                               <div class="jazz-event-card__bottom">
                                     <div class="jazz-event-card__datebox">
                                           <?php foreach ($sessions as $session): ?>
-                                          <?php $date = new DateTime($session->sessionDate); ?>
                                           <div class="jazz-event-card__session">
                                                 <span class="jazz-event-card__date">
-                                                      <?= strtoupper($date->format('D d M')) ?>
+                                                      <?= htmlspecialchars($session->dateLabel ?? '') ?>
                                                 </span>
                                                 <span class="jazz-event-card__time">
-                                                      <?= htmlspecialchars(substr($session->startTime, 0, 5)) ?>
-                                                      -
-                                                      <?= htmlspecialchars(substr($session->endTime, 0, 5)) ?>
+                                                      <?= htmlspecialchars($session->timeLabel ?? '') ?>
                                                 </span>
                                           </div>
                                           <?php endforeach; ?>
@@ -107,5 +89,3 @@ $buttonText = $section->buttonText ?? 'Add to program';
             </div>
       </div>
 </section>
-
-

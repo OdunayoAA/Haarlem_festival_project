@@ -7,16 +7,16 @@ $event = $section->event ?? null;
 
 $titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
 $content    = $section->content ?? ($event?->description ?? '');
-$imageUrl   = trim($section->detail_hero ?? 'placeholder-detail.jpg');
+$imageUrl   = trim((string) ($section->detail_hero ?? ''));
 $buttonText = $section->buttonText ?? '← Back to main';
 $buttonUrl  = $section->buttonUrl ?? '/jazz';
 
-$videoUrl = $event?->promo_video_url ?? '';
+$videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');
 ?>
 
 <section class="jazz-detail-hero">
       <div class="jazz-detail-hero__bg">
-            <img src="/assets/jazz/events/<?= htmlspecialchars($imageUrl) ?>" alt="<?= htmlspecialchars($titleText) ?>">
+            <img src="<?= htmlspecialchars($imageUrl) ?>" alt="<?= htmlspecialchars($titleText) ?>">
       </div>
 
       <div class="jazz-detail-hero__overlay"></div>
@@ -44,5 +44,3 @@ $videoUrl = $event?->promo_video_url ?? '';
             </div>
       </div>
 </section>
-
-
