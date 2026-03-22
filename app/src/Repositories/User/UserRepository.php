@@ -144,6 +144,32 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->mapRowToUser($row) : null;
     }
 
+    /**
+     * @param int[] $ids
+     * @return array<int, User>
+     */
+    // Loads several users by id for admin order and ticket flows.
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id IN (' . $this->buildPlaceholders($ids) . ')',
+            $ids
+        );
+
+        $users = [];
+
+        foreach ($rows as $row) {
+            $user = $this->mapRowToUser($row);
+            $users[$user->id] = $user;
+        }
+
+        return $users;
+    }
+
     // Finds a user by email using a normalized lowercase lookup.
     public function findByEmail(string $email): ?User
     {

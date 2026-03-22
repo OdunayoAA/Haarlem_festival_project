@@ -35,7 +35,7 @@ $emptyText = $section->subtitle ?? 'Passes will appear here once they are added 
                     $badge = $pass->badgeText;
                     $disclaimer = $pass->disclaimer;
                     $buttonText = $pass->buttonText ?? 'BUY A PASS';
-                    $buttonUrl = $pass->buttonUrl ?? '#';
+                    $buttonUrl = '/cart?event=' . urlencode((string) ($section->event->id ?? ''));
                     ?>
                   <article class="pass-card" style="background-image: url('<?= htmlspecialchars($imageUrl) ?>');">
                         <div class="pass-card__overlay"></div>

@@ -406,7 +406,7 @@ foreach ($page->sections as $section) {
             sessionStorage.setItem('ticket_time', ticketTime);
             sessionStorage.setItem('ticket_lang', ticketLanguage);
 
-            window.location.href = '/history/order-confirmation';
+            window.location.href = '/cart';
         }
     }
 

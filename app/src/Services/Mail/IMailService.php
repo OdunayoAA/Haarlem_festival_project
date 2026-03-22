@@ -10,16 +10,20 @@ interface IMailService
 
     public function sendVerifyEmailLink(string $toEmail, string $token): void;
 
-    // Ticket confirmation 
-    public function sendTicketConfirmation(
+    public function sendPendingOrderConfirmation(
         string $toEmail,
         string $name,
-        string $eventName,
-        string $eventDate,
-        string $location,
-        string $ticketType,
-        int $quantity,
         string $orderId,
-        string $ticketLink
+        string $totalAmount,
+        string $paymentDueAt,
+        string $manageLink
+    ): void;
+
+    public function sendPaidOrderConfirmation(
+        string $toEmail,
+        string $name,
+        string $orderId,
+        string $totalAmount,
+        string $manageLink
     ): void;
 }

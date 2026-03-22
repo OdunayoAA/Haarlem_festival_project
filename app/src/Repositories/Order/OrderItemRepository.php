@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Repositories\Order;
+
+use App\Framework\BaseRepository;
+use App\Models\OrderItem;
+
+final class OrderItemRepository extends BaseRepository implements IOrderItemRepository
+{
+    private const SELECT_FIELDS = '
+        id,
+        order_id,
+        ticket_price_id,
+        festival_pass_id,
+        quantity,
+        unit_price
+    ';
+
+    /**
+     * Maps one order-item row into the typed shared order-item model.
+     */
+    private function mapRowToOrderItem(array $row): OrderItem
+    {
+        return OrderItem::fromRow($row);
+    }
+
+    /**
+     * Loads every item inside one order.
+     *
+     * @return OrderItem[]
+     */
+    public function findByOrderId(int $orderId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM order_items
+             WHERE order_id = ?
+             ORDER BY id ASC',
+            [$orderId]
+        );
+
+        return array_map(
+            fn(array $row): OrderItem => $this->mapRowToOrderItem($row),
+            $rows
+        );
+    }
+
+    /**
+     * Loads order items grouped by order id for program and admin views.
+     *
+     * @param int[] $orderIds
+     * @return array<int, OrderItem[]>
+     */
+    public function findByOrderIdsGrouped(array $orderIds): array
+    {
+        if ($orderIds === []) {
+            return [];
+        }
+
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM order_items
+             WHERE order_id IN (' . $this->buildPlaceholders($orderIds) . ')
+             ORDER BY order_id ASC, id ASC',
+            $orderIds
+        );
+
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            $orderItem = $this->mapRowToOrderItem($row);
+            $grouped[$orderItem->orderId][] = $orderItem;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * Loads one order item by its id.
+     */
+    public function findById(int $id): ?OrderItem
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM order_items
+             WHERE id = ?
+             LIMIT 1',
+            [$id]
+        );
+
+        return $row ? $this->mapRowToOrderItem($row) : null;
+    }
+
+    /**
+     * Loads one ticket-price line from one order.
+     */
+    public function findByOrderAndTicketPriceId(int $orderId, int $ticketPriceId): ?OrderItem
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM order_items
+             WHERE order_id = ? AND ticket_price_id = ?
+             LIMIT 1',
+            [$orderId, $ticketPriceId]
+        );
+
+        return $row ? $this->mapRowToOrderItem($row) : null;
+    }
+
+    /**
+     * Loads one festival-pass line from one order.
+     */
+    public function findByOrderAndFestivalPassId(int $orderId, int $festivalPassId): ?OrderItem
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM order_items
+             WHERE order_id = ? AND festival_pass_id = ?
+             LIMIT 1',
+            [$orderId, $festivalPassId]
+        );
+
+        return $row ? $this->mapRowToOrderItem($row) : null;
+    }
+
+    /**
+     * Creates one order-item row.
+     */
+    public function create(OrderItem $orderItem): int
+    {
+        $this->exec(
+            'INSERT INTO order_items (order_id, ticket_price_id, festival_pass_id, quantity, unit_price)
+             VALUES (?, ?, ?, ?, ?)',
+            [
+                $orderItem->orderId,
+                $orderItem->ticketPriceId,
+                $orderItem->festivalPassId,
+                $orderItem->quantity,
+                $orderItem->unitPrice,
+            ]
+        );
+
+        return $this->insertId();
+    }
+
+    /**
+     * Updates one existing order-item row.
+     */
+    public function update(OrderItem $orderItem): bool
+    {
+        return $this->exec(
+            'UPDATE order_items
+             SET order_id = ?, ticket_price_id = ?, festival_pass_id = ?, quantity = ?, unit_price = ?
+             WHERE id = ?',
+            [
+                $orderItem->orderId,
+                $orderItem->ticketPriceId,
+                $orderItem->festivalPassId,
+                $orderItem->quantity,
+                $orderItem->unitPrice,
+                $orderItem->id,
+            ]
+        );
+    }
+
+    /**
+     * Deletes one order-item row.
+     */
+    public function delete(int $id): bool
+    {
+        return $this->exec('DELETE FROM order_items WHERE id = ?', [$id]);
+    }
+
+    /**
+     * Deletes all lines for one order.
+     */
+    public function deleteByOrderId(int $orderId): bool
+    {
+        return $this->exec('DELETE FROM order_items WHERE order_id = ?', [$orderId]);
+    }
+}

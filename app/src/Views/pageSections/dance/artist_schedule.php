@@ -48,7 +48,7 @@
                             </p>
                         <?php endif; ?>
 
-                        <a href="/cart" class="dance-artist-schedule__button">
+                        <a href="/program/add/<?= urlencode((string) ($item['event_id'] ?? '')) ?>" class="dance-artist-schedule__button">
                             Add to cart
                         </a>
                     </div>

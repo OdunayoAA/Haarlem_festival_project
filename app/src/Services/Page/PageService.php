@@ -144,7 +144,7 @@ final class PageService implements IPageService
             SectionType::StoryCards => $this->buildEventTypeCards('Stories'),
             SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
-            SectionType::FestivalPasses => $this->buildFestivalPasses($eventType),
+            SectionType::FestivalPasses => $this->buildFestivalPasses($eventId, $eventType),
 
             SectionType::ArtistHero,
             SectionType::ArtistTracks,
@@ -429,6 +429,7 @@ final class PageService implements IPageService
         $locationRepo = new LocationRepository();
         $hallRepo = new HallRepository();
         $ticketService = new TicketService();
+        $eventService = new EventService();
 
         $sessions = $sessionRepo->findByEventId($eventId);
         $prices = $ticketService->findMinPriceByEventIds([$eventId]);
@@ -471,6 +472,7 @@ final class PageService implements IPageService
         }, $sessions);
 
         return [
+            'event' => $eventService->findById($eventId),
             'sessions' => $enrichedSessions,
             'min_price' => $prices[$eventId] ?? null,
         ];
@@ -564,6 +566,7 @@ final class PageService implements IPageService
             }
 
             $cards[] = [
+                'id' => $event->id,
                 'title' => $event->title,
                 'slug' => $event->slug,
                 'hero_image' => $event->hero_image ?? '/assets/dance/events/default.jpg',
@@ -599,7 +602,7 @@ final class PageService implements IPageService
         ];
     }
 
-    private function buildFestivalPasses(?string $eventType = null): array
+    private function buildFestivalPasses(int $eventId, ?string $eventType = null): array
     {
         $eventTypeMap = [
             'Jazz' => 1,
@@ -617,6 +620,7 @@ final class PageService implements IPageService
 
         $festivalPassRepo = new FestivalPassRepository();
         $passes = $festivalPassRepo->findVisibleByEventTypeId($eventTypeId);
+        $event = (new EventService())->findById($eventId);
 
         if ($this->isJazzEventType($eventType)) {
             foreach ($passes as $pass) {
@@ -629,6 +633,7 @@ final class PageService implements IPageService
         }
 
         return [
+            'event' => $event,
             'passes' => $passes,
         ];
     }

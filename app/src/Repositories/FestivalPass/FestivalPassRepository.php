@@ -66,6 +66,34 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         );
     }
 
+    /**
+     * @param int[] $ids
+     * @return array<int, FestivalPass>
+     */
+    // Loads festival passes by id for the shared order and admin detail flows.
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM festival_passes
+             WHERE id IN (' . $this->buildPlaceholders($ids) . ')',
+            $ids
+        );
+
+        $festivalPasses = [];
+
+        foreach ($rows as $row) {
+            $festivalPass = $this->mapRowToFestivalPass($row);
+            $festivalPasses[$festivalPass->id] = $festivalPass;
+        }
+
+        return $festivalPasses;
+    }
+
     // Creates one shared festival pass row for the selected event type.
     public function create(FestivalPass $festivalPass): int
     {

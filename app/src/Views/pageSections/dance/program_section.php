@@ -64,9 +64,9 @@
                             </a>
                         <?php endif; ?>
 
-                        <button type="button" class="dance-event-card__button">
+                        <a href="/program/add/<?= urlencode((string) ($card['id'] ?? '')) ?>" class="dance-event-card__button">
                             Add to cart
-                        </button>
+                        </a>
                     </div>
                 </article>
             <?php endforeach; ?>

@@ -1,13 +1,16 @@
 <?php
 namespace App\Framework;
 
+use App\Services\Order\OrderService;
+
 abstract class Controller
 {
     // error/success message and other data passed to views
     protected array $viewBag = [];
+    private ?OrderService $orderService = null;
 
     protected function view(string $path, array $data = []): void {
-        View::render($path, $data, $this->viewBag);
+        View::render($path, $this->withSharedViewData($data), $this->viewBag);
     }
 
     protected function error(string $msg): void { $this->viewBag['error'] = $msg; }
@@ -81,6 +84,39 @@ abstract class Controller
     protected function notFound(string $message = 'Not found'): void
     {
         $this->json(['error' => $message], 404);
+    }
+
+    // Adds shared view data such as the live cart count for the navbar.
+    private function withSharedViewData(array $data): array
+    {
+        $data['cartCount'] = $data['cartCount'] ?? $this->currentCartCount();
+        return $data;
+    }
+
+    // Loads the current logged-in user's cart count from the shared order service.
+    private function currentCartCount(): int
+    {
+        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+
+        if ($userId <= 0) {
+            return 0;
+        }
+
+        try {
+            return $this->orderService()->countCartItems($userId);
+        } catch (\Throwable) {
+            return 0;
+        }
+    }
+
+    // Lazily resolves the shared order service used by controller-wide helpers.
+    private function orderService(): OrderService
+    {
+        if ($this->orderService === null) {
+            $this->orderService = OrderService::createDefault();
+        }
+
+        return $this->orderService;
     }
 
 }

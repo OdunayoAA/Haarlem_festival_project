@@ -220,6 +220,15 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
     }
 
+    // Updates only the available seat count after shared cart or payment actions.
+    public function updateAvailableSeats(int $id, int $availableSeats): bool
+    {
+        return $this->exec(
+            'UPDATE sessions SET available_seats = ? WHERE id = ?',
+            [$availableSeats, $id]
+        );
+    }
+
     public function delete(int $id): bool
     {
         return $this->exec(

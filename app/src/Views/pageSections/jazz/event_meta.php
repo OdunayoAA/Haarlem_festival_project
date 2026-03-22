@@ -5,7 +5,7 @@
 $sessions = $section->sessions ?? [];
 $emptyText = $section->content ?? 'No session information available yet.';
 $buttonText = $section->buttonText ?? 'BUY TICKETS';
-$buttonUrl  = $section->buttonUrl ?? '#';
+$buttonUrl  = $section->buttonUrl ?: '/program/add/' . urlencode((string) ($section->event->id ?? ''));
 ?>
 
 <section class="jazz-event-meta">

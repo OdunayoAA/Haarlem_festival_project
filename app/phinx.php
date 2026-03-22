@@ -24,7 +24,7 @@ return
                 'name' => 'Haarlem_festival',
                 'user' => 'root',
                 'pass' => 'secret123',
-                'port' => '3307',
+                'port' => '3306',
                 'charset' => 'utf8',
             ],
             'testing' => [

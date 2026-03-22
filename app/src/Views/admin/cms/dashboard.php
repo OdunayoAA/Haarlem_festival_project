@@ -32,6 +32,7 @@ require __DIR__ . '/../../partials/navbar.php';
                     <a href="/admin/locations" class="btn btn-outline-light btn-lg">Manage Locations</a>
                     <a href="/admin/halls" class="btn btn-outline-light btn-lg">Manage Halls</a>
                     <a href="/admin/cuisines" class="btn btn-outline-light btn-lg">Manage Cuisines</a>
+                    <a href="/admin/orders" class="btn btn-outline-light btn-lg">Manage Orders</a>
                     <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
                     <a href="/users" class="btn btn-outline-light btn-lg">Manage Users</a>
                 </div>
