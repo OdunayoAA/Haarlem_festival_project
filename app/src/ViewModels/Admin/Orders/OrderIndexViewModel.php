@@ -14,6 +14,7 @@ final class OrderIndexViewModel
         public readonly int $totalOrders,
         public readonly int $paidOrders,
         public readonly string $paidAmountLabel,
+        public readonly OrderExportFormViewModel $exportForm,
         public readonly string $title = 'Orders - Haarlem Festival CMS',
         public readonly string $css = '/css/admin/cms-dashboard.css',
     ) {}
@@ -36,6 +37,7 @@ final class OrderIndexViewModel
             totalOrders: count($summaries),
             paidOrders: count($paidOrders),
             paidAmountLabel: 'EUR ' . number_format($paidAmount, 2),
+            exportForm: OrderExportFormViewModel::createDefault(),
         );
     }
 }

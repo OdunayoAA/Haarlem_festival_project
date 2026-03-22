@@ -25,6 +25,7 @@ use App\Repositories\TicketRecord\ITicketRecordRepository;
 use App\Repositories\TicketRecord\TicketRecordRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
+use App\Services\Document\OrderPdfAttachmentBuilder;
 use App\Services\Mail\IMailService;
 use App\Services\Mail\MailService;
 use RuntimeException;
@@ -41,6 +42,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             new TicketRecordRepository(),
             new UserRepository(),
             MailService::createDefault(),
+            new OrderPdfAttachmentBuilder(),
             OrderLineReader::createDefault(),
             OrderDeadlineManager::createDefault(),
         );
@@ -54,6 +56,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
         private IMailService $mailService,
+        private OrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
         private OrderLineReader $orderLineReader,
         private OrderDeadlineManager $orderDeadlineManager,
     ) {}
@@ -234,17 +237,26 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
 
     /**
      * Sends the paid-order email without rolling back the stored payment and tickets when SMTP fails.
-     * Uses no mapper dependencies.
+     * Uses OrderLineReader and OrderPdfAttachmentBuilder.
      */
     private function sendPaidOrderEmail(User $user, Order $order): bool
     {
         try {
+            $orderItems = $this->orderItemRepository->findByOrderId($order->id ?? 0);
+            $attachments = $this->orderPdfAttachmentBuilder->buildPaidOrderAttachments(
+                user: $user,
+                order: $order,
+                lines: $this->orderLineReader->map($orderItems),
+                ticketsByOrderItem: $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($orderItems)),
+            );
+
             $this->mailService->sendPaidOrderConfirmation(
                 toEmail: $user->email,
                 name: $user->name,
                 orderId: (string) ($order->id ?? 0),
                 totalAmount: 'EUR ' . number_format($order->totalAmount, 2),
                 manageLink: '/orders/' . ($order->id ?? 0),
+                attachments: $attachments,
             );
 
             return true;

@@ -2,6 +2,7 @@
 
 namespace App\Services\Mail;
 
+use App\Models\Mail\MailAttachment;
 use PHPMailer\PHPMailer\PHPMailer;
 
 final class MailService implements IMailService
@@ -23,8 +24,10 @@ final class MailService implements IMailService
 
     /**
      * Sends one rendered email through the shared SMTP configuration.
+     *
+     * @param MailAttachment[] $attachments
      */
-    public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = ''): void
+    public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = '', array $attachments = []): void
     {
         $mailer = $this->createMailer();
         $mailer->addAddress($toEmail);
@@ -32,6 +35,7 @@ final class MailService implements IMailService
         $mailer->isHTML(true);
         $mailer->Body = $htmlBody;
         $mailer->AltBody = $textBody !== '' ? $textBody : trim(strip_tags($htmlBody));
+        $this->attachFiles($mailer, $attachments);
         $mailer->send();
     }
 
@@ -95,13 +99,16 @@ final class MailService implements IMailService
 
     /**
      * Sends the paid-order confirmation email after a successful payment.
+     *
+     * @param MailAttachment[] $attachments
      */
     public function sendPaidOrderConfirmation(
         string $toEmail,
         string $name,
         string $orderId,
         string $totalAmount,
-        string $manageLink
+        string $manageLink,
+        array $attachments = []
     ): void {
         $absoluteManageLink = $this->absoluteUrl($manageLink);
         $html = $this->renderEmail([
@@ -117,7 +124,7 @@ final class MailService implements IMailService
             . "Total: {$totalAmount}\n\n"
             . "View your tickets and order: {$absoluteManageLink}\n";
 
-        $this->send($toEmail, "Payment confirmed (#{$orderId})", $html, $text);
+        $this->send($toEmail, "Payment confirmed (#{$orderId})", $html, $text, $attachments);
     }
 
     /**
@@ -176,6 +183,27 @@ final class MailService implements IMailService
         $mailer->setFrom((string) $smtpConfig['from'], (string) $smtpConfig['from_name']);
 
         return $mailer;
+    }
+
+    /**
+     * Adds the provided typed attachments to the outgoing email.
+     *
+     * @param MailAttachment[] $attachments
+     */
+    private function attachFiles(PHPMailer $mailer, array $attachments): void
+    {
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof MailAttachment) {
+                continue;
+            }
+
+            $mailer->addStringAttachment(
+                $attachment->content,
+                $attachment->fileName,
+                PHPMailer::ENCODING_BASE64,
+                $attachment->mimeType
+            );
+        }
     }
 
     /**

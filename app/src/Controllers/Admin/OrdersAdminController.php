@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
+use App\Models\Order\AdminOrderExportSelection;
 use App\Services\Order\AdminOrderService;
 use App\Services\Order\IAdminOrderService;
 use App\Services\Order\IOrderFulfillmentService;
@@ -79,17 +80,17 @@ final class OrdersAdminController extends Controller
     }
 
     /**
-     * Streams the admin order export as CSV.
+     * Streams the admin order export in the selected format and column set.
      */
-    public function exportCsv(array $vars = []): void
+    public function export(array $vars = []): void
     {
         $this->requireRole('admin');
 
         try {
-            $csv = $this->adminOrderService->exportOrdersCsv();
-            header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment; filename="orders-export.csv"');
-            echo $csv;
+            $file = $this->adminOrderService->exportOrders(AdminOrderExportSelection::fromRequest($_GET));
+            header('Content-Type: ' . $file->contentType);
+            header('Content-Disposition: attachment; filename="' . $file->fileName . '"');
+            echo $file->content;
             exit;
         } catch (RuntimeException $exception) {
             $this->fail('/admin/orders', $exception->getMessage());

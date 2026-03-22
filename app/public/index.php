@@ -139,7 +139,7 @@ try {
         // Admin: Orders
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'index']);
-        $r->addRoute('GET', '/admin/orders/export/csv', ['App\Controllers\Admin\OrdersAdminController', 'exportCsv']);
+        $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'export']);
         $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'detail']);
         $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markPaid']);
         $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'index']);
