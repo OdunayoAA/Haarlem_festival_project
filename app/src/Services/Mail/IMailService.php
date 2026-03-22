@@ -2,24 +2,37 @@
 
 namespace App\Services\Mail;
 
+use App\Models\Mail\MailAttachment;
+
 interface IMailService
 {
-    public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = ''): void;
+    /**
+     * @param MailAttachment[] $attachments
+     */
+    public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = '', array $attachments = []): void;
 
     public function sendResetLink(string $toEmail, string $token): void;
 
     public function sendVerifyEmailLink(string $toEmail, string $token): void;
 
-    // Ticket confirmation 
-    public function sendTicketConfirmation(
+    public function sendPendingOrderConfirmation(
         string $toEmail,
         string $name,
-        string $eventName,
-        string $eventDate,
-        string $location,
-        string $ticketType,
-        int $quantity,
         string $orderId,
-        string $ticketLink
+        string $totalAmount,
+        string $paymentDueAt,
+        string $manageLink
+    ): void;
+
+    /**
+     * @param MailAttachment[] $attachments
+     */
+    public function sendPaidOrderConfirmation(
+        string $toEmail,
+        string $name,
+        string $orderId,
+        string $totalAmount,
+        string $manageLink,
+        array $attachments = []
     ): void;
 }

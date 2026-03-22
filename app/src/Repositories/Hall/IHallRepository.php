@@ -6,6 +6,11 @@ use App\Models\Hall;
 
 interface IHallRepository
 {
+    /**
+     * @return Hall[]
+     */
+    public function findAll(): array;
+
     public function findById(int $id): ?Hall;
 
     /**
@@ -13,4 +18,10 @@ interface IHallRepository
      * @return array<int, Hall>
      */
     public function findByIds(array $ids): array;
+
+    public function create(Hall $hall): int;
+
+    public function update(Hall $hall): bool;
+
+    public function delete(int $id): bool;
 }

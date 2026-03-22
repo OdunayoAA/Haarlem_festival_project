@@ -61,6 +61,10 @@ final class PageService implements IPageService
 
             $section->data = $enrichedData;
             $section->enrichWithData($enrichedData);
+
+            if ($this->isJazzEventType($page->eventType)) {
+                $this->normalizeJazzSectionMedia($section, $sectionType);
+            }
         }
 
         $page->sections = $sections;
@@ -124,7 +128,7 @@ final class PageService implements IPageService
             SectionType::Hero,
             SectionType::EventHero => $this->buildHero($eventId, $eventType),
             SectionType::AboutUs => $this->buildAbout($eventId),
-            SectionType::Gallery => $this->buildGallery($eventId),
+            SectionType::Gallery => $this->buildGallery($eventId, $eventType),
             SectionType::SessionsTiming => $this->buildSessions($eventId),
             SectionType::Pricing => $this->buildPricing($eventId),
 
@@ -132,7 +136,7 @@ final class PageService implements IPageService
 
             SectionType::ArtistOverview => $this->buildArtistOverview($eventType),
             SectionType::ArtistsSection => $this->buildDanceArtists(),
-            SectionType::AlbumsHighlights => $this->buildAlbumHighlights($eventId),
+            SectionType::AlbumsHighlights => $this->buildAlbumHighlights($eventId, $eventType),
             SectionType::EventMeta => $this->buildEventMeta($eventId),
             SectionType::EventDescription => $this->buildEventDescription($eventId),
 
@@ -140,7 +144,7 @@ final class PageService implements IPageService
             SectionType::StoryCards => $this->buildEventTypeCards('Stories'),
             SectionType::DanceCard => $this->buildEventTypeCards('Dance'),
             SectionType::HistoryCards => $this->buildEventTypeCards('History'),
-            SectionType::FestivalPasses => $this->buildFestivalPasses($eventType),
+            SectionType::FestivalPasses => $this->buildFestivalPasses($eventId, $eventType),
 
             SectionType::ArtistHero,
             SectionType::ArtistTracks,
@@ -154,25 +158,43 @@ final class PageService implements IPageService
     }
 
     private function buildHero(int $eventId, ?string $eventType = null): array
-    {
-        $eventService = new EventService();
-        $imageService = new ImageService();
+{
+    $eventService = new EventService();
+    $imageService = new ImageService();
 
-        $event = $eventService->findById($eventId);
-        $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
+    $event = $eventService->findById($eventId);
 
-        $data = [
-            'event' => $event,
-            'detail_hero' => $detailHeroImage?->fileName ?? 'placeholder-detail.jpg',
-            'videoUrl' => $event?->promo_video_url ?? '',
-        ];
+    $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
+    $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
 
-        if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
-            $data['hero'] = $eventService->getHero($eventId);
-        }
+    $rawHeroPath =
+        $event?->hero_image
+        ?? $heroSectionBg?->fileName
+        ?? $detailHeroImage?->fileName
+        ?? '';
 
-        return $data;
+    $detailHeroPath = $rawHeroPath;
+
+    if ($this->isJazzEventType($eventType)) {
+        $detailHeroPath = $this->resolveLegacyAssetPath(
+            $rawHeroPath,
+            '/assets/jazz/events',
+            '/assets/jazz/events/default-hero.png'
+        );
     }
+
+    $data = [
+        'event' => $event,
+        'detail_hero' => $detailHeroPath,
+        'videoUrl' => $event?->promo_video_url ?? '',
+    ];
+
+    if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
+        $data['hero'] = $eventService->getHero($eventId);
+    }
+
+    return $data;
+}
 
     private function buildAbout(int $eventId): array
     {
@@ -181,18 +203,37 @@ final class PageService implements IPageService
         ];
     }
 
-    private function buildGallery(int $eventId): array
+    private function buildGallery(int $eventId, ?string $eventType = null): array
     {
+        $images = (new ImageService())->findByEventAndTypes($eventId, [
+            'gallery_1',
+            'gallery_2',
+            'gallery_3',
+            'restaurant_entrance',
+            'interior_seating_area',
+            'decoration',
+            'dish',
+        ]);
+
+        if ($this->isJazzEventType($eventType)) {
+            $images = array_map(
+                fn($image) => (object) [
+                    'id' => $image->id ?? null,
+                    'eventId' => $image->eventId ?? null,
+                    'imageType' => $image->imageType ?? null,
+                    'altText' => $image->altText ?? null,
+                    'sortOrder' => $image->sortOrder ?? 0,
+                    'fileName' => $this->resolveLegacyAssetPath(
+                        $image->fileName ?? '',
+                        '/assets/jazz/events/gallery'
+                    ),
+                ],
+                $images
+            );
+        }
+
         return [
-            'images' => (new ImageService())->findByEventAndTypes($eventId, [
-                'gallery_1',
-                'gallery_2',
-                'gallery_3',
-                'restaurant_entrance',
-                'interior_seating_area',
-                'decoration',
-                'dish',
-            ]),
+            'images' => $images,
         ];
     }
 
@@ -303,22 +344,69 @@ final class PageService implements IPageService
         $artists = $artistService->findByEventIdsGrouped($eventIds);
         $prices = $ticketService->findMinPriceByEventIds($eventIds);
 
+        $isJazz = $this->isJazzEventType($eventType);
+
         return [
             'events' => array_map(
-                fn($event) => (object) [
-                    'id' => $event->id,
-                    'title' => $event->title,
-                    'slug' => $event->slug,
-                    'description' => $event->description,
-                    'cardImage' => (($images[$event->id] ?? [])[0]) ? (object) ['fileName' => (($images[$event->id] ?? [])[0])?->fileName] : null,
-                    'sessions' => array_map(fn($s) => (object) [
-                        'sessionDate' => $s->sessionDate,
-                        'startTime' => $s->startTime,
-                        'endTime' => $s->endTime,
-                    ], $sessions[$event->id] ?? []),
-                    'artists' => $artists[$event->id] ?? [],
-                    'minPrice' => $prices[$event->id] ?? null,
-                ],
+                function ($event) use ($images, $sessions, $artists, $prices, $isJazz) {
+                    $eventId = $event->id;
+                    $eventSessions = array_map(
+                        fn($s) => (object) [
+                            'sessionDate' => $s->sessionDate,
+                            'startTime' => $s->startTime,
+                            'endTime' => $s->endTime,
+                        ],
+                        $sessions[$eventId] ?? []
+                    );
+
+                    $eventImages = $images[$eventId] ?? [];
+                    $firstCardImage = $eventImages[0] ?? null;
+                    $cardImageFile = $firstCardImage?->fileName ?? '';
+
+                    $rawCardImage = $cardImageFile !== ''
+                        ? $cardImageFile
+                        : ($event->hero_image ?? '');
+
+                    $cardImageUrl = $isJazz
+                        ? $this->resolveLegacyAssetPath(
+                        $rawCardImage,
+                        '/assets/jazz/events',
+                        '/assets/jazz/events/default-card.png'
+                    )
+                    : $rawCardImage;
+
+                    $sessionDays = [];
+                    $sessionRows = [];
+
+                    foreach ($eventSessions as $session) {
+                        $date = new \DateTimeImmutable($session->sessionDate);
+                        $sessionDays[] = strtolower($date->format('D'));
+                        $sessionRows[] = (object) [
+                            'dateLabel' => strtoupper($date->format('D d M')),
+                            'timeLabel' => substr((string) $session->startTime, 0, 5) . ' - ' . substr((string) $session->endTime, 0, 5),
+                        ];
+                    }
+
+                    return (object) [
+                        'id' => $eventId,
+                        'title' => $event->title,
+                        'slug' => $event->slug,
+                        'description' => $event->description,
+                        'descriptionPlain' => \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? '')),
+                        'cardImage' => $firstCardImage ? (object) ['fileName' => $cardImageFile] : null,
+                        'cardImageUrl' => $cardImageUrl,
+                        'sessions' => $eventSessions,
+                        'sessionRows' => $sessionRows,
+                        'sessionDaysAttr' => implode(' ', array_values(array_unique($sessionDays))),
+                        'artists' => $artists[$eventId] ?? [],
+                        'minPrice' => $prices[$eventId] ?? null,
+                        'priceLabel' => (($prices[$eventId] ?? null) !== null && (float) $prices[$eventId] > 0)
+                            ? '€' . number_format((float) $prices[$eventId], 2)
+                            : 'FREE',
+                        'detailUrl' => '/jazz/' . urlencode((string) $event->slug),
+                        'programUrl' => $this->eventCartHref($eventId),
+                    ];
+                },
                 $events
             ),
         ];
@@ -331,10 +419,33 @@ final class PageService implements IPageService
         ];
     }
 
-    private function buildAlbumHighlights(int $eventId): array
+    private function buildAlbumHighlights(int $eventId, ?string $eventType = null): array
     {
+        $albums = (new ArtistService())->findAlbumsByEventId($eventId);
+
+        if ($this->isJazzEventType($eventType)) {
+            $albums = array_map(
+                fn($album) => (object) [
+                    'id' => $album->id ?? null,
+                    'artistId' => $album->artistId ?? null,
+                    'title' => $album->title ?? '',
+                    'releaseDate' => $album->releaseDate ?? null,
+                    'description' => $album->description ?? null,
+                    'coverImage' => $this->resolveLegacyAssetPath(
+                        $album->coverImage ?? '',
+                        '/assets/jazz/albums'
+                    ),
+                    'listenUrl' => $album->listenUrl ?? null,
+                    'sortOrder' => $album->sortOrder ?? 0,
+                    'buttonText' => $album->buttonText ?? null,
+                    'artistName' => $album->artistName ?? null,
+                ],
+                $albums
+            );
+        }
+
         return [
-            'albums' => (new ArtistService())->findAlbumsByEventId($eventId),
+            'albums' => $albums,
         ];
     }
 
@@ -344,6 +455,7 @@ final class PageService implements IPageService
         $locationRepo = new LocationRepository();
         $hallRepo = new HallRepository();
         $ticketService = new TicketService();
+        $eventService = new EventService();
 
         $sessions = $sessionRepo->findByEventId($eventId);
         $prices = $ticketService->findMinPriceByEventIds([$eventId]);
@@ -356,6 +468,15 @@ final class PageService implements IPageService
         $enrichedSessions = array_map(function ($session) use ($locationRepo, $halls, $prices) {
             $location = $locationRepo->findById($session->locationId);
             $hall = $session->hallId !== null ? ($halls[$session->hallId] ?? null) : null;
+            $date = new \DateTimeImmutable($session->sessionDate);
+            $price = (float) ($prices[$session->eventId] ?? 0);
+
+            $locationLabel = '';
+            if (!empty($hall?->name)) {
+                $locationLabel = $hall->name;
+            } elseif (!empty($location?->name)) {
+                $locationLabel = $location->name;
+            }
 
             return (object) [
                 'id' => $session->id,
@@ -363,14 +484,21 @@ final class PageService implements IPageService
                 'sessionDate' => $session->sessionDate,
                 'startTime' => $session->startTime,
                 'endTime' => $session->endTime,
+                'dayLabel' => $date->format('l'),
+                'dateLabel' => $date->format('d F Y'),
+                'startTimeLabel' => substr((string) $session->startTime, 0, 5),
+                'endTimeLabel' => substr((string) $session->endTime, 0, 5),
                 'language' => $session->language,
                 'minPrice' => $prices[$session->eventId] ?? null,
+                'priceLabel' => $price <= 0 ? 'FREE' : '€' . number_format($price, 2),
+                'locationLabel' => $locationLabel,
                 'location' => $location ? (object) ['name' => $location->name] : null,
                 'hall' => $hall ? (object) ['name' => $hall->name] : null,
             ];
         }, $sessions);
 
         return [
+            'event' => $eventService->findById($eventId),
             'sessions' => $enrichedSessions,
             'min_price' => $prices[$eventId] ?? null,
         ];
@@ -411,6 +539,16 @@ final class PageService implements IPageService
                 $events
             ),
         ];
+    }
+
+    /**
+     * Builds the shared public cart entry URL for one event.
+     */
+    private function eventCartHref(int $eventId): string
+    {
+        return $eventId > 0
+            ? '/cart?event=' . urlencode((string) $eventId)
+            : '/cart';
     }
 
     private function buildDanceProgram(): array
@@ -464,6 +602,7 @@ final class PageService implements IPageService
             }
 
             $cards[] = [
+                'id' => $event->id,
                 'title' => $event->title,
                 'slug' => $event->slug,
                 'hero_image' => $event->hero_image ?? '/assets/dance/events/default.jpg',
@@ -499,7 +638,7 @@ final class PageService implements IPageService
         ];
     }
 
-    private function buildFestivalPasses(?string $eventType = null): array
+    private function buildFestivalPasses(int $eventId, ?string $eventType = null): array
     {
         $eventTypeMap = [
             'Jazz' => 1,
@@ -517,10 +656,76 @@ final class PageService implements IPageService
 
         $festivalPassRepo = new FestivalPassRepository();
         $passes = $festivalPassRepo->findVisibleByEventTypeId($eventTypeId);
+        $event = (new EventService())->findById($eventId);
+
+        if ($this->isJazzEventType($eventType)) {
+            foreach ($passes as $pass) {
+                $pass->imageUrl = $this->resolveLegacyAssetPath(
+                    $pass->imageUrl ?? '',
+                    '/assets/jazz/passes',
+                    '/assets/jazz/passes/pass-all.png'
+                );
+            }
+        }
 
         return [
+            'event' => $event,
             'passes' => $passes,
         ];
+    }
+
+    private function normalizeJazzSectionMedia(PageSection $section, SectionType $sectionType): void
+    {
+        $section->imageUrl = match ($sectionType) {
+            SectionType::HeroBanner,
+            SectionType::Hero => $this->resolveLegacyAssetPath(
+                $section->imageUrl ?? '',
+                '/assets/jazz',
+                '/assets/jazz/header_image.png'
+            ),
+
+            SectionType::AboutSection,
+            SectionType::About => $this->resolveLegacyAssetPath(
+                $section->imageUrl ?? '',
+                '/assets/jazz',
+                '/assets/jazz/jazz_about.png'
+            ),
+
+            default => $section->imageUrl,
+        };
+    }
+
+    private function isJazzEventType(?string $eventType): bool
+    {
+        return $eventType !== null && strcasecmp($eventType, 'jazz') === 0;
+    }
+
+    private function resolveLegacyAssetPath(?string $path, string $legacyPrefix, ?string $fallback = null): string
+    {
+        $value = trim((string) $path);
+
+        if ($value === '') {
+            $value = trim((string) $fallback);
+        }
+
+        if ($value === '') {
+            return '';
+        }
+
+        if ($this->isRenderablePath($value)) {
+            return $value;
+        }
+
+        return rtrim($legacyPrefix, '/') . '/' . ltrim($value, '/');
+    }
+
+    private function isRenderablePath(string $path): bool
+    {
+        return str_starts_with($path, '/')
+            || str_starts_with($path, 'http://')
+            || str_starts_with($path, 'https://')
+            || str_starts_with($path, '//')
+            || str_starts_with($path, 'data:');
     }
 
     private function firstImageOfType(array $images, string $type): ?object

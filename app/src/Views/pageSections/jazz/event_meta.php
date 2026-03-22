@@ -5,7 +5,7 @@
 $sessions = $section->sessions ?? [];
 $emptyText = $section->content ?? 'No session information available yet.';
 $buttonText = $section->buttonText ?? 'BUY TICKETS';
-$buttonUrl  = $section->buttonUrl ?? '#';
+$buttonUrl  = $section->buttonUrl ?: '/cart?event=' . urlencode((string) ($section->event->id ?? ''));
 ?>
 
 <section class="jazz-event-meta">
@@ -16,36 +16,28 @@ $buttonUrl  = $section->buttonUrl ?? '#';
             <div class="jazz-event-meta__grid">
                   <div class="jazz-event-meta__sessions">
                         <?php foreach ($sessions as $session): ?>
-                        <?php
-                        $price = (float) ($session->minPrice ?? 0);
-                        $priceLabel = $price <= 0 ? 'FREE' : '€' . number_format($price, 2);
-
-                        $location = !empty($session->hall?->name)
-                            ? $session->hall->name
-                            : ($session->location?->name ?? '');
-                        ?>
                         <div class="jazz-event-meta__item">
                               <div class="jazz-event-meta__date">
                                     <div>
-                                          <?= (new DateTime($session->sessionDate))->format('l'); ?>
+                                          <?= htmlspecialchars($session->dayLabel ?? '') ?>
                                     </div>
                                     <div>
-                                          <?= (new DateTime($session->sessionDate))->format('d F Y'); ?>
+                                          <?= htmlspecialchars($session->dateLabel ?? '') ?>
                                     </div>
                               </div>
 
                               <div class="jazz-event-meta__time">
                                     <strong>Starts:</strong>
-                                    <?= htmlspecialchars(substr($session->startTime, 0, 5)) ?><br>
-                                    <strong>Ends:</strong> <?= htmlspecialchars(substr($session->endTime, 0, 5)) ?>
+                                    <?= htmlspecialchars($session->startTimeLabel ?? '') ?><br>
+                                    <strong>Ends:</strong> <?= htmlspecialchars($session->endTimeLabel ?? '') ?>
                               </div>
 
                               <div class="jazz-event-meta__price">
                                     <strong>Price:</strong>
-                                    <span><?= htmlspecialchars($priceLabel) ?></span><br>
+                                    <span><?= htmlspecialchars($session->priceLabel ?? 'FREE') ?></span><br>
 
                                     <strong>Location:</strong>
-                                    <?= htmlspecialchars($location) ?>
+                                    <?= htmlspecialchars($session->locationLabel ?? '') ?>
                               </div>
                         </div>
                         <?php endforeach; ?>

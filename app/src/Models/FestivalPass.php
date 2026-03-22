@@ -5,6 +5,7 @@ namespace App\Models;
 class FestivalPass
 {
     public int $id;
+    public int $eventTypeId;
     public string $title;
     public ?string $subtitle;
     public ?string $description;
@@ -19,6 +20,7 @@ class FestivalPass
 
     public function __construct(
         int $id,
+        int $eventTypeId,
         string $title,
         ?string $subtitle,
         ?string $description,
@@ -32,6 +34,7 @@ class FestivalPass
         bool $isVisible
     ) {
         $this->id = $id;
+        $this->eventTypeId = $eventTypeId;
         $this->title = $title;
         $this->subtitle = $subtitle;
         $this->description = $description;
@@ -49,6 +52,7 @@ class FestivalPass
     {
         return new self(
             (int) ($row['id'] ?? 0),
+            (int) ($row['event_type_id'] ?? 0),
             (string) ($row['title'] ?? ''),
             $row['subtitle'] ?? null,
             $row['description'] ?? null,

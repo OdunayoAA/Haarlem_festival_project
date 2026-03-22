@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Homepage\HomepageViewModel $viewModel */
+
 ?>
 <section class="row g-4 align-items-stretch py-5">
     <div class="col-lg-6">
@@ -12,7 +13,7 @@
             <h2><?= htmlspecialchars($viewModel->about->title, ENT_QUOTES, 'UTF-8') ?></h2>
 
             <?php if ($viewModel->about->bodyHtml !== ''): ?>
-            <p><?= nl2br(htmlspecialchars($viewModel->about->bodyHtml, ENT_QUOTES, 'UTF-8')) ?></p>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->about->bodyHtml) ?></div>
             <?php endif; ?>
         </article>
     </div>
@@ -27,3 +28,5 @@
         </article>
     </div>
 </section>
+
+

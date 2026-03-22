@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models\Order;
+
+final class OrderLine
+{
+    public function __construct(
+        public readonly int $orderItemId,
+        public readonly OrderLineType $type,
+        public readonly string $eventTitle,
+        public readonly string $eventSlug,
+        public readonly string $eventType,
+        public readonly string $lineTitle,
+        public readonly string $lineSubtitle,
+        public readonly int $quantity,
+        public readonly float $unitPrice,
+        public readonly float $lineTotal,
+        public readonly ?int $sessionId = null,
+        public readonly ?int $ticketPriceId = null,
+        public readonly ?int $festivalPassId = null,
+    ) {}
+}

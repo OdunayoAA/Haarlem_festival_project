@@ -19,14 +19,20 @@ require __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Admin CMS</p>
                     <h1>Festival content dashboard</h1>
                     <p class="cms-dashboard-intro">
-                        Manage homepage content, landing pages, and event detail pages from one shared CMS flow.
+                        Manage homepage content, landing pages, event detail pages, and supporting festival entities from one shared CMS flow.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
                     <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
                     <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
+                    <a href="<?= htmlspecialchars($viewModel->createRestaurantUrl) ?>" class="btn btn-outline-light btn-lg">Create Restaurant</a>
+                    <a href="<?= htmlspecialchars($viewModel->restaurantsUrl) ?>" class="btn btn-outline-light btn-lg">Manage Restaurants</a>
                     <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Artists</a>
+                    <a href="/admin/locations" class="btn btn-outline-light btn-lg">Manage Locations</a>
+                    <a href="/admin/halls" class="btn btn-outline-light btn-lg">Manage Halls</a>
+                    <a href="/admin/cuisines" class="btn btn-outline-light btn-lg">Manage Cuisines</a>
+                    <a href="/admin/orders" class="btn btn-outline-light btn-lg">Manage Orders</a>
                     <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
                     <a href="/users" class="btn btn-outline-light btn-lg">Manage Users</a>
                 </div>

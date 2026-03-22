@@ -3,6 +3,8 @@
 /** @var \App\ViewModels\Admin\Artists\ArtistFormViewModel $viewModel */
 /** @var string $csrfToken */
 
+$css = '/css/admin/cms-text-editor.css';
+
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';
 require_once __DIR__ . '/../../shared/alerts.php';
@@ -35,4 +37,5 @@ require_once __DIR__ . '/../../shared/alerts.php';
     <?php endif; ?>
 </div>
 
+<script src="/js/cms-text-editor.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

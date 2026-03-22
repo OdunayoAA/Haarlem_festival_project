@@ -1,9 +1,12 @@
 <?php
 require __DIR__ . '/../partials/head.php';
+
 ?>
 <link rel="stylesheet" href="/css/dance/danceArtist.css">
 <?php
 require __DIR__ . '/../partials/navbar.php';
+
+$artistDescription = \App\Services\Cms\Text\CmsTextSanitizer::render((string) ($artist->short_description ?? ''));
 ?>
 
 <section class="dance-artist-page">
@@ -54,17 +57,17 @@ require __DIR__ . '/../partials/navbar.php';
         </section>
 
         <section class="dance-artist-intro">
-            <p class="dance-artist-intro__text">
-                <?= htmlspecialchars($artist->short_description ?? '') ?>
-            </p>
+            <div class="dance-artist-intro__text">
+                <?= $artistDescription ?>
+            </div>
         </section>
 
         <section class="dance-artist-highlights">
             <h2 class="dance-artist-section-title">/ Career Highlights</h2>
 
-            <p class="dance-artist-highlights__text">
-                <?= htmlspecialchars($artist->short_description ?? '') ?>
-            </p>
+            <div class="dance-artist-highlights__text">
+                <?= $artistDescription ?>
+            </div>
         </section>
 
         <section id="artist-schedule" class="dance-artist-schedule">
@@ -109,3 +112,5 @@ require __DIR__ . '/../partials/navbar.php';
 </section>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>
+
+

@@ -17,6 +17,12 @@ interface IUserRepository
 
     public function find(int $id): ?User;
 
+    /**
+     * @param int[] $ids
+     * @return array<int, User>
+     */
+    public function findByIds(array $ids): array;
+
     public function findByEmail(string $email): ?User;
 
     public function findByUsername(string $username): ?User;

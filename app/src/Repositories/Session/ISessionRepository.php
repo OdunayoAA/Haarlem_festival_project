@@ -25,9 +25,17 @@ interface ISessionRepository
      */
     public function findByEventIdsGrouped(array $eventIds, int $limit = 3): array;
 
+    /**
+     * @param int[] $ids
+     * @return array<int, Session>
+     */
+    public function findByIds(array $ids): array;
+
     public function create(Session $session): int;
 
     public function update(Session $session): bool;
+
+    public function updateAvailableSeats(int $id, int $availableSeats): bool;
 
     public function delete(int $id): bool;
 

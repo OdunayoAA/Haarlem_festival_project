@@ -4,14 +4,14 @@
 $kickerText = $section->subtitle ?? 'WELCOME TO';
 $titleText  = $section->title ?? 'HAARLEM JAZZ';
 $tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
-$imageUrl   = $section->imageUrl ?? 'header_image.png';
+$imageUrl   = $section->imageUrl ?? '/assets/jazz/header_image.png';
 $buttonText = $section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS";
 $buttonUrl  = $section->buttonUrl ?? '#events';
 ?>
 
 <section class="hero">
       <div class="hero-bg">
-            <img class="hero-bg__image" src="/assets/jazz/<?= htmlspecialchars($imageUrl) ?>"
+            <img class="hero-bg__image" src="<?= htmlspecialchars($imageUrl) ?>"
                   alt="<?= htmlspecialchars($titleText) ?>">
       </div>
 

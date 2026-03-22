@@ -2,20 +2,21 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\Event|null $event */
 
+
 $event = $section->event ?? null;
 
 $titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
 $content    = $section->content ?? ($event?->description ?? '');
-$imageUrl   = trim($section->detail_hero ?? 'placeholder-detail.jpg');
+$imageUrl   = trim((string) ($section->detail_hero ?? ''));
 $buttonText = $section->buttonText ?? '← Back to main';
 $buttonUrl  = $section->buttonUrl ?? '/jazz';
 
-$videoUrl = $event?->promo_video_url ?? '';
+$videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');
 ?>
 
 <section class="jazz-detail-hero">
       <div class="jazz-detail-hero__bg">
-            <img src="/assets/jazz/events/<?= htmlspecialchars($imageUrl) ?>" alt="<?= htmlspecialchars($titleText) ?>">
+            <img src="<?= htmlspecialchars($imageUrl) ?>" alt="<?= htmlspecialchars($titleText) ?>">
       </div>
 
       <div class="jazz-detail-hero__overlay"></div>
@@ -28,7 +29,7 @@ $videoUrl = $event?->promo_video_url ?? '';
             <div class="jazz-detail-hero__bottom">
                   <div class="jazz-detail-hero__content">
                         <h1><?= htmlspecialchars($titleText) ?></h1>
-                        <p><?= nl2br(htmlspecialchars($content)) ?></p>
+                        <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $content) ?></div>
                   </div>
 
                   <div class="jazz-detail-video">

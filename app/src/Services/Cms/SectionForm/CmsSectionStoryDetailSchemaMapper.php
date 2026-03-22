@@ -23,9 +23,9 @@ final class CmsSectionStoryDetailSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('backLabel', 'Back Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('backHref', 'Back URL', 'text', 'url', 255),
-                    new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('paragraphThree', 'Paragraph Three', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('paragraphThree', 'Paragraph Three', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('imageCaption', 'Hero Image Caption', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('reserveLabel', 'Reserve Button Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('reserveHref', 'Reserve Button URL', 'text', 'url', 255),
@@ -42,10 +42,10 @@ final class CmsSectionStoryDetailSchemaMapper
                 preserveRawContent: false,
                 fields: [
                     new CmsSectionFieldDefinition('leftInfoTitle', 'Left Info Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('leftInfoBody', 'Left Info Body', 'textarea', 'text', 2000),
-                    new CmsSectionFieldDefinition('leftInfoNote', 'Left Info Note', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('leftInfoBody', 'Left Info Body', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('leftInfoNote', 'Left Info Note', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('rightInfoTitle', 'Right Info Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('rightInfoBody', 'Right Info Body', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('rightInfoBody', 'Right Info Body', 'textarea', 'html', 2000),
                 ],
             ),
             'story_highlights' => new CmsSectionSchema(
@@ -59,11 +59,11 @@ final class CmsSectionStoryDetailSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('highlightsTitle', 'Highlights Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('highlight1Title', 'Highlight 1 Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('highlight1Body', 'Highlight 1 Body', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('highlight1Body', 'Highlight 1 Body', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('highlight2Title', 'Highlight 2 Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('highlight2Body', 'Highlight 2 Body', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('highlight2Body', 'Highlight 2 Body', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('highlight3Title', 'Highlight 3 Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('highlight3Body', 'Highlight 3 Body', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('highlight3Body', 'Highlight 3 Body', 'textarea', 'html', 1000),
                 ],
                 imageFields: [
                     new CmsSectionImageFieldDefinition('highlight1Image', 'Highlight 1 Image'),
@@ -85,12 +85,12 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('previewTitle', 'Preview Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('previewMeta', 'Preview Meta', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('previewTipPrimary', 'Preview Tip Title', 'text', 'text', 255),
-                    new CmsSectionFieldDefinition('previewTipSecondary', 'Preview Tip Body', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('previewTipSecondary', 'Preview Tip Body', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('previewPlayLabel', 'Preview Play Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('mediaRightTitle', 'Right Media Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('mediaRightImageAlt', 'Right Media Image Alt Text', 'text', 'text', 255),
-                    new CmsSectionFieldDefinition('scheduleIntro', 'Schedule Intro', 'textarea', 'text', 1000),
-                    new CmsSectionFieldDefinition('scheduleNote', 'Schedule Note', 'textarea', 'text', 1000),
+                    new CmsSectionFieldDefinition('scheduleIntro', 'Schedule Intro', 'textarea', 'html', 1000),
+                    new CmsSectionFieldDefinition('scheduleNote', 'Schedule Note', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('scheduleDayLabel', 'Schedule Day Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleTimeLabel', 'Schedule Time Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleShowLabel', 'Schedule Show Label', 'text', 'text', 60),
@@ -128,3 +128,4 @@ final class CmsSectionStoryDetailSchemaMapper
         };
     }
 }
+

@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
+
 ?>
 
 <section class="story-hero">
@@ -25,9 +26,11 @@
                 <?php endif; ?>
 
                 <?php if ($viewModel->heroSubtitle !== ''): ?>
-                <p class="story-hero__description"><?= htmlspecialchars($viewModel->heroSubtitle, ENT_QUOTES, 'UTF-8') ?></p>
+                <div class="story-hero__description"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->heroSubtitle) ?></div>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </section>
+
+

@@ -16,7 +16,9 @@ final class CmsSectionSchema
         public readonly bool $showLabelText,
         public readonly bool $showSubtitle,
         public readonly bool $preserveRawContent,
+        public readonly bool $contentUsesTextEditor = false,
         public readonly array $fields = [],
         public readonly array $imageFields = [],
     ) {}
 }
+

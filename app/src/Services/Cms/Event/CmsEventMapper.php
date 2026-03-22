@@ -4,13 +4,19 @@ namespace App\Services\Cms\Event;
 
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
+use App\Models\Cms\CmsEventPassFormInput;
+use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTypeTemplate;
 use App\Models\Cms\CmsManagedEvent;
 use App\Models\Event;
 use App\Models\EventType;
 use App\Repositories\EventType\IEventTypeRepository;
+use App\Repositories\Hall\IHallRepository;
+use App\Repositories\Location\ILocationRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
+use App\Repositories\TicketType\ITicketTypeRepository;
+use App\Services\Cms\Text\CmsTextSanitizer;
 
 final class CmsEventMapper
 {
@@ -18,6 +24,9 @@ final class CmsEventMapper
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private IEventTypeRepository $eventTypeRepository,
+        private ILocationRepository $locationRepository,
+        private IHallRepository $hallRepository,
+        private ITicketTypeRepository $ticketTypeRepository,
     ) {}
 
     // Maps the shared event rows into the admin event library model.
@@ -54,24 +63,42 @@ final class CmsEventMapper
         return new CmsEventFormOptions(
             eventTypes: $eventTypes,
             templates: $templates,
+            locations: $this->locationRepository->findAll(),
+            halls: $this->hallRepository->findAll(),
+            ticketTypes: $this->ticketTypeRepository->findAll(),
         );
     }
 
-    // Maps one stored event into the typed CMS event form input.
-    public function mapFormInput(Event $event): CmsEventFormInput
+    /**
+     * @param CmsEventSessionFormInput[] $sessions
+     * @param CmsEventPassFormInput[] $passes
+     */
+    // Maps one stored event together with its nested CMS rows into the typed event form input.
+    public function mapFormInput(Event $event, array $sessions = [], array $passes = []): CmsEventFormInput
     {
-        return CmsEventFormInput::fromEvent($event);
+        return new CmsEventFormInput(
+            eventTypeId: $event->event_type_id,
+            title: $event->title,
+            description: trim((string) ($event->description ?? '')),
+            heroImage: trim((string) ($event->hero_image ?? '')),
+            promoVideoUrl: trim((string) ($event->promo_video_url ?? '')),
+            promoVideoThumbnail: trim((string) ($event->promo_video_thumbnail ?? '')),
+            sessions: $sessions,
+            passes: $passes,
+        );
     }
 
     // Maps the typed CMS event input into the stored event model.
     public function mapEvent(CmsEventFormInput $input, int $createdBy, ?Event $existingEvent, array $mediaPaths): Event
     {
+        $description = CmsTextSanitizer::sanitize($input->description);
+
         return new Event(
             id: $existingEvent?->id,
             event_type_id: (int) $input->eventTypeId,
             title: $input->title,
             slug: $input->derivedSlug(),
-            description: $input->description !== '' ? $input->description : null,
+            description: $description !== '' ? $description : null,
             hero_image: $mediaPaths['heroImage'] !== '' ? $mediaPaths['heroImage'] : null,
             created_by: $createdBy,
             created_at: $existingEvent?->created_at,

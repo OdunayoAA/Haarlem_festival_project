@@ -134,10 +134,13 @@ $roleText = strtoupper((string) $authRole);
 
                         <div class="dropdown-content" aria-label="Account">
                             <a class="dropdown__item" href="/profile">Profile</a>
+                            <a class="dropdown__item" href="/program">My Program</a>
 
                             <?php if (isRole($authRole, UserRole::Admin)): ?>
                             <a class="dropdown__item" href="/users">Manage users</a>
                             <a class="dropdown__item" href="/admin/cms">CMS dashboard</a>
+                            <a class="dropdown__item" href="/admin/orders">Manage orders</a>
+                            <a class="dropdown__item" href="/admin/tickets/scanner">Scan tickets</a>
                             <a class="dropdown__item" href="/admin/pages">All pages</a>
                             <?php endif; ?>
 

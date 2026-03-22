@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Repositories\Order;
+
+use App\Models\OrderItem;
+
+interface IOrderItemRepository
+{
+    /**
+     * @return OrderItem[]
+     */
+    public function findByOrderId(int $orderId): array;
+
+    /**
+     * @param int[] $orderIds
+     * @return array<int, OrderItem[]>
+     */
+    public function findByOrderIdsGrouped(array $orderIds): array;
+
+    public function findById(int $id): ?OrderItem;
+
+    public function findByOrderAndTicketPriceId(int $orderId, int $ticketPriceId): ?OrderItem;
+
+    public function findByOrderAndFestivalPassId(int $orderId, int $festivalPassId): ?OrderItem;
+
+    public function create(OrderItem $orderItem): int;
+
+    public function update(OrderItem $orderItem): bool;
+
+    public function delete(int $id): bool;
+
+    public function deleteByOrderId(int $orderId): bool;
+}

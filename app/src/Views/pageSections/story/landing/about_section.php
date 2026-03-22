@@ -2,6 +2,7 @@
 
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 
+
 $aboutTitleHtml = strip_tags($viewModel->aboutTitle, '<span><strong><em><i><b><br>');
 $paragraphs = [];
 
@@ -57,7 +58,7 @@ $hasButton = $viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref 
             <?php endif; ?>
 
             <?php foreach ($paragraphs as $paragraph): ?>
-            <p><?= htmlspecialchars($paragraph, ENT_QUOTES, 'UTF-8') ?></p>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($paragraph) ?></div>
             <?php endforeach; ?>
 
             <?php if ($hasButton): ?>
@@ -70,3 +71,5 @@ $hasButton = $viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref 
         </div>
     </div>
 </section>
+
+

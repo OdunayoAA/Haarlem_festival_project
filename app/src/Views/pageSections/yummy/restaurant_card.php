@@ -35,7 +35,7 @@ $priceAttr = $minPrice !== null ? (float)$minPrice : '';
 
         <div class="card-body d-flex flex-column">
             <h5 class="fw-semibold mb-1"><?= htmlspecialchars($r['title'] ?? '') ?></h5>
-            <p class="text-muted small mb-3"><?= htmlspecialchars($r['description'] ?? '') ?></p>
+            <p class="text-muted small mb-3"><?= htmlspecialchars($descriptionText) ?></p>
 
             <?php if ($location): ?>
             <div class="d-flex align-items-center gap-2 text-muted small mb-2">

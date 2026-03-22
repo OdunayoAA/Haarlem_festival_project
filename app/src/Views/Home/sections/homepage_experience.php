@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\ViewModels\Homepage\HomepageViewModel $viewModel */
+
 ?>
 <section class="py-4">
     <div class="hf-maroon">
@@ -8,9 +9,9 @@
             <div class="col-lg-5">
                 <p class="hf-section-label text-white-50">Explore</p>
                 <h2 class="text-white mb-3"><?= htmlspecialchars($viewModel->hero->title, ENT_QUOTES, 'UTF-8') ?></h2>
-                <p class="text-white-50 mb-0">
-                    <?= htmlspecialchars($viewModel->about->bodyHtml, ENT_QUOTES, 'UTF-8') ?>
-                </p>
+                <div class="text-white-50 mb-0">
+                    <?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->about->bodyHtml) ?>
+                </div>
             </div>
 
             <div class="col-lg-7">
@@ -29,3 +30,5 @@
         </div>
     </div>
 </section>
+
+

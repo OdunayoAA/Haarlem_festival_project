@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 20, 2026 at 09:19 PM
+-- Generation Time: Mar 22, 2026 at 11:01 AM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -58,7 +58,7 @@ INSERT INTO `artists` (`id`, `name`, `type`, `slug`, `image_url`, `short_descrip
 (15, 'Nicky Romero', 'DJ', 'nicky-romero', '/assets/dance/artists/nicky-romero.png', 'Dutch DJ and producer known for energetic EDM tracks, melodic hooks, and global festival performances.'),
 (16, 'Afrojack', 'DJ', 'afrojack', '/assets/dance/artists/afrojack.png', 'Dutch DJ and producer known for electronic hits, collaborations, and powerful festival performances.'),
 (17, 'Armin van Buuren', 'DJ', 'armin-van-buuren', '/assets/dance/artists/armin-van-buuren.png', 'Dutch DJ and producer known for trance, festival anthems, and global live performances.'),
-(18, 'Ti??sto', 'DJ', 'tiesto', '/assets/dance/artists/tiesto.png', 'Dutch DJ and producer famous for headline festival sets, electronic hits, and international influence.'),
+(18, 'Tiësto', 'DJ', 'tiesto', '/assets/dance/artists/tiesto.png', 'Dutch DJ and producer famous for headline festival sets, electronic hits, and international influence.'),
 (19, 'Hardwell', 'DJ', 'hardwell', '/assets/dance/artists/hardwell.png', 'Dutch DJ and producer recognized for powerful big-room sound, energetic live shows, and major festival appearances.'),
 (20, 'Martin Garrix', 'DJ', 'martin-garrix', '/assets/dance/artists/martin-garrix.png', 'Dutch DJ and producer known for chart-topping EDM tracks, festival performances, and a global fan base.'),
 (21, 'Karsu', 'Artist', 'karsu', '/assets/jazz/artists/karsu-card.png', 'Karsu brings soulful vocals, elegant piano, and a cinematic jazz-pop atmosphere to Haarlem Jazz.'),
@@ -100,7 +100,176 @@ INSERT INTO `artist_albums` (`id`, `artist_id`, `title`, `release_date`, `descri
 (6, 24, 'Wicked Jazz Nights', '2026-07-01', 'Sample album entry for local CMS testing.', 'wicked-jazz-sounds-album-1.png', 'https://example.com/wicked-jazz-nights', 1, 'LISTEN NOW'),
 (7, 25, 'Hotspot Live Set', '2026-07-01', 'Sample album entry for local CMS testing.', 'eric-vloeimans-hotspot-album-1.png', 'https://example.com/hotspot-live-set', 1, 'LISTEN NOW'),
 (8, 26, 'Soul in Summer', '2026-07-01', 'Sample album entry for local CMS testing.', 'myles-sanko-album-1.png', 'https://example.com/soul-in-summer', 1, 'LISTEN NOW'),
-(9, 27, 'Nordanians On Stage', '2026-07-01', 'Sample album entry for local CMS testing.', 'the-nordanians-album-1.png', 'https://example.com/nordanians-on-stage', 1, 'LISTEN NOW');
+(9, 27, 'Nordanians On Stage', '2026-07-01', 'Sample album entry for local CMS testing.', 'the-nordanians-album-1.png', 'https://example.com/nordanians-on-stage', 1, 'LISTEN NOW'),
+(10, 15, 'Toulouse ', '2012-01-01', '500M listeners', '/assets/dance/artist-details/nicky-romero/albums/toulouse.png', '#', 1, 'LISTEN NOW'),
+(11, 15, 'I Could Be the One', '2024-01-01', '1.4B listeners', '/assets/dance/artist-details/nicky-romero/albums/i-could-be-the-one.png', '#', 2, 'LISTEN NOW'),
+(12, 15, 'Higher Off The Ground', '2023-01-01', '100M listeners', '/assets/dance/artist-details/nicky-romero/albums/higher-off-the-ground.png', '#', 3, 'LISTEN NOW'),
+(13, 16, 'Ten Feet Tall', '2014-01-01', '300M listeners', '/assets/dance/artist-details/afrojack/albums/ten-feet-tall.png', '#', 1, 'LISTEN NOW'),
+(14, 16, 'Take Over Control', '2010-01-01', '600M listeners', '/assets/dance/artist-details/afrojack/albums/take-over-control.png', '#', 2, 'LISTEN NOW'),
+(15, 16, 'No Beef', '2011-01-01', '200M listeners', '/assets/dance/artist-details/afrojack/albums/no-beef.png', '#', 3, 'LISTEN NOW'),
+(16, 17, 'In And Out Of Love', '2008-01-01', '350M listeners', '/assets/dance/artist-details/armin-van-buuren/albums/in-and-out-of-love.png', '#', 1, 'LISTEN NOW'),
+(17, 17, 'This Is What It Feels Like', '2013-01-01', '600M listeners', '/assets/dance/artist-details/armin-van-buuren/albums/this-is-what-it-feels-like.png', '#', 2, 'LISTEN NOW'),
+(18, 17, 'Blah Blah Blah', '2018-01-01', '300M listeners', '/assets/dance/artist-details/armin-van-buuren/albums/blah-blah-blah.png', '#', 3, 'LISTEN NOW'),
+(19, 18, 'Jackie Chan', '2018-01-01', '1B listeners', '/assets/dance/artist-details/tiesto/albums/jackie-chan.png', '#', 1, 'LISTEN NOW'),
+(20, 18, 'The Business', '2020-01-01', '1.5B listeners', '/assets/dance/artist-details/tiesto/albums/the-business.png', '#', 2, 'LISTEN NOW'),
+(21, 18, 'Lay Low', '2023-01-01', '700M listeners', '/assets/dance/artist-details/tiesto/albums/lay-low.png', '#', 3, 'LISTEN NOW'),
+(22, 19, 'Apollo', '2012-01-01', '300M listeners', '/assets/dance/artist-details/hardwell/albums/apollo.png', '#', 1, 'LISTEN NOW'),
+(23, 19, 'Spaceman', '2012-01-01', '400M listeners', '/assets/dance/artist-details/hardwell/albums/spaceman.png', '#', 2, 'LISTEN NOW'),
+(24, 19, 'Never Say Goodbye', '2013-01-01', '350M listeners', '/assets/dance/artist-details/hardwell/albums/never-say-goodbye.png', '#', 3, 'LISTEN NOW'),
+(25, 20, 'In the Name of Love', '2016-01-01', '1.7B listeners', '/assets/dance/artist-details/martin-garrix/albums/in-the-name-of-love.png', '#', 1, 'LISTEN NOW'),
+(26, 20, 'Animals', '2013-01-01', '1.5B listeners', '/assets/dance/artist-details/martin-garrix/albums/animals.png', '#', 2, 'LISTEN NOW'),
+(27, 20, 'Scared to Be Lonely', '2017-01-01', '1.1B listeners', '/assets/dance/artist-details/martin-garrix/albums/scared-to-be-lonely.png', '#', 3, 'LISTEN NOW');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `artist_media`
+--
+
+CREATE TABLE `artist_media` (
+  `id` int(11) NOT NULL,
+  `artist_id` int(11) NOT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `media_type` varchar(100) NOT NULL,
+  `alt_text` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `artist_media`
+--
+
+INSERT INTO `artist_media` (`id`, `artist_id`, `file_name`, `media_type`, `alt_text`, `sort_order`) VALUES
+(1, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-6.png', 'gallery', 'Gallery image 6', 6),
+(2, 15, '/assets/dance/artist-details/nicky-romero/nicky-career.png', 'career_banner', 'Career banner', 1),
+(3, 15, '/assets/dance/artist-details/nicky-romero/nicky-hero.png', 'hero', 'Nicky Romero hero image', 1),
+(4, 15, '/assets/dance/artist-details/nicky-romero/top-songs/song-1.png', 'top_song', 'Top song 1', 1),
+(5, 15, '/assets/dance/artist-details/nicky-romero/top-songs/song-2.png', 'top_song', 'Top song 2', 2),
+(6, 15, '/assets/dance/artist-details/nicky-romero/top-songs/song-3.png', 'top_song', 'Top song 3', 3),
+(7, 15, '/assets/dance/artist-details/nicky-romero/top-albums/album-1.png', 'top_album', 'Top album 1', 1),
+(8, 15, '/assets/dance/artist-details/nicky-romero/top-albums/album-2.png', 'top_album', 'Top album 2', 2),
+(9, 15, '/assets/dance/artist-details/nicky-romero/top-albums/album-3.png', 'top_album', 'Top album 3', 3),
+(10, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-1.png', 'gallery', 'Gallery image 1', 1),
+(11, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-2.png', 'gallery', 'Gallery image 2', 2),
+(12, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-3.png', 'gallery', 'Gallery image 3', 3),
+(13, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-4.png', 'gallery', 'Gallery image 4', 4),
+(14, 15, '/assets/dance/artist-details/nicky-romero/gallery/gallery-5.png', 'gallery', 'Gallery image 5', 5),
+(15, 15, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(16, 15, '/assets/dance/artist-details/nicky-romero/career.png', 'career_image', 'Nicky Romero career image', 2),
+(17, 16, '/assets/dance/artist-details/afrojack/afrojack-hero.png', 'hero', 'Afrojack hero image', 1),
+(18, 16, '/assets/dance/artist-details/afrojack/top-songs/ten-feet-tall.png', 'top_song', 'Ten Feet Tall', 1),
+(19, 16, '/assets/dance/artist-details/afrojack/top-songs/take-over-control.png', 'top_song', 'Take Over Control', 2),
+(20, 16, '/assets/dance/artist-details/afrojack/top-songs/no-beef.png', 'top_song', 'No Beef', 3),
+(21, 16, '/assets/dance/artist-details/afrojack/top-albums/afrojack-album-1.png', 'top_album', 'Top album 1', 1),
+(22, 16, '/assets/dance/artist-details/afrojack/top-albums/afrojack-album-2.png', 'top_album', 'Top album 2', 2),
+(23, 16, '/assets/dance/artist-details/afrojack/top-albums/afrojack-album-3.png', 'top_album', 'Top album 3', 3),
+(24, 16, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(25, 16, '/assets/dance/artist-details/afrojack/career-image.png', 'career_image', 'Afrojack career image', 2),
+(26, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-1.png', 'gallery', 'Afrojack gallery image 1', 1),
+(27, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-2.png', 'gallery', 'Afrojack gallery image 2', 2),
+(28, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-3.png', 'gallery', 'Afrojack gallery image 3', 3),
+(29, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-4.png', 'gallery', 'Afrojack gallery image 4', 4),
+(30, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-5.png', 'gallery', 'Afrojack gallery image 5', 5),
+(31, 16, '/assets/dance/artist-details/afrojack/gallery/gallery-6.png', 'gallery', 'Afrojack gallery image 6', 6),
+(32, 17, '/assets/dance/artist-details/armin-van-buuren/armin-hero.png', 'hero', 'Armin van Buuren hero image', 1),
+(33, 17, '/assets/dance/artist-details/armin-van-buuren/top-songs/track-1.png', 'top_song', 'Top song 1', 1),
+(34, 17, '/assets/dance/artist-details/armin-van-buuren/top-songs/track-2.png', 'top_song', 'Top song 2', 2),
+(35, 17, '/assets/dance/artist-details/armin-van-buuren/top-songs/track-3.png', 'top_song', 'Top song 3', 3),
+(36, 17, '/assets/dance/artist-details/armin-van-buuren/top-albums/album-1.png', 'top_album', 'Top album 1', 1),
+(37, 17, '/assets/dance/artist-details/armin-van-buuren/top-albums/album-2.png', 'top_album', 'Top album 2', 2),
+(38, 17, '/assets/dance/artist-details/armin-van-buuren/top-albums/album-3.png', 'top_album', 'Top album 3', 3),
+(39, 17, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(40, 17, '/assets/dance/artist-details/armin-van-buuren/career-image.png', 'career_image', 'Armin van Buuren career image', 2),
+(41, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-1.png', 'gallery', 'Armin gallery image 1', 1),
+(42, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-2.png', 'gallery', 'Armin gallery image 2', 2),
+(43, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-3.png', 'gallery', 'Armin gallery image 3', 3),
+(44, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-4.png', 'gallery', 'Armin gallery image 4', 4),
+(45, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-5.png', 'gallery', 'Armin gallery image 5', 5),
+(46, 17, '/assets/dance/artist-details/armin-van-buuren/gallery/gallery-6.png', 'gallery', 'Armin gallery image 6', 6),
+(47, 18, '/assets/dance/artist-details/tiesto/tiesto-hero.png', 'hero', 'Tiësto hero image', 1),
+(48, 18, '/assets/dance/artist-details/tiesto/top-songs/the-right-song.png', 'top_song', 'The Right Song', 1),
+(49, 18, '/assets/dance/artist-details/tiesto/top-songs/adagio-for-strings.png', 'top_song', 'Adagio for Strings', 2),
+(50, 18, '/assets/dance/artist-details/tiesto/top-songs/the-business.png', 'top_song', 'The Business', 3),
+(51, 18, '/assets/dance/artist-details/tiesto/top-albums/album-1.png', 'top_album', 'Album 1', 1),
+(52, 18, '/assets/dance/artist-details/tiesto/top-albums/album-2.png', 'top_album', 'Album 2', 2),
+(53, 18, '/assets/dance/artist-details/tiesto/top-albums/album-3.png', 'top_album', 'Album 3', 3),
+(54, 18, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(55, 18, '/assets/dance/artist-details/tiesto/career-image.png', 'career_image', 'Tiësto career image', 2),
+(56, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-1.png', 'gallery', 'Tiësto gallery 1', 1),
+(57, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-2.png', 'gallery', 'Tiësto gallery 2', 2),
+(58, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-3.png', 'gallery', 'Tiësto gallery 3', 3),
+(59, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-4.png', 'gallery', 'Tiësto gallery 4', 4),
+(60, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-5.png', 'gallery', 'Tiësto gallery 5', 5),
+(61, 18, '/assets/dance/artist-details/tiesto/gallery/gallery-6.png', 'gallery', 'Tiësto gallery 6', 6),
+(62, 19, '/assets/dance/artist-details/hardwell/hardwell-hero.png', 'hero', 'Hardwell hero image', 1),
+(63, 19, '/assets/dance/artist-details/hardwell/top-songs/track-1.png', 'top_song', 'Apollo', 1),
+(64, 19, '/assets/dance/artist-details/hardwell/top-songs/track-2.png', 'top_song', 'Spaceman', 2),
+(65, 19, '/assets/dance/artist-details/hardwell/top-songs/track-3.png', 'top_song', 'Never Say Goodbye', 3),
+(66, 19, '/assets/dance/artist-details/hardwell/top-albums/album-1.png', 'top_album', 'Album 1', 1),
+(67, 19, '/assets/dance/artist-details/hardwell/top-albums/album-2.png', 'top_album', 'Album 2', 2),
+(68, 19, '/assets/dance/artist-details/hardwell/top-albums/album-3.png', 'top_album', 'Album 3', 3),
+(69, 19, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(70, 19, '/assets/dance/artist-details/hardwell/career-image.png', 'career_image', 'Hardwell career image', 2),
+(71, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-1.png', 'gallery', 'Hardwell gallery 1', 1),
+(72, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-2.png', 'gallery', 'Hardwell gallery 2', 2),
+(73, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-3.png', 'gallery', 'Hardwell gallery 3', 3),
+(74, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-4.png', 'gallery', 'Hardwell gallery 4', 4),
+(75, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-5.png', 'gallery', 'Hardwell gallery 5', 5),
+(76, 19, '/assets/dance/artist-details/hardwell/gallery/gallery-6.png', 'gallery', 'Hardwell gallery 6', 6),
+(77, 20, '/assets/dance/artist-details/martin-garrix/hero.png', 'hero', 'Martin Garrix hero', 1),
+(78, 20, '/assets/dance/artist-details/martin-garrix/top-songs/track-1.png', 'top_song', 'In the Name of Love', 1),
+(79, 20, '/assets/dance/artist-details/martin-garrix/top-songs/track-2.png', 'top_song', 'Animals', 2),
+(80, 20, '/assets/dance/artist-details/martin-garrix/top-songs/track-3.png', 'top_song', 'Scared to Be Lonely', 3),
+(81, 20, '/assets/dance/artist-details/martin-garrix/top-albums/album-1.png', 'top_album', 'Album 1', 1),
+(82, 20, '/assets/dance/artist-details/martin-garrix/top-albums/album-2.png', 'top_album', 'Album 2', 2),
+(83, 20, '/assets/dance/artist-details/martin-garrix/top-albums/album-3.png', 'top_album', 'Album 3', 3),
+(84, 20, '/assets/dance/career-bg.png', 'career_bg', 'Career background', 1),
+(85, 20, '/assets/dance/artist-details/martin-garrix/career.png', 'career_image', 'Martin Garrix career image', 2),
+(86, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-1.png', 'gallery', 'Gallery 1', 1),
+(87, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-2.png', 'gallery', 'Gallery 2', 2),
+(88, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-3.png', 'gallery', 'Gallery 3', 3),
+(89, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-4.png', 'gallery', 'Gallery 4', 4),
+(90, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-5.png', 'gallery', 'Gallery 5', 5),
+(91, 20, '/assets/dance/artist-details/martin-garrix/gallery/gallery-6.png', 'gallery', 'Gallery 6', 6);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `artist_stats`
+--
+
+CREATE TABLE `artist_stats` (
+  `id` int(11) NOT NULL,
+  `artist_id` int(11) NOT NULL,
+  `stat_key` varchar(50) NOT NULL,
+  `stat_value` varchar(50) NOT NULL,
+  `stat_label` varchar(100) NOT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `artist_stats`
+--
+
+INSERT INTO `artist_stats` (`id`, `artist_id`, `stat_key`, `stat_value`, `stat_label`, `sort_order`) VALUES
+(1, 15, 'countries', '100+', 'Countries played', 1),
+(2, 15, 'streams', '2B+', 'Streams Worldwide', 2),
+(3, 15, 'years', '10+', 'Years in EDM Scene', 3),
+(4, 16, 'countries', '100+', 'Countries played', 1),
+(5, 16, 'streams', '1B+', 'Streams Worldwide', 2),
+(6, 16, 'years', '15+', 'Years in EDM Scene', 3),
+(7, 17, 'countries', '100+', 'Countries played', 1),
+(8, 17, 'streams', '2B+', 'Streams Worldwide', 2),
+(9, 17, 'years', '20+', 'Years in EDM Scene', 3),
+(10, 18, 'countries', '100+', 'Countries played', 1),
+(11, 18, 'streams', '10B+', 'Streams Worldwide', 2),
+(12, 18, 'years', '30+', 'Years in EDM Scene', 3),
+(13, 19, 'countries', '100+', 'Countries played', 1),
+(14, 19, 'streams', '3B+', 'Streams Worldwide', 2),
+(15, 19, 'years', '15+', 'Years in EDM Scene', 3),
+(16, 20, 'countries', '100+', 'Countries played', 1),
+(17, 20, 'streams', '5B+', 'Streams Worldwide', 2),
+(18, 20, 'years', '10+', 'Years in EDM Scene', 3);
 
 -- --------------------------------------------------------
 
@@ -207,35 +376,34 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (5, 2, 'New Vegas', 'new-vegas', 'Experience plant-based dining at New Vegas.', 'vegas_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
 (6, 2, 'Grand Cafe Brinkman', 'grand-cafe-brinkman', 'Experience the atmosphere at Grand Cafe Brinkman.', 'brinkman_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
 (7, 2, 'Urban Frenchy Bistro Toujours', 'toujours', 'Experience the bistro style of Toujours.', 'toujours_hero.jpg', 1, '2026-03-01 22:07:45', NULL, NULL),
-(8, 1, 'Gare du Nord', 'gare-du-nord', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', 'gare-du-nord-card.png', 1, '2026-03-09 12:34:04', NULL, NULL),
+(8, 1, 'Gare du South', 'gare-du-south', 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', '/uploads/event-hero-20260321182336-2aab568a40e6.jpg', 1, '2026-03-09 12:34:04', NULL, NULL),
 (9, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', '', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(10, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', 'omdenken_podcast_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(11, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', 'buurderij_story_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(10, 4, 'Omdenken Podcast', 'omdenken-podcast', 'Live podcast recording with audience.', '/uploads/event-hero-20260321162624-f76c524fca18.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(11, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 'An impact story session connected to Haarlem community life.', '/uploads/event-hero-20260321162951-4de41bf66f1a.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
 (12, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 'A family-oriented storytelling event.', '/uploads/event-hero-20260320191142-692134344c3c.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd', 'Best-of storytelling event. The contest will be organized in June.', 'story_competition_nl_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(14, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 'A story with impact session.', 'oeserzwammerij_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(15, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 'Live podcast recording with audience.', 'flip_thinking_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(16, 4, 'Meneer Anansi', 'meneer-anansi', 'Storytelling session for the whole family.', '/uploads/event-hero-20260320140051-1c68fd565fab.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(17, 4, 'Mister Anansi', 'mister-anansi', 'English family storytelling session.', 'mister_anansi_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', 'podcastlast_special_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd-verhalen-voor-haarlem', 'Best-of storytelling event. The contest will be organized in June.', '/uploads/event-hero-20260321162434-b783ff511222.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(14, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 'A story with impact session.', '/uploads/event-hero-20260321160034-ddf91c23c864.webp', 1, '2026-03-06 11:32:34', NULL, NULL),
+(15, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 'Live podcast recording with audience.', '/uploads/event-hero-20260321155633-d33d59713c64.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(16, 4, 'Meneer Anansi', 'meneer-anansi', 'Storytelling session for the whole family.', '/uploads/event-hero-20260321160243-9d37d7db2989.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(17, 4, 'Mister Anansi', 'mister-anansi', 'English family storytelling session.', '/uploads/event-hero-20260321160346-d4e94f3631a3.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 'Special live podcast session with audience.', '/uploads/event-hero-20260321163208-1b2b644c3ee9.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
 (19, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 'Dutch historical story session with impact.', '/uploads/event-hero-20260320192059-9ac64d2d016f.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', 'ten_boom_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
-(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 'English best-of storytelling event. The contest will be organized in June.', 'story_competition_eng_hero.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 'English historical story session with impact.', '/uploads/event-hero-20260321163307-0e235cd7e320.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
+(21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition-stories-for-haarlem', 'English best-of storytelling event. The contest will be organized in June.', '/uploads/event-hero-20260321163132-267dbfa432aa.jpg', 1, '2026-03-06 11:32:34', NULL, NULL),
 (22, 3, 'Nicky Romero / Afrojack', 'nicky-romero-afrojack', 'A high-energy back2back dance set.', '/assets/dance/events/nicky-romero-afrojack.jpg', 1, '2026-03-11 18:11:15', NULL, NULL),
-(23, 3, 'Ti??sto', 'tiesto-live', 'A major Ti??sto headline set.', '/assets/dance/events/tiesto.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(23, 3, 'Tiësto', 'tiesto-live', 'A major Tiësto headline set.', '/assets/dance/events/tiesto.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (24, 3, 'Martin Garrix', 'martin-garrix-live', 'A Martin Garrix festival performance.', '/assets/dance/events/martin-garrix.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (25, 3, 'Armin van Buuren', 'armin-van-buuren-live', 'A trance-driven Armin van Buuren live set.', '/assets/dance/events/armin-van-buuren.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (26, 3, 'Hardwell', 'hardwell-live', 'A Hardwell mainstage performance.', '/assets/dance/events/hardwell.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (27, 3, 'Hardwell / Martin Garrix / Armin van Buuren', 'hardwell-martin-garrix-armin-van-buuren', 'A multi-DJ daytime dance event.', '/assets/dance/events/hardwell-martin-garrix-armin.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
-(28, 3, 'Afrojack / Ti??sto / Nicky Romero', 'afrojack-tiesto-nicky-romero', 'A closing multi-DJ experience.', '/assets/dance/events/afrojack-tiesto-nicky-romero.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(28, 3, 'Afrojack / Tiësto / Nicky Romero', 'afrojack-ti-sto-nicky-romero', 'A closing multi-DJ experience.', '/uploads/event-hero-20260321185956-2653a3665399.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (29, 1, 'Karsu', 'karsu', 'Karsu brings soulful vocals, elegant piano, and a cinematic jazz-pop atmosphere to Haarlem Jazz.', 'karsu-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
 (30, 1, 'Evolve', 'evolve', 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.', 'evolve-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
 (31, 1, 'Gumbo Kings', 'gumbo-kings', 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.', 'gumbo-kings-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
 (32, 1, 'Wicked Jazz Sounds', 'wicked-jazz-sounds', 'Wicked Jazz Sounds mixes jazz, soul, hip-hop and club energy into a dynamic crossover live show.', 'wicked-jazz-sounds-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
-(33, 1, 'Eric Vloeimans & Hotspot', 'eric-vloeimans-hotspot', 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', 'eric-vloeimans-hotspot-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
+(33, 1, 'Eric Vloeimans & Hotspot', 'eric-vloeimans-hotspot', 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', '/uploads/event-hero-20260321182102-bc6c4560c53e.jpg', 1, '2026-03-17 14:43:21', NULL, NULL),
 (34, 1, 'Myles Sanko', 'myles-sanko', 'Myles Sanko brings smooth soul-jazz songwriting, emotional vocals and refined live presence to the festival.', 'myles-sanko-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
 (35, 1, 'The Nordanians', 'the-nordanians', 'The Nordanians deliver a tight, energetic set with jazz attitude, stage chemistry and strong festival momentum.', 'the-nordanians-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
-(36, 4, 'don kiki', 'don-kiki', 'kikikiki kiki', '/uploads/event-hero-20260320140833-1fa5be9f5736.png', 1, '2026-03-20 14:08:33', NULL, NULL),
 (38, 5, 'don kiko', 'don-kiko', 'welcome to kiki', NULL, 1, '2026-03-20 19:50:32', NULL, NULL);
 
 -- --------------------------------------------------------
@@ -290,7 +458,9 @@ INSERT INTO `festival_passes` (`id`, `event_type_id`, `title`, `subtitle`, `desc
 (1, 1, 'All-Access Pass', NULL, 'Access to the full Haarlem Jazz experience across participating venues.', 80.00, 'Best Value', 'Capacity limits apply. Arrive early for headliners.', 'pass-all.png', 'BUY A PASS', '/tickets/jazz-passes/all-access', 1, 1),
 (2, 1, 'All-Access Pass', 'Thursday', 'One-day Thursday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-thursday.png', 'BUY A PASS', '/tickets/jazz-passes/thursday', 2, 1),
 (3, 1, 'All-Access Pass', 'Friday', 'One-day Friday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-friday.png', 'BUY A PASS', '/tickets/jazz-passes/friday', 3, 1),
-(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', '/tickets/jazz-passes/saturday', 4, 1);
+(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', '/tickets/jazz-passes/saturday', 4, 1),
+(6, 3, 'All-Access pass', 'Friday', 'One-day Friday access for selected Haarlem Dance events.', 125.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', '/tickets/dance-passes/friday', 2, 1),
+(12, 3, 'All-Access pass', NULL, 'Access to the full Haarlem Dance experience across the whole festival weekend.', 0.12, NULL, NULL, NULL, NULL, NULL, 0, 1);
 
 -- --------------------------------------------------------
 
@@ -510,10 +680,21 @@ INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `
 (213, 19, 'ten_boom_nl_hero.jpg', 'gallery_3', 'De geschiedenis van familie ten Boom gallery image 3', 3),
 (214, 20, 'ten_boom_eng_hero.jpg', 'gallery_3', 'The history of the Ten Boom Family gallery image 3', 3),
 (215, 21, 'story_competition_eng_hero.jpg', 'gallery_3', 'Winners of story telling competition, stories for Haarlem gallery image 3', 3),
-(216, 16, 'event-hero-20260320140051-1c68fd565fab.jpg', 'hero_section_bg', 'Meneer Anansi hero image', 1),
-(217, 36, 'event-hero-20260320140833-1fa5be9f5736.png', 'hero_section_bg', 'don kiki hero image', 1),
 (218, 12, 'event-hero-20260320191142-692134344c3c.jpg', 'hero_section_bg', 'Corrie voor kinderen hero image', 1),
-(219, 19, 'event-hero-20260320192059-9ac64d2d016f.jpg', 'hero_section_bg', 'De geschiedenis van familie ten Boom hero image', 1);
+(219, 19, 'event-hero-20260320192059-9ac64d2d016f.jpg', 'hero_section_bg', 'De geschiedenis van familie ten Boom hero image', 1),
+(220, 15, 'event-hero-20260321155633-d33d59713c64.jpg', 'hero_section_bg', 'Flip Thinking Podcast hero image', 1),
+(221, 14, 'event-hero-20260321160034-ddf91c23c864.webp', 'hero_section_bg', 'Het verhaal van de Oeserzwammerij hero image', 1),
+(222, 16, 'event-hero-20260321160243-9d37d7db2989.jpg', 'hero_section_bg', 'Meneer Anansi hero image', 1),
+(223, 17, 'event-hero-20260321160346-d4e94f3631a3.jpg', 'hero_section_bg', 'Mister Anansi hero image', 1),
+(224, 13, 'event-hero-20260321162434-b783ff511222.jpg', 'hero_section_bg', 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem hero image', 1),
+(225, 10, 'event-hero-20260321162624-f76c524fca18.jpg', 'hero_section_bg', 'Omdenken Podcast hero image', 1),
+(227, 11, 'event-hero-20260321162951-4de41bf66f1a.jpg', 'hero_section_bg', 'The story of Buurderij Haarlem hero image', 1),
+(228, 21, 'event-hero-20260321163132-267dbfa432aa.jpg', 'hero_section_bg', 'Winners of story telling competition, stories for Haarlem hero image', 1),
+(229, 18, 'event-hero-20260321163208-1b2b644c3ee9.jpg', 'hero_section_bg', 'Podcastlast Haarlem Special hero image', 1),
+(230, 20, 'event-hero-20260321163307-0e235cd7e320.jpg', 'hero_section_bg', 'The history of the Ten Boom Family hero image', 1),
+(232, 33, 'event-hero-20260321182102-bc6c4560c53e.jpg', 'hero_section_bg', 'Eric Vloeimans & Hotspot hero image', 1),
+(233, 8, 'event-hero-20260321182336-2aab568a40e6.jpg', 'hero_section_bg', 'Gare du South hero image', 1),
+(234, 28, 'event-hero-20260321185956-2653a3665399.jpg', 'hero_section_bg', 'Afrojack / Tiësto / Nicky Romero hero image', 1);
 
 -- --------------------------------------------------------
 
@@ -576,7 +757,8 @@ CREATE TABLE `orders` (
 CREATE TABLE `order_items` (
   `id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
-  `ticket_price_id` int(11) NOT NULL,
+  `ticket_price_id` int(11) DEFAULT NULL,
+  `festival_pass_id` int(11) DEFAULT NULL,
   `quantity` int(11) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -612,13 +794,13 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (8, NULL, 6, NULL, NULL, NULL, 1),
 (9, NULL, 7, NULL, NULL, NULL, 1),
 (10, 3, NULL, 1, 'Haarlem Jazz', 'jazz', 1),
-(11, NULL, 8, NULL, NULL, NULL, 1),
+(11, NULL, 8, 1, 'Gare du South', 'gare-du-south', 1),
 (100, 4, NULL, 4, 'STORIES IN HAARLEM', 'stories', 1),
 (101, NULL, 9, 4, 'Winnie de Poeh (4+)', 'winnie-de-poeh-4plus', 1),
 (102, NULL, 10, 4, 'Omdenken Podcast', 'omdenken-podcast', 1),
 (103, NULL, 11, 4, 'The story of Buurderij Haarlem', 'the-story-of-buurderij-haarlem', 1),
 (104, NULL, 12, 4, 'Corrie voor kinderen', 'corrie-voor-kinderen', 1),
-(105, NULL, 13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd', 1),
+(105, NULL, 13, 4, 'Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem', 'winnaars-van-verhalenvertel-wedstrijd-verhalen-voor-haarlem', 1),
 (106, NULL, 14, 4, 'Het verhaal van de Oeserzwammerij', 'het-verhaal-van-de-oeserzwammerij', 1),
 (107, NULL, 15, 4, 'Flip Thinking Podcast', 'flip-thinking-podcast', 1),
 (108, NULL, 16, 4, 'Meneer Anansi', 'meneer-anansi', 1),
@@ -626,7 +808,7 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (110, NULL, 18, 4, 'Podcastlast Haarlem Special', 'podcastlast-haarlem-special', 1),
 (111, NULL, 19, 4, 'De geschiedenis van familie ten Boom', 'de-geschiedenis-van-familie-ten-boom', 1),
 (112, NULL, 20, 4, 'The history of the Ten Boom Family', 'the-history-of-the-ten-boom-family', 1),
-(113, NULL, 21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition', 1),
+(113, NULL, 21, 4, 'Winners of story telling competition, stories for Haarlem', 'winners-of-story-telling-competition-stories-for-haarlem', 1),
 (114, 5, NULL, 3, 'Dance', 'dance', 1),
 (115, NULL, 22, NULL, NULL, NULL, 1),
 (116, NULL, 23, NULL, NULL, NULL, 1),
@@ -634,16 +816,21 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (118, NULL, 25, NULL, NULL, NULL, 1),
 (119, NULL, 26, NULL, NULL, NULL, 1),
 (120, NULL, 27, NULL, NULL, NULL, 1),
-(121, NULL, 28, NULL, NULL, NULL, 1),
-(122, NULL, 33, NULL, NULL, NULL, 1),
+(121, NULL, 28, 3, 'Afrojack / Tiësto / Nicky Romero', 'afrojack-ti-sto-nicky-romero', 1),
+(122, NULL, 33, 1, 'Eric Vloeimans & Hotspot', 'eric-vloeimans-hotspot', 1),
 (123, NULL, 30, NULL, NULL, NULL, 1),
 (124, NULL, 31, NULL, NULL, NULL, 1),
 (125, NULL, 29, NULL, NULL, NULL, 1),
 (126, NULL, 34, NULL, NULL, NULL, 1),
 (127, NULL, 35, NULL, NULL, NULL, 1),
 (128, NULL, 32, NULL, NULL, NULL, 1),
-(129, NULL, 36, 4, 'don kiki', 'don-kiki', 1),
-(131, NULL, 38, 5, 'don kiko', 'don-kiko', 1);
+(131, NULL, 38, 5, 'don kiko', 'don-kiko', 1),
+(132, NULL, NULL, 3, 'Nicky Romero', 'nicky-romero', 1),
+(133, NULL, NULL, 3, 'Afrojack', 'afrojack', 1),
+(134, NULL, NULL, 3, 'Armin van Buuren', 'armin-van-buuren', 1),
+(135, NULL, NULL, 3, 'Tiësto', 'tiesto', 1),
+(136, NULL, NULL, 3, 'Hardwell', 'hardwell', 1),
+(137, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1);
 
 -- --------------------------------------------------------
 
@@ -730,18 +917,14 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (57, 10, 'about_section', 'The Jazz Experience', 'Haarlem Jazz is turning the city into a sun-soaked soundscape, and this year\'s program is stacked with incredible artists. From the soulful elegance of Karsu and the velvet voice of Myles Sanko to the explosive energy of Gumbo Kings, Wicked Jazz Sounds, and The Nordanians - every stage becomes its own little world of rhythm and surprise. Whether you\'re a lifelong jazz fan or just chasing that festival buzz, there\'s a performance waiting to pull you in. Join us on July 23-26 for four days filled with unforgettable music and pure summer atmosphere.\r\n\r\nAcross the whole weekend, Haarlem transforms into a vibrant festival maze - open-air stages, hidden corners perfect for a breather, and sets that make your feet move before you even realize it. Bring your crew, wander through the city streets, and let the music guide you. This is the kind of summer moment that sticks with you.', 'jazz_about.png', 2, 1, NULL, NULL, 'A Taste of True Jazz', 'Where love meets adventure'),
 (58, 10, 'artist_overview', 'All Events', 'Explore the full Jazz programme by day.', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (59, 10, 'festival_passes', '/ All-Access pass', 'Some nights feel like they\'re made of rhythm and glow. With one festival pass, you can drift from stage to stage, from trumpets to tight grooves, discovering new moods, new voices, and new late-night stories in every corner of Haarlem. Tonight, the city is your jazz club. Explore it in your own tempo.', NULL, 4, 1, NULL, NULL, NULL, NULL),
-(60, 11, 'event_hero', NULL, 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
+(60, 11, 'event_hero', NULL, 'Gare du Nord brings a bold mix of groove, soul and jazz energy to Haarlem, creating a live experience that feels both classic and electric.', '/uploads/cms-20260321183829-e9b75e859b91.jpg', 1, 1, NULL, NULL, NULL, NULL),
 (61, 11, 'event_meta', 'Event Details', NULL, NULL, 2, 1, 'BUY TICKETS', '/cart', NULL, NULL),
 (62, 11, 'event_description', 'About this performance', 'Formed in 2001 as the Dutch-Belgian duo Doc (Ferdi Lancee) and Inca (Barend Fransen), Gare du Nord broke through with (In Search Of) Excellounge - a debut whose warm, lounge-jazz signature helped set the tone for everything that followed. After the original duo split in 2013, the project continued to tour and perform with a new live line-up, keeping that unmistakable ???after-hours club??? atmosphere at the center.\r\n\r\nMusically, Gare du Nord lives in the sweet spot between downtempo lounge, funky jazz, and soulful songwriting - where the rhythm section stays smooth and steady, keys add a velvet glow, and sax lines drift through the mix like perfume in the air. The arrangements feel polished but never sterile: grooves breathe, melodies linger, and the whole sound is built for mood - whether it???s a candlelit room, a night drive, or a packed venue moving in slow motion.\r\n\r\nTheir catalogue moves through stylish, theme-driven eras - from the early lounge identity of Excellounge and Kind of Cool to the more song-forward ???love trilogy??? period around Sex ???n??? Jazz and Love for Lunch. And beyond albums, their music has popped up in mainstream culture too (including placements in Six Feet Under).\r\nLive, Gare du Nord leans into the club band feel: elegant grooves, big dynamic swells, and a strong vocalist presence - the kind of set that???s equally perfect for leaning back and soaking it in, or locking into the rhythm and letting it carry you.\r\n\r\nLine-up: Vocals / Guitar - Aron Raams | Lead Vocals - Leona Philippo | Keys - Ferry Lagendijk | Bass - Sven Happel | Drums - Marc Schenk | Sax / EWI - Miguel Boelens', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (63, 11, 'albums_highlights', 'Top Albums and EPs', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
-(64, 11, 'gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(64, 11, 'gallery', 'Gallery', NULL, '/uploads/cms-20260321183402-7046e2ed6a8f.jpg', 5, 1, NULL, NULL, NULL, NULL),
 (97, 100, 'hero_banner', 'STORIES IN HAARLEM', '{\"subtitle\":\"Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.\",\"eyebrow\":\"TELLING\",\"subline\":\"IN HAARLEM\"}', '/uploads/841f34f77fe575fe595b94e000537aee.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(98, 100, 'about_section', 'The Stories Experience', '{\"chipLabel\": \"About\", \"body\": null, \"paragraphOne\": \"Stories in Haarlem lets visitors explore the city through spoken tales, family performances, live podcast recordings, and meaningful local stories in Dutch and English.\", \"paragraphTwo\": \"it is all about life and flex\", \"mainImageCaption\": \"The city as a stage\", \"imageAlt\": null}', '/uploads/cms-20260320140629-917b159ce7a2.jpg', 0, 1, 'View story highlights', '#story-highlights', 'The city as a stage', NULL),
-(99, 100, 'how_it_works', 'Step 1', 'Browse all Story events by day, language, and audience.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
-(100, 100, 'how_it_works', 'Step 2', 'Choose the session that fits your schedule.', 'icon_clock.png', 0, 1, NULL, NULL, NULL, NULL),
-(101, 100, 'how_it_works', 'Step 3', 'Reserve your seat and enjoy Stories in Haarlem.', 'icon_reserve.png', 0, 1, NULL, NULL, NULL, NULL),
-(102, 100, 'story_cards', 'Story Highlights', '{\"introBody\": \"\", \"filtersLabel\": \"\", \"filtersCsv\": \"\", \"promoTitle\": \"\", \"promoButtonLabel\": \"\", \"promoButtonHref\": \"\", \"promoBody\": \"\"}', NULL, 0, 1, NULL, NULL, NULL, NULL),
-(103, 101, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"Winnie the Pooh brings a beloved classic to Haarlem. A. A. Milne\'s gentle bear from the Hundred Acre Wood arrives with warmth, comfort, and playful wonder for younger audiences and their families.\", \"paragraphTwo\": \"In this family performance, Pooh, Piglet, Eeyore, and Tigger guide the audience through small adventures full of humor, warmth, and honey-sweet surprises.\", \"paragraphThree\": \"Children enjoy the playful storytelling while adults notice the quiet themes of friendship, patience, and courage in everyday worries.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winnie de Poeh – Hundred Acre Tales\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, 1, 'Reserve your seat', '/stories', 'A playful Winnie de Poeh storytelling hour for children aged 4+ and their families.', NULL),
+(102, 100, 'story_info', NULL, '{\"expectTitle\": \"WHAT TO EXPECT\", \"expectBody\": \"At Stories in Haarlem, every performance opens a door into a new world. Across cozy venues, theatres, cafés, and cultural spaces, storytellers share tales shaped by history, humor, imagination, and personal experience.\\r\\n\\r\\nYou might hear a children’s story in the afternoon, join a live podcast recording at night, or listen to local voices sharing stories with impact. The festival invites everyone to slow down, gather, and experience Haarlem through words.\", \"budgetTitle\": \"BUDGET FRIENDLY\", \"budgetBody\": \"Low on budget? Don’t worry,couple of story telling sessions don’t have a fee. You reserve a seat to guarantee entry, and after the performance you donate what you can based on how much you enjoyed it. \\r\\n\\r\\nThis keeps the festival accessible, while still supporting the storytellers and venues.\", \"buttonLabel\": \"View all story schedules\", \"buttonHref\": \"/stories/schedule\", \"galleryImage1\": \"/uploads/cms-20260321104125-02b98f9b8bf2.jpg\", \"galleryImage2\": \"/uploads/cms-20260321104125-d2189de36e35.jpg\", \"galleryImage3\": \"/uploads/cms-20260321104125-9bdede514797.jpg\", \"galleryImage4\": \"/uploads/cms-20260321104125-76d1dce0350b.jpg\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
+(103, 101, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"Winnie the Pooh brings a beloved classic to Haarlem. A. A. Milne\'s gentle bear from the Hundred Acre Wood arrives with warmth, comfort, and playful wonder for younger audiences and their families.\", \"paragraphTwo\": \"In this family performance, Pooh, Piglet, Eeyore, and Tigger guide the audience through small adventures full of humor, warmth, and honey-sweet surprises.\", \"paragraphThree\": \"Children enjoy the playful storytelling while adults notice the quiet themes of friendship, patience, and courage in everyday worries.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winnie de Poeh ??? Hundred Acre Tales\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, 1, 'Reserve your seat', '/stories', 'A playful Winnie de Poeh storytelling hour for children aged 4+ and their families.', NULL),
 (104, 102, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A live Omdenken podcast recording with audience participation at De Schuur.\", \"paragraphTwo\": \"Expect an evening built around sharp observations, live conversation, and audience energy.\", \"paragraphThree\": \"Reserve ahead if you want to be part of the room during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Omdenken Podcast\"}', 'omdenken_podcast_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A live Omdenken podcast recording with audience participation at De Schuur.', NULL),
 (105, 103, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English-language impact story connected to Buurderij Haarlem and the local community.\", \"paragraphTwo\": \"This session explores place, people, and everyday initiatives that shape shared city life.\", \"paragraphThree\": \"The event uses a pay-as-you-like model while still requiring reservation.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"The story of Buurderij Haarlem\"}', 'buurderij_story_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English-language community story about Buurderij Haarlem and local impact.', NULL),
 (106, 104, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A family story session inspired by the world around Corrie ten Boom.\", \"paragraphTwo\": \"This Friday afternoon program welcomes younger listeners inside a meaningful historic setting.\", \"paragraphThree\": \"The session uses a pay-as-you-like model while staying family-friendly and accessible.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Corrie voor kinderen\"}', 'corrie_kids_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A warm family storytelling session in the Corrie ten Boom house.', NULL),
@@ -754,9 +937,6 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (113, 111, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"De geschiedenis van familie ten Boom\"}', 'ten_boom_nl_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A Dutch storytelling session on the history of the Ten Boom family.', NULL),
 (114, 112, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"The history of the Ten Boom Family\"}', 'ten_boom_eng_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English storytelling session on the history of the Ten Boom family.', NULL),
 (115, 113, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English best-of session with competition winners and stories for Haarlem.\", \"paragraphTwo\": \"The competition is organized in June and the winning storytellers return in July for this showcase.\", \"paragraphThree\": \"Reserve ahead if you want to experience the strongest festival voices in one evening.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winners of story telling competition, stories for Haarlem\"}', 'story_competition_eng_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English best-of session with competition winners and stories for Haarlem.', NULL),
-(129, 114, 'hero_banner', 'DANCE!', NULL, '/assets/dance/hero-bg.jpg', 1, 1, 'SEE THE FESTIVAL???S DANCE EVENTS', '#dance-events', 'OF HAARLEM', 'THE'),
-(130, 114, 'about_section', 'The DANCE Experience', 'DANCE celebrates the energy of nightlife, electronic music, and shared moments on the dancefloor. Local clubs and DJs create unique festival nights, giving visitors the chance to experience Haarlem after dark in an exciting and unforgettable way from intimate club sets to large-scale dance events.\n\nLocal venues and international artists create unique festival nights that move from intimate late-night club sets to large-scale dance events filled with lights, beats, and collective energy. Whether you???re discovering a new DJ, or dancing until sunrise, DANCE offers an unforgettable way to experience Haarlem after dark.', '/assets/dance/about-dance.jpg', 2, 1, 'About', NULL, 'A Taste of Drive', '??? Where flavor meets experience'),
-(132, 114, 'artists_section', 'DJs of Haarlem Nights', NULL, NULL, 3, 1, NULL, NULL, NULL, NULL),
 (133, 122, 'event_hero', NULL, 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
 (134, 123, 'event_hero', NULL, 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
 (135, 124, 'event_hero', NULL, 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
@@ -805,9 +985,7 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (208, 111, 'gallery', 'Gallery', '{\"galleryTitle\": \"Gallery\", \"galleryImage1Caption\": \"De geschiedenis van familie ten Boom scene one\", \"galleryImage2Caption\": \"De geschiedenis van familie ten Boom scene two\", \"galleryImage3Caption\": \"De geschiedenis van familie ten Boom cast photo\"}', NULL, 5, 1, NULL, NULL, NULL, NULL),
 (209, 112, 'gallery', 'Gallery', '{\"galleryTitle\": \"Gallery\", \"galleryImage1Caption\": \"The history of the Ten Boom Family scene one\", \"galleryImage2Caption\": \"The history of the Ten Boom Family scene two\", \"galleryImage3Caption\": \"The history of the Ten Boom Family cast photo\"}', NULL, 5, 1, NULL, NULL, NULL, NULL),
 (210, 113, 'gallery', 'Gallery', '{\"galleryTitle\": \"Gallery\", \"galleryImage1Caption\": \"Winners of story telling competition, stories for Haarlem scene one\", \"galleryImage2Caption\": \"Winners of story telling competition, stories for Haarlem scene two\", \"galleryImage3Caption\": \"Winners of story telling competition, stories for Haarlem cast photo\"}', NULL, 5, 1, NULL, NULL, NULL, NULL),
-(211, 129, 'hero', NULL, '{\"backLabel\": null, \"backHref\": null, \"paragraphOne\": null, \"paragraphTwo\": null, \"paragraphThree\": null, \"imageCaption\": null, \"reserveLabel\": null, \"reserveHref\": null, \"imageAlt\": null}', NULL, 1, 1, NULL, NULL, NULL, NULL),
-(213, 129, 'gallery', NULL, NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
-(217, 100, 'story_info', NULL, '{\"expectTitle\": \"WHAT TO EXPECT\", \"expectBody\": \"here in haarlem it will be fun to deal with this things\", \"budgetTitle\": \"BUDGET FRIENDLY\", \"budgetBody\": \"so much for free\", \"buttonLabel\": \"View all story schedules\", \"buttonHref\": \"/stories/schedule\", \"galleryImage1\": \"/uploads/cms-20260320140629-b43ad5facfff.jpg\", \"galleryImage1Alt\": null, \"galleryImage2\": \"/uploads/cms-20260320140629-b60343afafe7.jpg\", \"galleryImage2Alt\": null, \"galleryImage3\": \"/uploads/cms-20260320140629-af25dbb22594.jpg\", \"galleryImage3Alt\": null, \"galleryImage4\": \"/uploads/cms-20260320140629-fb7a921da056.jpg\", \"galleryImage4Alt\": null}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(217, 100, 'about_section', 'Haarlem, TOLD  live.', '{\"body\": \"Stories in Haarlem lets you explore the city by listening. During the festival weekend, spoken tales, children’s stories, live podcasts, and local impact sessions unfold across intimate rooms and cultural stages all around Haarlem. Events run in Dutch and English with options for different ages. Some sessions are pay-as-you-like: reserve a seat, then contribute what you can to keep storytelling accessible for everyone.\", \"paragraphOne\": null, \"paragraphTwo\": null, \"imageAlt\": \"the man talking\"}', '/uploads/cms-20260321100259-363106c9b403.jpg', 1, 1, 'View story highlights', '/stories#story-highlights', 'The city as a stage', 'About'),
 (218, 101, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: Dutch (NL)\\nTicket price: EUR 6.00 per person.\\nPeople with the HaarlemPas get 25% discount on Stories in Haarlem events.\\nBest for age 4+ young children can easily follow the show and enjoy the calm atmosphere.\\nLocation: Verhalenhuis Haarlem, van Egmondstraat 7, Haarlem-Noord.\\nArrival: 10 to 15 minutes early to settle in and choose a good seat.\", \"leftInfoNote\": \"Reservation is recommended. Choose a time slot in the schedule below.\", \"rightInfoTitle\": \"Career highlights\", \"rightInfoBody\": \"Debuted in Milne\'s Winnie-the-Pooh (1926) and quickly became a beloved classic of children\'s literature.\\nReached a truly global audience and was translated into many languages.\\nA gentle family favorite that works well for mixed-age festival audiences.\\nFrequently used in school and early-learning settings to support imagination and listening.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
 (219, 102, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: Dutch (NL)\\nTicket price: EUR 12.50 per person.\\nPeople with the HaarlemPas get 25% discount on paid Story events.\\nBest for age 16+.\\nLocation: De Schuur, Lange Begijnestraat 9, 2011 HH Haarlem.\", \"leftInfoNote\": \"Reservation is recommended for this live recording.\", \"rightInfoTitle\": \"About this session\", \"rightInfoBody\": \"A podcast recording with audience that fits listeners who enjoy live conversation, reflection, and sharp thinking.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
 (220, 103, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: English (ENG)\\nPricing model: Pay as you like.\\nBest for age 16+.\\nLocation: Kweekcafe, Kleverlaan 9, 2023 JC Haarlem.\", \"leftInfoNote\": \"A reservation is still recommended to guarantee entry.\", \"rightInfoTitle\": \"About this session\", \"rightInfoBody\": \"A community-centered Story event that connects local place, food, people, and impact.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
@@ -821,7 +999,6 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (228, 111, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: Dutch (NL)\\nPricing model: Pay as you like.\\nBest for age 12+.\\nLocation: Corrie ten Boom huis, Barteljorisstraat 19, Haarlem.\", \"leftInfoNote\": \"Reservation is recommended to guarantee entry.\", \"rightInfoTitle\": \"About this session\", \"rightInfoBody\": \"A historical Story session with a strong sense of place and memory.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
 (229, 112, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: English (ENG)\\nPricing model: Pay as you like.\\nBest for age 12+.\\nLocation: Corrie ten Boom huis, Barteljorisstraat 19, Haarlem.\", \"leftInfoNote\": \"Reservation is recommended to guarantee entry.\", \"rightInfoTitle\": \"About this session\", \"rightInfoBody\": \"A historical Story session for English-speaking visitors with a strong sense of place.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
 (230, 113, 'story_info_panels', NULL, '{\"leftInfoTitle\": \"Tickets & more information\", \"leftInfoBody\": \"Language: English (ENG)\\nTicket price: EUR 12.50.\\nBest for age 12+.\\nLocation: Verhalenhuis Haarlem, van Egmondstraat 7, Haarlem-Noord.\", \"leftInfoNote\": \"Competition showcase seats are best reserved in advance.\", \"rightInfoTitle\": \"About this session\", \"rightInfoBody\": \"A concentrated evening of competition winners and standout storytelling for Haarlem in English.\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
-(231, 129, 'story_info_panels', NULL, '{\"leftInfoTitle\": null, \"leftInfoBody\": null, \"leftInfoNote\": null, \"rightInfoTitle\": null, \"rightInfoBody\": null}', NULL, 2, 1, NULL, NULL, NULL, NULL),
 (233, 101, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Pooh and the Honey Tree\", \"highlight1Body\": \"Pooh\'s honey craving becomes a sticky beehive adventure, but his clever plan gets him trapped until friends help him out.\", \"highlight1Image\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"highlight2Title\": \"Winnie The Ice Man\", \"highlight2Body\": \"A playful wintery stage moment where Pooh explores surprise, weather, and wonder with the audience.\", \"highlight2Image\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"highlight3Title\": \"Eeyore\'s Lost Tail\", \"highlight3Body\": \"When Eeyore\'s tail disappears, the Hundred Acre Wood teams up to find it and lift his day.\", \"highlight3Image\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (234, 102, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Live audience energy\", \"highlight1Body\": \"The audience becomes part of the evening atmosphere and the rhythm of the recording.\", \"highlight1Image\": \"omdenken_podcast_hero.jpg\", \"highlight2Title\": \"Omdenken live\", \"highlight2Body\": \"The format turns reflection and humor into a shared live experience.\", \"highlight2Image\": \"omdenken_podcast_hero.jpg\", \"highlight3Title\": \"Festival recording\", \"highlight3Body\": \"This session brings the podcast format directly into the Story festival program.\", \"highlight3Image\": \"omdenken_podcast_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (235, 103, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local voices\", \"highlight1Body\": \"The story is rooted in people and initiatives close to Haarlem life.\", \"highlight1Image\": \"buurderij main.jpg\", \"highlight2Title\": \"Community rhythm\", \"highlight2Body\": \"The session connects storytelling with social and neighborhood impact.\", \"highlight2Image\": \"buurderij main.jpg\", \"highlight3Title\": \"Shared reflection\", \"highlight3Body\": \"It invites the audience to think about what local community really means.\", \"highlight3Image\": \"buurderij main.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
@@ -829,20 +1006,18 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (237, 105, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Winner showcase\", \"highlight1Body\": \"The strongest competition entries are brought together in one curated program.\", \"highlight1Image\": \"story_competition_nl_hero.jpg\", \"highlight2Title\": \"Festival best of\", \"highlight2Body\": \"This is one of the clearest ways to sample multiple storytelling voices in one visit.\", \"highlight2Image\": \"story_competition_nl_hero.jpg\", \"highlight3Title\": \"City stories\", \"highlight3Body\": \"The session keeps Haarlem itself at the center of the program.\", \"highlight3Image\": \"story_competition_nl_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (238, 106, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Impact focus\", \"highlight1Body\": \"The session looks at action, people, and outcomes rather than spectacle.\", \"highlight1Image\": \"oeserzwammerij_hero.jpg\", \"highlight2Title\": \"Dutch-language evening\", \"highlight2Body\": \"The storytelling is rooted in a local Dutch-speaking audience.\", \"highlight2Image\": \"oeserzwammerij_hero.jpg\", \"highlight3Title\": \"Community setting\", \"highlight3Body\": \"The venue supports a closer and more reflective atmosphere.\", \"highlight3Image\": \"oeserzwammerij_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (239, 107, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Live recording\", \"highlight1Body\": \"The audience experiences the podcast format as it happens.\", \"highlight1Image\": \"flip_thinking_hero.jpg\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"This event helps keep the Story program welcoming for international visitors too.\", \"highlight2Image\": \"flip_thinking_hero.jpg\", \"highlight3Title\": \"Thinking in public\", \"highlight3Body\": \"The live setting gives the conversation more momentum and immediacy.\", \"highlight3Image\": \"flip_thinking_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(240, 108, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"Family rhythm\", \"highlight2Body\": \"The pace works well for mixed-age audiences across the weekend.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Accessible format\", \"highlight3Body\": \"A short, clear session that fits well into a family festival day.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
-INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
+(240, 108, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"Family rhythm\", \"highlight2Body\": \"The pace works well for mixed-age audiences across the weekend.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Accessible format\", \"highlight3Body\": \"A short, clear session that fits well into a family festival day.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (241, 109, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"The event adds a clear English family option to the Story program.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Weekend family show\", \"highlight3Body\": \"Its running time and tone make it easy to pair with other family events.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(242, 110, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local edition\", \"highlight1Body\": \"The session is tuned specifically to Haarlem and its audience.\", \"highlight1Image\": \"podcastlast_special_hero.jpg\", \"highlight2Title\": \"Live room atmosphere\", \"highlight2Body\": \"The audience is part of the pace and feel of the evening.\", \"highlight2Image\": \"podcastlast_special_hero.jpg\", \"highlight3Title\": \"Festival crossover\", \"highlight3Body\": \"It brings a podcast format into a festival storytelling setting.\", \"highlight3Image\": \"podcastlast_special_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(242, 110, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local edition\", \"highlight1Body\": \"The session is tuned specifically to Haarlem and its audience.\", \"highlight1Image\": \"podcastlast_special_hero.jpg\", \"highlight2Title\": \"Live room atmosphere\", \"highlight2Body\": \"The audience is part of the pace and feel of the evening.\", \"highlight2Image\": \"podcastlast_special_hero.jpg\", \"highlight3Title\": \"Festival crossover\", \"highlight3Body\": \"It brings a podcast format into a festival storytelling setting.\", \"highlight3Image\": \"podcastlast_special_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
+INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
 (243, 111, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Historic focus\", \"highlight1Body\": \"The session centers history, place, and people rather than spectacle.\", \"highlight1Image\": \"ten_boom_nl_hero.jpg\", \"highlight2Title\": \"Meaningful venue\", \"highlight2Body\": \"The setting deepens the connection between story and subject.\", \"highlight2Image\": \"ten_boom_nl_hero.jpg\", \"highlight3Title\": \"Reflective pacing\", \"highlight3Body\": \"This is a quieter session that rewards listening and attention.\", \"highlight3Image\": \"ten_boom_nl_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (244, 112, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Historic focus\", \"highlight1Body\": \"The session centers history, place, and people rather than spectacle.\", \"highlight1Image\": \"ten_boom_eng_hero.jpg\", \"highlight2Title\": \"English access\", \"highlight2Body\": \"The event opens the Ten Boom story to a broader audience.\", \"highlight2Image\": \"ten_boom_eng_hero.jpg\", \"highlight3Title\": \"Reflective pacing\", \"highlight3Body\": \"This is a quieter session that rewards listening and attention.\", \"highlight3Image\": \"ten_boom_eng_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (245, 113, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Winner showcase\", \"highlight1Body\": \"The strongest competition entries are brought together in one curated program.\", \"highlight1Image\": \"story_competition_eng_hero.jpg\", \"highlight2Title\": \"Festival best of\", \"highlight2Body\": \"This is one of the clearest ways to sample multiple storytelling voices in one visit.\", \"highlight2Image\": \"story_competition_eng_hero.jpg\", \"highlight3Title\": \"City stories\", \"highlight3Body\": \"The session keeps Haarlem itself at the center of the program.\", \"highlight3Image\": \"story_competition_eng_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(246, 129, 'story_highlights', NULL, '{\"highlightsTitle\": null, \"highlight1Title\": null, \"highlight1Body\": null, \"highlight1Image\": null, \"highlight2Title\": null, \"highlight2Body\": null, \"highlight2Image\": null, \"highlight3Title\": null, \"highlight3Body\": null, \"highlight3Image\": null}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(248, 101, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"mediaLeftImageAlt\": \"Winnie de Poeh – Hundred Acre Tales\", \"previewTitle\": \"Winnie de Poeh (4+)\", \"previewMeta\": \"Previous live performance highlight\", \"previewTipPrimary\": \"Read before you go\", \"previewTipSecondary\": \"This performance is designed for families, toddlers, school-age children, and adults who enjoy a gentle story atmosphere.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"mediaRightImageAlt\": \"Winnie de Poeh – Hundred Acre Tales\", \"scheduleIntro\": \"Choose a session below during the festival weekend.\", \"scheduleNote\": \"Stories are booked by time slot. HaarlemPas holders receive the shared Story discount automatically.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(248, 101, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"mediaLeftImageAlt\": \"Winnie de Poeh ??? Hundred Acre Tales\", \"previewTitle\": \"Winnie de Poeh (4+)\", \"previewMeta\": \"Previous live performance highlight\", \"previewTipPrimary\": \"Read before you go\", \"previewTipSecondary\": \"This performance is designed for families, toddlers, school-age children, and adults who enjoy a gentle story atmosphere.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg\", \"mediaRightImageAlt\": \"Winnie de Poeh ??? Hundred Acre Tales\", \"scheduleIntro\": \"Choose a session below during the festival weekend.\", \"scheduleNote\": \"Stories are booked by time slot. HaarlemPas holders receive the shared Story discount automatically.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (249, 102, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"omdenken_podcast_hero.jpg\", \"mediaLeftImageAlt\": \"Omdenken Podcast\", \"previewTitle\": \"Omdenken Podcast\", \"previewMeta\": \"Live podcast recording\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"Arrive early if you want a relaxed seat before the recording starts.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"omdenken_podcast_hero.jpg\", \"mediaRightImageAlt\": \"Omdenken Podcast\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the standard Story event discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (250, 103, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"buurderij main.jpg\", \"mediaLeftImageAlt\": \"The story of Buurderij Haarlem\", \"previewTitle\": \"The story of Buurderij Haarlem\", \"previewMeta\": \"Stories with impact\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"This is an intimate evening session, so arriving early helps keep the experience relaxed.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"buurderij main.jpg\", \"mediaRightImageAlt\": \"The story of Buurderij Haarlem\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"Pay-as-you-like sessions still require reservation to guarantee entry.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
-(251, 104, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"corrie_kids_hero.jpg\", \"mediaLeftImageAlt\": \"Corrie voor kinderen\", \"previewTitle\": \"Corrie voor kinderen\", \"previewMeta\": \"Stories for the whole family\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"Plan to arrive early because the venue is intimate and seating is limited.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"corrie_kids_hero.jpg\", \"mediaRightImageAlt\": \"Corrie voor kinderen\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"Pay-as-you-like sessions still require reservation to guarantee entry.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(251, 104, 'story_media_schedule', NULL, '{\"mediaLeftTitle\":\"Listen to a preview from previous show\",\"mediaLeftImage\":\"/uploads/cms-20260321152429-23495ace04b4.jpg\",\"mediaLeftImageAlt\":\"Corrie voor kinderen\",\"previewTitle\":\"Corrie voor kinderen\",\"previewMeta\":\"Stories for the whole family\",\"previewTipPrimary\":\"Before you go\",\"previewTipSecondary\":\"Plan to arrive early because the venue is intimate and seating is limited.\",\"previewPlayLabel\":\"Play preview\",\"mediaRightTitle\":\"Schedule during the festival\",\"mediaRightImage\":\"/uploads/cms-20260321152429-bcf12e79885e.jpg\",\"mediaRightImageAlt\":\"Corrie voor kinderen\",\"scheduleIntro\":\"Choose the available session below.\",\"scheduleNote\":\"Pay-as-you-like sessions still require reservation to guarantee entry.\",\"scheduleDayLabel\":\"DAY\",\"scheduleTimeLabel\":\"TIME\",\"scheduleShowLabel\":\"SHOW\",\"scheduleLanguageLabel\":\"LANG\",\"scheduleLocationLabel\":\"Location\",\"schedulePriceLabel\":\"PRICE\",\"scheduleActionLabel\":\"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (252, 105, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"story_competition_nl_hero.jpg\", \"mediaLeftImageAlt\": \"Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem\", \"previewTitle\": \"Competition winners\", \"previewMeta\": \"Best of Story showcase\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"The competition is organized in June, so this July session presents the final selected stories.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"story_competition_nl_hero.jpg\", \"mediaRightImageAlt\": \"Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
-(253, 129, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": null, \"mediaLeftImage\": null, \"mediaLeftImageAlt\": null, \"previewTitle\": null, \"previewMeta\": null, \"previewTipPrimary\": null, \"previewTipSecondary\": null, \"previewPlayLabel\": null, \"mediaRightTitle\": null, \"mediaRightImage\": null, \"mediaRightImageAlt\": null, \"scheduleIntro\": null, \"scheduleNote\": null, \"scheduleDayLabel\": null, \"scheduleTimeLabel\": null, \"scheduleShowLabel\": null, \"scheduleLanguageLabel\": null, \"scheduleLocationLabel\": null, \"schedulePriceLabel\": null, \"scheduleActionLabel\": null}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (254, 106, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"oeserzwammerij_hero.jpg\", \"mediaLeftImageAlt\": \"Het verhaal van de Oeserzwammerij\", \"previewTitle\": \"Het verhaal van de Oeserzwammerij\", \"previewMeta\": \"Stories with impact\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"This is an intimate impact-story session, so arriving early helps keep the evening settled.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"oeserzwammerij_hero.jpg\", \"mediaRightImageAlt\": \"Het verhaal van de Oeserzwammerij\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"Pay-as-you-like sessions still require reservation to guarantee entry.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (255, 107, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"flip_thinking_hero.jpg\", \"mediaLeftImageAlt\": \"Flip Thinking Podcast\", \"previewTitle\": \"Flip Thinking Podcast\", \"previewMeta\": \"Live podcast recording\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"Arrive early if you want a calmer lead-in before the recording begins.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"flip_thinking_hero.jpg\", \"mediaRightImageAlt\": \"Flip Thinking Podcast\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (256, 108, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"Mr Anansi Holding mic.png\", \"mediaLeftImageAlt\": \"Meneer Anansi\", \"previewTitle\": \"Meneer Anansi\", \"previewMeta\": \"Family Story performance\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"Theater Elswout is a strong fit for mixed-age family audiences, so arriving early helps everyone settle in.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"mr anansi tailer.jpeg\", \"mediaRightImageAlt\": \"Meneer Anansi\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
@@ -850,7 +1025,49 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (258, 110, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"podcastlast_special_hero.jpg\", \"mediaLeftImageAlt\": \"Podcastlast Haarlem Special\", \"previewTitle\": \"Podcastlast Haarlem Special\", \"previewMeta\": \"Live podcast recording\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"Arrive early if you want a relaxed seat before the recording starts.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"podcastlast_special_hero.jpg\", \"mediaRightImageAlt\": \"Podcastlast Haarlem Special\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (259, 111, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"ten_boom_nl_hero.jpg\", \"mediaLeftImageAlt\": \"De geschiedenis van familie ten Boom\", \"previewTitle\": \"De geschiedenis van familie ten Boom\", \"previewMeta\": \"Historical Story session\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"The venue is intimate, so arriving early helps keep the experience calm and settled.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"ten_boom_nl_hero.jpg\", \"mediaRightImageAlt\": \"De geschiedenis van familie ten Boom\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"Pay-as-you-like sessions still require reservation to guarantee entry.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (260, 112, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"ten_boom_eng_hero.jpg\", \"mediaLeftImageAlt\": \"The history of the Ten Boom Family\", \"previewTitle\": \"The history of the Ten Boom Family\", \"previewMeta\": \"Historical Story session\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"The venue is intimate, so arriving early helps keep the experience calm and settled.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"ten_boom_eng_hero.jpg\", \"mediaRightImageAlt\": \"The history of the Ten Boom Family\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"Pay-as-you-like sessions still require reservation to guarantee entry.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
-(261, 113, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"story_competition_eng_hero.jpg\", \"mediaLeftImageAlt\": \"Winners of story telling competition, stories for Haarlem\", \"previewTitle\": \"Competition winners\", \"previewMeta\": \"Best of Story showcase\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"The competition is organized in June, so this July session presents the final selected stories.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"story_competition_eng_hero.jpg\", \"mediaRightImageAlt\": \"Winners of story telling competition, stories for Haarlem\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL);
+(261, 113, 'story_media_schedule', NULL, '{\"mediaLeftTitle\": \"Listen to a preview from previous show\", \"mediaLeftImage\": \"story_competition_eng_hero.jpg\", \"mediaLeftImageAlt\": \"Winners of story telling competition, stories for Haarlem\", \"previewTitle\": \"Competition winners\", \"previewMeta\": \"Best of Story showcase\", \"previewTipPrimary\": \"Before you go\", \"previewTipSecondary\": \"The competition is organized in June, so this July session presents the final selected stories.\", \"previewPlayLabel\": \"Play preview\", \"mediaRightTitle\": \"Schedule during the festival\", \"mediaRightImage\": \"story_competition_eng_hero.jpg\", \"mediaRightImageAlt\": \"Winners of story telling competition, stories for Haarlem\", \"scheduleIntro\": \"Choose the available session below.\", \"scheduleNote\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"scheduleDayLabel\": \"DAY\", \"scheduleTimeLabel\": \"TIME\", \"scheduleShowLabel\": \"SHOW\", \"scheduleLanguageLabel\": \"LANG\", \"scheduleLocationLabel\": \"Location\", \"schedulePriceLabel\": \"PRICE\", \"scheduleActionLabel\": \"Reserve\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(263, 100, 'story_cards', 'Story Highlights', '{\"introBody\": \"\", \"filtersLabel\": \"Filters\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(264, 114, 'hero_banner', 'DANCE!', NULL, '/uploads/cms-20260321183940-9e706e969f31.jpg', 1, 1, NULL, NULL, 'OF HAARLEM', NULL),
+(265, 114, 'about_section', 'The DANCE Experience', 'DANCE celebrates the energy of nightlife, electronic music, and shared moments on the dancefloor. Local clubs and DJs create unique festival nights, giving visitors the chance to experience Haarlem after dark in an exciting and unforgettable way from intimate club sets to large-scale dance events.\r\n\r\nLocal venues and international artists create unique festival nights that move from intimate late-night club sets to large-scale dance events filled with lights, beats, and collective energy. Whether you’re discovering a new DJ, or dancing until sunrise, DANCE offers an unforgettable way to experience Haarlem after dark.', '/assets/dance/about-dance.jpg', 2, 1, 'About', NULL, 'A Taste of Drive', '● Where flavor meets experience'),
+(266, 114, 'artists_section', 'DJs of Haarlem Nights', NULL, NULL, 3, 1, NULL, NULL, NULL, NULL),
+(267, 114, 'program_section', 'Program Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(268, 114, 'festival_passes', '/ All-Access pass', 'Some nights are simply too good to end. With one festival pass, you’re free to move through Haarlem’s nightlife at your own pace, from club to club and DJ to DJ, following the music wherever it takes you.\r\n\r\nEach night brings new sounds, new faces, and new moments from high-energy dancefloors filled with lights and movement to intimate late-night sets where the music feels closer and more personal. As the city comes alive after dark, the All-Access Pass invites you to experience Haarlem as one connected dancefloor, exploring the festival in your own way.', NULL, 5, 1, NULL, NULL, 'Passes will appear here once they are added in the CMS.', NULL),
+(269, 132, 'artist_hero', 'Nicky Romero', 'Nicky Romero — Dutch DJ, producer, and founder of Protocol Recordings. Breakout hit “Toulouse” turned him into a global EDM name. Known for energetic beats, melodic hooks, and shaping the dance music scene from Amsterdam to the world.', NULL, 1, 1, NULL, NULL, NULL, NULL),
+(270, 132, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(271, 132, 'artist_career', 'Career Highlights', 'Nicky Romero broke through globally with his hit “Toulouse,” becoming one of the defining names of the EDM wave. He founded Protocol Recordings, a label that launched and supported rising electronic artists worldwide.\r\n\r\nRomero has headlined major festivals, collaborated with top producers, and shaped modern progressive-house with his signature melodic, high-energy sound.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(272, 132, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(273, 132, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(274, 132, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(275, 133, 'artist_hero', 'AFROJACK', 'Afrojack — Dutch DJ, producer, and global festival headliner. Broke through with “Take Over Control,” defining the electro-house wave. Known for massive drops, high-energy sets, and shaping the big-room sound worldwide.', NULL, 1, 1, 'SEE EVENT SCHEDULE', '#event-schedule', 'Top Songs', 'Top Albums'),
+(276, 133, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(277, 133, 'artist_career', 'Career Highlights', 'Afrojack gained worldwide recognition with his breakout hit “Take Over Control,” establishing himself as a leading force in electro-house. He has headlined major festivals across the globe and collaborated with top artists across EDM and pop.\r\n\r\nKnown for his powerful big-room sound, Afrojack continues to influence dance music with high-impact productions and unforgettable live performances.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(278, 133, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(279, 133, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(280, 133, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(281, 134, 'artist_hero', 'A. van Buuren', 'Armin van Buuren - Dutch DJ and producer, widely regarded as one of the most influential figures in electronic music. Known for shaping the global trance scene, melody, and high-energy festival moments.', NULL, 1, 1, 'SEE EVENT SCHEDULE', '#event-schedule', 'Top Songs', 'Top Albums'),
+(282, 134, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(283, 134, 'artist_career', 'Career Highlights', 'Armin van Buuren has been a defining force in electronic music for over two decades, shaping the global trance scene and influencing generations of artists, DJs, and fans around the world.\r\n\r\nHis sound has become synonymous with emotional melodies, powerful builds, and unforgettable live moments.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(284, 134, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(285, 134, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(286, 134, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(287, 135, 'artist_hero', 'TÏESTA', 'Tiësto - Dutch DJ and producer widely regarded as one of the pioneers of global electronic dance music. Known for constantly evolving his sound, he has played a major role in bringing EDM to mainstream audiences worldwide.', NULL, 1, 1, NULL, NULL, NULL, NULL),
+(288, 135, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(289, 135, 'artist_career', 'Career Highlights', 'Tiësto has played a key role in shaping modern dance music, influencing both underground electronic scenes and global festival culture. Through constant reinvention and a strong connection to the dancefloor, he has helped define how electronic music is experienced on the world’s biggest stages.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(290, 135, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(291, 135, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(292, 135, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(293, 136, 'artist_hero', 'HARDWELL', 'Hardwell - Dutch DJ and producer known for defining the big-room house sound that dominated global festival stages in the 2010s. His music is built for massive crowds, powerful drops, and high-energy moments.', NULL, 1, 1, 'SEE EVENT SCHEDULE', '#event-schedule', 'Top Songs', 'Top Albums'),
+(294, 136, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(295, 136, 'artist_career', 'Career Highlights', 'Hardwell played a major role in bringing big-room house to the global mainstream, shaping the sound of modern festival EDM during its peak years. His music became synonymous with massive drops, high-energy builds, and large-scale mainstage moments. Through this sound, he helped define how electronic music was experienced on the world’s biggest festival stages.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(296, 136, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(297, 136, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(298, 136, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(299, 137, 'artist_hero', 'Martin Garrix', 'Martin Garrix - Dutch DJ and producer who rose to global fame at a young age, becoming one of the most influential figures in modern electronic dance music. His sound combines high-energy festival drops with melodic and emotional elements.', NULL, 1, 1, 'SEE EVENT SCHEDULE', '#event-schedule', 'Top Songs', 'Top Albums'),
+(300, 137, 'artist_tracks', 'Important tracks and albums', NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(301, 137, 'artist_career', 'Career Highlights', 'Martin Garrix quickly became one of the youngest global EDM superstars, breaking through with “Animals.” He has headlined the biggest festivals worldwide and collaborated with top artists across genres. His ability to blend emotional melodies with powerful drops has made him a defining figure in modern dance music.', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(302, 137, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(303, 137, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
+(304, 137, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -866,6 +1083,29 @@ CREATE TABLE `payments` (
   `status` enum('pending','successful','failed') DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `phinxlog`
+--
+
+CREATE TABLE `phinxlog` (
+  `version` bigint(20) NOT NULL,
+  `migration_name` varchar(100) DEFAULT NULL,
+  `start_time` timestamp NULL DEFAULT NULL,
+  `end_time` timestamp NULL DEFAULT NULL,
+  `breakpoint` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `phinxlog`
+--
+
+INSERT INTO `phinxlog` (`version`, `migration_name`, `start_time`, `end_time`, `breakpoint`) VALUES
+(20260306190000, 'CreateCurrentAppSchema', '2026-03-22 09:20:36', '2026-03-22 09:20:36', 0),
+(20260309170000, 'ExpandUserRoleEnum', '2026-03-22 09:20:36', '2026-03-22 09:20:36', 0),
+(20260322123000, 'AddOrderPipelineSupport', '2026-03-22 09:20:36', '2026-03-22 09:20:37', 0);
 
 -- --------------------------------------------------------
 
@@ -916,13 +1156,6 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (20, 7, 7, NULL, 7, '2026-07-26', '20:30:00', '22:00:00', 'English/Dutch', 48, 48, NULL, '2026-03-01 22:07:45'),
 (21, 8, 8, 1, NULL, '2026-07-25', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-09 20:05:37'),
 (22, 8, 6, NULL, NULL, '2026-07-26', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-09 20:05:37'),
-(23, 22, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1500, 'Friday dance event', '2026-03-11 18:11:53'),
-(24, 23, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
-(25, 24, 16, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
-(26, 25, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
-(27, 26, 18, NULL, NULL, '2026-07-25', '22:00:00', '23:30:00', 'ENG', 300, 300, 'Saturday dance event', '2026-03-11 18:15:09'),
-(28, 27, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
-(29, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
 (30, 29, 8, 1, NULL, '2026-07-24', '18:00:00', '19:00:00', 'English', 850, 850, NULL, '2026-03-17 14:43:21'),
 (31, 29, 6, NULL, NULL, '2026-07-25', '20:00:00', '21:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
 (32, 30, 8, 2, NULL, '2026-07-24', '20:00:00', '21:00:00', 'English', 250, 250, NULL, '2026-03-17 14:43:21'),
@@ -951,7 +1184,14 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (56, 17, 13, NULL, NULL, '2026-07-26', '10:00:00', '11:00:00', 'ENG', 120, 120, 'Recommended age: 2-102. Stories for the whole family.', '2026-03-19 14:32:56'),
 (57, 16, 13, NULL, NULL, '2026-07-26', '15:00:00', '16:00:00', 'NL', 120, 120, 'Recommended age: 2-102. Stories for the whole family.', '2026-03-19 14:32:56'),
 (58, 20, 12, NULL, NULL, '2026-07-26', '13:00:00', '14:30:00', 'ENG', 45, 45, 'Recommended age: 12+. Stories with impact.', '2026-03-19 14:32:56'),
-(59, 21, 9, NULL, NULL, '2026-07-26', '16:00:00', '17:30:00', 'ENG', 80, 80, 'Recommended age: 12+. Best of storytelling competition.', '2026-03-19 14:32:56');
+(59, 21, 9, NULL, NULL, '2026-07-26', '16:00:00', '17:30:00', 'ENG', 80, 80, 'Recommended age: 12+. Best of storytelling competition.', '2026-03-19 14:32:56'),
+(60, 22, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1500, 'Friday dance event', '2026-03-11 18:11:53'),
+(61, 23, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(62, 24, 16, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(63, 25, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(64, 26, 18, NULL, NULL, '2026-07-25', '22:00:00', '23:30:00', 'ENG', 300, 300, 'Saturday dance event', '2026-03-11 18:15:09'),
+(65, 27, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
+(66, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10');
 
 -- --------------------------------------------------------
 
@@ -973,18 +1213,18 @@ INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
 (22, 1),
 (44, 2),
 (54, 3),
-(23, 15),
-(29, 15),
-(23, 16),
-(29, 16),
-(26, 17),
-(28, 17),
-(24, 18),
-(29, 18),
-(27, 19),
-(28, 19),
-(25, 20),
-(28, 20),
+(60, 15),
+(66, 15),
+(60, 16),
+(66, 16),
+(63, 17),
+(65, 17),
+(61, 18),
+(66, 18),
+(64, 19),
+(65, 19),
+(62, 20),
+(65, 20),
 (30, 21),
 (31, 21),
 (32, 22),
@@ -999,6 +1239,26 @@ INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
 (41, 26),
 (42, 27),
 (43, 27);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tickets`
+--
+
+CREATE TABLE `tickets` (
+  `id` int(11) UNSIGNED NOT NULL,
+  `order_item_id` int(11) DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `session_id` int(11) DEFAULT NULL,
+  `festival_pass_id` int(11) DEFAULT NULL,
+  `ticket_code` varchar(64) DEFAULT NULL,
+  `qr_token_hash` char(64) DEFAULT NULL,
+  `status` enum('valid','used','cancelled') DEFAULT 'valid',
+  `scanned_at` datetime DEFAULT NULL,
+  `scanned_by_user_id` int(11) DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1059,17 +1319,6 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (38, 19, 2, 17.50, 0.00),
 (39, 20, 1, 35.00, 0.00),
 (40, 20, 2, 17.50, 0.00),
-(41, 21, 1, 15.00, 0.00),
-(42, 22, 1, 0.00, 0.00),
-(43, 23, 1, 75.00, 0.00),
-(44, 24, 1, 60.00, 0.00),
-(45, 25, 1, 60.00, 0.00),
-(46, 26, 1, 60.00, 0.00),
-(47, 27, 1, 60.00, 0.00),
-(48, 28, 1, 110.00, 0.00),
-(49, 29, 1, 110.00, 0.00),
-(50, 38, 1, 15.00, 0.00),
-(51, 39, 1, 15.00, 0.00),
 (52, 32, 1, 15.00, 0.00),
 (53, 33, 1, 15.00, 0.00),
 (54, 34, 1, 0.00, 0.00),
@@ -1083,15 +1332,30 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (62, 36, 1, 0.00, 0.00),
 (63, 37, 1, 0.00, 0.00),
 (64, 44, 1, 6.00, 0.00),
-(65, 45, 1, 12.50, 0.00),
-(66, 49, 1, 12.50, 0.00),
-(67, 51, 1, 12.50, 0.00),
-(68, 52, 1, 10.00, 0.00),
-(69, 53, 1, 10.00, 0.00),
-(70, 54, 1, 12.50, 0.00),
-(71, 56, 1, 10.00, 0.00),
-(72, 57, 1, 10.00, 0.00),
-(73, 59, 1, 12.50, 0.00);
+(74, 51, 1, 12.50, 0.00),
+(75, 50, 2, 0.00, 0.00),
+(76, 52, 1, 10.00, 0.00),
+(77, 57, 1, 10.00, 0.00),
+(78, 53, 1, 10.00, 0.00),
+(79, 56, 1, 10.00, 0.00),
+(80, 49, 1, 12.50, 0.00),
+(81, 45, 1, 12.50, 0.00),
+(83, 47, 2, 0.00, 0.00),
+(84, 47, 1, 0.00, 0.00),
+(85, 59, 1, 12.50, 0.00),
+(86, 54, 1, 12.50, 0.00),
+(87, 58, 1, 0.00, 0.00),
+(88, 60, 1, 75.00, 0.00),
+(89, 61, 1, 60.00, 0.00),
+(90, 62, 1, 60.00, 0.00),
+(91, 63, 1, 60.00, 0.00),
+(92, 64, 1, 60.00, 0.00),
+(93, 65, 1, 110.00, 0.00),
+(96, 39, 1, 15.00, 0.00),
+(97, 38, 1, 15.00, 0.00),
+(98, 21, 1, 15.00, 0.00),
+(99, 22, 1, 0.00, 0.00),
+(100, 66, 1, 110.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -1121,7 +1385,7 @@ INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
-  `role` enum('admin','visitor') NOT NULL DEFAULT 'visitor',
+  `role` enum('admin','visitor','customer','employee') NOT NULL DEFAULT 'visitor',
   `name` varchar(120) NOT NULL,
   `username` varchar(120) NOT NULL,
   `email` varchar(190) NOT NULL,
@@ -1142,7 +1406,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `role`, `name`, `username`, `email`, `password_hash`, `phone`, `address`, `profile_image_path`, `reset_token_hash`, `reset_expires_at`, `created_at`, `email_verified_at`, `email_verify_token_hash`, `email_verify_expires_at`) VALUES
-(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', NULL, NULL, '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL),
+(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', '4f378370b1d98a7d1e17cb69c12afbcd78c0b1ff44142221a31ac8ec2983685d', '2026-03-22 10:40:58', '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL),
 (2, 'visitor', 'Nikita Bratus', 'nikita', 'nikita@gmail.com', '$2y$12$rVWlPMLfyWnYEPkJrAFS5.QSIPUVW4HmlqrwX0cAIe9H.ZtojLgUa', '0987458575', 'kiki 66', NULL, NULL, NULL, '2026-02-11 21:02:56', '2026-02-11 21:02:56', NULL, NULL),
 (3, 'admin', 'Kawtar Goodwill', 'goodwill', 'goodwill@gmail.com', '$2y$12$ml9/4f9wViqUetCK5vVKxupOqjfZ0msT6oF3zi2j3/6htKtfoEmEO', '98587767676576', 'kiki 78', NULL, NULL, NULL, '2026-02-11 21:04:00', '2026-02-11 21:04:00', NULL, NULL),
 (4, 'visitor', 'Zakhar Zikary', 'zakhar', 'zakhar@gmail.com', '$2y$12$LJIKoJzVJA2gcTpTGALBeu5Ovd7qI1XT9yilJdd.sYdOwkAMH6dwi', '9876554444343', 'lalaland 66', NULL, NULL, NULL, '2026-02-11 21:05:13', '2026-02-11 21:05:13', NULL, NULL),
@@ -1200,6 +1464,20 @@ ALTER TABLE `artists`
 ALTER TABLE `artist_albums`
   ADD PRIMARY KEY (`id`),
   ADD KEY `artist_id` (`artist_id`);
+
+--
+-- Indexes for table `artist_media`
+--
+ALTER TABLE `artist_media`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_artist_media_artist_id` (`artist_id`);
+
+--
+-- Indexes for table `artist_stats`
+--
+ALTER TABLE `artist_stats`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_artist_stats_artist_id` (`artist_id`);
 
 --
 -- Indexes for table `chefs`
@@ -1278,7 +1556,8 @@ ALTER TABLE `orders`
 ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_oi_order` (`order_id`),
-  ADD KEY `fk_oi_ticket_price` (`ticket_price_id`);
+  ADD KEY `fk_oi_ticket_price` (`ticket_price_id`),
+  ADD KEY `idx_order_items_festival_pass_id` (`festival_pass_id`);
 
 --
 -- Indexes for table `pages`
@@ -1306,6 +1585,12 @@ ALTER TABLE `payments`
   ADD KEY `fk_payment_order` (`order_id`);
 
 --
+-- Indexes for table `phinxlog`
+--
+ALTER TABLE `phinxlog`
+  ADD PRIMARY KEY (`version`);
+
+--
 -- Indexes for table `sessions`
 --
 ALTER TABLE `sessions`
@@ -1321,6 +1606,19 @@ ALTER TABLE `sessions`
 ALTER TABLE `session_artists`
   ADD PRIMARY KEY (`session_id`,`artist_id`),
   ADD KEY `fk_sa_artist` (`artist_id`);
+
+--
+-- Indexes for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_tickets_ticket_code` (`ticket_code`),
+  ADD UNIQUE KEY `uq_tickets_qr_token_hash` (`qr_token_hash`),
+  ADD KEY `idx_tickets_order_item_id` (`order_item_id`),
+  ADD KEY `idx_tickets_user_id` (`user_id`),
+  ADD KEY `session_id` (`session_id`),
+  ADD KEY `festival_pass_id` (`festival_pass_id`),
+  ADD KEY `scanned_by_user_id` (`scanned_by_user_id`);
 
 --
 -- Indexes for table `ticket_prices`
@@ -1369,7 +1667,19 @@ ALTER TABLE `artists`
 -- AUTO_INCREMENT for table `artist_albums`
 --
 ALTER TABLE `artist_albums`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+
+--
+-- AUTO_INCREMENT for table `artist_media`
+--
+ALTER TABLE `artist_media`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=92;
+
+--
+-- AUTO_INCREMENT for table `artist_stats`
+--
+ALTER TABLE `artist_stats`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `chefs`
@@ -1405,7 +1715,7 @@ ALTER TABLE `event_types`
 -- AUTO_INCREMENT for table `festival_passes`
 --
 ALTER TABLE `festival_passes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `halls`
@@ -1417,7 +1727,7 @@ ALTER TABLE `halls`
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=220;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=235;
 
 --
 -- AUTO_INCREMENT for table `locations`
@@ -1441,13 +1751,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=132;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=138;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=263;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=305;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1459,13 +1769,19 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=60;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
+
+--
+-- AUTO_INCREMENT for table `tickets`
+--
+ALTER TABLE `tickets`
+  MODIFY `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=101;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
@@ -1531,7 +1847,8 @@ ALTER TABLE `orders`
 --
 ALTER TABLE `order_items`
   ADD CONSTRAINT `fk_oi_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_oi_ticket_price` FOREIGN KEY (`ticket_price_id`) REFERENCES `ticket_prices` (`id`);
+  ADD CONSTRAINT `fk_oi_ticket_price` FOREIGN KEY (`ticket_price_id`) REFERENCES `ticket_prices` (`id`),
+  ADD CONSTRAINT `fk_order_items_festival_pass_id` FOREIGN KEY (`festival_pass_id`) REFERENCES `festival_passes` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `pages`
@@ -1569,6 +1886,16 @@ ALTER TABLE `sessions`
 ALTER TABLE `session_artists`
   ADD CONSTRAINT `fk_sa_artist` FOREIGN KEY (`artist_id`) REFERENCES `artists` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_sa_session` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD CONSTRAINT `1` FOREIGN KEY (`order_item_id`) REFERENCES `order_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `3` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `4` FOREIGN KEY (`festival_pass_id`) REFERENCES `festival_passes` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `5` FOREIGN KEY (`scanned_by_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `ticket_prices`

@@ -6,10 +6,24 @@ use App\Models\TicketPrice;
 
 interface ITicketRepository
 {
+    public function findById(int $id): ?TicketPrice;
+
     /**
      * @return TicketPrice[]
      */
     public function findPricingByEventId(int $eventId): array;
+
+    /**
+     * @param int[] $ids
+     * @return array<int, TicketPrice>
+     */
+    public function findByIds(array $ids): array;
+
+    /**
+     * @param int[] $sessionIds
+     * @return array<int, TicketPrice[]>
+     */
+    public function findPricingBySessionIds(array $sessionIds): array;
 
     /**
      * @param int[] $eventIds

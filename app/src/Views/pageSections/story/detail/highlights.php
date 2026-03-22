@@ -2,6 +2,7 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
+
 $hasHighlights = $viewModel->highlightsTitle !== '' || $viewModel->highlightCards !== [];
 
 if (!$hasHighlights) {
@@ -31,7 +32,7 @@ if (!$hasHighlights) {
                 <?php endif; ?>
 
                 <?php if ($card->body !== ''): ?>
-                <p><?= htmlspecialchars($card->body, ENT_QUOTES, 'UTF-8') ?></p>
+                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($card->body) ?></div>
                 <?php endif; ?>
             </div>
         </article>
@@ -39,3 +40,5 @@ if (!$hasHighlights) {
     </div>
     <?php endif; ?>
 </section>
+
+

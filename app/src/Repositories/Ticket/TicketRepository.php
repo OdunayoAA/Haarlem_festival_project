@@ -22,6 +22,23 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     }
 
     /**
+     * Loads one ticket price by id.
+     */
+    public function findById(int $id): ?TicketPrice
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             WHERE tp.id = ?
+             LIMIT 1',
+            [$id]
+        );
+
+        return $row ? $this->mapRowToTicketPrice($row) : null;
+    }
+
+    /**
      * @return TicketPrice[]
      */
     public function findPricingByEventId(int $eventId): array
@@ -40,6 +57,67 @@ class TicketRepository extends BaseRepository implements ITicketRepository
             fn(array $row): TicketPrice => $this->mapRowToTicketPrice($row),
             $rows
         );
+    }
+
+    /**
+     * Loads several ticket-price rows by id for cart, checkout, and admin detail flows.
+     *
+     * @param int[] $ids
+     * @return array<int, TicketPrice>
+     */
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             WHERE tp.id IN (' . $this->buildPlaceholders($ids) . ')',
+            $ids
+        );
+
+        $ticketPrices = [];
+
+        foreach ($rows as $row) {
+            $ticketPrice = $this->mapRowToTicketPrice($row);
+            $ticketPrices[$ticketPrice->id] = $ticketPrice;
+        }
+
+        return $ticketPrices;
+    }
+
+    /**
+     * @param int[] $sessionIds
+     * @return array<int, TicketPrice[]>
+     */
+    // Loads ticket prices grouped by session so the CMS can map nested pricing rows efficiently.
+    public function findPricingBySessionIds(array $sessionIds): array
+    {
+        if ($sessionIds === []) {
+            return [];
+        }
+
+        $placeholders = $this->buildPlaceholders($sessionIds);
+        $rows = $this->fetchAll(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             WHERE tp.session_id IN (' . $placeholders . ')
+             ORDER BY tp.session_id ASC, tt.is_all_access ASC, tt.name ASC',
+            $sessionIds
+        );
+
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            $ticketPrice = $this->mapRowToTicketPrice($row);
+            $grouped[$ticketPrice->sessionId][] = $ticketPrice;
+        }
+
+        return $grouped;
     }
 
     /**

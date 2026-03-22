@@ -1,148 +1,113 @@
 <?php
-
 /**
  * Supported types:
  * - reset
  * - verify
- * - ticket
- * - ticket_update
+ * - order_pending
+ * - order_paid
  *
  * Variables:
- * @var string      $type
+ * @var string $type
  * @var string|null $link
- *
- * Ticket vars (used for ticket/ticket_update):
  * @var string|null $name
- * @var string|null $event
- * @var string|null $date
- * @var string|null $location
- * @var string|null $ticketType
- * @var string|null $quantity
  * @var string|null $orderId
+ * @var string|null $totalAmount
+ * @var string|null $paymentDueAt
  */
 
-$e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 $meta = [
-  'reset' => [
-    'title' => 'Reset your password',
-    'intro' => 'You requested a password reset for your Haarlem Festival account.',
-    'note'  => "If you didn't request this, you can ignore this email.",
-    'btn'   => ['text' => 'Reset password', 'bg' => '#0d6efd'],
-  ],
-  'verify' => [
-    'title' => 'Verify your email',
-    'intro' => 'Please verify your email to activate your Haarlem Festival account.',
-    'note'  => 'This link expires in 24 hours.',
-    'btn'   => ['text' => 'Verify email', 'bg' => '#198754'],
-  ],
-  'ticket' => [
-    'title' => '🎟️ Ticket confirmation',
-    'intro' => 'Thanks for your purchase! Here are your ticket details.',
-    'note'  => 'Keep this email for your records.',
-    'btn'   => ['text' => 'View ticket', 'bg' => '#6f42c1'], // purple
-  ],
-  'ticket_update' => [
-    'title' => '🔄 Ticket update',
-    'intro' => 'Your ticket information has been updated.',
-    'note'  => 'If you did not request this change, please contact support.',
-    'btn'   => ['text' => 'View ticket', 'bg' => '#6f42c1'],
-  ],
+    'reset' => [
+        'title' => 'Reset your password',
+        'intro' => 'You requested a password reset for your Haarlem Festival account.',
+        'button' => 'Reset password',
+        'note' => 'If you did not request this, you can ignore this email.',
+    ],
+    'verify' => [
+        'title' => 'Verify your email',
+        'intro' => 'Please verify your email to activate your Haarlem Festival account.',
+        'button' => 'Verify email',
+        'note' => 'This link expires in 24 hours.',
+    ],
+    'order_pending' => [
+        'title' => 'Order received',
+        'intro' => 'Your order has been placed and is waiting for payment.',
+        'button' => 'Open order',
+        'note' => 'You can return and pay this order within 24 hours.',
+    ],
+    'order_paid' => [
+        'title' => 'Payment confirmed',
+        'intro' => 'Your payment was successful. Your order is now confirmed.',
+        'button' => 'View order',
+        'note' => 'Keep this email for your records.',
+    ],
 ];
 
 $title = $meta[$type]['title'] ?? 'Haarlem Festival';
 $intro = $meta[$type]['intro'] ?? '';
-$note  = $meta[$type]['note']  ?? '';
-$btn   = $meta[$type]['btn']   ?? ['text' => 'Open link', 'bg' => '#0d6efd'];
-
-// ticket fields (safe defaults)
-$name       = $name       ?? null;
-$event      = $event      ?? null;
-$date       = $date       ?? null;
-$location   = $location   ?? null;
-$ticketType = $ticketType ?? null;
-$quantity   = $quantity   ?? null;
-$orderId    = $orderId    ?? null;
-
-$isAuthEmail   = in_array($type, ['reset', 'verify'], true);
-$isTicketEmail = in_array($type, ['ticket', 'ticket_update'], true);
+$button = $meta[$type]['button'] ?? 'Open';
+$note = $meta[$type]['note'] ?? '';
+$name = $name ?? null;
+$link = $link ?? null;
+$orderId = $orderId ?? null;
+$totalAmount = $totalAmount ?? null;
+$paymentDueAt = $paymentDueAt ?? null;
 ?>
-<div style="font-family:Arial,sans-serif;line-height:1.5">
-    <h2 style="margin:0 0 10px"><?= $e($title) ?></h2>
+<div style="font-family: Arial, sans-serif; line-height: 1.5; color: #1f2937;">
+    <h2 style="margin: 0 0 12px;"><?= $escape($title) ?></h2>
 
     <?php if ($intro !== ''): ?>
-    <p><?= $e($intro) ?></p>
+    <p style="margin: 0 0 12px;"><?= $escape($intro) ?></p>
     <?php endif; ?>
 
-    <?php if ($isTicketEmail): ?>
-    <p>Hi <b><?= $e($name ?: 'there') ?></b>,</p>
+    <?php if ($name !== null && $name !== ''): ?>
+    <p style="margin: 0 0 16px;">Hi <strong><?= $escape($name) ?></strong>,</p>
+    <?php endif; ?>
 
-    <table style="border-collapse:collapse;width:100%;max-width:520px">
-        <?php if ($orderId): ?>
+    <?php if ($orderId !== null || $totalAmount !== null || $paymentDueAt !== null): ?>
+    <table style="border-collapse: collapse; width: 100%; max-width: 520px; margin-bottom: 16px;">
+        <?php if ($orderId !== null && $orderId !== ''): ?>
         <tr>
-            <td style="padding:6px 0;color:#666">Order ID</td>
-            <td style="padding:6px 0"><b><?= $e($orderId) ?></b></td>
+            <td style="padding: 6px 0; color: #6b7280; width: 160px;">Order</td>
+            <td style="padding: 6px 0;"><strong>#<?= $escape($orderId) ?></strong></td>
         </tr>
         <?php endif; ?>
 
-        <?php if ($event): ?>
+        <?php if ($totalAmount !== null && $totalAmount !== ''): ?>
         <tr>
-            <td style="padding:6px 0;color:#666">Event</td>
-            <td style="padding:6px 0"><b><?= $e($event) ?></b></td>
+            <td style="padding: 6px 0; color: #6b7280;">Total</td>
+            <td style="padding: 6px 0;"><?= $escape($totalAmount) ?></td>
         </tr>
         <?php endif; ?>
 
-        <?php if ($date): ?>
+        <?php if ($paymentDueAt !== null && $paymentDueAt !== ''): ?>
         <tr>
-            <td style="padding:6px 0;color:#666">Date</td>
-            <td style="padding:6px 0"><?= $e($date) ?></td>
-        </tr>
-        <?php endif; ?>
-
-        <?php if ($location): ?>
-        <tr>
-            <td style="padding:6px 0;color:#666">Location</td>
-            <td style="padding:6px 0"><?= $e($location) ?></td>
-        </tr>
-        <?php endif; ?>
-
-        <?php if ($ticketType): ?>
-        <tr>
-            <td style="padding:6px 0;color:#666">Ticket</td>
-            <td style="padding:6px 0"><?= $e($ticketType) ?></td>
-        </tr>
-        <?php endif; ?>
-
-        <?php if ($quantity): ?>
-        <tr>
-            <td style="padding:6px 0;color:#666">Quantity</td>
-            <td style="padding:6px 0"><?= $e($quantity) ?></td>
+            <td style="padding: 6px 0; color: #6b7280;">Pay before</td>
+            <td style="padding: 6px 0;"><?= $escape($paymentDueAt) ?></td>
         </tr>
         <?php endif; ?>
     </table>
     <?php endif; ?>
 
-    <?php if (!empty($link)): ?>
-    <p style="margin-top:14px">
-        <a style="display:inline-block;padding:10px 14px;background:<?= $e($btn['bg']) ?>;color:#fff;text-decoration:none;border-radius:8px"
-            href="<?= $e($link) ?>">
-            <?= $e($btn['text']) ?>
+    <?php if ($link !== null && $link !== ''): ?>
+    <p style="margin: 0 0 14px;">
+        <a href="<?= $escape($link) ?>" style="display: inline-block; padding: 10px 14px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px;">
+            <?= $escape($button) ?>
         </a>
     </p>
 
-    <p style="color:#666;font-size:12px;margin-top:10px">
-        If the button doesn’t work, copy and paste this link into your browser:<br>
-        <span><?= $e($link) ?></span>
+    <p style="margin: 0 0 12px; color: #6b7280; font-size: 12px;">
+        If the button does not work, open this link in your browser:<br>
+        <?= $escape($link) ?>
     </p>
     <?php endif; ?>
 
     <?php if ($note !== ''): ?>
-    <p style="color:#666;margin-top:12px"><?= $e($note) ?></p>
+    <p style="margin: 0 0 12px; color: #6b7280;"><?= $escape($note) ?></p>
     <?php endif; ?>
 
-    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 18px 0;">
 
-    <p style="color:#666;font-size:12px;margin:0">
-        © <?= date('Y') ?> Haarlem Festival
-    </p>
+    <p style="margin: 0; color: #6b7280; font-size: 12px;">Copyright <?= date('Y') ?> Haarlem Festival</p>
 </div>

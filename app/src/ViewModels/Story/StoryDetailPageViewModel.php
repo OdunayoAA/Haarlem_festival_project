@@ -100,7 +100,7 @@ final class StoryDetailPageViewModel
             heroParagraphThree: $heroContent->paragraphThree,
             heroImageCaption: $heroContent->imageCaption,
             reserveLabel: self::firstNonEmpty([$heroContent->reserveLabel, 'Reserve']),
-            reserveHref: self::firstNonEmpty([$heroContent->reserveHref, '/stories']),
+            reserveHref: self::normalizeReserveHref($heroContent->reserveHref, $event->id),
             leftInfoTitle: $infoPanelsContent->leftInfoTitle,
             leftInfoBody: $infoPanelsContent->leftInfoBody,
             leftInfoNote: $infoPanelsContent->leftInfoNote,
@@ -185,6 +185,34 @@ final class StoryDetailPageViewModel
             },
             $sessions
         );
+    }
+
+    /**
+     * Builds the shared public cart entry URL for one story event.
+     */
+    private static function eventCartHref(?int $eventId): string
+    {
+        return ($eventId ?? 0) > 0
+            ? '/cart?event=' . urlencode((string) $eventId)
+            : '/cart';
+    }
+
+    /**
+     * Normalizes old story reserve links into the shared cart entry URL.
+     */
+    private static function normalizeReserveHref(string $href, ?int $eventId): string
+    {
+        $trimmedHref = trim($href);
+
+        if ($trimmedHref === '' || $trimmedHref === '/stories' || $trimmedHref === '#schedule') {
+            return self::eventCartHref($eventId);
+        }
+
+        if (str_starts_with($trimmedHref, '/program/add/')) {
+            return self::eventCartHref($eventId);
+        }
+
+        return $trimmedHref;
     }
 
     private static function buildGalleryImages(array $payload, array $images): array

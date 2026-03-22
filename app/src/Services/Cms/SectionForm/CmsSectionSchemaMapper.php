@@ -33,9 +33,22 @@ final class CmsSectionSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('eyebrow', 'Eyebrow', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('subline', 'Subline', 'text', 'text', 255),
-                    new CmsSectionFieldDefinition('subtitle', 'Body', 'textarea', 'text', 2000),
+                    new CmsSectionFieldDefinition('subtitle', 'Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('imageAlt', 'Image Alt Text', 'text', 'text', 255),
                 ],
+            );
+        }
+
+        if ($context === 'home' && $sectionType === 'about_section') {
+            return new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: false,
+                showButton: false,
+                showLabelText: true,
+                showSubtitle: false,
+                preserveRawContent: false,
+                contentUsesTextEditor: true,
             );
         }
 
@@ -64,3 +77,4 @@ final class CmsSectionSchemaMapper
         );
     }
 }
+
