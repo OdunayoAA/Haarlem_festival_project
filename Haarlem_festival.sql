@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 21, 2026 at 07:01 PM
+-- Generation Time: Mar 22, 2026 at 11:01 AM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -757,7 +757,8 @@ CREATE TABLE `orders` (
 CREATE TABLE `order_items` (
   `id` int(11) NOT NULL,
   `order_id` int(11) NOT NULL,
-  `ticket_price_id` int(11) NOT NULL,
+  `ticket_price_id` int(11) DEFAULT NULL,
+  `festival_pass_id` int(11) DEFAULT NULL,
   `quantity` int(11) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -1086,6 +1087,29 @@ CREATE TABLE `payments` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `phinxlog`
+--
+
+CREATE TABLE `phinxlog` (
+  `version` bigint(20) NOT NULL,
+  `migration_name` varchar(100) DEFAULT NULL,
+  `start_time` timestamp NULL DEFAULT NULL,
+  `end_time` timestamp NULL DEFAULT NULL,
+  `breakpoint` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `phinxlog`
+--
+
+INSERT INTO `phinxlog` (`version`, `migration_name`, `start_time`, `end_time`, `breakpoint`) VALUES
+(20260306190000, 'CreateCurrentAppSchema', '2026-03-22 09:20:36', '2026-03-22 09:20:36', 0),
+(20260309170000, 'ExpandUserRoleEnum', '2026-03-22 09:20:36', '2026-03-22 09:20:36', 0),
+(20260322123000, 'AddOrderPipelineSupport', '2026-03-22 09:20:36', '2026-03-22 09:20:37', 0);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `sessions`
 --
 
@@ -1219,6 +1243,26 @@ INSERT INTO `session_artists` (`session_id`, `artist_id`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `tickets`
+--
+
+CREATE TABLE `tickets` (
+  `id` int(11) UNSIGNED NOT NULL,
+  `order_item_id` int(11) DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `session_id` int(11) DEFAULT NULL,
+  `festival_pass_id` int(11) DEFAULT NULL,
+  `ticket_code` varchar(64) DEFAULT NULL,
+  `qr_token_hash` char(64) DEFAULT NULL,
+  `status` enum('valid','used','cancelled') DEFAULT 'valid',
+  `scanned_at` datetime DEFAULT NULL,
+  `scanned_by_user_id` int(11) DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `ticket_prices`
 --
 
@@ -1341,7 +1385,7 @@ INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
-  `role` enum('admin','visitor') NOT NULL DEFAULT 'visitor',
+  `role` enum('admin','visitor','customer','employee') NOT NULL DEFAULT 'visitor',
   `name` varchar(120) NOT NULL,
   `username` varchar(120) NOT NULL,
   `email` varchar(190) NOT NULL,
@@ -1362,7 +1406,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `role`, `name`, `username`, `email`, `password_hash`, `phone`, `address`, `profile_image_path`, `reset_token_hash`, `reset_expires_at`, `created_at`, `email_verified_at`, `email_verify_token_hash`, `email_verify_expires_at`) VALUES
-(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', NULL, NULL, '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL),
+(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', '4f378370b1d98a7d1e17cb69c12afbcd78c0b1ff44142221a31ac8ec2983685d', '2026-03-22 10:40:58', '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL),
 (2, 'visitor', 'Nikita Bratus', 'nikita', 'nikita@gmail.com', '$2y$12$rVWlPMLfyWnYEPkJrAFS5.QSIPUVW4HmlqrwX0cAIe9H.ZtojLgUa', '0987458575', 'kiki 66', NULL, NULL, NULL, '2026-02-11 21:02:56', '2026-02-11 21:02:56', NULL, NULL),
 (3, 'admin', 'Kawtar Goodwill', 'goodwill', 'goodwill@gmail.com', '$2y$12$ml9/4f9wViqUetCK5vVKxupOqjfZ0msT6oF3zi2j3/6htKtfoEmEO', '98587767676576', 'kiki 78', NULL, NULL, NULL, '2026-02-11 21:04:00', '2026-02-11 21:04:00', NULL, NULL),
 (4, 'visitor', 'Zakhar Zikary', 'zakhar', 'zakhar@gmail.com', '$2y$12$LJIKoJzVJA2gcTpTGALBeu5Ovd7qI1XT9yilJdd.sYdOwkAMH6dwi', '9876554444343', 'lalaland 66', NULL, NULL, NULL, '2026-02-11 21:05:13', '2026-02-11 21:05:13', NULL, NULL),
@@ -1512,7 +1556,8 @@ ALTER TABLE `orders`
 ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_oi_order` (`order_id`),
-  ADD KEY `fk_oi_ticket_price` (`ticket_price_id`);
+  ADD KEY `fk_oi_ticket_price` (`ticket_price_id`),
+  ADD KEY `idx_order_items_festival_pass_id` (`festival_pass_id`);
 
 --
 -- Indexes for table `pages`
@@ -1540,6 +1585,12 @@ ALTER TABLE `payments`
   ADD KEY `fk_payment_order` (`order_id`);
 
 --
+-- Indexes for table `phinxlog`
+--
+ALTER TABLE `phinxlog`
+  ADD PRIMARY KEY (`version`);
+
+--
 -- Indexes for table `sessions`
 --
 ALTER TABLE `sessions`
@@ -1555,6 +1606,19 @@ ALTER TABLE `sessions`
 ALTER TABLE `session_artists`
   ADD PRIMARY KEY (`session_id`,`artist_id`),
   ADD KEY `fk_sa_artist` (`artist_id`);
+
+--
+-- Indexes for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_tickets_ticket_code` (`ticket_code`),
+  ADD UNIQUE KEY `uq_tickets_qr_token_hash` (`qr_token_hash`),
+  ADD KEY `idx_tickets_order_item_id` (`order_item_id`),
+  ADD KEY `idx_tickets_user_id` (`user_id`),
+  ADD KEY `session_id` (`session_id`),
+  ADD KEY `festival_pass_id` (`festival_pass_id`),
+  ADD KEY `scanned_by_user_id` (`scanned_by_user_id`);
 
 --
 -- Indexes for table `ticket_prices`
@@ -1603,19 +1667,19 @@ ALTER TABLE `artists`
 -- AUTO_INCREMENT for table `artist_albums`
 --
 ALTER TABLE `artist_albums`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `artist_media`
 --
 ALTER TABLE `artist_media`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=92;
 
 --
 -- AUTO_INCREMENT for table `artist_stats`
 --
 ALTER TABLE `artist_stats`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `chefs`
@@ -1687,13 +1751,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=139;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=138;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=327;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=305;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1706,6 +1770,12 @@ ALTER TABLE `payments`
 --
 ALTER TABLE `sessions`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
+
+--
+-- AUTO_INCREMENT for table `tickets`
+--
+ALTER TABLE `tickets`
+  MODIFY `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `ticket_prices`
@@ -1777,7 +1847,8 @@ ALTER TABLE `orders`
 --
 ALTER TABLE `order_items`
   ADD CONSTRAINT `fk_oi_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_oi_ticket_price` FOREIGN KEY (`ticket_price_id`) REFERENCES `ticket_prices` (`id`);
+  ADD CONSTRAINT `fk_oi_ticket_price` FOREIGN KEY (`ticket_price_id`) REFERENCES `ticket_prices` (`id`),
+  ADD CONSTRAINT `fk_order_items_festival_pass_id` FOREIGN KEY (`festival_pass_id`) REFERENCES `festival_passes` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `pages`
@@ -1815,6 +1886,16 @@ ALTER TABLE `sessions`
 ALTER TABLE `session_artists`
   ADD CONSTRAINT `fk_sa_artist` FOREIGN KEY (`artist_id`) REFERENCES `artists` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_sa_session` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD CONSTRAINT `1` FOREIGN KEY (`order_item_id`) REFERENCES `order_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `3` FOREIGN KEY (`session_id`) REFERENCES `sessions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `4` FOREIGN KEY (`festival_pass_id`) REFERENCES `festival_passes` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `5` FOREIGN KEY (`scanned_by_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `ticket_prices`
