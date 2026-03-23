@@ -2,11 +2,11 @@
 
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 
-$filterSlug = static function (string $label): string {
-    $slug = strtolower(trim($label));
-    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
-    return trim($slug, '-');
-};
+$hasBottomCta =
+    $viewModel->bottomCtaEyebrow !== ''
+    || $viewModel->bottomCtaTitle !== ''
+    || $viewModel->bottomCtaBody !== ''
+    || ($viewModel->bottomCtaButtonLabel !== '' && $viewModel->bottomCtaButtonHref !== '');
 ?>
 
 <section id="story-highlights" class="story-highlights container">
@@ -15,11 +15,13 @@ $filterSlug = static function (string $label): string {
     <?php endif; ?>
 
     <?php if ($viewModel->cardsIntroBody !== ''): ?>
-    <p><?= htmlspecialchars($viewModel->cardsIntroBody, ENT_QUOTES, 'UTF-8') ?></p>
+    <div class="story-highlights__intro">
+        <?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->cardsIntroBody) ?>
+    </div>
     <?php endif; ?>
 
     <?php if ($viewModel->filtersLabel !== '' || $viewModel->filters !== []): ?>
-    <div class="story-filters">
+    <div class="story-filters" aria-label="Story filters">
         <?php if ($viewModel->filtersLabel !== ''): ?>
         <span><?= htmlspecialchars($viewModel->filtersLabel, ENT_QUOTES, 'UTF-8') ?></span>
         <?php endif; ?>
@@ -59,13 +61,21 @@ $filterSlug = static function (string $label): string {
                 <h4><?= htmlspecialchars($card->title, ENT_QUOTES, 'UTF-8') ?></h4>
                 <?php endif; ?>
 
-                <?php if ($card->time !== ''): ?>
-                <p><?= htmlspecialchars($card->time, ENT_QUOTES, 'UTF-8') ?></p>
-                <?php endif; ?>
+                <div class="story-card__details">
+                    <?php if ($card->time !== ''): ?>
+                    <p class="story-card__detail">
+                        <span class="story-card__detail-label">Time</span>
+                        <span><?= htmlspecialchars($card->time, ENT_QUOTES, 'UTF-8') ?></span>
+                    </p>
+                    <?php endif; ?>
 
-                <?php if ($card->location !== ''): ?>
-                <p><?= htmlspecialchars($card->location, ENT_QUOTES, 'UTF-8') ?></p>
-                <?php endif; ?>
+                    <?php if ($card->location !== ''): ?>
+                    <p class="story-card__detail">
+                        <span class="story-card__detail-label">Location</span>
+                        <span><?= htmlspecialchars($card->location, ENT_QUOTES, 'UTF-8') ?></span>
+                    </p>
+                    <?php endif; ?>
+                </div>
 
                 <?php if ($card->actionLabel !== '' && $card->href !== ''): ?>
                 <a href="<?= htmlspecialchars($card->href, ENT_QUOTES, 'UTF-8') ?>">
@@ -76,4 +86,30 @@ $filterSlug = static function (string $label): string {
         </article>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($hasBottomCta): ?>
+    <article class="story-bottom-cta">
+        <div class="story-bottom-cta__copy">
+            <?php if ($viewModel->bottomCtaEyebrow !== ''): ?>
+            <p class="story-bottom-cta__eyebrow"><?= htmlspecialchars($viewModel->bottomCtaEyebrow, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+
+            <?php if ($viewModel->bottomCtaTitle !== ''): ?>
+            <strong><?= htmlspecialchars($viewModel->bottomCtaTitle, ENT_QUOTES, 'UTF-8') ?></strong>
+            <?php endif; ?>
+
+            <?php if ($viewModel->bottomCtaBody !== ''): ?>
+            <div class="story-bottom-cta__body">
+                <?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->bottomCtaBody) ?>
+            </div>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($viewModel->bottomCtaButtonLabel !== '' && $viewModel->bottomCtaButtonHref !== ''): ?>
+        <a href="<?= htmlspecialchars($viewModel->bottomCtaButtonHref, ENT_QUOTES, 'UTF-8') ?>">
+            <?= htmlspecialchars($viewModel->bottomCtaButtonLabel, ENT_QUOTES, 'UTF-8') ?>
+        </a>
+        <?php endif; ?>
+    </article>
+    <?php endif; ?>
 </section>

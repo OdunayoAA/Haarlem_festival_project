@@ -1,4 +1,4 @@
-﻿html {
+html {
   scroll-behavior: smooth;
 }
 
@@ -254,23 +254,34 @@
   text-align: center;
   font-size: clamp(44px, 4.6vw, 60px);
   color: #bb4d00;
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-weight: 800;
 }
 
-.story-highlights > p {
-  margin: 0 0 20px;
+.story-highlights__intro {
+  max-width: 900px;
+  margin: 0 auto 26px;
   color: #2f2f2f;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.story-highlights__intro p {
+  margin: 0 0 10px;
+}
+
+.story-highlights__intro p:last-child {
+  margin-bottom: 0;
 }
 
 .story-filters {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .story-filters > span {
@@ -283,69 +294,93 @@
   border: 0;
   background: #406ca8;
   color: #fff;
-  border-radius: 4px;
-  padding: 7px 14px;
+  border-radius: 6px;
+  padding: 8px 14px;
   font-size: 12px;
   font-weight: 700;
+  box-shadow: 0 6px 12px rgba(64, 108, 168, 0.16);
 }
 
 .story-filters button.active {
   background: #4e4e4e;
 }
 
-.story-card--hidden {
-  display: none;
-}
-
 .story-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .story-card {
   background: #fff;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
 }
 
 .story-card > img {
   width: 100%;
-  height: 120px;
+  height: 144px;
   object-fit: cover;
 }
 
 .story-card__body {
-  padding: 8px 10px 10px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
 }
 
 .story-card__meta {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 10px;
   color: #6f6f6f;
+  font-weight: 700;
 }
 
 .story-card__meta span {
+  display: inline-flex;
+  align-items: center;
   margin-left: 8px;
   color: #b25515;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .story-card h4 {
-  margin: 0 0 4px;
-  font-size: 13px;
+  margin: 0;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.35;
+  min-height: 38px;
 }
 
-.story-card p {
-  margin: 0 0 3px;
-  font-size: 10px;
+.story-card__details {
+  display: grid;
+  gap: 6px;
+}
+
+.story-card__detail {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
   color: #4f4f4f;
 }
 
+.story-card__detail-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
 .story-card a {
-  margin-top: 8px;
+  margin-top: auto;
   display: block;
   text-align: center;
   background: #406ca8;
@@ -353,7 +388,7 @@
   text-decoration: none;
   border-radius: 999px;
   font-size: 10px;
-  padding: 5px 8px;
+  padding: 7px 8px;
   font-weight: 700;
 }
 
@@ -362,27 +397,43 @@
 }
 
 .story-bottom-cta {
-  margin-top: 24px;
+  margin-top: 28px;
   background: #fff;
   border: 1px solid #ddd;
   border-left: 4px solid #f47a20;
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+}
+
+.story-bottom-cta__copy {
+  max-width: 820px;
+}
+
+.story-bottom-cta__eyebrow {
+  margin: 0 0 4px;
+  color: #f47a20;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .story-bottom-cta strong {
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+  color: #232323;
 }
 
-.story-bottom-cta p {
+.story-bottom-cta__body,
+.story-bottom-cta__body p {
   margin: 0;
   color: #666;
   font-size: 12px;
+  line-height: 1.55;
 }
 
 .story-bottom-cta a {
@@ -390,7 +441,7 @@
   color: #fff;
   text-decoration: none;
   border-radius: 999px;
-  padding: 7px 12px;
+  padding: 8px 14px;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -480,7 +531,7 @@
 
   .story-about__content p,
   .story-info__block p,
-  .story-highlights > p {
+  .story-highlights__intro {
     font-size: 15px;
   }
 
@@ -537,4 +588,6 @@
     align-items: flex-start;
   }
 }
+
+
 
