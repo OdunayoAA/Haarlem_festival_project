@@ -41,6 +41,8 @@ try {
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/profile', ['App\Controllers\UsersController', 'dashboard']);
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']);
+        $r->addRoute('GET', '/profile/edit', ['App\Controllers\UsersController', 'editProfileForm']);
+        $r->addRoute('POST', '/profile/edit', ['App\Controllers\UsersController', 'updateProfile']);
         $r->addRoute('POST', '/profile/image', ['App\Controllers\UsersController', 'updateProfileImage']);
         $r->addRoute('GET', '/program', ['App\Controllers\CartController', 'program']);
         $r->addRoute('GET', '/program/add/{id:\d+}', ['App\Controllers\CartController', 'startEvent']);
@@ -208,4 +210,7 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+
+
+
 

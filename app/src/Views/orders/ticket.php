@@ -27,19 +27,28 @@ require __DIR__ . '/../partials/navbar.php';
 
     <section class="card shadow-sm">
         <div class="card-body">
-            <div class="small text-muted mb-2">Present this code at the entrance</div>
-            <div class="border rounded p-3 mb-4 fs-4 fw-semibold text-center"><?= htmlspecialchars($viewModel->ticketCode) ?></div>
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-lg-5 text-center">
+                    <div class="small text-muted mb-2">Present this QR code at the entrance</div>
+                    <div class="border rounded bg-white p-3 d-inline-flex justify-content-center align-items-center">
+                        <?= $viewModel->qrSvg ?>
+                    </div>
+                    <div class="small text-muted mt-3">Ticket code: <?= htmlspecialchars($viewModel->ticketCode) ?></div>
+                </div>
 
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Event</dt>
-                <dd class="col-sm-9"><a href="<?= htmlspecialchars($viewModel->eventHref) ?>" class="text-decoration-none"><?= htmlspecialchars($viewModel->eventTitle) ?></a></dd>
-                <dt class="col-sm-3">Ticket</dt>
-                <dd class="col-sm-9"><?= htmlspecialchars($viewModel->lineTitle) ?></dd>
-                <dt class="col-sm-3">Details</dt>
-                <dd class="col-sm-9"><?= htmlspecialchars($viewModel->lineSubtitle) ?></dd>
-                <dt class="col-sm-3">Scanned</dt>
-                <dd class="col-sm-9"><?= htmlspecialchars($viewModel->scannedAtLabel) ?></dd>
-            </dl>
+                <div class="col-12 col-lg-7">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Event</dt>
+                        <dd class="col-sm-8"><a href="<?= htmlspecialchars($viewModel->eventHref) ?>" class="text-decoration-none"><?= htmlspecialchars($viewModel->eventTitle) ?></a></dd>
+                        <dt class="col-sm-4">Ticket</dt>
+                        <dd class="col-sm-8"><?= htmlspecialchars($viewModel->lineTitle) ?></dd>
+                        <dt class="col-sm-4">Details</dt>
+                        <dd class="col-sm-8"><?= htmlspecialchars($viewModel->lineSubtitle) ?></dd>
+                        <dt class="col-sm-4">Scanned</dt>
+                        <dd class="col-sm-8"><?= htmlspecialchars($viewModel->scannedAtLabel) ?></dd>
+                    </dl>
+                </div>
+            </div>
         </div>
     </section>
 </main>

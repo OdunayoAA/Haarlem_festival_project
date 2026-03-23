@@ -246,6 +246,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             $attachments = $this->orderPdfAttachmentBuilder->buildPaidOrderAttachments(
                 user: $user,
                 order: $order,
+                payment: $this->paymentRepository->findLatestByOrderId($order->id ?? 0),
                 lines: $this->orderLineReader->map($orderItems),
                 ticketsByOrderItem: $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($orderItems)),
             );
@@ -458,3 +459,4 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 }
+

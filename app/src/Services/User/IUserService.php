@@ -6,6 +6,7 @@ use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\User;
 use App\Models\User\UserAdminFilter;
 use App\Models\User\UserAdminListing;
+use App\Models\User\UserProfileUpdateInput;
 
 interface IUserService
 {
@@ -19,5 +20,6 @@ interface IUserService
     public function create(array $post): void;
     public function update(int $id, array $post): void;
     public function delete(int $id): void;
+    public function updateProfileDetails(int $id, UserProfileUpdateInput $input): void;
     public function updateProfileImage(int $id, CmsUploadedFile $file): void;
 }

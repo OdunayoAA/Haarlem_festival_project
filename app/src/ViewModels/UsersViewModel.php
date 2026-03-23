@@ -4,6 +4,7 @@ namespace App\ViewModels;
 
 use App\Enum\UserRole;
 use App\Models\User\User;
+use App\Models\User\UserProfileUpdateInput;
 
 final class UsersViewModel
 {
@@ -30,9 +31,9 @@ final class UsersViewModel
     /** @param User[] $users */
     public static function userIndex(array $users): self
     {
-        $vm = new self('Users');
-        $vm->users = $users;
-        return $vm;
+        $viewModel = new self('Users');
+        $viewModel->users = $users;
+        return $viewModel;
     }
 
     public static function createUser(): self
@@ -42,44 +43,58 @@ final class UsersViewModel
 
     public static function editUser(User $user): self
     {
-        $vm = new self('Edit user');
-        $vm->user = $user;
-        $vm->role = (string)($user->role ?? UserRole::Visitor->value);
-        $vm->name = (string)($user->name ?? '');
-        $vm->username = (string)($user->username ?? '');
-        $vm->email = (string)($user->email ?? '');
-        $vm->phone = (string)($user->phone ?? '');
-        $vm->address = (string)($user->address ?? '');
-        $vm->profileImagePath = (string)($user->profile_image_path ?? '');
-        return $vm;
+        $viewModel = new self('Edit user');
+        return self::filledFromUser($viewModel, $user);
     }
 
     public static function userProfile(?User $user): self
     {
-        $vm = new self('My profile');
-        $vm->user = $user;
+        $viewModel = new self('My profile');
 
-        if ($user) {
-            $vm->role = (string)($user->role ?? '');
-            $vm->name = (string)($user->name ?? '');
-            $vm->username = (string)($user->username ?? '');
-            $vm->email = (string)($user->email ?? '');
-            $vm->phone = (string)($user->phone ?? '');
-            $vm->address = (string)($user->address ?? '');
-            $vm->profileImagePath = (string)($user->profile_image_path ?? '');
+        if ($user === null) {
+            return $viewModel;
         }
 
-        return $vm;
+        return self::filledFromUser($viewModel, $user);
+    }
+
+    public static function editProfile(User $user): self
+    {
+        $viewModel = new self('Edit profile');
+        return self::filledFromUser($viewModel, $user);
     }
 
     public function fillFromPost(array $post): void
     {
-        $this->role = (string)($post['role'] ?? $this->role);
-        $this->name = (string)($post['name'] ?? $this->name);
-        $this->username = (string)($post['username'] ?? $this->username);
-        $this->email = (string)($post['email'] ?? $this->email);
-        $this->phone = (string)($post['phone'] ?? $this->phone);
-        $this->address = (string)($post['address'] ?? $this->address);
-        $this->profileImagePath = (string)($post['profile_image_path'] ?? $this->profileImagePath);
+        $this->role = (string) ($post['role'] ?? $this->role);
+        $this->name = (string) ($post['name'] ?? $this->name);
+        $this->username = (string) ($post['username'] ?? $this->username);
+        $this->email = (string) ($post['email'] ?? $this->email);
+        $this->phone = (string) ($post['phone'] ?? $this->phone);
+        $this->address = (string) ($post['address'] ?? $this->address);
+        $this->profileImagePath = (string) ($post['profile_image_path'] ?? $this->profileImagePath);
+    }
+
+    // This method fills the profile edit form fields from the shared typed profile input model.
+    public function fillFromProfileInput(UserProfileUpdateInput $input): void
+    {
+        $this->name = $input->name;
+        $this->username = $input->username;
+        $this->phone = (string) ($input->phone ?? '');
+        $this->address = (string) ($input->address ?? '');
+    }
+
+    // This method fills a shared user viewmodel from one stored user model.
+    private static function filledFromUser(self $viewModel, User $user): self
+    {
+        $viewModel->user = $user;
+        $viewModel->role = (string) ($user->role ?? UserRole::Visitor->value);
+        $viewModel->name = (string) ($user->name ?? '');
+        $viewModel->username = (string) ($user->username ?? '');
+        $viewModel->email = (string) ($user->email ?? '');
+        $viewModel->phone = (string) ($user->phone ?? '');
+        $viewModel->address = (string) ($user->address ?? '');
+        $viewModel->profileImagePath = (string) ($user->profile_image_path ?? '');
+        return $viewModel;
     }
 }

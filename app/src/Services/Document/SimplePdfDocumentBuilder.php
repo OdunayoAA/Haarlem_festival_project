@@ -2,26 +2,28 @@
 
 namespace App\Services\Document;
 
+use App\Models\Document\PdfTicketPage;
+use App\Models\Document\QrCodeMatrix;
+
 final class SimplePdfDocumentBuilder
 {
-    /**
-     * Builds one simple multi-page PDF from a title and plain text lines.
-     * Uses no mapper dependencies.
-     *
-     * @param string[] $lines
-     */
+    // This method builds one simple multi-page PDF from a title and plain text lines.
     public function build(string $title, array $lines): string
     {
         return $this->document($this->pageStreams($title, $lines));
     }
 
-    /**
-     * Splits the document content into printable PDF text streams.
-     * Uses no mapper dependencies.
-     *
-     * @param string[] $lines
-     * @return string[]
-     */
+    // This method builds one ticket PDF where each page contains one QR code and its ticket details.
+    public function buildTicketPages(string $title, array $pages): string
+    {
+        if ($pages === []) {
+            return $this->build($title, ['No content available.']);
+        }
+
+        return $this->document(array_map([$this, 'ticketPageStream'], $pages));
+    }
+
+    // This method splits the plain text content into printable PDF text streams.
     private function pageStreams(string $title, array $lines): array
     {
         $allLines = array_merge([$title, ''], array_map([$this, 'normalizeLine'], $lines));
@@ -29,34 +31,66 @@ final class SimplePdfDocumentBuilder
         return $pages === [] ? [$this->pageStream(['No content available.'])] : array_map([$this, 'pageStream'], $pages);
     }
 
-    /**
-     * Builds one page text stream for the PDF body.
-     * Uses no mapper dependencies.
-     *
-     * @param string[] $lines
-     */
+    // This method builds one plain-text page stream for the shared document builder.
     private function pageStream(array $lines): string
     {
-        $commands = ['BT', '/F1 12 Tf', '50 790 Td'];
+        return implode("\n", array_merge($this->textCommands($lines, 50, 790, 18), ['ET']));
+    }
+
+    // This method builds one ticket page stream with text on the left and the QR code on the right.
+    private function ticketPageStream(PdfTicketPage $page): string
+    {
+        $commands = $this->textCommands(array_merge([$page->title, ''], $page->lines), 50, 790, 18);
+        $commands[] = 'ET';
+        $commands = array_merge($commands, $this->qrCommands($page->qrCode, 392, 760, 6));
+        return implode("\n", $commands);
+    }
+
+    // This method builds the shared PDF text commands for one ordered set of lines.
+    private function textCommands(array $lines, int $startX, int $startY, int $lineHeight): array
+    {
+        $commands = ['BT', '/F1 12 Tf', $startX . ' ' . $startY . ' Td'];
 
         foreach (array_values($lines) as $index => $line) {
             if ($index > 0) {
-                $commands[] = '0 -18 Td';
+                $commands[] = '0 -' . $lineHeight . ' Td';
             }
 
             $commands[] = '(' . $this->escapeText($line) . ') Tj';
         }
 
-        $commands[] = 'ET';
-        return implode("\n", $commands);
+        return $commands;
     }
 
-    /**
-     * Renders the final PDF document with a shared font and one stream per page.
-     * Uses no mapper dependencies.
-     *
-     * @param string[] $pageStreams
-     */
+    // This method converts one QR matrix into filled PDF rectangles on the ticket page.
+    private function qrCommands(QrCodeMatrix $qrCode, int $startX, int $topY, int $moduleSize): array
+    {
+        $commands = ['0 g'];
+        $quietZone = 4;
+        $totalModules = $qrCode->size + ($quietZone * 2);
+
+        foreach ($qrCode->modules as $rowIndex => $row) {
+            foreach ($row as $columnIndex => $isDark) {
+                if (!$isDark) {
+                    continue;
+                }
+
+                $x = $startX + (($columnIndex + $quietZone) * $moduleSize);
+                $y = $topY - (($rowIndex + $quietZone + 1) * $moduleSize);
+                $commands[] = $x . ' ' . $y . ' ' . $moduleSize . ' ' . $moduleSize . ' re f';
+            }
+        }
+
+        $captionY = $topY - ($totalModules * $moduleSize) - 18;
+        $commands[] = 'BT';
+        $commands[] = '/F1 10 Tf';
+        $commands[] = $startX . ' ' . $captionY . ' Td';
+        $commands[] = '(' . $this->escapeText($qrCode->value) . ') Tj';
+        $commands[] = 'ET';
+        return $commands;
+    }
+
+    // This method renders the final PDF document with a shared font and one stream per page.
     private function document(array $pageStreams): string
     {
         $objects = [
@@ -76,12 +110,7 @@ final class SimplePdfDocumentBuilder
         return $this->pdfFromObjects($objects);
     }
 
-    /**
-     * Builds the shared pages object that references every page object in order.
-     * Uses no mapper dependencies.
-     *
-     * @param string[] $pageStreams
-     */
+    // This method builds the shared pages object that references every page object in order.
     private function pagesObject(array $pageStreams): string
     {
         $pageIds = [];
@@ -93,21 +122,13 @@ final class SimplePdfDocumentBuilder
         return '<< /Type /Pages /Kids [' . implode(' ', $pageIds) . '] /Count ' . count($pageIds) . ' >>';
     }
 
-    /**
-     * Wraps one plain text page stream into a PDF content object.
-     * Uses no mapper dependencies.
-     */
+    // This method wraps one page stream into a PDF content object.
     private function contentObject(string $stream): string
     {
         return "<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream";
     }
 
-    /**
-     * Builds the final PDF bytes including the xref table and trailer.
-     * Uses no mapper dependencies.
-     *
-     * @param array<int, string> $objects
-     */
+    // This method builds the final PDF bytes including the xref table and trailer.
     private function pdfFromObjects(array $objects): string
     {
         $pdf = "%PDF-1.4\n";
@@ -135,10 +156,7 @@ final class SimplePdfDocumentBuilder
         return $pdf;
     }
 
-    /**
-     * Normalizes one text line into a PDF-safe printable string.
-     * Uses no mapper dependencies.
-     */
+    // This method normalizes one text line into a PDF-safe printable string.
     private function normalizeLine(string $value): string
     {
         $trimmed = trim($value);
@@ -147,12 +165,9 @@ final class SimplePdfDocumentBuilder
         return preg_replace('/[^\x20-\x7E]/', '?', $normalized) ?? '';
     }
 
-    /**
-     * Escapes one PDF text string so it can be embedded inside parentheses.
-     * Uses no mapper dependencies.
-     */
+    // This method escapes one PDF text string so it can be embedded inside parentheses.
     private function escapeText(string $value): string
     {
-        return str_replace(['\\', '(', ')'], ['\\\\', '\(', '\)'], $this->normalizeLine($value));
+        return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $this->normalizeLine($value));
     }
 }

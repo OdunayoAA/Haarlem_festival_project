@@ -1,6 +1,6 @@
 <?php
 
-/** @var \App\ViewModels\UserViewModel $model */
+/** @var \App\ViewModels\UsersViewModel $model */
 /** @var string $csrfToken */
 
 $title = $model->title;
@@ -92,12 +92,13 @@ $initials = trim($initials) !== '' ? trim($initials) : 'U';
                                                 <div class="d-flex flex-column flex-lg-row align-items-start justify-content-between gap-3 mb-4">
                                                       <div>
                                                             <h2 class="h5 mb-2">Account actions</h2>
-                                                            <p class="text-secondary small mb-0">Manage your account from dedicated forms so each action stays clear, secure, and easy to follow.</p>
+                                                            <p class="text-secondary small mb-0">Manage profile details, email, and password in separate forms so each change stays clear and secure.</p>
                                                       </div>
                                                 </div>
 
                                                 <div class="d-flex gap-2 flex-wrap">
                                                       <a class="btn btn-outline-secondary" href="/">Back to home</a>
+                                                      <a class="btn btn-outline-dark" href="/profile/edit">Edit details</a>
                                                       <a class="btn btn-outline-primary" href="/changeEmail">Change email</a>
                                                       <a class="btn btn-primary" href="/changePassword">Change password</a>
                                                       <form method="post" action="/logout" class="m-0">

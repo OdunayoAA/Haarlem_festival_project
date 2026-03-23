@@ -6,6 +6,7 @@ use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\UserAdminFilter;
+use App\Models\User\UserProfileUpdateInput;
 use App\Services\User\IUserService;
 use App\Services\User\UserService;
 use App\ViewModels\Admin\UserAdminIndexViewModel;
@@ -31,6 +32,42 @@ final class UsersController extends Controller
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile(null), 'csrfToken' => $this->csrfToken()]);
+        }
+    }
+
+    // This method renders the editable profile-details form for the current logged-in user.
+    public function editProfileForm(array $vars = []): void
+    {
+        $this->requireLogin();
+
+        try {
+            $user = $this->userService->find($this->currentUserId());
+            $this->view('users/profile_edit', ['model' => UsersViewModel::editProfile($user), 'csrfToken' => $this->csrfToken()]);
+        } catch (\Exception $exception) {
+            $this->fail('/profile', $exception->getMessage());
+        }
+    }
+
+    // This method saves the current user's editable profile details and redisplays the form on business errors.
+    public function updateProfile(array $vars = []): void
+    {
+        $this->requireLogin();
+        $input = UserProfileUpdateInput::fromPost($_POST);
+
+        try {
+            $this->requireCsrfToken();
+            $this->userService->updateProfileDetails($this->currentUserId(), $input);
+            $this->ok('/profile', 'Profile details updated.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
+
+            try {
+                $viewModel = UsersViewModel::editProfile($this->userService->find($this->currentUserId()));
+                $viewModel->fillFromProfileInput($input);
+                $this->view('users/profile_edit', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
+            } catch (\Exception $innerException) {
+                $this->fail('/profile', $innerException->getMessage());
+            }
         }
     }
 

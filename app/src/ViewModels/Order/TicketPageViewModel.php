@@ -17,12 +17,11 @@ final class TicketPageViewModel
         public readonly string $lineSubtitle,
         public readonly string $orderHref,
         public readonly string $scannedAtLabel,
+        public readonly string $qrSvg,
     ) {}
 
-    /**
-     * Maps one user ticket into the user ticket page viewmodel.
-     */
-    public static function fromTicket(UserTicketDetail $ticket): self
+    // This method maps one user ticket into the shared ticket page viewmodel.
+    public static function fromTicket(UserTicketDetail $ticket, string $qrSvg): self
     {
         return new self(
             title: 'Ticket ' . $ticket->ticketCode,
@@ -35,12 +34,11 @@ final class TicketPageViewModel
             lineSubtitle: $ticket->lineSubtitle,
             orderHref: '/orders/' . $ticket->orderId,
             scannedAtLabel: self::formatDate($ticket->scannedAt),
+            qrSvg: $qrSvg,
         );
     }
 
-    /**
-     * Formats the optional scanned timestamp for the ticket page.
-     */
+    // This method formats the optional scanned timestamp for the ticket page.
     private static function formatDate(?string $value): string
     {
         if ($value === null || $value === '') {

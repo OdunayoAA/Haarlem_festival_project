@@ -8,6 +8,7 @@ use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\User;
 use App\Models\User\UserAdminFilter;
 use App\Models\User\UserAdminListing;
+use App\Models\User\UserProfileUpdateInput;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
 
@@ -20,16 +21,13 @@ final class UserService implements IUserService
 
     public function __construct(private IUserRepository $users) {}
 
-    // Returns the full users list for older flows that still need the unfiltered collection.
-    /**
-     * @return User[]
-     */
+    // This method returns the full users list for older flows that still need the unfiltered collection.
     public function all(): array
     {
         return $this->users->all();
     }
 
-    // Returns the filtered and sorted admin listing used by the user management screen.
+    // This method returns the filtered and sorted admin listing used by the user management screen.
     public function getAdminListing(UserAdminFilter $filter): UserAdminListing
     {
         $users = $this->users->findForAdminListing($filter);
@@ -43,31 +41,32 @@ final class UserService implements IUserService
         );
     }
 
-    // Loads one user and throws a business error when the id is invalid or missing.
+    // This method loads one user and throws a business error when the id is invalid or missing.
     public function find(int $id): User
     {
         $user = $id > 0 ? $this->users->find($id) : null;
+
         if (!$user) {
             throw new \Exception('User not found');
         }
+
         return $user;
     }
 
-    // Validates and creates a new admin-managed user in the shared users table.
+    // This method validates and creates a new admin-managed user in the shared users table.
     public function create(array $post): void
     {
         [$roleValue, $name, $username, $email, $plainPassword] = Validator::userCreate($post);
+
         if (!UserRole::tryFrom($roleValue)) {
             throw new \Exception('Invalid role');
         }
-        if ($this->users->findByEmail($email)) {
-            throw new \Exception('Email already exists');
-        }
-        if ($this->users->findByUsername($username)) {
-            throw new \Exception('Username already exists');
-        }
+
+        $this->assertEmailIsUnique($email);
+        $this->assertUsernameIsUnique($username);
         $verifiedAt = date('Y-m-d H:i:s');
-        $user = new User(
+
+        $this->users->create(new User(
             0,
             $roleValue,
             $name,
@@ -83,31 +82,27 @@ final class UserService implements IUserService
             $verifiedAt,
             null,
             null
-        );
-        $this->users->create($user);
+        ));
     }
 
-    // Validates and updates an existing admin-managed user.
+    // This method validates and updates an existing admin-managed user.
     public function update(int $id, array $post): void
     {
         if ($id <= 0) {
             throw new \Exception('Invalid user');
         }
+
         [$roleValue, $name, $username, $email] = Validator::userEdit($post);
+
         if (!UserRole::tryFrom($roleValue)) {
             throw new \Exception('Invalid role');
         }
-        $existingEmail = $this->users->findByEmail($email);
-        if ($existingEmail && $existingEmail->id !== $id) {
-            throw new \Exception('Email already exists');
-        }
-        $existingUsername = $this->users->findByUsername($username);
-        if ($existingUsername && $existingUsername->id !== $id) {
-            throw new \Exception('Username already exists');
-        }
+
+        $this->assertEmailIsUnique($email, $id);
+        $this->assertUsernameIsUnique($username, $id);
         $existingUser = $this->find($id);
-        $verifiedAt = $existingUser->email_verified_at ?? null;
-        $user = new User(
+
+        $this->users->update($id, new User(
             $id,
             $roleValue,
             $name,
@@ -120,23 +115,55 @@ final class UserService implements IUserService
             null,
             null,
             '',
-            $verifiedAt,
+            $existingUser->email_verified_at,
             null,
             null
-        );
-        $this->users->update($id, $user);
+        ));
     }
 
-    // Deletes a user after the admin request has been validated.
+    // This method deletes a user after the admin request has been validated.
     public function delete(int $id): void
     {
         if ($id <= 0) {
             throw new \Exception('Invalid user');
         }
+
         $this->users->delete($id);
     }
 
-    // Validates and stores a new profile image for the logged-in user.
+    // This method validates and updates the editable profile details for the logged-in user.
+    public function updateProfileDetails(int $id, UserProfileUpdateInput $input): void
+    {
+        if ($id <= 0) {
+            throw new \Exception('Invalid user');
+        }
+
+        $user = $this->find($id);
+        $validatedInput = $this->validatedProfileInput($input, $id);
+
+        $this->users->update($id, new User(
+            $user->id,
+            $user->role,
+            $validatedInput->name,
+            $validatedInput->username,
+            $user->email,
+            '',
+            $validatedInput->phone,
+            $validatedInput->address,
+            $user->profile_image_path,
+            $user->reset_token_hash,
+            $user->reset_expires_at,
+            $user->created_at,
+            $user->email_verified_at,
+            $user->email_verify_token_hash,
+            $user->email_verify_expires_at,
+            $user->pending_password_hash,
+            $user->pending_password_token_hash,
+            $user->pending_password_expires_at,
+        ));
+    }
+
+    // This method validates and stores a new profile image for the logged-in user.
     public function updateProfileImage(int $id, CmsUploadedFile $file): void
     {
         if ($id <= 0) {
@@ -172,7 +199,7 @@ final class UserService implements IUserService
             throw new \Exception('Profile image could not be saved');
         }
 
-        $updatedUser = new User(
+        $this->users->update($user->id, new User(
             $user->id,
             $user->role,
             $user->name,
@@ -188,12 +215,31 @@ final class UserService implements IUserService
             $user->email_verified_at,
             $user->email_verify_token_hash,
             $user->email_verify_expires_at,
-        );
-
-        $this->users->update($user->id, $updatedUser);
+            $user->pending_password_hash,
+            $user->pending_password_token_hash,
+            $user->pending_password_expires_at,
+        ));
     }
 
-    // Ensures the uploaded file is one of the supported image formats.
+    // This method validates and normalizes the editable profile fields before they are stored.
+    private function validatedProfileInput(UserProfileUpdateInput $input, int $userId): UserProfileUpdateInput
+    {
+        if ($input->name === '') {
+            throw new \Exception('Name is required');
+        }
+
+        $username = Validator::username($input->username);
+        $this->assertUsernameIsUnique($username, $userId);
+
+        return new UserProfileUpdateInput(
+            name: $input->name,
+            username: $username,
+            phone: $input->phone,
+            address: $input->address,
+        );
+    }
+
+    // This method ensures the uploaded file is one of the supported image formats.
     private function detectImageMimeType(string $temporaryPath): string
     {
         $detectedMimeType = (string) mime_content_type($temporaryPath);
@@ -211,7 +257,7 @@ final class UserService implements IUserService
         return $detectedMimeType;
     }
 
-    // Resolves the filename extension for a supported image mime type.
+    // This method resolves the filename extension for a supported image mime type.
     private function imageExtensionForMimeType(string $mimeType): string
     {
         return match ($mimeType) {
@@ -223,7 +269,27 @@ final class UserService implements IUserService
         };
     }
 
-    // Normalizes optional form fields so empty strings become null values.
+    // This method ensures the provided email is unique in the shared users table.
+    private function assertEmailIsUnique(string $email, ?int $ignoredUserId = null): void
+    {
+        $existingUser = $this->users->findByEmail($email);
+
+        if ($existingUser && $existingUser->id !== $ignoredUserId) {
+            throw new \Exception('Email already exists');
+        }
+    }
+
+    // This method ensures the provided username is unique in the shared users table.
+    private function assertUsernameIsUnique(string $username, ?int $ignoredUserId = null): void
+    {
+        $existingUser = $this->users->findByUsername($username);
+
+        if ($existingUser && $existingUser->id !== $ignoredUserId) {
+            throw new \Exception('Username already exists');
+        }
+    }
+
+    // This method normalizes optional form fields so empty strings become null values.
     private function optionalField(array $input, string $key): ?string
     {
         $value = trim((string) ($input[$key] ?? ''));
