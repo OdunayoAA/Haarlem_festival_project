@@ -11,7 +11,7 @@ use RuntimeException;
 
 final class CmsEventMediaMapper
 {
-    private const HERO_IMAGE_TYPE = 'hero_section_bg';
+    private const HERO_IMAGE_TYPE = 'card_image';
     private const PROMO_THUMBNAIL_IMAGE_TYPE = 'promo_video_thumbnail';
 
     /** @var array<string, string> */
@@ -52,7 +52,7 @@ final class CmsEventMediaMapper
         $promoVideoThumbnail = $existingEvent?->promo_video_thumbnail ?? $input->promoVideoThumbnail;
 
         if ($input->heroImageUpload->hasUpload()) {
-            $heroImage = $this->storeUploadedFile($input->heroImageUpload, 'event-hero', self::IMAGE_MIME_TO_EXTENSION, 5 * 1024 * 1024, 'hero image');
+            $heroImage = $this->storeUploadedFile($input->heroImageUpload, 'event-card', self::IMAGE_MIME_TO_EXTENSION, 5 * 1024 * 1024, 'card image');
         }
 
         if ($input->promoVideoUpload->hasUpload()) {
@@ -77,7 +77,7 @@ final class CmsEventMediaMapper
             return;
         }
 
-        $this->replaceSharedImageType($event->id, self::HERO_IMAGE_TYPE, $mediaPaths['heroImage'], $event->title !== '' ? $event->title . ' hero image' : null);
+        $this->replaceSharedImageType($event->id, self::HERO_IMAGE_TYPE, $mediaPaths['heroImage'], $event->title !== '' ? $event->title . ' card image' : null);
         $this->replaceSharedImageType($event->id, self::PROMO_THUMBNAIL_IMAGE_TYPE, $mediaPaths['promoVideoThumbnail'], $event->title !== '' ? $event->title . ' promo thumbnail' : null);
     }
 

@@ -48,12 +48,12 @@ final class CmsEventFormInput
             eventTypeId: self::parseNullableInt($request['event_type_id'] ?? null),
             title: trim((string) ($request['title'] ?? '')),
             description: trim((string) ($request['description'] ?? '')),
-            heroImage: trim((string) ($request['current_hero_image'] ?? '')),
+            heroImage: trim((string) ($request['current_card_image'] ?? $request['current_hero_image'] ?? '')),
             promoVideoUrl: trim((string) ($request['current_promo_video_url'] ?? '')),
             promoVideoThumbnail: trim((string) ($request['current_promo_video_thumbnail'] ?? '')),
             sessions: self::parseSessions($request['sessions'] ?? [], $ticketTypesById, $ticketTypes),
             passes: self::parsePasses($request['passes'] ?? []),
-            heroImageUpload: CmsUploadedFile::fromArray($files['hero_image_upload'] ?? null),
+            heroImageUpload: CmsUploadedFile::fromArray($files['card_image_upload'] ?? $files['hero_image_upload'] ?? null),
             promoVideoUpload: CmsUploadedFile::fromArray($files['promo_video_upload'] ?? null),
             promoVideoThumbnailUpload: CmsUploadedFile::fromArray($files['promo_video_thumbnail_upload'] ?? null),
         );
@@ -142,5 +142,3 @@ final class CmsEventFormInput
         return $items;
     }
 }
-
-

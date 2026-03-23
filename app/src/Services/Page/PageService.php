@@ -165,13 +165,15 @@ final class PageService implements IPageService
 
     $event = $eventService->findById($eventId);
 
+    $cardImage = $imageService->findOneByEventAndType($eventId, 'card_image');
     $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
     $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
 
     $rawHeroPath =
-        $event?->hero_image
+        $detailHeroImage?->fileName
+        ?? $cardImage?->fileName
+        ?? $event?->hero_image
         ?? $heroSectionBg?->fileName
-        ?? $detailHeroImage?->fileName
         ?? '';
 
     $detailHeroPath = $rawHeroPath;
@@ -182,6 +184,8 @@ final class PageService implements IPageService
             '/assets/jazz/events',
             '/assets/jazz/events/default-hero.png'
         );
+    } else {
+        $detailHeroPath = $this->normalizeStoredImagePath($rawHeroPath);
     }
 
     $data = [
@@ -297,6 +301,13 @@ final class PageService implements IPageService
                 $hero = $heroInfo[$eventId] ?? null;
                 $cuisineList = $hero && $hero->cuisines !== '' ? array_map('trim', explode(',', $hero->cuisines)) : [];
                 $range = $regularRanges[$eventId] ?? ['min' => null, 'max' => null];
+                $cardImagePath = trim((string) ($event->hero_image ?? ''));
+
+                if ($cardImagePath === '') {
+                    $cardImagePath = (string) ($this->firstImageOfType($images[$eventId] ?? [], 'card_image')?->fileName ?? '');
+                }
+
+                $heroImagePath = (string) ($this->firstImageOfType($images[$eventId] ?? [], 'hero_section_bg')?->fileName ?? '');
 
                 return [
                     'id' => $eventId,
@@ -305,8 +316,8 @@ final class PageService implements IPageService
                     'description' => $event->description,
                     'location' => trim(($hero->address ?? '') . ', ' . ($hero->city ?? '')),
                     'cuisines' => $cuisineList,
-                    'hero_image' => $this->firstImageOfType($images[$eventId] ?? [], 'hero_section_bg'),
-                    'card_image' => $this->firstImageOfType($images[$eventId] ?? [], 'card_image'),
+                    'hero_image' => $heroImagePath,
+                    'card_image' => $cardImagePath,
                     'sessions' => $sessions[$eventId] ?? [],
                     'regular_range' => $range,
                     'min_price' => $range['min'] ?? null,
@@ -374,9 +385,10 @@ final class PageService implements IPageService
                     $firstCardImage = $eventImages[0] ?? null;
                     $cardImageFile = $firstCardImage?->fileName ?? '';
 
-                    $rawCardImage = $cardImageFile !== ''
-                        ? $cardImageFile
-                        : ($event->hero_image ?? '');
+                    $rawCardImage = trim((string) ($event->hero_image ?? ''));
+                    if ($rawCardImage === '') {
+                        $rawCardImage = $cardImageFile;
+                    }
 
                     $cardImageUrl = $isJazz
                         ? $this->resolveLegacyAssetPath(
@@ -384,7 +396,7 @@ final class PageService implements IPageService
                         '/assets/jazz/events',
                         '/assets/jazz/events/default-card.png'
                     )
-                    : $rawCardImage;
+                    : $this->normalizeStoredImagePath($rawCardImage);
 
                     $sessionDays = [];
                     $sessionRows = [];
@@ -616,6 +628,7 @@ final class PageService implements IPageService
                 'id' => $event->id,
                 'title' => $event->title,
                 'slug' => $event->slug,
+                'card_image' => $event->hero_image ?? '/assets/dance/events/default.jpg',
                 'hero_image' => $event->hero_image ?? '/assets/dance/events/default.jpg',
                 'session_date' => $firstSession->sessionDate,
                 'start_time' => $firstSession->startTime,
@@ -742,6 +755,21 @@ final class PageService implements IPageService
             || str_starts_with($path, 'https://')
             || str_starts_with($path, '//')
             || str_starts_with($path, 'data:');
+    }
+
+    private function normalizeStoredImagePath(?string $path): string
+    {
+        $value = trim((string) $path);
+
+        if ($value === '') {
+            return '';
+        }
+
+        if ($this->isRenderablePath($value)) {
+            return $value;
+        }
+
+        return '/uploads/' . ltrim($value, '/');
     }
 
     private function firstImageOfType(array $images, string $type): ?object
