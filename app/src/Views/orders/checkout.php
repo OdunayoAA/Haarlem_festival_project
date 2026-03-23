@@ -82,17 +82,7 @@ require __DIR__ . '/../partials/navbar.php';
 
                     <p class="text-muted">Online payment uses Stripe Checkout. Pay later reserves your selections for 24 hours.</p>
 
-                    <div class="d-grid gap-2">
-                        <form method="post" action="/checkout/pay-now">
-                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                            <button type="submit" class="btn btn-dark w-100">Pay Now</button>
-                        </form>
-
-                        <form method="post" action="<?= htmlspecialchars($viewModel->payLaterAction) ?>">
-                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                            <button type="submit" class="btn btn-outline-dark w-100">Place Order and Pay Later</button>
-                        </form>
-                    </div>
+                    <?php require __DIR__ . '/partials/pay_now_button.php'; ?>
                 </div>
             </section>
         </div>

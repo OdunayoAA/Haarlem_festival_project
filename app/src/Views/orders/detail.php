@@ -93,18 +93,7 @@ require __DIR__ . '/../partials/navbar.php';
                 </div>
             </section>
 
-            <?php if ($viewModel->canRetryPayment): ?>
-            <section class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 mb-2">Payment Window Open</h2>
-                    <p class="text-muted">This order is still inside the 24-hour payment window.</p>
-                    <form method="post" action="/orders/<?= (int) $viewModel->orderId ?>/pay-now">
-                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                        <button type="submit" class="btn btn-dark w-100">Pay Now with Stripe</button>
-                    </form>
-                </div>
-            </section>
-            <?php endif; ?>
+            <?php require __DIR__ . '/partials/retry_payment_button.php'; ?>
         </div>
     </div>
 </main>

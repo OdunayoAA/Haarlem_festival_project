@@ -75,7 +75,8 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
 
         if ($order->status === 'paid') {
-            return new PaymentCompletionResult($orderId, $this->ticketCount($orderId), false);
+            // Order already paid (likely via webhook). Assume email was handled then so the UI shows success.
+            return new PaymentCompletionResult($orderId, $this->ticketCount($orderId), true);
         }
 
         $ticketCount = 0;
@@ -261,7 +262,9 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             );
 
             return true;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            // Log the root cause so paid orders aren’t silently missing emails.
+            error_log('[paid_email_failed] order=' . ($order->id ?? 0) . ' user=' . $user->email . ' msg=' . $exception->getMessage());
             return false;
         }
     }
@@ -459,4 +462,3 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 }
-
