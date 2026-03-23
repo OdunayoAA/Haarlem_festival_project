@@ -9,9 +9,10 @@
 
     <div class="dance-artist-schedule__list">
         <?php foreach ($schedule as $item): ?>
+            <?php $cardImageUrl = $item['card_image'] ?? ($item['hero_image'] ?? '/assets/dance/events/default.jpg'); ?>
             <article class="dance-artist-schedule__card">
                 <img
-                    src="<?= htmlspecialchars($item['hero_image'] ?? '/assets/dance/events/default.jpg') ?>"
+                    src="<?= htmlspecialchars($cardImageUrl) ?>"
                     alt="<?= htmlspecialchars($item['event_title'] ?? 'Event') ?>"
                     class="dance-artist-schedule__image"
                 >

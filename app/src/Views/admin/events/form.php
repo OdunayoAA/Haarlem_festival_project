@@ -21,7 +21,7 @@ $renderSelectOptions = static function (array $options, string $selectedValue): 
 <?php endif; ?>
 
 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-<input type="hidden" name="current_hero_image" value="<?= htmlspecialchars($viewModel->heroImage) ?>">
+<input type="hidden" name="current_card_image" value="<?= htmlspecialchars($viewModel->heroImage) ?>">
 <input type="hidden" name="current_promo_video_url" value="<?= htmlspecialchars($viewModel->promoVideoUrl) ?>">
 <input type="hidden" name="current_promo_video_thumbnail" value="<?= htmlspecialchars($viewModel->promoVideoThumbnail) ?>">
 
@@ -90,20 +90,20 @@ $renderSelectOptions = static function (array $options, string $selectedValue): 
     </div>
 
     <div class="col-12 col-lg-4">
-        <label for="hero_image_upload" class="form-label">Hero Image</label>
+        <label for="card_image_upload" class="form-label">Card Image</label>
         <?php if ($viewModel->heroImage !== ''): ?>
         <div class="mb-2 rounded border p-2 bg-light">
-            <div class="small text-muted mb-2">Current hero image</div>
-            <img src="<?= htmlspecialchars($viewModel->heroImage) ?>" alt="Current hero image" class="img-fluid rounded mb-2">
+            <div class="small text-muted mb-2">Current card image</div>
+            <img src="<?= htmlspecialchars($viewModel->heroImage) ?>" alt="Current card image" class="img-fluid rounded mb-2">
             <div class="small text-break"><?= htmlspecialchars($viewModel->heroImage) ?></div>
         </div>
         <?php endif; ?>
         <input type="file" class="form-control <?= $viewModel->heroImageError !== '' ? 'is-invalid' : '' ?>"
-            id="hero_image_upload" name="hero_image_upload" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml">
+            id="card_image_upload" name="card_image_upload" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml">
         <?php if ($viewModel->heroImageError !== ''): ?>
         <div class="invalid-feedback"><?= htmlspecialchars($viewModel->heroImageError) ?></div>
         <?php endif; ?>
-        <div class="form-text">Upload a new hero image to replace the current one.</div>
+        <div class="form-text">Upload a new card image to replace the current one.</div>
     </div>
 
     <div class="col-12 col-lg-4">

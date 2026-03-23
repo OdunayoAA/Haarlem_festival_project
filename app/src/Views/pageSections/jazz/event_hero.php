@@ -7,7 +7,16 @@ $event = $section->event ?? null;
 
 $titleText  = $event?->title ?? $page->title ?? 'Jazz Event';
 $content    = $section->content ?? ($event?->description ?? '');
-$imageUrl   = trim((string) ($section->detail_hero ?? ''));
+$headerImage = trim((string) ($section->imageUrl ?? $section->image_url ?? ''));
+$fallbackDetailImage = trim((string) ($section->detail_hero ?? ''));
+$imageUrl = $headerImage !== '' ? $headerImage : $fallbackDetailImage;
+
+if ($imageUrl === '') {
+      $imageUrl = '/assets/jazz/events/default-hero.png';
+} elseif (!preg_match('#^(?:/|https?://|//|data:)#i', $imageUrl)) {
+      $imageUrl = '/assets/jazz/events/' . ltrim($imageUrl, '/');
+}
+
 $buttonText = $section->buttonText ?? '← Back to main';
 $buttonUrl  = $section->buttonUrl ?? '/jazz';
 
