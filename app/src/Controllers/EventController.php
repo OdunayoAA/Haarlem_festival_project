@@ -47,7 +47,12 @@ final class EventController extends Controller
             }
 
             $page = $this->pageService->getPage($slug);
-            $viewFolder = $this->resolveViewFolder($page->eventType);
+
+            // Ensure Yummy detail pages get the Yummy view folder/CSS even if eventType is missing.
+            $uri = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '';
+            $viewFolder = str_starts_with($uri, '/yummy/')
+                ? 'yummy'
+                : $this->resolveViewFolder($page->eventType);
 
             $this->view('Page/detail', [
                 'page' => $page,

@@ -1,20 +1,21 @@
 <?php
-/** @var \App\Models\Yummy\YummyHero|object|null $data['hero'] */
-$hero        = $data['hero'] ?? null;
+// Hero for Yummy detail pages.
+// Uses enriched section properties: $section->hero (YummyHero) and $section->detail_hero (fallback image).
+/** @var \App\Models\PageSection $section */
+/** @var string $viewFolder */
 $eventFolder = $viewFolder ?? 'yummy';
+$hero        = $section->hero ?? null;
 
-// Safe fallbacks to avoid null warnings
-$title      = $hero->title      ?? 'Yummy Experience';
-$address    = $hero->address    ?? '';
-$city       = $hero->city       ?? '';
+$title      = $hero->title        ?? ($section->title ?? 'Yummy Experience');
+$address    = $hero->address      ?? '';
+$city       = $hero->city         ?? '';
 $sessions   = $hero->sessionCount ?? 0;
-$cuisines   = $hero->cuisines   ?? '';
-$imageFile  = $hero->heroImage  ?? '';
+$cuisines   = $hero->cuisines     ?? '';
 
-// Resolve image path with basic fallback
-$imagePath = '/assets/' . htmlspecialchars($eventFolder) . '/' . htmlspecialchars((string)$imageFile ?: 'placeholder.jpg');
+$imageFile = $hero->heroImage ?? $section->detail_hero ?? 'placeholder.jpg';
+$imagePath = '/assets/' . htmlspecialchars($eventFolder) . '/' . htmlspecialchars((string)$imageFile);
 ?>
-<header class="hero-section py-5">
+<header class="hero-section py-5 position-relative">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-md-6 mb-5 mb-md-0">
@@ -31,11 +32,14 @@ $imagePath = '/assets/' . htmlspecialchars($eventFolder) . '/' . htmlspecialchar
                     </p>
                 <?php endif; ?>
                 <!-- price hidden in hero per request -->
-                <a href="#sessions" class="btn btn-brand btn-lg shadow">View Sessions</a>
+                <a href="#sessions" class="btn btn-brand btn-lg shadow hero_btn">View Sessions</a>
             </div>
             <div class="col-md-6 text-center">
-                <img src="<?= $imagePath ?>" alt="<?= htmlspecialchars($title) ?>" class="hero-img img-fluid shadow">
+                <div class="hero-img-container">
+                    <img src="<?= $imagePath ?>" alt="<?= htmlspecialchars($title) ?>" class="hero-img img-fluid shadow">
+                </div>
             </div>
         </div>
     </div>
+    <!-- <div class="hero-bg-shape"></div> -->
 </header>

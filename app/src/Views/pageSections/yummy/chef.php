@@ -46,9 +46,12 @@
     .chef-container {
         display: flex;
        /*  background-color: var(--bg-color); */
-        max-width: 1000px;
         margin: 0 auto;
         overflow: hidden;
+        gap: 80px;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        margin-left: 200px;
     }
 
     .chef-text-col {
@@ -138,6 +141,7 @@
     @media (max-width: 768px) {
         .chef-container {
             flex-direction: column;
+            gap: 30px;
         }
 
         .chef-text-col {

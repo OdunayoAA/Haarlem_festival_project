@@ -1,9 +1,25 @@
 <?php
-// Expects $data['prices'] (TicketPrice[] or arrays) and $data['images'] (Image[] or arrays)
-$prices = $data['prices'] ?? [];
-$images = $data['images'] ?? [];
+// Expects enriched properties from PageService::buildPricing
+$prices = $section->prices ?? ($data['prices'] ?? []);
+$images = $section->images ?? ($data['images'] ?? []);
 $title  = $section->title ?? 'Pricing';
 $content = $section->content ?? '';
+
+// De-duplicate prices by ticket type + price + discount to avoid repeated rows.
+$dedup = [];
+$uniquePrices = [];
+foreach ($prices as $p) {
+    $type     = $p instanceof \App\Models\TicketPrice ? $p->ticketType : ($p['ticket_type'] ?? '');
+    $priceVal = $p instanceof \App\Models\TicketPrice ? $p->price      : ($p['price'] ?? 0);
+    $discount = $p instanceof \App\Models\TicketPrice ? $p->discount   : ($p['discount'] ?? 0);
+    $key = strtolower(trim($type)) . '|' . (string)$priceVal . '|' . (string)$discount;
+    if (isset($dedup[$key])) {
+        continue;
+    }
+    $dedup[$key] = true;
+    $uniquePrices[] = $p;
+}
+$prices = $uniquePrices;
 ?>
 
 <section class="py-5 bg-light">
@@ -46,7 +62,7 @@ $content = $section->content ?? '';
                                     $file = $img instanceof \App\Models\Image ? $img->fileName : ($img['file_name'] ?? '');
                                     $type = $img instanceof \App\Models\Image ? $img->imageType : ($img['image_type'] ?? '');
                                 ?>
-                                <img class="img-fluid rounded-4 shadow-sm" style="height: 250px; object-fit: cover; width: 100%;" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
+                                <img class="img-fluid rounded-4 shadow-sm yummy-pricing-image" src="/assets/yummy/<?php echo htmlspecialchars($file); ?>" alt="<?php echo htmlspecialchars($type); ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>

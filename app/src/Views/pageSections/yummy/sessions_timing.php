@@ -1,7 +1,7 @@
 <?php
-// Expects $data['sessions'] as Session[] or associative arrays.
-$sessions = $data['sessions'] ?? [];
-$image    = $data['image']    ?? null; // Image model or null
+// Expects enriched section properties (see PageService::buildSessions)
+$sessions = $section->sessions ?? ($data['sessions'] ?? []);
+$image    = $section->image    ?? ($data['image'] ?? null); // Image model or null
 ?>
 
 <section id="sessions" class="py-5 bg-white">
