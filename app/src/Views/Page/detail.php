@@ -24,6 +24,9 @@ if ($viewFolder === 'home') {
     } elseif (str_starts_with($uriPath, '/history')) {
         $viewFolder = 'history';
     }
+    elseif (str_starts_with($uriPath, '/stories')) {
+        $viewFolder = 'story';
+    }
 }
 
 // Load event-specific CSS
@@ -59,6 +62,6 @@ require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 ?>
 <main class="<?= $mainClass ?>" id="mainContent" tabindex="-1">
-      <?php require __DIR__ . '/../partials/page_sections.php'; ?>
+    <?php require __DIR__ . '/../partials/page_sections.php'; ?>
 </main>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
