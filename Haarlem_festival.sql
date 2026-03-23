@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3306
--- Generation Time: Mar 22, 2026 at 11:01 AM
+-- Generation Time: Mar 23, 2026 at 08:07 AM
 -- Server version: 12.2.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
@@ -404,7 +404,16 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (33, 1, 'Eric Vloeimans & Hotspot', 'eric-vloeimans-hotspot', 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', '/uploads/event-hero-20260321182102-bc6c4560c53e.jpg', 1, '2026-03-17 14:43:21', NULL, NULL),
 (34, 1, 'Myles Sanko', 'myles-sanko', 'Myles Sanko brings smooth soul-jazz songwriting, emotional vocals and refined live presence to the festival.', 'myles-sanko-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
 (35, 1, 'The Nordanians', 'the-nordanians', 'The Nordanians deliver a tight, energetic set with jazz attitude, stage chemistry and strong festival momentum.', 'the-nordanians-card.png', 1, '2026-03-17 14:43:21', NULL, NULL),
-(38, 5, 'don kiko', 'don-kiko', 'welcome to kiki', NULL, 1, '2026-03-20 19:50:32', NULL, NULL);
+(38, 5, 'don kiko', 'don-kiko', 'welcome to kiki', NULL, 1, '2026-03-20 19:50:32', NULL, NULL),
+(39, 5, 'Church of St. Bavo', 'church-of-st-bavo', 'The Gothic Heart of Haarlem', 'Hero-Image_Church_of_St.Bavo.jpg', 5, '2026-03-15 08:50:25', NULL, NULL),
+(40, 5, 'Grote Markt', 'grote-markt', 'The Historic Center', 'Grote_Markt_History_Landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL),
+(41, 5, 'De Hallen', 'de-hallen', 'Haarlem\'s Cultural Powerhouse', 'De_Hallen_History_Landing_Page.jpg', 5, '2026-03-15 08:50:25', NULL, NULL),
+(42, 5, 'Proveniershof', 'proveniershof', 'A Hidden Oasis', 'Proveniershof_History_Landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL),
+(43, 5, 'Jopenkerk', 'jopenkerk', 'Brewery in a Church', 'JopenKerk_History_Landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL),
+(44, 5, 'Waalse Kerk Haarlem', 'waalse-kerk-haarlem', 'A Church of Refuge', 'Waalse_Kerk_History_landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL),
+(45, 5, 'Molen de Adriaan', 'molen-de-adriaan', 'Iconic Windmill on the Spaarne', 'Hero_Section_Molen_de_Adraain.jpg', 5, '2026-03-15 08:50:25', NULL, NULL),
+(46, 5, 'Amsterdamse Poort', 'amsterdamse-poort', 'Medieval City Gate', 'Amsterdamse_poort_History_Landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL),
+(47, 5, 'Hof van Bakenes', 'hof-van-bakenes', 'Haarlem\'s Oldest Courtyard', 'Hof_van_Bakenes_History_Landing_Page.png', 5, '2026-03-15 08:50:25', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -694,7 +703,24 @@ INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `
 (230, 20, 'event-hero-20260321163307-0e235cd7e320.jpg', 'hero_section_bg', 'The history of the Ten Boom Family hero image', 1),
 (232, 33, 'event-hero-20260321182102-bc6c4560c53e.jpg', 'hero_section_bg', 'Eric Vloeimans & Hotspot hero image', 1),
 (233, 8, 'event-hero-20260321182336-2aab568a40e6.jpg', 'hero_section_bg', 'Gare du South hero image', 1),
-(234, 28, 'event-hero-20260321185956-2653a3665399.jpg', 'hero_section_bg', 'Afrojack / Tiësto / Nicky Romero hero image', 1);
+(234, 28, 'event-hero-20260321185956-2653a3665399.jpg', 'hero_section_bg', 'Afrojack / Tiësto / Nicky Romero hero image', 1),
+(235, 39, 'Church_of_St.Bavo_History_Landing_Page.jpg', 'card_image', 'Church of St. Bavo', 0),
+(236, 39, 'Hero-Image_Church_of_St.Bavo.png', 'hero_section_bg', 'Church of St. Bavo Hero', 0),
+(237, 39, 'Church_of_Bavo.png', 'detail_explore', 'Entrance to Church of St. Bavo', 0),
+(238, 39, 'Church_of_St.Bavo_History_Landing_Page.jpg', 'detail_history', 'Exterior of Church of St. Bavo', 0),
+(239, 39, 'Relevance_Church_of_St_Bavo.jpg', 'detail_relevance', 'Müller Organ in Church of St. Bavo', 0),
+(240, 40, 'Grote_Markt_History_Landing_Page.png', 'card_image', 'Grote Markt', 0),
+(241, 41, 'De_Hallen_History_Landing_Page.jpg', 'card_image', 'De Hallen', 0),
+(242, 42, 'Proveniershof_History_Landing_Page.png', 'card_image', 'Proveniershof', 0),
+(243, 43, 'JopenKerk_History_Landing_Page.png', 'card_image', 'Jopenkerk', 0),
+(244, 44, 'Waalse_Kerk_History_landing_Page.png', 'card_image', 'Waalse Kerk Haarlem', 0),
+(245, 45, 'Relevance_Molen_de_Adriaan.png', 'card_image', 'Molen de Adriaan', 0),
+(246, 45, 'Hero_Section_Molen_de_Adraain.jpg', 'hero_section_bg', 'Molen de Adriaan Hero', 0),
+(247, 45, 'Explore_Molen_de_adriaan.jpg', 'detail_explore', 'First Model Engine for the Adriaan', 0),
+(248, 45, 'History_Molen_de_Adriaan.jpg', 'detail_history', 'Hot Plate for Crushing Flax Seed', 0),
+(249, 45, 'Relevance_Molen_de_Adriaan.png', 'detail_relevance', 'The Adriaan Windmill', 0),
+(250, 46, 'Amsterdamse_poort_History_Landing_Page.png', 'card_image', 'Amsterdamse Poort', 0),
+(251, 47, 'Hof_van_Bakenes_History_Landing_Page.png', 'card_image', 'Haarlem\'s Oldest Courtyard', 0);
 
 -- --------------------------------------------------------
 
@@ -732,7 +758,16 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (16, 'Puncher comedy club', 'Grote Markt 10, 2011 RD', 'Haarlem'),
 (17, 'XO the Club', 'Grote Markt 8, 2011 RD', 'Haarlem'),
 (18, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
-(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal');
+(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal'),
+(20, 'Church of St. Bavo', 'Grote Markt 22, 2011 HL', 'Haarlem'),
+(21, 'Grote Markt', 'Grote Markt, 2011 HL', 'Haarlem'),
+(22, 'De Hallen', 'Grote Markt 16, 2011 RD', 'Haarlem'),
+(23, 'Proveniershof', 'Grote Houtstraat 142D, 2011 SW', 'Haarlem'),
+(24, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
+(25, 'Waalse Kerk Haarlem', 'Begijnhof 28, 2011 HE', 'Haarlem'),
+(26, 'Molen de Adriaan', 'Papentorenvest 1A, 2011 AV', 'Haarlem'),
+(27, 'Amsterdamse Poort', 'Amsterdamsevaart, 2011 BZ', 'Haarlem'),
+(28, 'Hof van Bakenes', 'Wijde Appelaarsteeg 11G, 2011 HB', 'Haarlem');
 
 -- --------------------------------------------------------
 
@@ -748,6 +783,14 @@ CREATE TABLE `orders` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
+--
+-- Dumping data for table `orders`
+--
+
+INSERT INTO `orders` (`id`, `user_id`, `total_amount`, `status`, `created_at`) VALUES
+(1, 1, 60.00, 'pending', '2026-03-22 15:42:18'),
+(2, 1, 6.00, 'pending', '2026-03-22 16:36:00');
+
 -- --------------------------------------------------------
 
 --
@@ -762,6 +805,14 @@ CREATE TABLE `order_items` (
   `quantity` int(11) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `order_items`
+--
+
+INSERT INTO `order_items` (`id`, `order_id`, `ticket_price_id`, `festival_pass_id`, `quantity`, `unit_price`) VALUES
+(1, 1, 89, NULL, 1, 60.00),
+(2, 2, 64, NULL, 1, 6.00);
 
 -- --------------------------------------------------------
 
@@ -830,7 +881,17 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (134, NULL, NULL, 3, 'Armin van Buuren', 'armin-van-buuren', 1),
 (135, NULL, NULL, 3, 'Tiësto', 'tiesto', 1),
 (136, NULL, NULL, 3, 'Hardwell', 'hardwell', 1),
-(137, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1);
+(137, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1),
+(138, NULL, NULL, 5, 'History of Haarlem', 'history', 5),
+(139, NULL, 39, 5, 'Church of St. Bavo', 'church-of-st-bavo', 5),
+(140, NULL, 40, 5, 'Grote Markt', 'grote-markt', 5),
+(141, NULL, 41, 5, 'De Hallen', 'de-hallen', 5),
+(142, NULL, 42, 5, 'Proveniershof', 'proveniershof', 5),
+(143, NULL, 43, 5, 'Jopenkerk', 'jopenkerk', 5),
+(144, NULL, 44, 5, 'Waalse Kerk Haarlem', 'waalse-kerk-haarlem', 5),
+(145, NULL, 45, 5, 'Molen de Adriaan', 'molen-de-adriaan', 5),
+(146, NULL, 46, 5, 'Amsterdamse Poort', 'amsterdamse-poort', 5),
+(147, NULL, 47, 5, 'Hof van Bakenes', 'hof-van-bakenes', 5);
 
 -- --------------------------------------------------------
 
@@ -1067,7 +1128,23 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (301, 137, 'artist_career', 'Career Highlights', 'Martin Garrix quickly became one of the youngest global EDM superstars, breaking through with “Animals.” He has headlined the biggest festivals worldwide and collaborated with top artists across genres. His ability to blend emotional melodies with powerful drops has made him a defining figure in modern dance music.', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (302, 137, 'artist_schedule', 'Event Schedule', NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
 (303, 137, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
-(304, 137, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL);
+(304, 137, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
+(305, 138, 'hero_banner', 'History', '{\"title_line1\":\"THE\",\"title_line2\":\"OF HAARLEM\",\"sphere_image\":\"Hero_Image_History_Landing_Pages.jpg\",\"sphere_caption\":\"Muses, St. Bavo Church\"}', 'Hero_Section_History_Landing_Page.jpg', 1, 1, 'Explore Historic Venues', '#venues', NULL, NULL),
+(306, 138, 'about_section', 'A City Of Resilience & Creation', 'Haarlem is one of the Netherlands oldest cities, shaped by centuries of trade, art, and innovation. From its early settlement along the River Spaarne to its rise as a medieval trading hub, the city grew into a center of craftsmanship and culture. Granted city rights in 1245 during the Dutch Golden Age, Haarlem is a city today that defines creativity, resilience and architecture.', 'A_legacy_in_stone_History_Landing_Page.jpg', 2, 1, NULL, NULL, 'Where History Lives', 'About'),
+(307, 138, 'explore_section', 'Ready to walk through Haarlem\'s history?', '{\"body\":\"Step back in time and discover the stories that shaped one of the Netherlands most historic cities. Our guided walking tour takes you through 2.5 hours of fascinating history, visiting nine carefully selected landmarks that showcase Haarlem\'s rich and turbulent past.\n\nFrom medieval churches to historic windmills, from peaceful courtyards to grand city gates, each stop reveals a chapter in Haarlem\'s extraordinary story.\",\"grid\":[{\"type\":\"image\",\"position\":\"0,0\",\"image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"overlay_text\":\"Haarlem history lives on, in its streets, landmarks, and stories.\"},{\"type\":\"text\",\"position\":\"0,1\",\"text\":\"A historic city shaped by resilience, craftsmanship, and architecture.\"},{\"type\":\"text\",\"position\":\"1,0\",\"text\":\"A city where past and present walk side by side.\"},{\"type\":\"image\",\"position\":\"1,1\",\"image\":\"History_Church_of_St.Bavo.jpg\",\"overlay_text\":\"Historic landmarks that reveal Haarlem\'s layered past.\"}]}', NULL, 3, 1, 'Book your Tickets', '#tickets', NULL, 'Explore'),
+(308, 138, 'stroll_section', 'A Stroll through History', 'Join our guided walking tour visiting 9 historic landmarks that define the soul of Haarlem.', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(309, 138, 'location_cards', 'Explore Our Locations', '{\"intro\":\"Walk through 9 historic landmarks that define the soul of Haarlem.\",\"view_button_label\":\"View Venue\",\"map\":{\"center_lat\":52.3813,\"center_lng\":4.6368,\"zoom\":14}}', NULL, 5, 1, NULL, NULL, NULL, 'Locations'),
+(310, 138, 'tickets_section', 'Tickets & Pricing', '{\"subheading\":\"Choose the ticket that fits your group. Reservation is mandatory for all tours.\",\"max_spots\":12,\"regular_ticket\":{\"id\":\"regular\",\"label\":\"Regular Ticket\",\"subtitle\":\"Per person (12+ years)\",\"spots_per_ticket\":1,\"perks\":[\"Full 2.5 hour guided tour\",\"1 Drink at Jopenkerk included\",\"Professional Local guide\"],\"button_text\":\"Buy Ticket\",\"image\":\"regular_ticket.png\"},\"family_ticket\":{\"id\":\"family\",\"label\":\"Family Ticket\",\"badge\":\"Best Value\",\"subtitle\":\"Up to 4 people\",\"spots_per_ticket\":4,\"perks\":[\"Valid for 4 people (Save €10)\",\"Great for families or groups\",\"4 drinks at Jopenkerk included\"],\"button_text\":\"Buy Ticket\"}}', NULL, 6, 1, NULL, NULL, 'Choose the ticket that fits your group. Reservation is mandatory for all tours.', NULL),
+(311, 139, 'hero_banner', 'Church\nOf St. Bavo', NULL, 'Hero-Image_Church_of_St.Bavo.jpg', 1, 1, 'Book a Tour', '/history#tickets', NULL, 'Back to History'),
+(312, 139, 'explore_section', 'Exploring the Gothic\nHeart of Haarlem', 'St. Bavo Church (Grote Kerk) stands on the Grote Markt in the very heart of Haarlem. It dominates the main square and is easy to reach from all directions in the city centre, making it a natural starting point for a historic walking route.\n\nSt. Bavo is a late-medieval Gothic cross-basilica with a tall central tower, a light wooden vaulted ceiling, colourful stained-glass windows and more than 400 gravestones set in the floor.', 'Church_of_Bavo.png', 2, 1, NULL, NULL, 'Entrance to The Church of St. Bavo', 'Explore'),
+(313, 139, 'history_section', 'History and\nSignificance', 'St. Bavo Church was built between 1370 and 1520, making it one of the finest examples of late-Gothic architecture in the Netherlands. It served as a Catholic church until the Reformation of 1578, after which it became a Protestant church.\n\nThe church tower, rising 78 metres above the Grote Markt, was used for centuries as a landmark by sailors navigating the Dutch coastline.', 'Church_of_St.Bavo_History_Landing_Page.jpg', 3, 1, NULL, NULL, 'Exterior of Church of St. Bavo', NULL),
+(314, 139, 'relevance_section', 'Relevance to\nHaarlem', 'St. Bavo has long been the centre of religious and civic life in Haarlem, hosting services, markets, ceremonies and public gatherings on the Grote Markt around it. Its Müller organ, once the largest in the world and played by Handel, Mozart and other famous musicians, has made the church an international music destination.\n\nAs one of the city most recognisable landmarks, it symbolises Haarlem history, craftsmanship and cultural identity.', 'Relevance_Church_of_St_Bavo.jpg', 4, 1, NULL, NULL, 'Müller Organ in Church of St. Bavo', NULL),
+(315, 139, 'location_section', 'Information\nabout Location', 'St. Bavo Church is the official starting point of the \"A Stroll Through History\" walking tour, which visits nine historic locations in and around the city centre.\n\nIt is located at Grote Markt 22, 2011 HL. It is an 11 minute walk from Haarlem Centrum.', NULL, 5, 1, NULL, NULL, NULL, '{\"lat\":52.3814,\"lng\":4.6368,\"zoom\":19}'),
+(316, 145, 'hero_banner', 'Molen\nDe Adriaan', NULL, 'Hero_Section_Molen_de_Adraain.jpg', 1, 1, 'Book a Tour', '/history#tickets', NULL, 'Back to History'),
+(317, 145, 'explore_section', 'Exploring the Iconic\nWindmill on the Spaarne', 'Molen De Adriaan is a traditional Dutch smock mill with large sails, a wooden cap, and a sturdy stone base beside the water. Visitors can tour the interior, climb up through its floors, and step onto the outer platform where the sails are set.\n\nToday it functions as a working demonstration mill and visitor attraction, with museum-style displays and guided tours.', 'Explore_Molen_de_adriaan.jpg', 2, 1, NULL, NULL, 'First Model Engine for the Adriaan', 'Explore'),
+(318, 145, 'history_section', 'History and\nSignificance', 'The original Adriaan windmill was built in 1779 and served as a working mill grinding pigments and later snuff tobacco. It burned down in 1932 during a fireworks display and lay in ruins for decades. After years of community effort and fundraising, the mill was fully reconstructed and reopened in 2002.\n\nThe mill name comes from Adriaan Loos, a former owner, and its riverside position on the Spaarne made it a vital part of Haarlem industrial and trading history.', 'History_Molen_de_Adriaan.jpg', 3, 1, NULL, NULL, 'Hot Plate for Crushing Flax Seed', NULL),
+(319, 145, 'relevance_section', 'Relevance to\nHaarlem', 'Molen De Adriaan is one of Haarlem best-known symbols, linking the city to the Netherlands windmill and trading heritage. Its waterfront setting and dramatic silhouette make it a key part of Haarlem historic skyline.\n\nIt offers panoramic views of Haarlem and is also used to host various events, making it a popular destination for both locals and tourists.', 'The Adriaan Windmill.png', 4, 1, NULL, NULL, 'The Adriaan Windmill', NULL),
+(320, 145, 'location_section', 'Information\nabout Location', 'Molen De Adriaan is a historic windmill on the River Spaarne in Haarlem city centre, at Papentorenvest 1A (2011 AV). It sits directly by the waterfront near the old city walls, making it an 11 minute walk from the Bavo Church.\n\nThe mill high position gives wide views across Haarlem and makes it a clear landmark along the river route.', NULL, 5, 1, NULL, NULL, NULL, '{\"lat\":52.3836,\"lng\":4.6420,\"zoom\":19}');
 
 -- --------------------------------------------------------
 
@@ -1083,6 +1160,15 @@ CREATE TABLE `payments` (
   `status` enum('pending','successful','failed') DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `payments`
+--
+
+INSERT INTO `payments` (`id`, `order_id`, `payment_method`, `amount`, `status`, `created_at`) VALUES
+(1, 1, 'stripe_checkout', 60.00, 'pending', '2026-03-22 15:42:18'),
+(2, 1, 'stripe_checkout', 60.00, 'pending', '2026-03-22 15:44:53'),
+(3, 2, 'pay_later', 6.00, 'pending', '2026-03-22 16:36:00');
 
 -- --------------------------------------------------------
 
@@ -1170,7 +1256,7 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (41, 34, 6, NULL, NULL, '2026-07-26', '18:00:00', '19:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
 (42, 35, 8, 2, NULL, '2026-07-25', '19:30:00', '20:30:00', 'English', 250, 250, NULL, '2026-03-17 14:43:21'),
 (43, 35, 6, NULL, NULL, '2026-07-26', '17:00:00', '18:00:00', 'English', 500, 500, NULL, '2026-03-17 14:43:21'),
-(44, 9, 9, NULL, NULL, '2026-07-23', '16:00:00', '17:00:00', 'NL', 80, 80, 'Recommended age: 4+. Stories for the whole family.', '2026-03-19 14:29:29'),
+(44, 9, 9, NULL, NULL, '2026-07-23', '16:00:00', '17:00:00', 'NL', 80, 79, 'Recommended age: 4+. Stories for the whole family.', '2026-03-19 14:29:29'),
 (45, 10, 10, NULL, NULL, '2026-07-23', '19:00:00', '20:15:00', 'NL', 140, 140, 'Recommended age: 16+. Recording podcast with audience.', '2026-03-19 14:29:29'),
 (47, 11, 11, NULL, NULL, '2026-07-23', '20:30:00', '21:45:00', 'ENG', 60, 60, 'Recommended age: 16+. Stories with impact.', '2026-03-19 14:32:56'),
 (48, 12, 12, NULL, NULL, '2026-07-24', '16:00:00', '17:00:00', 'NL', 45, 45, 'Recommended age: 10+. Stories for the whole family.', '2026-03-19 14:32:56'),
@@ -1186,12 +1272,18 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (58, 20, 12, NULL, NULL, '2026-07-26', '13:00:00', '14:30:00', 'ENG', 45, 45, 'Recommended age: 12+. Stories with impact.', '2026-03-19 14:32:56'),
 (59, 21, 9, NULL, NULL, '2026-07-26', '16:00:00', '17:30:00', 'ENG', 80, 80, 'Recommended age: 12+. Best of storytelling competition.', '2026-03-19 14:32:56'),
 (60, 22, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1500, 'Friday dance event', '2026-03-11 18:11:53'),
-(61, 23, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
+(61, 23, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 199, 'Friday club session', '2026-03-11 18:15:09'),
 (62, 24, 16, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
 (63, 25, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
 (64, 26, 18, NULL, NULL, '2026-07-25', '22:00:00', '23:30:00', 'ENG', 300, 300, 'Saturday dance event', '2026-03-11 18:15:09'),
 (65, 27, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
-(66, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10');
+(66, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
+(67, 39, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, NULL, '2026-03-15 10:56:06'),
+(68, 39, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'Dutch', 12, 12, NULL, '2026-03-15 10:56:06'),
+(69, 39, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'English', 12, 12, NULL, '2026-03-15 10:56:06'),
+(70, 39, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'Dutch', 12, 12, NULL, '2026-03-15 10:56:06'),
+(71, 39, 20, NULL, NULL, '2026-07-23', '16:00:00', '18:30:00', 'English', 12, 12, NULL, '2026-03-15 10:56:06'),
+(72, 39, 20, NULL, NULL, '2026-07-23', '16:00:00', '18:30:00', 'Dutch', 12, 12, NULL, '2026-03-15 10:56:06');
 
 -- --------------------------------------------------------
 
@@ -1355,7 +1447,13 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (97, 38, 1, 15.00, 0.00),
 (98, 21, 1, 15.00, 0.00),
 (99, 22, 1, 0.00, 0.00),
-(100, 66, 1, 110.00, 0.00);
+(100, 66, 1, 110.00, 0.00),
+(101, 67, 3, 60.00, 0.00),
+(102, 68, 3, 60.00, 0.00),
+(103, 69, 3, 60.00, 0.00),
+(104, 70, 3, 60.00, 0.00),
+(105, 71, 3, 60.00, 0.00),
+(106, 72, 3, 60.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -1375,7 +1473,8 @@ CREATE TABLE `ticket_types` (
 
 INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 (1, 'Regular', 0),
-(2, 'Reduced (Kids U12)', 0);
+(2, 'Reduced (Kids U12)', 0),
+(3, 'Family', 0);
 
 -- --------------------------------------------------------
 
@@ -1703,7 +1802,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=39;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -1727,49 +1826,49 @@ ALTER TABLE `halls`
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=235;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=252;
 
 --
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=138;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=148;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=305;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=321;
 
 --
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
 
 --
 -- AUTO_INCREMENT for table `tickets`
@@ -1781,13 +1880,13 @@ ALTER TABLE `tickets`
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=101;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=108;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
 --
 ALTER TABLE `ticket_types`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `users`
