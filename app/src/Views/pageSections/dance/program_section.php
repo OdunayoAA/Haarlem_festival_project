@@ -18,10 +18,11 @@
 
         <div class="dance-program__grid">
             <?php foreach ($cards as $card): ?>
+                <?php $cardImageUrl = $card['card_image'] ?? ($card['hero_image'] ?? '/assets/dance/events/default.jpg'); ?>
                 <article class="dance-event-card" data-day="<?= htmlspecialchars($card['day']) ?>">
                     <div class="dance-event-card__image-wrap">
                         <img
-                            src="<?= htmlspecialchars($card['hero_image']) ?>"
+                            src="<?= htmlspecialchars($cardImageUrl) ?>"
                             alt="<?= htmlspecialchars($card['title']) ?>"
                             class="dance-event-card__image"
                         >

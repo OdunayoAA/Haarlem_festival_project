@@ -80,8 +80,15 @@ final class CmsSectionFormMapper
             $structuredImagePaths[$field->key] = trim((string) ($request['structured_existing_images'][$field->key] ?? ''));
         }
 
-        $imageUrl = trim((string) ($request['existing_image_url'] ?? $existingSection?->image_url ?? ''));
-        $imageUpload = $storeUploads ? $uploadMapper->extractUpload($files, 'image_file') : new \App\Models\Cms\CmsUploadedFile();
+        $existingImageRequestKey = array_key_exists('existing_header_image', $request)
+            ? 'existing_header_image'
+            : 'existing_image_url';
+        $uploadImageRequestKey = array_key_exists('header_image', $files)
+            ? 'header_image'
+            : 'image_file';
+
+        $imageUrl = trim((string) ($request[$existingImageRequestKey] ?? $existingSection?->image_url ?? ''));
+        $imageUpload = $storeUploads ? $uploadMapper->extractUpload($files, $uploadImageRequestKey) : new \App\Models\Cms\CmsUploadedFile();
 
         if ($storeUploads && $imageUpload->hasUpload()) {
             $imageUrl = $uploadMapper->storeUploadedImage($imageUpload);

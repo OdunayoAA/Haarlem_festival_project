@@ -29,7 +29,7 @@ final class CmsEventValidationMapper
     {
         $eventTypeError = '';
         $titleError = '';
-        $heroImageError = $this->mediaMapper->validateImageUpload($input->heroImageUpload, 'hero image');
+        $heroImageError = $this->mediaMapper->validateImageUpload($input->heroImageUpload, 'card image');
         $promoVideoError = $this->mediaMapper->validateVideoUpload($input->promoVideoUpload, 'promo video');
         $promoThumbnailError = $this->mediaMapper->validateImageUpload($input->promoVideoThumbnailUpload, 'promo video thumbnail');
 

@@ -14,6 +14,12 @@ require_once __DIR__ . '/../../shared/alerts.php';
 $inputs = $viewModel->inputs;
 $errors = $viewModel->errors;
 $isCreate = $viewModel->id === 0;
+$isEventHeroSection = $viewModel->sectionType === 'event_hero';
+$existingImageFieldName = $isEventHeroSection ? 'existing_header_image' : 'existing_image_url';
+$imageUploadFieldName = $isEventHeroSection ? 'header_image' : 'image_file';
+$imageUploadFieldId = $isEventHeroSection ? 'header_image' : 'image_file';
+$currentImageLabel = $isEventHeroSection ? 'Current Header Hero Image' : 'Current Image';
+$uploadImageLabel = $isEventHeroSection ? 'Upload Header Hero Image' : 'Upload New Image';
 $sectionTypeReloadUrl = $isCreate
     ? '/admin/pages/' . (int) $viewModel->pageId . '/sections/create'
     : str_replace('/update', '/edit', $viewModel->formAction);
@@ -39,7 +45,7 @@ $sectionTypeReloadUrl = $isCreate
 
     <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-        <input type="hidden" name="existing_image_url"
+        <input type="hidden" name="<?= htmlspecialchars($existingImageFieldName) ?>"
             value="<?= htmlspecialchars((string) ($inputs['image_url'] ?? '')) ?>">
 
         <div class="mb-3">
@@ -150,7 +156,7 @@ $sectionTypeReloadUrl = $isCreate
 
         <?php if ($viewModel->showImageUpload): ?>
         <div class="mb-4">
-            <label class="form-label">Current Image</label>
+            <label class="form-label"><?= htmlspecialchars($currentImageLabel) ?></label>
             <div class="mb-2">
                 <?php if ($viewModel->currentImagePreviewUrl !== ''): ?>
                 <div class="small text-muted mb-2"><?= htmlspecialchars((string) ($inputs['image_url'] ?? '')) ?></div>
@@ -161,9 +167,9 @@ $sectionTypeReloadUrl = $isCreate
                 <?php endif; ?>
             </div>
 
-            <label for="image_file" class="form-label">Upload New Image</label>
+            <label for="<?= htmlspecialchars($imageUploadFieldId) ?>" class="form-label"><?= htmlspecialchars($uploadImageLabel) ?></label>
             <input type="file" class="form-control <?= isset($errors['image_file']) ? 'is-invalid' : '' ?>"
-                id="image_file" name="image_file" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
+                id="<?= htmlspecialchars($imageUploadFieldId) ?>" name="<?= htmlspecialchars($imageUploadFieldName) ?>" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
             <?php if (isset($errors['image_file'])): ?>
             <div class="invalid-feedback"><?= htmlspecialchars($errors['image_file']) ?></div>
             <?php endif; ?>
