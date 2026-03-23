@@ -22,7 +22,7 @@ final class AuthViewModel
     public function __construct(string $title, array $old = [], string $token = '', string $captchaQuestion = '', string $captchaToken = '')
     {
         $this->title = $title;
-        $this->old   = $old;
+        $this->old = $old;
         $this->token = $token;
         $this->captchaQuestion = $captchaQuestion;
         $this->captchaToken = $captchaToken;
@@ -46,6 +46,11 @@ final class AuthViewModel
     public static function forgotPassword(array $old = []): self
     {
         return new self('Forgot password', $old);
+    }
+
+    public static function changePassword(array $old = []): self
+    {
+        return new self('Change password', $old);
     }
 
     public static function resetPassword(string $token): self

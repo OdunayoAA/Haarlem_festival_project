@@ -22,5 +22,7 @@ interface IAuthService
     public function createResetToken(string $email): void;
 
     public function resetPassword(string $token, string $pass, string $confirm): void;
+    public function requestPasswordChange(int $userId, string $currentPassword, string $newPassword, string $confirmPassword): void;
+    public function verifyPasswordChange(string $token): void;
     public function changeEmail(int $userId, string $newEmail, string $confirm, string $password): void;
 }

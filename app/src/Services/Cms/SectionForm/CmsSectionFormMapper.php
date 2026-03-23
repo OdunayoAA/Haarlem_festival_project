@@ -48,12 +48,17 @@ final class CmsSectionFormMapper
             $structuredImagePaths[$field->key] = trim((string) ($decoded[$field->key] ?? ''));
         }
 
+        $contentValue = trim((string) ($section->content ?? ''));
+        if ($schema->preserveRawContent) {
+            $contentValue = trim((string) ($decoded['body'] ?? $section->content ?? ''));
+        }
+
         return new CmsSectionFormInput(
             sectionType: $selectedSectionType,
             title: trim((string) ($section->title ?? '')),
             subtitle: trim((string) ($section->subtitle ?? '')),
             labelText: trim((string) ($section->label_text ?? '')),
-            content: trim((string) ($section->content ?? '')),
+            content: $contentValue,
             buttonText: trim((string) ($section->button_text ?? '')),
             buttonUrl: trim((string) ($section->button_url ?? '')),
             imageUrl: trim((string) ($section->image_url ?? '')),

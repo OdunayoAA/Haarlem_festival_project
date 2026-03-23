@@ -7,6 +7,11 @@ final class StoryLandingCardsContent
     public function __construct(
         public string $introBody = '',
         public string $filtersLabel = '',
+        public string $bottomCtaEyebrow = '',
+        public string $bottomCtaTitle = '',
+        public string $bottomCtaBody = '',
+        public string $bottomCtaButtonLabel = '',
+        public string $bottomCtaButtonHref = '',
     ) {}
 
     /**
@@ -18,6 +23,11 @@ final class StoryLandingCardsContent
         return new self(
             introBody: self::stringValue($payload['introBody'] ?? null),
             filtersLabel: self::stringValue($payload['filtersLabel'] ?? null),
+            bottomCtaEyebrow: self::stringValue($payload['bottomCtaEyebrow'] ?? null),
+            bottomCtaTitle: self::stringValue($payload['bottomCtaTitle'] ?? null),
+            bottomCtaBody: self::stringValue($payload['bottomCtaBody'] ?? null),
+            bottomCtaButtonLabel: self::stringValue($payload['bottomCtaButtonLabel'] ?? null),
+            bottomCtaButtonHref: self::stringValue($payload['bottomCtaButtonHref'] ?? null),
         );
     }
 

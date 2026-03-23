@@ -68,6 +68,20 @@ final class MailService implements IMailService
     }
 
     /**
+     * Sends the password-change verification email using the shared email template.
+     */
+    public function sendPasswordChangeVerificationLink(string $toEmail, string $token): void
+    {
+        $verificationLink = $this->baseUrl() . '/verifyPasswordChange?token=' . urlencode($token);
+        $html = $this->renderEmail([
+            'type' => 'password_change',
+            'link' => $verificationLink,
+        ]);
+
+        $this->send($toEmail, 'Verify your password change', $html, "Verify your password change: {$verificationLink}");
+    }
+
+    /**
      * Sends the order-placed email for orders waiting for payment within 24 hours.
      */
     public function sendPendingOrderConfirmation(

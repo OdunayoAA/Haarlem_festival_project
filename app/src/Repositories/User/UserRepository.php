@@ -27,7 +27,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
         created_at,
         email_verified_at,
         email_verify_token_hash,
-        email_verify_expires_at
+        email_verify_expires_at,
+        pending_password_hash,
+        pending_password_token_hash,
+        pending_password_expires_at
     ';
 
     /**
@@ -50,7 +53,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
             (string) ($row['created_at'] ?? ''),
             $row['email_verified_at'] ?? null,
             $row['email_verify_token_hash'] ?? null,
-            $row['email_verify_expires_at'] ?? null
+            $row['email_verify_expires_at'] ?? null,
+            $row['pending_password_hash'] ?? null,
+            $row['pending_password_token_hash'] ?? null,
+            $row['pending_password_expires_at'] ?? null,
         );
     }
 
@@ -242,7 +248,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
     // Updates only the stored password hash for the selected user.
     public function updatePassword(int $id, string $hash): void
     {
-        $this->exec('UPDATE users SET password_hash=? WHERE id=?', [$hash, $id]);
+        $this->exec(
+            'UPDATE users SET password_hash=?, pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=?',
+            [$hash, $id]
+        );
     }
 
     // Stores the password reset token and expiry for the selected user.
@@ -266,6 +275,45 @@ final class UserRepository extends BaseRepository implements IUserRepository
             [$tokenHash]
         );
         return $row ? $this->mapRowToUser($row) : null;
+    }
+
+    // Stores the pending password hash and the verification token for the selected user.
+    public function setPendingPasswordChange(int $id, string $passwordHash, string $tokenHash, string $exp): void
+    {
+        $this->exec(
+            'UPDATE users SET pending_password_hash=?, pending_password_token_hash=?, pending_password_expires_at=? WHERE id=?',
+            [$passwordHash, $tokenHash, $exp, $id]
+        );
+    }
+
+    // Clears the pending password change data after success or cancellation.
+    public function clearPendingPasswordChange(int $id): void
+    {
+        $this->exec(
+            'UPDATE users SET pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=?',
+            [$id]
+        );
+    }
+
+    // Finds a user by a currently valid password change verification token.
+    public function findByPendingPasswordChangeToken(string $token): ?User
+    {
+        $tokenHash = hash('sha256', trim($token));
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE pending_password_token_hash=? AND pending_password_expires_at>=NOW() LIMIT 1',
+            [$tokenHash]
+        );
+
+        return $row ? $this->mapRowToUser($row) : null;
+    }
+
+    // Applies the stored pending password hash and clears the pending change token fields.
+    public function applyPendingPasswordChange(int $id): void
+    {
+        $this->exec(
+            'UPDATE users SET password_hash=pending_password_hash, pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=? AND pending_password_hash IS NOT NULL',
+            [$id]
+        );
     }
 
     // Stores the email verification token and expiry for the selected user.

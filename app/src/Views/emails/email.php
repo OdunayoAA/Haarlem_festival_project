@@ -3,6 +3,7 @@
  * Supported types:
  * - reset
  * - verify
+ * - password_change
  * - order_pending
  * - order_paid
  *
@@ -29,6 +30,12 @@ $meta = [
         'intro' => 'Please verify your email to activate your Haarlem Festival account.',
         'button' => 'Verify email',
         'note' => 'This link expires in 24 hours.',
+    ],
+    'password_change' => [
+        'title' => 'Verify your password change',
+        'intro' => 'Confirm this request to apply the new password to your Haarlem Festival account.',
+        'button' => 'Confirm password change',
+        'note' => 'If you did not request this, you can ignore this email and your current password will stay active.',
     ],
     'order_pending' => [
         'title' => 'Order received',

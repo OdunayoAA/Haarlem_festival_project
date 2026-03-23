@@ -18,13 +18,13 @@ final class AuthController extends Controller
         $this->authService = AuthService::createDefault();
     }
 
-    // Login GET method that renders the login form view.
+    // This method renders the login form view.
     public function showLogin(array $vars = []): void
     {
         $this->view('auth/login', ['model' => AuthViewModel::login()]);
     }
 
-    // Login POST method that processes the username-or-email login submission.
+    // This method processes the username-or-email login submission.
     public function login(array $vars = []): void
     {
         try {
@@ -33,11 +33,12 @@ final class AuthController extends Controller
             session_regenerate_id(true);
             $_SESSION['user'] = $sessionUser;
 
-            $userRole = UserRole::tryFrom((string)($sessionUser['role'] ?? UserRole::Visitor->value));
+            $userRole = UserRole::tryFrom((string) ($sessionUser['role'] ?? UserRole::Visitor->value));
             if ($userRole === UserRole::Admin) {
                 $this->ok('/users', 'Logged in');
                 return;
             }
+
             $this->ok('/profile', 'Logged in');
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
@@ -45,20 +46,21 @@ final class AuthController extends Controller
         }
     }
 
+    // This method logs the current user out and sends them back to login.
     public function logout(array $vars = []): void
     {
         $this->authService->logout();
         $this->ok('/login', 'Logged out');
     }
 
-    // GET /register - renders the registration form view with a fresh captcha challenge.
+    // This method renders the registration form view with a fresh captcha challenge.
     public function registerForm(array $vars = []): void
     {
         $captcha = $this->authService->createRegistrationCaptcha();
         $this->view('auth/register', ['model' => AuthViewModel::register([], $captcha)]);
     }
 
-    // POST /register - processes registration, validates captcha, and sends verification email.
+    // This method processes registration, validates captcha, and sends the verification email.
     public function register(array $vars = []): void
     {
         $input = RegisterUserInput::fromPost($_POST);
@@ -73,11 +75,11 @@ final class AuthController extends Controller
         }
     }
 
-    // This method handles email verification using the verification token from the request.
+    // This method verifies the email token from the request and completes email verification.
     public function verifyEmail(array $vars = []): void
     {
         try {
-            $token = (string)($_GET['token'] ?? '');
+            $token = (string) ($_GET['token'] ?? '');
             $this->authService->verifyEmail($token);
             $this->ok('/login', 'Email verified. You can now login.');
         } catch (\Exception $exception) {
@@ -85,33 +87,65 @@ final class AuthController extends Controller
         }
     }
 
-    // Forgot password GET method that renders the forgot password form view.
+    // This method renders the dedicated password change request page for the logged-in user.
+    public function changePasswordForm(array $vars = []): void
+    {
+        $this->requireLogin();
+        $this->view('auth/changePassword', [
+            'model' => AuthViewModel::changePassword(),
+            'csrfToken' => $this->csrfToken(),
+        ]);
+    }
+
+    // This method validates the current password and requests an email-verified password change.
+    public function changePassword(array $vars = []): void
+    {
+        $this->requireLogin();
+
+        try {
+            $this->requireCsrfToken();
+            $this->authService->requestPasswordChange(
+                (int) ($_SESSION['user']['id'] ?? 0),
+                (string) ($_POST['current_password'] ?? ''),
+                (string) ($_POST['new_password'] ?? ''),
+                (string) ($_POST['confirm_password'] ?? '')
+            );
+            $this->ok('/changePassword', 'Check your email to verify the password change.');
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
+            $this->view('auth/changePassword', [
+                'model' => AuthViewModel::changePassword($_POST),
+                'csrfToken' => $this->csrfToken(),
+            ]);
+        }
+    }
+
+    // This method renders the forgot password form view.
     public function forgetPasswordForm(array $vars = []): void
     {
         $this->view('auth/forgetPassword', ['model' => AuthViewModel::forgotPassword()]);
     }
 
-    // Forgot password POST method that starts the password reset flow.
+    // This method starts the password reset flow for the provided email address.
     public function forgetPassword(array $vars = []): void
     {
         try {
             $this->authService->createResetToken($_POST['email'] ?? '');
             $this->ok('/login', 'If that email exists, we sent a reset link.');
-        }
-        catch (\Exception $exception) {
+        } catch (\Exception $exception) {
             $this->error($exception->getMessage());
             $this->view('auth/forgetPassword', ['model' => AuthViewModel::forgotPassword($_POST)]);
         }
     }
 
-    // Reset password GET method that renders the reset password form view with the token.
+    // This method renders the reset password form view with the token from the query string.
     public function resetPasswordForm(array $vars = []): void
     {
-        $token = (string)($_GET['token'] ?? '');
+        $token = (string) ($_GET['token'] ?? '');
         $this->view('auth/resetPassword', ['model' => AuthViewModel::resetPassword($token)]);
     }
 
-    // Reset password POST method that validates the token and new password through the AuthService.
+    // This method validates the reset token and updates the password through the auth service.
     public function resetPassword(array $vars = []): void
     {
         try {
@@ -123,25 +157,38 @@ final class AuthController extends Controller
             $this->ok('/login', 'Password updated');
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
-            $token = (string)($_POST['token'] ?? '');
+            $token = (string) ($_POST['token'] ?? '');
             $this->view('auth/resetPassword', ['model' => AuthViewModel::resetPassword($token)]);
         }
     }
 
-    // Change email GET method that renders the change email form view.
+    // This method verifies a pending password change from the email link and then logs the user out.
+    public function verifyPasswordChange(array $vars = []): void
+    {
+        try {
+            $token = (string) ($_GET['token'] ?? '');
+            $this->authService->verifyPasswordChange($token);
+            $this->authService->logout();
+            $this->ok('/login', 'Password changed. Please log in again.');
+        } catch (\Exception $exception) {
+            $this->fail('/login', $exception->getMessage());
+        }
+    }
+
+    // This method renders the change email form view.
     public function changeEmailForm(array $vars = []): void
     {
         $this->requireLogin();
         $this->view('auth/changeEmail', ['model' => AuthViewModel::changeEmail()]);
     }
 
-    // Change email POST method that updates email and forces reverification.
+    // This method updates the email and forces reverification before the next login.
     public function changeEmail(array $vars = []): void
     {
         $this->requireLogin();
 
         try {
-            $userId = (int)($_SESSION['user']['id'] ?? 0);
+            $userId = (int) ($_SESSION['user']['id'] ?? 0);
 
             $this->authService->changeEmail(
                 $userId,

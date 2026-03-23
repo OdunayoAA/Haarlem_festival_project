@@ -23,11 +23,15 @@ try {
         $r->addRoute('POST', '/register', ['App\Controllers\AuthController', 'register']);
 
         $r->addRoute('GET', '/verifyEmail', ['App\Controllers\AuthController', 'verifyEmail']);
+        $r->addRoute('GET', '/changePassword', ['App\Controllers\AuthController', 'changePasswordForm']);
+        $r->addRoute('POST', '/changePassword', ['App\Controllers\AuthController', 'changePassword']);
+
 
         $r->addRoute('GET', '/forgetPassword', ['App\Controllers\AuthController', 'forgetPasswordForm']);
         $r->addRoute('POST', '/forgetPassword', ['App\Controllers\AuthController', 'forgetPassword']);
         $r->addRoute('GET', '/resetPassword', ['App\Controllers\AuthController', 'resetPasswordForm']);
         $r->addRoute('POST', '/resetPassword', ['App\Controllers\AuthController', 'resetPassword']);
+        $r->addRoute('GET', '/verifyPasswordChange', ['App\Controllers\AuthController', 'verifyPasswordChange']);
 
         $r->addRoute('GET', '/changeEmail', ['App\Controllers\AuthController', 'changeEmailForm']);
         $r->addRoute('POST', '/changeEmail', ['App\Controllers\AuthController', 'changeEmail']);
@@ -37,7 +41,6 @@ try {
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/profile', ['App\Controllers\UsersController', 'dashboard']);
         $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']);
-        $r->addRoute('POST', '/profile/password-reset-link', ['App\Controllers\UsersController', 'sendPasswordResetLink']);
         $r->addRoute('POST', '/profile/image', ['App\Controllers\UsersController', 'updateProfileImage']);
         $r->addRoute('GET', '/program', ['App\Controllers\CartController', 'program']);
         $r->addRoute('GET', '/program/add/{id:\d+}', ['App\Controllers\CartController', 'startEvent']);
@@ -205,3 +208,4 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+

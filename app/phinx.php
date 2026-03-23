@@ -15,7 +15,7 @@ return
                 'name' => 'production_db',
                 'user' => 'root',
                 'pass' => '',
-                'port' => '3306',
+                'port' => '3308',
                 'charset' => 'utf8',
             ],
             'development' => [
@@ -24,7 +24,7 @@ return
                 'name' => 'Haarlem_festival',
                 'user' => 'root',
                 'pass' => 'secret123',
-                'port' => '3306',
+                'port' => '3308',
                 'charset' => 'utf8',
             ],
             'testing' => [
@@ -39,3 +39,4 @@ return
         ],
         'version_order' => 'creation'
     ];
+

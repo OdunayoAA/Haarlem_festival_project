@@ -47,8 +47,14 @@ final class CmsSectionSchemaMapper
                 showButton: false,
                 showLabelText: true,
                 showSubtitle: false,
-                preserveRawContent: false,
+                preserveRawContent: true,
                 contentUsesTextEditor: true,
+                fields: [
+                    new CmsSectionFieldDefinition('featureTitle', 'Feature Title', 'text', 'text', 160),
+                    new CmsSectionFieldDefinition('featureBody', 'Feature Body', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('featureButtonLabel', 'Feature Button Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('featureButtonHref', 'Feature Button URL', 'text', 'url', 255),
+                ],
             );
         }
 
@@ -77,4 +83,3 @@ final class CmsSectionSchemaMapper
         );
     }
 }
-

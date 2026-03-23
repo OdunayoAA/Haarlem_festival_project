@@ -48,7 +48,7 @@ if (!$hasInfoSection) {
             <?php endif; ?>
 
             <?php if ($viewModel->infoExpectBody !== ''): ?>
-            <p><?= htmlspecialchars($viewModel->infoExpectBody, ENT_QUOTES, 'UTF-8') ?></p>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->infoExpectBody) ?></div>
             <?php endif; ?>
         </div>
         <?php endif; ?>
@@ -60,7 +60,7 @@ if (!$hasInfoSection) {
             <?php endif; ?>
 
             <?php if ($viewModel->infoBudgetBody !== ''): ?>
-            <p><?= htmlspecialchars($viewModel->infoBudgetBody, ENT_QUOTES, 'UTF-8') ?></p>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->infoBudgetBody) ?></div>
             <?php endif; ?>
         </div>
         <?php endif; ?>

@@ -2,6 +2,7 @@
 
 namespace App\ViewModels\Homepage;
 
+use App\Models\Homepage\HomepageAboutContent;
 use App\Models\Homepage\HomepageHeroContent;
 use App\Models\Homepage\HomepagePageData;
 use App\Models\PageSection;
@@ -38,6 +39,10 @@ final class HomepageViewModel
         $heroSection = self::findFirstSection($page->sections, 'hero_banner');
         $aboutSection = self::findFirstSection($page->sections, 'about_section');
         $heroContent = HomepageHeroContent::fromPayload(self::decodePayload($heroSection?->content));
+        $aboutContent = HomepageAboutContent::fromPayload(
+            self::decodePayload($aboutSection?->content),
+            self::stringValue($aboutSection?->content),
+        );
 
         $cardsByType = [];
         foreach ($data->cards as $card) {
@@ -90,7 +95,11 @@ final class HomepageViewModel
             about: new AboutSectionViewModel(
                 kicker: self::stringValue($aboutSection?->labelText),
                 title: self::stringValue($aboutSection?->title),
-                bodyHtml: self::stringValue($aboutSection?->content),
+                bodyHtml: $aboutContent->body,
+                featureTitle: $aboutContent->featureTitle,
+                featureBodyHtml: $aboutContent->featureBody,
+                featureButtonLabel: $aboutContent->featureButtonLabel,
+                featureButtonHref: $aboutContent->featureButtonHref,
             ),
             experienceCards: $experienceCards,
             history: $cardsByType['history_card'] ?? self::emptyPromo(),

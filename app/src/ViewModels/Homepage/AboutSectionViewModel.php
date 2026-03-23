@@ -8,5 +8,9 @@ final class AboutSectionViewModel
         public string $kicker,
         public string $title,
         public string $bodyHtml,
+        public string $featureTitle,
+        public string $featureBodyHtml,
+        public string $featureButtonLabel,
+        public string $featureButtonHref,
     ) {}
 }

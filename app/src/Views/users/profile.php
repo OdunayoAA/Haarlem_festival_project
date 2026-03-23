@@ -7,13 +7,13 @@ $title = $model->title;
 require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 
-$role = trim((string)($model->role ?? ''));
-$name = trim((string)($model->name ?? ''));
-$username = trim((string)($model->username ?? ''));
-$email = trim((string)($model->email ?? ''));
-$phone = trim((string)($model->phone ?? ''));
-$address = trim((string)($model->address ?? ''));
-$profileImagePath = trim((string)($model->profileImagePath ?? ''));
+$role = trim((string) ($model->role ?? ''));
+$name = trim((string) ($model->name ?? ''));
+$username = trim((string) ($model->username ?? ''));
+$email = trim((string) ($model->email ?? ''));
+$phone = trim((string) ($model->phone ?? ''));
+$address = trim((string) ($model->address ?? ''));
+$profileImagePath = trim((string) ($model->profileImagePath ?? ''));
 
 $parts = preg_split('/\s+/', $name !== '' ? $name : 'User');
 $initials = strtoupper(substr($parts[0] ?? 'U', 0, 1) . substr($parts[1] ?? '', 0, 1));
@@ -88,16 +88,22 @@ $initials = trim($initials) !== '' ? trim($initials) : 'U';
 
                                           <hr class="my-4">
 
-                                          <div class="d-flex gap-2 flex-wrap">
-                                                <a class="btn btn-outline-secondary" href="/">Back to home</a>
-                                                <a class="btn btn-outline-primary" href="/changeEmail">Change email</a>
-                                                <form method="post" action="/profile/password-reset-link" class="m-0">
-                                                      <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                                                      <button class="btn btn-outline-warning" type="submit">Send password reset link</button>
-                                                </form>
-                                                <form method="post" action="/logout" class="m-0">
-                                                      <button class="btn btn-outline-danger" type="submit">Logout</button>
-                                                </form>
+                                          <div class="border rounded-4 p-4">
+                                                <div class="d-flex flex-column flex-lg-row align-items-start justify-content-between gap-3 mb-4">
+                                                      <div>
+                                                            <h2 class="h5 mb-2">Account actions</h2>
+                                                            <p class="text-secondary small mb-0">Manage your account from dedicated forms so each action stays clear, secure, and easy to follow.</p>
+                                                      </div>
+                                                </div>
+
+                                                <div class="d-flex gap-2 flex-wrap">
+                                                      <a class="btn btn-outline-secondary" href="/">Back to home</a>
+                                                      <a class="btn btn-outline-primary" href="/changeEmail">Change email</a>
+                                                      <a class="btn btn-primary" href="/changePassword">Change password</a>
+                                                      <form method="post" action="/logout" class="m-0">
+                                                            <button class="btn btn-outline-danger" type="submit">Logout</button>
+                                                      </form>
+                                                </div>
                                           </div>
                                     </div>
                               </div>

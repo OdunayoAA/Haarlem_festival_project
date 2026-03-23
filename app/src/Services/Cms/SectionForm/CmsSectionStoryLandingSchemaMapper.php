@@ -65,10 +65,14 @@ final class CmsSectionStoryLandingSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('introBody', 'Intro Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('filtersLabel', 'Filters Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('bottomCtaEyebrow', 'Bottom CTA Eyebrow', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('bottomCtaTitle', 'Bottom CTA Title', 'text', 'text', 160),
+                    new CmsSectionFieldDefinition('bottomCtaBody', 'Bottom CTA Body', 'textarea', 'html', 1000),
+                    new CmsSectionFieldDefinition('bottomCtaButtonLabel', 'Bottom CTA Button Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('bottomCtaButtonHref', 'Bottom CTA Button URL', 'text', 'url', 255),
                 ],
             ),
             default => null,
         };
     }
 }
-

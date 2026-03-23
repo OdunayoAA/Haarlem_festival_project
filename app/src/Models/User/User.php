@@ -20,5 +20,8 @@ final class User
         public ?string $email_verified_at = null,
         public ?string $email_verify_token_hash = null,
         public ?string $email_verify_expires_at = null,
+        public ?string $pending_password_hash = null,
+        public ?string $pending_password_token_hash = null,
+        public ?string $pending_password_expires_at = null,
     ) {}
 }

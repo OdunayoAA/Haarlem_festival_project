@@ -14,6 +14,7 @@ interface IMailService
     public function sendResetLink(string $toEmail, string $token): void;
 
     public function sendVerifyEmailLink(string $toEmail, string $token): void;
+    public function sendPasswordChangeVerificationLink(string $toEmail, string $token): void;
 
     public function sendPendingOrderConfirmation(
         string $toEmail,
