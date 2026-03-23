@@ -20,14 +20,12 @@ class SessionService implements ISessionService
 
     public function findByEventIdWithLocation(int $eventId): array
     {
-        // details repository removed; return empty to avoid breaking callers
-        return [];
+        return $this->repo()->findByEventId($eventId);
     }
 
     public function findByEventIdWithLocationAndHall(int $eventId): array
     {
-        // details repository removed; return empty to avoid breaking callers
-        return [];
+        return $this->repo()->findByEventId($eventId);
     }
 
     public function create(Session $session): int

@@ -15,8 +15,8 @@ $eventFolder = strtolower($page->eventType);
                 </div>
             <?php endif; ?>
             <div class="col-md-6">
-                <h2 class="fw-bold mb-3" style="font-size: 64px;"><?= htmlspecialchars($section->title ?? '') ?></h2>
-                <p class="text-muted" style="font-size: 24px;"><?= htmlspecialchars($section->content ?? '') ?></p>
+                <h2 class="fw-bold mb-3 about-section-title"><?= htmlspecialchars($section->title ?? '') ?></h2>
+                <p class="text-muted about-section-text"><?= htmlspecialchars($section->content ?? '') ?></p>
             </div>
         </div>
     </div>

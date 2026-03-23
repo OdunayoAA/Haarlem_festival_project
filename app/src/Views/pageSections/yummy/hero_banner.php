@@ -9,7 +9,7 @@ $eventFolder = $viewFolder ?? strtolower($page->eventType ?? 'yummy');
             <div class="col-md-6 mb-5 mb-md-0">
                 <div class="hero-subtitle mb-3">Haarlem Festival</div>
                 <h1 class="hero-title mb-4"><?= htmlspecialchars($section->title ?? '') ?></h1>
-                <p class="lead text-muted mb-4" style="font-size: 24px;"><?= htmlspecialchars($section->content ?? '') ?></p>
+                <p class="lead text-muted mb-4 yummy-hero-banner-text"><?= htmlspecialchars($section->content ?? '') ?></p>
             </div>
             <?php if (!empty($section->imageUrl)): ?>
                 <div class="col-md-6 text-center">

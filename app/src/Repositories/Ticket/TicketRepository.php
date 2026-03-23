@@ -120,6 +120,20 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         return $grouped;
     }
 
+    public function findReservationFeeBySessionId(int $sessionId): ?TicketPrice
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM ticket_prices tp
+             JOIN ticket_types tt ON tt.id = tp.ticket_type_id
+             WHERE tp.session_id = ? AND LOWER(tt.name) LIKE ?
+             LIMIT 1',
+            [$sessionId, 'reservation%']
+        );
+
+        return $row ? $this->mapRowToTicketPrice($row) : null;
+    }
+
     /**
      * @param int[] $eventIds
      * @return array<int, float>

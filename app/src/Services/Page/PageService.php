@@ -131,6 +131,7 @@ final class PageService implements IPageService
             SectionType::Gallery => $this->buildGallery($eventId, $eventType),
             SectionType::SessionsTiming => $this->buildSessions($eventId),
             SectionType::Pricing => $this->buildPricing($eventId),
+            SectionType::Reservation => $this->buildReservation($eventId),
 
             SectionType::RestaurantCards => $this->buildRestaurantCards(),
 
@@ -239,8 +240,10 @@ final class PageService implements IPageService
 
     private function buildSessions(int $eventId): array
     {
+        $sessionService = new SessionService();
+
         return [
-            'sessions' => [],
+            'sessions' => $sessionService->findByEventIdWithLocation($eventId),
             'image' => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
         ];
     }
@@ -254,6 +257,16 @@ final class PageService implements IPageService
                 'pricing_section_img_2',
                 'pricing_section_img_3',
             ]),
+        ];
+    }
+
+    private function buildReservation(int $eventId): array
+    {
+        $sessionService = new SessionService();
+
+        return [
+            'event' => (new EventService())->findById($eventId),
+            'sessions' => $sessionService->findByEventIdWithLocation($eventId),
         ];
     }
 
@@ -273,27 +286,51 @@ final class PageService implements IPageService
         $images = $imageService->findByEventIdsAndTypes($eventIds, ['card_image', 'hero_section_bg']);
         $sessions = $sessionService->findGroupedByEventIds($eventIds, 3);
         $regularRanges = $ticketService->findRegularPriceRangeByEventIds($eventIds);
+        $heroInfo = [];
+        foreach ($eventIds as $id) {
+            $heroInfo[$id] = $eventService->getHero($id);
+        }
+
+        $restaurants = array_map(
+            function ($event) use ($images, $sessions, $regularRanges, $heroInfo) {
+                $eventId = $event->id;
+                $hero = $heroInfo[$eventId] ?? null;
+                $cuisineList = $hero && $hero->cuisines !== '' ? array_map('trim', explode(',', $hero->cuisines)) : [];
+                $range = $regularRanges[$eventId] ?? ['min' => null, 'max' => null];
+
+                return [
+                    'id' => $eventId,
+                    'title' => $event->title,
+                    'slug' => $event->slug,
+                    'description' => $event->description,
+                    'location' => trim(($hero->address ?? '') . ', ' . ($hero->city ?? '')),
+                    'cuisines' => $cuisineList,
+                    'hero_image' => $this->firstImageOfType($images[$eventId] ?? [], 'hero_section_bg'),
+                    'card_image' => $this->firstImageOfType($images[$eventId] ?? [], 'card_image'),
+                    'sessions' => $sessions[$eventId] ?? [],
+                    'regular_range' => $range,
+                    'min_price' => $range['min'] ?? null,
+                    'max_price' => $range['max'] ?? null,
+                ];
+            },
+            $events
+        );
+
+        $allCuisines = array_values(array_unique(array_merge(
+            ...array_map(
+                fn($r) => $r['cuisines'],
+                array_filter($restaurants, fn($r) => !empty($r['cuisines']))
+            ) ?: []
+        )));
 
         return [
-            'restaurants' => array_map(
-                function ($event) use ($images, $sessions, $regularRanges) {
-                    $eventId = $event->id;
-
-                    return [
-                        'id' => $eventId,
-                        'title' => $event->title,
-                        'slug' => $event->slug,
-                        'description' => $event->description,
-                        'hero_image' => $this->firstImageOfType($images[$eventId] ?? [], 'hero_section_bg'),
-                        'card_image' => $this->firstImageOfType($images[$eventId] ?? [], 'card_image'),
-                        'sessions' => $sessions[$eventId] ?? [],
-                        'regular_range' => $regularRanges[$eventId] ?? ['min' => null, 'max' => null],
-                    ];
-                },
-                $events
-            ),
+            'restaurants' => $restaurants,
             'filters' => [
-                'cuisines' => [],
+                'cuisines' => $allCuisines,
+                'prices' => array_filter(array_unique(array_map(
+                    fn($r) => $r['min_price'] ?? null,
+                    $restaurants
+                ))),
             ],
         ];
     }
@@ -672,6 +709,11 @@ final class PageService implements IPageService
     private function isJazzEventType(?string $eventType): bool
     {
         return $eventType !== null && strcasecmp($eventType, 'jazz') === 0;
+    }
+
+    private function isYummyEventType(?string $eventType): bool
+    {
+        return $eventType !== null && strcasecmp($eventType, 'yummy') === 0;
     }
 
     private function resolveLegacyAssetPath(?string $path, string $legacyPrefix, ?string $fallback = null): string

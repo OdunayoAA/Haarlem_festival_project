@@ -216,6 +216,49 @@ final class OrderService implements IOrderService
     }
 
     /**
+     * Adds a reservation-fee line tied to a session into the cart.
+     */
+    public function addReservationToCart(
+        int $userId,
+        int $sessionId,
+        int $ticketPriceId,
+        int $adults,
+        int $children,
+        string $dietary,
+        ?string $reservationDate = null
+    ): void {
+        $this->assertLoggedIn($userId);
+        $this->orderDeadlineManager->releaseExpiredPendingReservations();
+
+        $adults = max(0, $adults);
+        $children = max(0, $children);
+
+        $ticketPrice = $this->requireTicketPrice($ticketPriceId);
+        $session = $this->requireSession($sessionId);
+
+        if ($ticketPrice->sessionId !== $sessionId) {
+            throw new RuntimeException('Reservation price does not match the selected session.');
+        }
+
+        $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate): void {
+            $order = $this->ensureActiveCart($userId);
+
+            // One reservation line per add; no merging so each attempt stays distinct.
+            $this->storeReservationLine(
+                $order,
+                $ticketPrice,
+                $session,
+                $adults,
+                $children,
+                $dietary,
+                $reservationDate
+            );
+
+            $this->refreshOrderTotal($order->id ?? 0);
+        });
+    }
+
+    /**
      * Loads the user's stored cart, pending-payment, and paid orders for My Program.
      * Uses no mapper dependencies.
      *
@@ -304,6 +347,31 @@ final class OrderService implements IOrderService
             ticketPriceId: $ticketPrice->id,
             quantity: $quantity,
             unitPrice: $ticketPrice->finalPrice(),
+        ));
+    }
+
+    private function storeReservationLine(
+        Order $order,
+        TicketPrice $ticketPrice,
+        Session $session,
+        int $adults,
+        int $children,
+        string $dietary,
+        ?string $reservationDate = null
+    ): void
+    {
+        $quantity = max(1, $adults + $children);
+
+        $this->orderItemRepository->create(new OrderItem(
+            orderId: $order->id ?? 0,
+            ticketPriceId: $ticketPrice->id,
+            quantity: $quantity,
+            unitPrice: $ticketPrice->finalPrice(),
+            reservationDate: $reservationDate ?? ($session->sessionDate ?? null),
+            sessionId: $session->id ?? null,
+            adults: $adults,
+            children: $children,
+            dietary: $dietary !== '' ? $dietary : null,
         ));
     }
 

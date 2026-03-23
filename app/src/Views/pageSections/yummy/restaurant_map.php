@@ -8,7 +8,7 @@ $restaurants = $restaurants ?? [];
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 
 <div class="map-container bg-white shadow-sm p-2 rounded-3">
-    <div id="yummy-map" style="height: 400px; border-radius: 0.5rem;"></div>
+    <div id="yummy-map" class="yummy-map"></div>
     <div class="text-center mt-2">
         <small class="text-muted fw-bold">Haarlem Center</small>
     </div>
