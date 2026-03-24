@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Story\IStoryService;
-use App\ViewModels\Homepage\HomepageViewModel;
+use App\ViewModels\Homepage\HomepagePageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
 use App\ViewModels\Story\StorySchedulePageViewModel;
@@ -30,7 +30,7 @@ final class PageController extends Controller
     public function home(array $vars = []): void
     {
         try {
-            $viewModel = HomepageViewModel::fromData($this->pageService->getHomepageData());
+            $viewModel = HomepagePageViewModel::fromPage($this->pageService->getPage('home'));
 
             $this->view('Home/Index', [
                 'viewModel' => $viewModel,

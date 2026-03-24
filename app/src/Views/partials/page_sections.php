@@ -2,57 +2,90 @@
 /**
  * partials/page_sections.php
  *
- * Shared section renderer — include this in any page view.
+ * Shared section renderer.
  *
  * Expects:
- *   $page        — Page model with ->sections array
- *   $viewFolder  — e.g. 'yummy', 'jazz', 'home'
- *
- * Resolution order for each section partial:
- *   1. Views/pageSections/{viewFolder}/{section_type}.php  — event-specific (consolidated structure)
- *   2. Views/partials/sections/{section_type}.php          — shared across all events
- *   3. Skip silently
- *
- * NOTE: All view data (config and enriched) is available directly on $section->propertyName
- *       Views should NOT access $data directly.
+ *   $page
+ *   $viewFolder
  */
 
 if (empty($page) || empty($page->sections)) {
-    // Exit silently if page or sections are not available
     return;
 }
 
 $renderedYummyHiwGroup = false;
+$renderedHomeExploreGroup = false;
+$renderedHomeNightlifeGroup = false;
 
 foreach ($page->sections as $section):
     $type = $section->sectionType;
 
-    // Special handling: bundle all Yummy how_it_works steps into one row section.
+    // This keeps the Yummy how-it-works cards grouped into one shared block.
     if ($viewFolder === 'yummy' && $type === 'how_it_works') {
         if ($renderedYummyHiwGroup) {
             continue;
         }
+
         $steps = array_values(array_filter(
             $page->sections,
-            static fn($s) => ($s->sectionType ?? '') === 'how_it_works'
+            static fn($candidate) => ($candidate->sectionType ?? '') === 'how_it_works'
         ));
         $groupView = __DIR__ . '/../pageSections/yummy/how_it_works_group.php';
+
         if (is_file($groupView)) {
             include $groupView;
         }
+
         $renderedYummyHiwGroup = true;
         continue;
     }
 
-    $specificView = __DIR__ . "/../pageSections/{$viewFolder}/{$type}.php";
-    $sharedView   = __DIR__ . "/sections/{$type}.php";
+    // This groups the homepage explore block with its four tile sections.
+    if ($viewFolder === 'home' && $type === 'explore') {
+        if ($renderedHomeExploreGroup) {
+            continue;
+        }
 
-    $view = is_file($specificView) ? $specificView
-          : (is_file($sharedView)  ? $sharedView
-          : null);
+        $specificView = __DIR__ . '/../pageSections/home/explore.php';
+        if (is_file($specificView)) {
+            include $specificView;
+        }
 
-    if ($view) {
-        include $view;
+        $renderedHomeExploreGroup = true;
+        continue;
     }
 
+    if ($viewFolder === 'home' && in_array($type, ['explore_tile_a', 'explore_tile_b', 'explore_tile_c', 'explore_tile_d'], true)) {
+        continue;
+    }
+
+    // This keeps the homepage jazz and dance cards inside one shared nightlife block.
+    if ($viewFolder === 'home' && $type === 'jazz_card') {
+        if ($renderedHomeNightlifeGroup) {
+            continue;
+        }
+
+        $specificView = __DIR__ . '/../pageSections/home/nightlife.php';
+        if (is_file($specificView)) {
+            include $specificView;
+        }
+
+        $renderedHomeNightlifeGroup = true;
+        continue;
+    }
+
+    if ($viewFolder === 'home' && $type === 'dance_card') {
+        continue;
+    }
+
+    $specificView = __DIR__ . "/../pageSections/{$viewFolder}/{$type}.php";
+    $sharedView = __DIR__ . "/sections/{$type}.php";
+
+    $view = is_file($specificView)
+        ? $specificView
+        : (is_file($sharedView) ? $sharedView : null);
+
+    if ($view !== null) {
+        include $view;
+    }
 endforeach;

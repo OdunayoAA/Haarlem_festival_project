@@ -28,7 +28,7 @@ final class CmsSectionContentMapper
             $payload[$field->key] = $input->structuredImagePath($field->key);
         }
 
-        if ($schema->preserveRawContent && $input->content !== '') {
+        if ($schema->preserveRawContent) {
             $payload['body'] = $schema->contentUsesTextEditor
                 ? CmsTextSanitizer::sanitize($input->content)
                 : $input->content;
