@@ -31,6 +31,10 @@ final class StoryFormatter
         $min = min($values);
         $max = max($values);
 
+        if ($max <= 0.0) {
+            return 'Pay as you like';
+        }
+
         if ($min === $max) {
             return 'EUR ' . number_format($min, 2);
         }
@@ -174,3 +178,4 @@ final class StoryFormatter
         return '';
     }
 }
+

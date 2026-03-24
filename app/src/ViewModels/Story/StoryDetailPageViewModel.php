@@ -93,14 +93,14 @@ final class StoryDetailPageViewModel
                 $heroContent->imageAlt,
                 $event->title,
             ]),
-            backLabel: self::firstNonEmpty([$heroContent->backLabel, 'Back']),
-            backHref: self::firstNonEmpty([$heroContent->backHref, '/stories']),
+            backLabel: $heroContent->backLabel,
+            backHref: $heroContent->backHref,
             heroParagraphOne: $heroContent->paragraphOne,
             heroParagraphTwo: $heroContent->paragraphTwo,
             heroParagraphThree: $heroContent->paragraphThree,
             heroImageCaption: $heroContent->imageCaption,
-            reserveLabel: self::firstNonEmpty([$heroContent->reserveLabel, 'Reserve']),
-            reserveHref: self::normalizeReserveHref($heroContent->reserveHref, $event->id),
+            reserveLabel: $heroContent->reserveLabel,
+            reserveHref: $heroContent->reserveHref,
             leftInfoTitle: $infoPanelsContent->leftInfoTitle,
             leftInfoBody: $infoPanelsContent->leftInfoBody,
             leftInfoNote: $infoPanelsContent->leftInfoNote,
@@ -115,19 +115,19 @@ final class StoryDetailPageViewModel
             previewMeta: $mediaScheduleContent->previewMeta,
             previewTipPrimary: $mediaScheduleContent->previewTipPrimary,
             previewTipSecondary: $mediaScheduleContent->previewTipSecondary,
-            previewPlayLabel: self::firstNonEmpty([$mediaScheduleContent->previewPlayLabel, 'Play preview']),
+            previewPlayLabel: $mediaScheduleContent->previewPlayLabel,
             mediaRightTitle: $mediaScheduleContent->mediaRightTitle,
             mediaRightImage: self::normalizeImagePath($mediaScheduleContent->mediaRightImage),
             mediaRightImageAlt: $mediaScheduleContent->mediaRightImageAlt,
             scheduleIntro: $mediaScheduleContent->scheduleIntro,
             scheduleNote: $mediaScheduleContent->scheduleNote,
-            scheduleDayLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleDayLabel, 'Day']),
-            scheduleTimeLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleTimeLabel, 'Time']),
-            scheduleShowLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleShowLabel, 'Show']),
-            scheduleLanguageLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleLanguageLabel, 'Language']),
-            scheduleLocationLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleLocationLabel, 'Location']),
-            schedulePriceLabel: self::firstNonEmpty([$mediaScheduleContent->schedulePriceLabel, 'Price']),
-            scheduleActionLabel: self::firstNonEmpty([$mediaScheduleContent->scheduleActionLabel, 'Reserve']),
+            scheduleDayLabel: $mediaScheduleContent->scheduleDayLabel,
+            scheduleTimeLabel: $mediaScheduleContent->scheduleTimeLabel,
+            scheduleShowLabel: $mediaScheduleContent->scheduleShowLabel,
+            scheduleLanguageLabel: $mediaScheduleContent->scheduleLanguageLabel,
+            scheduleLocationLabel: $mediaScheduleContent->scheduleLocationLabel,
+            schedulePriceLabel: $mediaScheduleContent->schedulePriceLabel,
+            scheduleActionLabel: $mediaScheduleContent->scheduleActionLabel,
             sessions: self::buildSessionViewModels($data->sessions, $data->prices, $event->title),
             galleryTitle: self::firstNonEmpty([
                 self::stringValue($gallerySection?->title),
@@ -185,34 +185,6 @@ final class StoryDetailPageViewModel
             },
             $sessions
         );
-    }
-
-    /**
-     * Builds the shared public cart entry URL for one story event.
-     */
-    private static function eventCartHref(?int $eventId): string
-    {
-        return ($eventId ?? 0) > 0
-            ? '/cart?event=' . urlencode((string) $eventId)
-            : '/cart';
-    }
-
-    /**
-     * Normalizes old story reserve links into the shared cart entry URL.
-     */
-    private static function normalizeReserveHref(string $href, ?int $eventId): string
-    {
-        $trimmedHref = trim($href);
-
-        if ($trimmedHref === '' || $trimmedHref === '/stories' || $trimmedHref === '#schedule') {
-            return self::eventCartHref($eventId);
-        }
-
-        if (str_starts_with($trimmedHref, '/program/add/')) {
-            return self::eventCartHref($eventId);
-        }
-
-        return $trimmedHref;
     }
 
     private static function buildGalleryImages(array $payload, array $images): array
@@ -284,6 +256,10 @@ final class StoryDetailPageViewModel
         $min = min($values);
         $max = max($values);
 
+        if ($max <= 0.0) {
+            return 'Pay as you like';
+        }
+
         if ($min === $max) {
             return 'EUR ' . number_format($min, 2);
         }
@@ -338,3 +314,4 @@ final class StoryDetailPageViewModel
         return '';
     }
 }
+

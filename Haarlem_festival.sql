@@ -1921,3 +1921,25 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- Codex sync: homepage CMS payload and missing pay-as-you-like story pricing
+UPDATE `page_sections`
+SET `content` = '{"body":"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.","featureTitle":"Experience THE FESTIVAL","featureBody":"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.","experienceEyebrow":"Explore","statsDaysLabel":"days","statsEventsLabel":"event types","statsVenuesLabel":"venues","locationsTitle":"Check locations","locationsSubtitle":"Filter by event type and explore the venues behind the festival.","locationsFilterHeading":"Filter by event type","locationsFilterHelp":"Browse the venues connected to the festival categories.","locationsAllLabel":"All"}'
+WHERE `id` = 2;
+
+INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `discount`) VALUES
+(128, 48, 1, 0.00, 0.00),
+(129, 55, 1, 0.00, 0.00);
+
+-- Normalize Story detail reserve links to the shared cart flow.
+UPDATE page_sections ps
+JOIN pages p ON p.id = ps.page_id
+SET ps.content = REPLACE(
+        ps.content,
+        '"reserveHref": "/stories"',
+        CONCAT('"reserveHref": "/cart?event=', p.event_id, '"')
+    ),
+    ps.button_url = CONCAT('/cart?event=', p.event_id)
+WHERE ps.section_type = 'hero'
+  AND p.event_type_id = 4
+  AND p.id BETWEEN 101 AND 113;

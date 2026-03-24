@@ -54,6 +54,15 @@ final class CmsSectionSchemaMapper
                     new CmsSectionFieldDefinition('featureBody', 'Feature Body', 'textarea', 'html', 3000),
                     new CmsSectionFieldDefinition('featureButtonLabel', 'Feature Button Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('featureButtonHref', 'Feature Button URL', 'text', 'url', 255),
+                    new CmsSectionFieldDefinition('experienceEyebrow', 'Experience Eyebrow', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('statsDaysLabel', 'Stats Days Label', 'text', 'text', 60),
+                    new CmsSectionFieldDefinition('statsEventsLabel', 'Stats Event Types Label', 'text', 'text', 60),
+                    new CmsSectionFieldDefinition('statsVenuesLabel', 'Stats Venues Label', 'text', 'text', 60),
+                    new CmsSectionFieldDefinition('locationsTitle', 'Locations Title', 'text', 'text', 160),
+                    new CmsSectionFieldDefinition('locationsSubtitle', 'Locations Subtitle', 'textarea', 'text', 500),
+                    new CmsSectionFieldDefinition('locationsFilterHeading', 'Locations Filter Heading', 'text', 'text', 160),
+                    new CmsSectionFieldDefinition('locationsFilterHelp', 'Locations Filter Help', 'textarea', 'text', 500),
+                    new CmsSectionFieldDefinition('locationsAllLabel', 'Locations All Filter Label', 'text', 'text', 80),
                 ],
             );
         }

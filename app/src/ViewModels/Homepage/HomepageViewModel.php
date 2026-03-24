@@ -24,10 +24,13 @@ final class HomepageViewModel
         public PromoSectionViewModel $jazz,
         public PromoSectionViewModel $dance,
         public PromoSectionViewModel $yummy,
+        public string $experienceEyebrow,
         public array $locationFilters,
         public array $locationNames,
         public string $locationsTitle,
         public string $locationsSubtitle,
+        public string $locationsFilterHeading,
+        public string $locationsFilterHelp,
         public string $title = 'Haarlem Festival',
         public string $css = '/css/homepage/index.css',
     ) {}
@@ -39,10 +42,7 @@ final class HomepageViewModel
         $heroSection = self::findFirstSection($page->sections, 'hero_banner');
         $aboutSection = self::findFirstSection($page->sections, 'about_section');
         $heroContent = HomepageHeroContent::fromPayload(self::decodePayload($heroSection?->content));
-        $aboutContent = HomepageAboutContent::fromPayload(
-            self::decodePayload($aboutSection?->content),
-            self::stringValue($aboutSection?->content),
-        );
+        $aboutContent = HomepageAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
 
         $cardsByType = [];
         foreach ($data->cards as $card) {
@@ -64,6 +64,15 @@ final class HomepageViewModel
             }
         }
 
+        $locationFilters = array_values(array_filter([
+            $aboutContent->locationsAllLabel,
+            $cardsByType['yummy_card']->title ?? '',
+            $cardsByType['jazz_card']->title ?? '',
+            $cardsByType['stories_card']->title ?? '',
+            $cardsByType['history_card']->title ?? '',
+            $cardsByType['dance_card']->title ?? '',
+        ], static fn(string $value): bool => $value !== ''));
+
         return new self(
             hero: new HeroSectionViewModel(
                 kicker: $heroContent->kicker,
@@ -83,14 +92,14 @@ final class HomepageViewModel
                 days: $data->dayCount,
                 eventCount: $data->eventTypeCount,
                 venueCountLabel: (string) $data->venueCount,
-                venueCountSubLabel: 'venues',
+                venueCountSubLabel: $aboutContent->statsVenuesLabel,
                 imageLeftPath: self::normalizeImagePath($cardsByType['history_card']->imagePath ?? $cardsByType['stories_card']->imagePath ?? ''),
                 imageLeftAlt: $cardsByType['history_card']->imageAlt ?? '',
                 imageRightPath: self::normalizeImagePath($cardsByType['jazz_card']->imagePath ?? $cardsByType['dance_card']->imagePath ?? ''),
                 imageRightAlt: $cardsByType['jazz_card']->imageAlt ?? '',
-                daysLabel: 'days',
-                eventsLabel: 'event types',
-                venuesLabel: 'venues',
+                daysLabel: $aboutContent->statsDaysLabel,
+                eventsLabel: $aboutContent->statsEventsLabel,
+                venuesLabel: $aboutContent->statsVenuesLabel,
             ),
             about: new AboutSectionViewModel(
                 kicker: self::stringValue($aboutSection?->labelText),
@@ -107,20 +116,16 @@ final class HomepageViewModel
             jazz: $cardsByType['jazz_card'] ?? self::emptyPromo(),
             dance: $cardsByType['dance_card'] ?? self::emptyPromo(),
             yummy: $cardsByType['yummy_card'] ?? self::emptyPromo(),
-            locationFilters: array_values(array_filter([
-                'All',
-                $cardsByType['yummy_card']->title ?? '',
-                $cardsByType['jazz_card']->title ?? '',
-                $cardsByType['stories_card']->title ?? '',
-                $cardsByType['history_card']->title ?? '',
-                $cardsByType['dance_card']->title ?? '',
-            ], static fn(string $value): bool => $value !== '')),
+            experienceEyebrow: $aboutContent->experienceEyebrow,
+            locationFilters: $locationFilters,
             locationNames: array_map(
                 static fn(\App\Models\Location $location): string => $location->name,
                 array_slice($data->locations, 0, 8)
             ),
-            locationsTitle: 'Check locations',
-            locationsSubtitle: 'Filter by event type and explore the venues behind the festival.',
+            locationsTitle: $aboutContent->locationsTitle,
+            locationsSubtitle: $aboutContent->locationsSubtitle,
+            locationsFilterHeading: $aboutContent->locationsFilterHeading,
+            locationsFilterHelp: $aboutContent->locationsFilterHelp,
             title: self::stringValue($page->title),
         );
     }

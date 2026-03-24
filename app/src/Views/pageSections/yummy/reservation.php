@@ -21,16 +21,16 @@ $dates = array_values(array_unique($dates));
 <section class="reservation-section py-5">
     <div class="container d-flex justify-content-center">
         <div class="cta-banner w-100">
-            <h2 class="cta-title mb-2"><?= htmlspecialchars($section->title ?? 'Ready to Reserve?'); ?></h2>
-            <p class="cta-text mb-3"><?= htmlspecialchars($section->content ?? 'Reservation required. A €10 fee per person applies and will be deducted from the final bill.'); ?></p>
+            <h2 class="cta-title mb-2"><?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8'); ?></h2>
+            <p class="cta-text mb-3"><?= htmlspecialchars((string) ($section->content ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
             <?php if ($isLoggedIn): ?>
                 <button type="button" class="btn-cta" data-bs-toggle="modal" data-bs-target="#<?= htmlspecialchars($modalId); ?>">
-                    <?= htmlspecialchars($section->buttonText ?? 'Reserve your Table'); ?>
+                    <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     <i class="bi bi-arrow-right"></i>
                 </button>
             <?php else: ?>
                 <a class="btn-cta" href="/login?redirect=<?= urlencode($_SERVER['REQUEST_URI'] ?? '/'); ?>">
-                    <?= htmlspecialchars($section->buttonText ?? 'Reserve your Table'); ?>
+                    <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                     <i class="bi bi-arrow-right"></i>
                 </a>
             <?php endif; ?>
@@ -52,6 +52,7 @@ $dates = array_values(array_unique($dates));
 
             <div class="modal-body">
                 <form id="reservationForm" method="post" action="/reservation">
+                    <input type="hidden" name="_token" value="<?= htmlspecialchars(\App\Framework\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="event_id" value="<?= htmlspecialchars($event->id ?? ''); ?>">
 
                     <h5 class="section-title">Reservation Date and Time</h5>
@@ -131,7 +132,7 @@ $dates = array_values(array_unique($dates));
                     </div>
                  
                     <div class="notice-box">
-                        <strong>Please note:</strong> A €10 fee per person applies and will be deducted from the final bill.
+                        <strong>Please note:</strong> A &euro;10 fee per person applies and will be deducted from the final bill.
                     </div>
 
                     <div class="modal-footer">
@@ -153,13 +154,6 @@ $dates = array_values(array_unique($dates));
 
 <script>
 (function() {
-    // Load Bootstrap bundle if not already present (guards modal opening)
-    if (typeof bootstrap === 'undefined') {
-        const script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js";
-        document.head.appendChild(script);
-    }
-
     const modalId = <?= json_encode($modalId); ?>;
     const dateSelect = document.getElementById('reservation-date-' + modalId);
     const timeSelect = document.getElementById('reservation-time-' + modalId);
@@ -212,3 +206,4 @@ $dates = array_values(array_unique($dates));
     }
 })();
 </script>
+
