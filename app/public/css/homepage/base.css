@@ -1,113 +1,313 @@
-/* Theme tokens used across homepage sections. */
+/* ==========================================================================
+   Homepage theme tokens / shared design variables
+   These values drive the main visual language used across all homepage sections.
+   ========================================================================== */
 :root {
-  --hf-radius: 26px;
-  --hf-maroon: #5a1b1b;
-  --hf-accent: #b02a37;
+  --hf-page-bg: #f7f7f5;
+  --hf-surface: #ffffff;
+  --hf-text: #111111;
+  --hf-muted: #5f6368;
+  --hf-line: rgba(0, 0, 0, 0.08);
+
+  --hf-radius-xs: 10px;
+  --hf-radius-sm: 14px;
+  --hf-radius-md: 20px;
+  --hf-radius-lg: 26px;
+  --hf-radius-xl: 30px;
+
+  --hf-maroon: #6f1d1b;
+  --hf-maroon-deep: #5a1716;
+  --hf-accent: #c23b3a;
+  --hf-gold: #f3a318;
+  --hf-gold-deep: #ea9608;
+
+  --hf-shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.05);
+  --hf-shadow-card: 0 18px 40px rgba(0, 0, 0, 0.08);
+  --hf-shadow-hero: 0 20px 50px rgba(0, 0, 0, 0.18);
+
+  --hf-max: 1120px;
+  --hf-gutter: 24px;
+  --hf-section-gap: clamp(44px, 7vw, 88px);
 }
 
-/* Main homepage container width and spacing reset. */
+/* ==========================================================================
+   Page / body overflow protection
+   Prevent decorative full-width blocks from creating horizontal scroll.
+   ========================================================================== */
+html,
+body {
+  overflow-x: hidden;
+  background: var(--hf-page-bg);
+}
+
+/* ==========================================================================
+   Shared homepage wrapper
+   Centers content and gives all sections a consistent content width.
+   ========================================================================== */
 .hf-wrap {
-  max-width: 1120px;
+  width: min(100% - 32px, var(--hf-max));
+  margin-inline: auto;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
 
-/* Prevent decorative blocks from creating horizontal scroll. */
-body {
-  overflow-x: hidden;
+/* ==========================================================================
+   Shared vertical rhythm between homepage sections
+   Keeps all sections visually consistent like the Figma layout.
+   ========================================================================== */
+.hf-wrap>section,
+.hf-wrap>.section,
+.hf-wrap>.row,
+.hf-wrap>.hf-section {
+  margin-top: var(--hf-section-gap);
 }
 
-/* Generic small uppercase section label used in multiple sections. */
+.hf-wrap> :first-child {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   Shared small section label
+   Used in multiple sections above headings for consistent editorial styling.
+   ========================================================================== */
 .hf-section-label {
-  font-size: .72rem;
-  color: #6c757d;
-  font-weight: 800;
-  letter-spacing: .10em;
-  text-transform: uppercase;
-}
-
-/* Shared rounded CTA button shape. */
-.hf-pillbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
   border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+  font-size: 0.66rem;
+  color: #6f7680;
   font-weight: 800;
-  padding-left: 14px;
-  padding-right: 14px;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
-/* Full-bleed utility for hero/media sections. */
+/* ==========================================================================
+   Shared CTA button
+   Rounded golden action button used throughout the homepage.
+   ========================================================================== */
+.hf-pillbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hf-gold);
+  color: #1b1b1b;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(243, 163, 24, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.hf-pillbtn:hover,
+.hf-pillbtn:focus {
+  background: var(--hf-gold-deep);
+  color: #1b1b1b;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(243, 163, 24, 0.3);
+}
+
+.hf-pillbtn .icon,
+.hf-pillbtn i,
+.hf-pillbtn svg {
+  flex: 0 0 auto;
+}
+
+/* ==========================================================================
+   Full bleed utility
+   Used when a media block should stretch edge-to-edge across the viewport.
+   ========================================================================== */
 .hf-fullbleed {
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
 }
 
-/* Ensure full-bleed hero has no accidental top/bottom offsets. */
+/* ==========================================================================
+   Hero block
+   Large top-stage media section with centered overlay typography.
+   ========================================================================== */
+.hf-hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(400px, 68vh, 760px);
+  background: #0d0d0d;
+  overflow: hidden;
+}
+
 .hf-wrap .hf-hero.hf-fullbleed {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
 
-/* Hero container: large media stage with overlay text. */
-.hf-hero {
-  position: relative;
-  width: 100%;
-  min-height: 70vh;
-  background: #111;
-  overflow: hidden;
-}
-
-/* Hero background image behavior and color treatment. */
+/* ==========================================================================
+   Hero image treatment
+   Uses cover cropping with a slightly elevated contrast similar to Figma.
+   ========================================================================== */
 .hf-hero img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 58%;
-  filter: contrast(1.05) saturate(1.05);
+  object-position: center 52%;
   display: block;
+  filter: contrast(1.04) saturate(1.02);
 }
 
-/* Dark gradient overlay to keep hero text readable. */
+/* ==========================================================================
+   Hero overlays
+   Bottom-heavy dark gradient improves readability of white typography.
+   ========================================================================== */
+.hf-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.18) 34%,
+      rgba(0, 0, 0, 0.36) 68%,
+      rgba(0, 0, 0, 0.48) 100%);
+  pointer-events: none;
+}
+
 .hf-hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .06));
+  background:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.03), transparent 42%);
   pointer-events: none;
 }
 
-/* Text overlay wrapper centered over hero media. */
+/* ==========================================================================
+   Hero text wrapper
+   Centers title copy while keeping spacing controlled on smaller viewports.
+   ========================================================================== */
 .hf-hero-text {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 18px;
-  z-index: 2;
+  padding: 22px;
   color: #fff;
 }
 
-/* Small top label text in hero. */
+.hf-hero-text>* {
+  max-width: min(92vw, 980px);
+}
+
+/* ==========================================================================
+   Hero kicker / title / subtitle
+   Typography sizing tuned to better match the Figma composition.
+   ========================================================================== */
 .hf-hero-text .kicker {
-  letter-spacing: .28em;
+  display: inline-block;
+  font-size: clamp(0.72rem, 1vw, 0.88rem);
   font-weight: 800;
-  font-size: .8rem;
-  opacity: .95;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.95;
 }
 
-/* Main hero heading scale and emphasis. */
 .hf-hero-text .big {
+  margin: 0.35rem 0 0.05rem;
   font-weight: 900;
-  letter-spacing: .08em;
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  margin: .35rem 0 .1rem;
-  text-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  font-size: clamp(2.6rem, 7vw, 6.2rem);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
-/* Secondary hero line under heading. */
 .hf-hero-text .sub {
+  font-size: clamp(0.95rem, 1.6vw, 1.5rem);
   font-weight: 900;
-  letter-spacing: .16em;
-  opacity: .98;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.98;
+}
+
+/* ==========================================================================
+   Shared surface card
+   Base card style reused for white containers and stat items.
+   ========================================================================== */
+.hf-card {
+  background: var(--hf-surface);
+  border: 1px solid var(--hf-line);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Responsive adjustments
+   Tightens spacing and type scale for tablet/mobile layouts.
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  :root {
+    --hf-gutter: 18px;
+    --hf-section-gap: clamp(34px, 6vw, 56px);
+  }
+
+  .hf-wrap {
+    width: min(100% - 20px, var(--hf-max));
+  }
+
+  .hf-hero {
+    min-height: clamp(300px, 54vh, 520px);
+  }
+
+  .hf-hero img {
+    object-position: center 50%;
+  }
+
+  .hf-hero-text {
+    padding: 18px;
+  }
+
+  .hf-hero-text .kicker {
+    letter-spacing: 0.24em;
+  }
+
+  .hf-hero-text .big {
+    font-size: clamp(2.15rem, 10vw, 4rem);
+    line-height: 0.96;
+    letter-spacing: 0.03em;
+  }
+
+  .hf-hero-text .sub {
+    font-size: clamp(0.82rem, 3vw, 1.1rem);
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hf-wrap {
+    width: min(100% - 14px, var(--hf-max));
+  }
+
+  .hf-hero {
+    min-height: 270px;
+  }
+
+  .hf-hero-text {
+    padding: 14px;
+  }
+
+  .hf-pillbtn {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 0.74rem;
+  }
 }
