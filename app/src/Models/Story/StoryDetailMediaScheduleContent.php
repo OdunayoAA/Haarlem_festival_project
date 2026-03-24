@@ -8,14 +8,12 @@ final class StoryDetailMediaScheduleContent
         public string $mediaLeftTitle = '',
         public string $mediaLeftImage = '',
         public string $mediaLeftImageAlt = '',
+        public string $previewVideo = '',
         public string $previewTitle = '',
         public string $previewMeta = '',
         public string $previewTipPrimary = '',
         public string $previewTipSecondary = '',
-        public string $previewPlayLabel = '',
         public string $mediaRightTitle = '',
-        public string $mediaRightImage = '',
-        public string $mediaRightImageAlt = '',
         public string $scheduleIntro = '',
         public string $scheduleNote = '',
         public string $scheduleDayLabel = '',
@@ -24,6 +22,7 @@ final class StoryDetailMediaScheduleContent
         public string $scheduleLanguageLabel = '',
         public string $schedulePriceLabel = '',
         public string $scheduleActionLabel = '',
+        public string $scheduleActionHref = '',
     ) {}
 
     /**
@@ -36,14 +35,12 @@ final class StoryDetailMediaScheduleContent
             mediaLeftTitle: self::stringValue($payload['mediaLeftTitle'] ?? null),
             mediaLeftImage: self::stringValue($payload['mediaLeftImage'] ?? null),
             mediaLeftImageAlt: self::stringValue($payload['mediaLeftImageAlt'] ?? null),
+            previewVideo: self::stringValue($payload['previewVideo'] ?? null),
             previewTitle: self::stringValue($payload['previewTitle'] ?? null),
             previewMeta: self::stringValue($payload['previewMeta'] ?? null),
             previewTipPrimary: self::stringValue($payload['previewTipPrimary'] ?? null),
             previewTipSecondary: self::stringValue($payload['previewTipSecondary'] ?? null),
-            previewPlayLabel: self::stringValue($payload['previewPlayLabel'] ?? null),
             mediaRightTitle: self::stringValue($payload['mediaRightTitle'] ?? null),
-            mediaRightImage: self::stringValue($payload['mediaRightImage'] ?? null),
-            mediaRightImageAlt: self::stringValue($payload['mediaRightImageAlt'] ?? null),
             scheduleIntro: self::stringValue($payload['scheduleIntro'] ?? null),
             scheduleNote: self::stringValue($payload['scheduleNote'] ?? null),
             scheduleDayLabel: self::stringValue($payload['scheduleDayLabel'] ?? null),
@@ -52,6 +49,7 @@ final class StoryDetailMediaScheduleContent
             scheduleLanguageLabel: self::stringValue($payload['scheduleLanguageLabel'] ?? null),
             schedulePriceLabel: self::stringValue($payload['schedulePriceLabel'] ?? null),
             scheduleActionLabel: self::stringValue($payload['scheduleActionLabel'] ?? null),
+            scheduleActionHref: self::stringValue($payload['scheduleActionHref'] ?? null),
         );
     }
 

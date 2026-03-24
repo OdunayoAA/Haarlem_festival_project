@@ -14,6 +14,7 @@ $hasPreviewCard =
     $viewModel->mediaLeftTitle !== ''
     || $viewModel->previewTitle !== ''
     || $viewModel->previewMeta !== ''
+    || $viewModel->previewVideo !== ''
     || $viewModel->mediaLeftImage !== ''
     || $viewModel->previewTipPrimary !== ''
     || $viewModel->previewTipSecondary !== '';
@@ -22,7 +23,6 @@ $hasScheduleCard =
     $viewModel->mediaRightTitle !== ''
     || $viewModel->scheduleIntro !== ''
     || $viewModel->sessions !== []
-    || $viewModel->mediaRightImage !== ''
     || $viewModel->scheduleNote !== '';
 
 if (!$hasPreviewCard && !$hasScheduleCard) {
@@ -46,22 +46,14 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
                 <?php if ($viewModel->previewMeta !== ''): ?>
                 <p class="story-detail-preview-meta"><?= htmlspecialchars($viewModel->previewMeta, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
-
-                <?php if ($viewModel->previewPlayLabel !== ''): ?>
-                <div class="story-detail-preview-controls">
-                    <button type="button"
-                        aria-label="<?= htmlspecialchars($viewModel->previewPlayLabel, ENT_QUOTES, 'UTF-8') ?>"
-                        class="story-detail-play-button">
-                        &#9654;
-                    </button>
-                    <span>00:00</span>
-                    <span class="story-detail-preview-track" aria-hidden="true"></span>
-                    <span>00:30</span>
-                </div>
-                <?php endif; ?>
             </div>
 
-            <?php if ($viewModel->mediaLeftImage !== ''): ?>
+            <?php if ($viewModel->previewVideo !== ''): ?>
+            <video class="story-detail-preview-video" controls preload="metadata"
+                <?= $viewModel->mediaLeftImage !== '' ? 'poster="' . htmlspecialchars($viewModel->mediaLeftImage, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
+                <source src="<?= htmlspecialchars($viewModel->previewVideo, ENT_QUOTES, 'UTF-8') ?>">
+            </video>
+            <?php elseif ($viewModel->mediaLeftImage !== ''): ?>
             <img src="<?= htmlspecialchars($viewModel->mediaLeftImage, ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($viewModel->mediaLeftImageAlt, ENT_QUOTES, 'UTF-8') ?>"
                 class="story-detail-preview-thumb">
@@ -119,9 +111,9 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
                             </td>
                             <td><?= htmlspecialchars($session->price, ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
-                                <?php if ($viewModel->scheduleActionLabel !== '' && $viewModel->reserveHref !== ''): ?>
+                                <?php if ($viewModel->scheduleActionLabel !== '' && $session->reserveHref !== ''): ?>
                                 <a class="story-detail-reserve-mini"
-                                    href="<?= htmlspecialchars($viewModel->reserveHref, ENT_QUOTES, 'UTF-8') ?>">
+                                    href="<?= htmlspecialchars($session->reserveHref, ENT_QUOTES, 'UTF-8') ?>">
                                     <?= htmlspecialchars($viewModel->scheduleActionLabel, ENT_QUOTES, 'UTF-8') ?>
                                 </a>
                                 <?php endif; ?>
@@ -131,10 +123,6 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
                     </tbody>
                 </table>
             </div>
-            <?php elseif ($viewModel->mediaRightImage !== ''): ?>
-            <img src="<?= htmlspecialchars($viewModel->mediaRightImage, ENT_QUOTES, 'UTF-8') ?>"
-                alt="<?= htmlspecialchars($viewModel->mediaRightImageAlt, ENT_QUOTES, 'UTF-8') ?>"
-                class="story-detail-preview-thumb">
             <?php endif; ?>
 
             <?php if ($viewModel->scheduleNote !== ''): ?>

@@ -19,6 +19,7 @@ final class StoryDetailHeroContent
     /**
      * @param array<string, mixed> $payload
      */
+    // Maps the stored Story hero payload into the typed detail hero content model.
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -34,6 +35,7 @@ final class StoryDetailHeroContent
         );
     }
 
+    // Normalizes one stored Story hero payload value into a safe string.
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

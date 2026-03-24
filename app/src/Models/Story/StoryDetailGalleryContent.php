@@ -6,11 +6,11 @@ final class StoryDetailGalleryContent
 {
     public function __construct(
         public string $galleryImage1 = '',
-        public string $galleryImage1Caption = '',
+        public string $galleryImage1Alt = '',
         public string $galleryImage2 = '',
-        public string $galleryImage2Caption = '',
+        public string $galleryImage2Alt = '',
         public string $galleryImage3 = '',
-        public string $galleryImage3Caption = '',
+        public string $galleryImage3Alt = '',
     ) {}
 
     /**
@@ -21,11 +21,11 @@ final class StoryDetailGalleryContent
     {
         return new self(
             galleryImage1: self::stringValue($payload['galleryImage1'] ?? null),
-            galleryImage1Caption: self::stringValue($payload['galleryImage1Caption'] ?? null),
+            galleryImage1Alt: self::stringValue($payload['galleryImage1Alt'] ?? null),
             galleryImage2: self::stringValue($payload['galleryImage2'] ?? null),
-            galleryImage2Caption: self::stringValue($payload['galleryImage2Caption'] ?? null),
+            galleryImage2Alt: self::stringValue($payload['galleryImage2Alt'] ?? null),
             galleryImage3: self::stringValue($payload['galleryImage3'] ?? null),
-            galleryImage3Caption: self::stringValue($payload['galleryImage3Caption'] ?? null),
+            galleryImage3Alt: self::stringValue($payload['galleryImage3Alt'] ?? null),
         );
     }
 

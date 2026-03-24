@@ -16,8 +16,22 @@ final class CmsSectionUploadMapper
         'image/svg+xml' => 'svg',
     ];
 
+    /** @var array<string, string> */
+    private const VIDEO_MIME_TO_EXTENSION = [
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'video/ogg' => 'ogv',
+        'video/quicktime' => 'mov',
+    ];
+
     // Resolves the public preview URL used by the generic section image fields.
     public function resolvePublicImagePath(string $path): string
+    {
+        return $this->resolvePublicMediaPath($path);
+    }
+
+    // Resolves one stored media path into the shared public preview URL used by the CMS.
+    public function resolvePublicMediaPath(string $path): string
     {
         $trimmed = trim($path);
         if ($trimmed === '') {
@@ -86,6 +100,32 @@ final class CmsSectionUploadMapper
             throw new RuntimeException('Only JPG, PNG, WEBP, GIF, and SVG images are allowed.');
         }
 
+        return $this->storeUploadedFile($file, $extension, 'The uploaded image could not be saved.');
+    }
+
+    // Stores one uploaded video and returns the shared public path used by the CMS.
+    public function storeUploadedVideo(CmsUploadedFile $file): string
+    {
+        if ($file->errorCode !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Video upload failed. Please try again.');
+        }
+        if ($file->size <= 0 || $file->size > 25 * 1024 * 1024) {
+            throw new RuntimeException('Videos must be smaller than 25 MB.');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = (string) $finfo->file($file->temporaryPath);
+        $extension = self::VIDEO_MIME_TO_EXTENSION[$mimeType] ?? null;
+        if ($extension === null) {
+            throw new RuntimeException('Only MP4, WEBM, OGV, and MOV videos are allowed.');
+        }
+
+        return $this->storeUploadedFile($file, $extension, 'The uploaded video could not be saved.');
+    }
+
+    // Stores one validated upload inside the shared CMS uploads directory.
+    private function storeUploadedFile(CmsUploadedFile $file, string $extension, string $saveErrorMessage): string
+    {
         $uploadDirectory = dirname(__DIR__, 4) . '/public/uploads';
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
             throw new RuntimeException('Unable to create the upload directory.');
@@ -94,7 +134,7 @@ final class CmsSectionUploadMapper
         $fileName = 'cms-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
         $targetPath = $uploadDirectory . '/' . $fileName;
         if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new RuntimeException('The uploaded image could not be saved.');
+            throw new RuntimeException($saveErrorMessage);
         }
 
         return '/uploads/' . $fileName;

@@ -40,14 +40,12 @@ final class StoryDetailPageViewModel
         public string $mediaLeftTitle,
         public string $mediaLeftImage,
         public string $mediaLeftImageAlt,
+        public string $previewVideo,
         public string $previewTitle,
         public string $previewMeta,
         public string $previewTipPrimary,
         public string $previewTipSecondary,
-        public string $previewPlayLabel,
         public string $mediaRightTitle,
-        public string $mediaRightImage,
-        public string $mediaRightImageAlt,
         public string $scheduleIntro,
         public string $scheduleNote,
         public string $scheduleDayLabel,
@@ -104,14 +102,12 @@ final class StoryDetailPageViewModel
             mediaLeftTitle: $mediaScheduleContent->mediaLeftTitle,
             mediaLeftImage: self::publicPathValue($mediaScheduleContent->mediaLeftImage),
             mediaLeftImageAlt: $mediaScheduleContent->mediaLeftImageAlt,
+            previewVideo: self::publicPathValue($mediaScheduleContent->previewVideo),
             previewTitle: $mediaScheduleContent->previewTitle,
             previewMeta: $mediaScheduleContent->previewMeta,
             previewTipPrimary: $mediaScheduleContent->previewTipPrimary,
             previewTipSecondary: $mediaScheduleContent->previewTipSecondary,
-            previewPlayLabel: $mediaScheduleContent->previewPlayLabel,
             mediaRightTitle: $mediaScheduleContent->mediaRightTitle,
-            mediaRightImage: self::publicPathValue($mediaScheduleContent->mediaRightImage),
-            mediaRightImageAlt: $mediaScheduleContent->mediaRightImageAlt,
             scheduleIntro: $mediaScheduleContent->scheduleIntro,
             scheduleNote: $mediaScheduleContent->scheduleNote,
             scheduleDayLabel: $mediaScheduleContent->scheduleDayLabel,
@@ -120,7 +116,7 @@ final class StoryDetailPageViewModel
             scheduleLanguageLabel: $mediaScheduleContent->scheduleLanguageLabel,
             schedulePriceLabel: $mediaScheduleContent->schedulePriceLabel,
             scheduleActionLabel: $mediaScheduleContent->scheduleActionLabel,
-            sessions: self::buildSessionViewModels($data->sessions, $data->prices, $event->title),
+            sessions: self::buildSessionViewModels($data->sessions, $data->prices, $mediaScheduleContent->scheduleActionHref, $event->title),
             galleryTitle: self::stringValue($gallerySection?->title),
             galleryImages: self::buildGalleryImages($galleryContent, $event->title),
             title: $event->title !== '' ? $event->title : 'Story Detail',
@@ -153,12 +149,12 @@ final class StoryDetailPageViewModel
     }
 
     // Maps the live Story sessions into the detail schedule rows.
-    private static function buildSessionViewModels(array $sessions, array $prices, string $eventTitle): array
+    private static function buildSessionViewModels(array $sessions, array $prices, string $reserveHref, string $eventTitle): array
     {
         $priceText = self::formatPriceRange($prices);
 
         return array_map(
-            static function (\App\Models\SessionWithLocation $session) use ($priceText, $eventTitle): StorySessionViewModel {
+            static function (\App\Models\SessionWithLocation $session) use ($priceText, $eventTitle, $reserveHref): StorySessionViewModel {
                 return new StorySessionViewModel(
                     day: self::formatSessionDay($session),
                     time: self::formatSessionTime($session),
@@ -172,6 +168,7 @@ final class StoryDetailPageViewModel
                         self::stringValue($session->remarks),
                         $eventTitle,
                     ]),
+                    reserveHref: $session->availableSeats > 0 ? $reserveHref : '',
                 );
             },
             $sessions
@@ -182,13 +179,13 @@ final class StoryDetailPageViewModel
     private static function buildGalleryImages(StoryDetailGalleryContent $content, string $eventTitle): array
     {
         $source = [
-            [$content->galleryImage1, $content->galleryImage1Caption],
-            [$content->galleryImage2, $content->galleryImage2Caption],
-            [$content->galleryImage3, $content->galleryImage3Caption],
+            [$content->galleryImage1, $content->galleryImage1Alt],
+            [$content->galleryImage2, $content->galleryImage2Alt],
+            [$content->galleryImage3, $content->galleryImage3Alt],
         ];
 
         $galleryImages = [];
-        foreach ($source as [$image, $caption]) {
+        foreach ($source as [$image, $altText]) {
             $path = self::publicPathValue($image);
             if ($path === '') {
                 continue;
@@ -196,8 +193,7 @@ final class StoryDetailPageViewModel
 
             $galleryImages[] = new StoryGalleryImageViewModel(
                 image: $path,
-                caption: $caption,
-                altText: self::firstNonEmpty([$caption, $eventTitle]),
+                altText: self::firstNonEmpty([$altText, $eventTitle]),
             );
         }
 

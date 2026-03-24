@@ -20,12 +20,10 @@ $imageUploadFieldName = $isEventHeroSection ? 'header_image' : 'image_file';
 $imageUploadFieldId = $isEventHeroSection ? 'header_image' : 'image_file';
 $currentImageLabel = $isEventHeroSection ? 'Current Header Hero Image' : 'Current Image';
 $uploadImageLabel = $isEventHeroSection ? 'Upload Header Hero Image' : 'Upload New Image';
-$sectionTypeReloadUrl = $isCreate
-    ? '/admin/pages/' . (int) $viewModel->pageId . '/sections/create'
-    : str_replace('/update', '/edit', $viewModel->formAction);
+$sectionTypeLabel = SectionType::tryFrom($viewModel->sectionType)?->label() ?? ucwords(str_replace('_', ' ', $viewModel->sectionType));
 ?>
 
-<div class="container py-4">
+<div class="container py-4 admin-section-form">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="mb-1"><?= htmlspecialchars($viewModel->heading) ?></h1>
@@ -47,17 +45,18 @@ $sectionTypeReloadUrl = $isCreate
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
         <input type="hidden" name="<?= htmlspecialchars($existingImageFieldName) ?>"
             value="<?= htmlspecialchars((string) ($inputs['image_url'] ?? '')) ?>">
+        <input type="hidden" name="is_visible" value="1">
 
+        <?php if ($isCreate): ?>
         <div class="mb-3">
             <label for="section_type" class="form-label">Section Type</label>
             <select id="section_type" name="section_type"
-                class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>"
-                data-section-reload-url="<?= htmlspecialchars($sectionTypeReloadUrl) ?>">
+                class="form-select <?= isset($errors['section_type']) ? 'is-invalid' : '' ?>">
                 <?php foreach ($viewModel->sectionTypeOptions as $sectionTypeOption): ?>
-                <?php $sectionTypeLabel = SectionType::tryFrom($sectionTypeOption)?->label() ?? ucwords(str_replace('_', ' ', $sectionTypeOption)); ?>
+                <?php $optionLabel = SectionType::tryFrom($sectionTypeOption)?->label() ?? ucwords(str_replace('_', ' ', $sectionTypeOption)); ?>
                 <option value="<?= htmlspecialchars($sectionTypeOption) ?>"
                     <?= $sectionTypeOption === $viewModel->sectionType ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($sectionTypeLabel) ?>
+                    <?= htmlspecialchars($optionLabel) ?>
                 </option>
                 <?php endforeach; ?>
             </select>
@@ -65,8 +64,14 @@ $sectionTypeReloadUrl = $isCreate
             <?php if (isset($errors['section_type'])): ?>
             <div class="invalid-feedback"><?= htmlspecialchars($errors['section_type']) ?></div>
             <?php endif; ?>
-            <div class="form-text">Changing the section type reloads the editor fields for this page context.</div>
         </div>
+        <?php else: ?>
+        <input type="hidden" name="section_type" value="<?= htmlspecialchars($viewModel->sectionType) ?>">
+        <div class="mb-3">
+            <label class="form-label">Section Type</label>
+            <div class="form-control admin-section-form__readonly"><?= htmlspecialchars($sectionTypeLabel) ?></div>
+        </div>
+        <?php endif; ?>
 
         <div class="mb-3">
             <label for="sort_order" class="form-label">Sort Order</label>
@@ -76,12 +81,6 @@ $sectionTypeReloadUrl = $isCreate
             <?php if (isset($errors['sort_order'])): ?>
             <div class="invalid-feedback"><?= htmlspecialchars($errors['sort_order']) ?></div>
             <?php endif; ?>
-        </div>
-
-        <div class="form-check form-switch mb-4">
-            <input class="form-check-input" type="checkbox" role="switch" id="is_visible" name="is_visible" value="1"
-                <?= ($inputs['is_visible'] ?? '0') === '1' ? 'checked' : '' ?>>
-            <label class="form-check-label" for="is_visible">Visible</label>
         </div>
 
         <?php if ($viewModel->showLabelText): ?>
@@ -183,6 +182,8 @@ $sectionTypeReloadUrl = $isCreate
             $fieldError = $errors['structured.' . $fieldKey] ?? null;
             $currentValue = (string) ($field['currentValue'] ?? '');
             $currentPreviewUrl = (string) ($field['currentPreviewUrl'] ?? '');
+            $storageKind = (string) ($field['storageKind'] ?? 'image');
+            $accept = (string) ($field['accept'] ?? '.jpg,.jpeg,.png,.webp,.gif,.svg');
         ?>
         <div class="mb-4">
             <label class="form-label"><?= htmlspecialchars($fieldLabel) ?></label>
@@ -192,16 +193,20 @@ $sectionTypeReloadUrl = $isCreate
             <?php if ($currentPreviewUrl !== ''): ?>
             <div class="mb-2">
                 <div class="small text-muted mb-2"><?= htmlspecialchars($currentValue) ?></div>
+                <?php if ($storageKind === 'video'): ?>
+                <video src="<?= htmlspecialchars($currentPreviewUrl) ?>" controls class="img-fluid rounded-4 w-100"></video>
+                <?php else: ?>
                 <img src="<?= htmlspecialchars($currentPreviewUrl) ?>" alt="<?= htmlspecialchars($fieldLabel) ?>"
                     class="img-fluid rounded-4">
+                <?php endif; ?>
             </div>
             <?php else: ?>
-            <div class="text-muted mb-2">No image selected.</div>
+            <div class="text-muted mb-2">No <?= $storageKind === 'video' ? 'video' : 'image' ?> selected.</div>
             <?php endif; ?>
 
             <input type="file" class="form-control <?= $fieldError !== null ? 'is-invalid' : '' ?>"
                 id="structured_image_<?= htmlspecialchars($fieldKey) ?>"
-                name="structured_images[<?= htmlspecialchars($fieldKey) ?>]" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
+                name="structured_images[<?= htmlspecialchars($fieldKey) ?>]" accept="<?= htmlspecialchars($accept) ?>">
             <?php if ($fieldError !== null): ?>
             <div class="invalid-feedback"><?= htmlspecialchars((string) $fieldError) ?></div>
             <?php endif; ?>
@@ -240,28 +245,5 @@ $sectionTypeReloadUrl = $isCreate
 </div>
 
 <script src="/js/cms-text-editor.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const sectionTypeSelect = document.getElementById('section_type');
-
-    if (!sectionTypeSelect) {
-        return;
-    }
-
-    sectionTypeSelect.addEventListener('change', function () {
-        const reloadUrl = sectionTypeSelect.dataset.sectionReloadUrl || '';
-
-        if (reloadUrl === '') {
-            return;
-        }
-
-        const nextUrl = new URL(reloadUrl, window.location.origin);
-        nextUrl.searchParams.set('section_type', sectionTypeSelect.value);
-        window.location.href = nextUrl.toString();
-    });
-});
-</script>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>
-
-

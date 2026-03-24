@@ -11,5 +11,6 @@ final class StorySessionViewModel
         public string $location,
         public string $price,
         public string $remarks,
+        public string $reserveHref,
     ) {}
 }

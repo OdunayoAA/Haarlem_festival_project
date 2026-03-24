@@ -33,3 +33,31 @@
 .cms-text-editor__source {
     display: none;
 }
+
+.admin-section-form__readonly {
+    background: #f7f8fb;
+    border: 1px solid #d7dde8;
+    color: #2b3547;
+}
+
+.admin-section-form .alert-danger {
+    background: #fff4e8;
+    border-color: #ead0ae;
+    color: #7d5125;
+}
+
+.admin-section-form .form-control.is-invalid,
+.admin-section-form .form-select.is-invalid,
+.admin-section-form .cms-text-editor {
+    border-color: #d9bf9a;
+}
+
+.admin-section-form .form-control.is-invalid:focus,
+.admin-section-form .form-select.is-invalid:focus {
+    border-color: #c8a16f;
+    box-shadow: 0 0 0 0.25rem rgba(200, 161, 111, 0.18);
+}
+
+.admin-section-form .invalid-feedback {
+    color: #7d5125;
+}

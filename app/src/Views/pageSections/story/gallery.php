@@ -19,9 +19,6 @@ $galleryThree = $viewModel->galleryImages[2] ?? null;
             <figure>
                 <img src="<?= htmlspecialchars($galleryOne->image, ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars($galleryOne->altText, ENT_QUOTES, 'UTF-8') ?>">
-                <?php if ($galleryOne->caption !== ''): ?>
-                <figcaption><?= htmlspecialchars($galleryOne->caption, ENT_QUOTES, 'UTF-8') ?></figcaption>
-                <?php endif; ?>
             </figure>
             <?php endif; ?>
 
@@ -29,9 +26,6 @@ $galleryThree = $viewModel->galleryImages[2] ?? null;
             <figure>
                 <img src="<?= htmlspecialchars($galleryTwo->image, ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars($galleryTwo->altText, ENT_QUOTES, 'UTF-8') ?>">
-                <?php if ($galleryTwo->caption !== ''): ?>
-                <figcaption><?= htmlspecialchars($galleryTwo->caption, ENT_QUOTES, 'UTF-8') ?></figcaption>
-                <?php endif; ?>
             </figure>
             <?php endif; ?>
         </div>
@@ -40,9 +34,6 @@ $galleryThree = $viewModel->galleryImages[2] ?? null;
         <figure class="story-detail-gallery__right">
             <img src="<?= htmlspecialchars($galleryThree->image, ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($galleryThree->altText, ENT_QUOTES, 'UTF-8') ?>">
-            <?php if ($galleryThree->caption !== ''): ?>
-            <figcaption><?= htmlspecialchars($galleryThree->caption, ENT_QUOTES, 'UTF-8') ?></figcaption>
-            <?php endif; ?>
         </figure>
         <?php endif; ?>
     </div>
