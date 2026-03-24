@@ -17,7 +17,9 @@ final class CmsSectionContentMapper
             return $this->nullable($content);
         }
 
-        $payload = $this->decodeJsonObject($existingContent);
+        $payload = $schema->replaceStructuredPayload
+            ? []
+            : $this->decodeJsonObject($existingContent);
 
         foreach ($schema->fields as $field) {
             $value = $input->structuredValue($field->key);
@@ -39,6 +41,7 @@ final class CmsSectionContentMapper
         return $payload === [] ? null : json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
+    /** @return array<string, mixed> */
     // Decodes one stored JSON object used by a structured page section.
     public function decodeJsonObject(?string $value): array
     {
@@ -80,4 +83,3 @@ final class CmsSectionContentMapper
         return $payload;
     }
 }
-

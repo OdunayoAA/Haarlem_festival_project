@@ -13,7 +13,7 @@ final class CmsSectionStoryDetailSchemaMapper
     {
         return match ($sectionType) {
             'hero' => new CmsSectionSchema(
-                showTitle: true,
+                showTitle: false,
                 showContent: false,
                 showImageUpload: true,
                 showButton: false,
@@ -31,6 +31,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('reserveHref', 'Reserve Button URL', 'text', 'url', 255),
                     new CmsSectionFieldDefinition('imageAlt', 'Hero Image Alt Text', 'text', 'text', 255),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_info_panels' => new CmsSectionSchema(
                 showTitle: false,
@@ -47,6 +48,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('rightInfoTitle', 'Right Info Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('rightInfoBody', 'Right Info Body', 'textarea', 'html', 2000),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_highlights' => new CmsSectionSchema(
                 showTitle: false,
@@ -70,6 +72,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionImageFieldDefinition('highlight2Image', 'Highlight 2 Image'),
                     new CmsSectionImageFieldDefinition('highlight3Image', 'Highlight 3 Image'),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_media_schedule' => new CmsSectionSchema(
                 showTitle: false,
@@ -95,7 +98,6 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('scheduleTimeLabel', 'Schedule Time Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleShowLabel', 'Schedule Show Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleLanguageLabel', 'Schedule Language Label', 'text', 'text', 60),
-                    new CmsSectionFieldDefinition('scheduleLocationLabel', 'Schedule Location Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('schedulePriceLabel', 'Schedule Price Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleActionLabel', 'Schedule Action Label', 'text', 'text', 60),
                 ],
@@ -103,6 +105,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionImageFieldDefinition('mediaLeftImage', 'Left Media Image'),
                     new CmsSectionImageFieldDefinition('mediaRightImage', 'Right Media Image'),
                 ],
+                replaceStructuredPayload: true,
             ),
             'gallery' => new CmsSectionSchema(
                 showTitle: true,
@@ -113,7 +116,6 @@ final class CmsSectionStoryDetailSchemaMapper
                 showSubtitle: false,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('galleryTitle', 'Gallery Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('galleryImage1Caption', 'Gallery Image 1 Caption', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('galleryImage2Caption', 'Gallery Image 2 Caption', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('galleryImage3Caption', 'Gallery Image 3 Caption', 'text', 'text', 255),
@@ -123,9 +125,9 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionImageFieldDefinition('galleryImage2', 'Gallery Image 2'),
                     new CmsSectionImageFieldDefinition('galleryImage3', 'Gallery Image 3'),
                 ],
+                replaceStructuredPayload: true,
             ),
             default => null,
         };
     }
 }
-

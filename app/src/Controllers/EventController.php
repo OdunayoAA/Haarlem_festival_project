@@ -35,11 +35,13 @@ final class EventController extends Controller
 
         try {
             if ($this->isStoryRequest()) {
-                $viewModel = StoryDetailPageViewModel::fromData(
-                    $this->storyService->getDetailPageDataBySlug($slug)
-                );
+                $data = $this->storyService->getDetailPageDataBySlug($slug);
+                $viewModel = StoryDetailPageViewModel::fromData($data);
 
-                $this->view('story/detail', [
+                $this->view('Page/detail', [
+                    'page' => $data->page,
+                    'viewFolder' => 'story',
+                    'title' => $viewModel->title,
                     'viewModel' => $viewModel,
                 ]);
 
@@ -63,6 +65,7 @@ final class EventController extends Controller
         }
     }
 
+    // Detects whether the current public detail request belongs to the Story route set.
     private function isStoryRequest(): bool
     {
         $uri = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '';
@@ -70,6 +73,7 @@ final class EventController extends Controller
         return str_starts_with($uri, '/stories/');
     }
 
+    // Builds the default shared page service used by the public detail controller.
     private static function defaultPageService(): IPageService
     {
         $serviceClass = 'App\\Services\\Page\\PageService';
@@ -80,6 +84,7 @@ final class EventController extends Controller
         return $service;
     }
 
+    // Builds the default Story service used by the public Story detail pages.
     private static function defaultStoryService(): IStoryService
     {
         $serviceClass = 'App\\Services\\Story\\StoryService';
@@ -90,6 +95,7 @@ final class EventController extends Controller
         return $service;
     }
 
+    // Resolves the shared page-section view folder for the selected event type.
     private function resolveViewFolder(?string $eventType): string
     {
         return match ($eventType) {
@@ -102,6 +108,7 @@ final class EventController extends Controller
         };
     }
 
+    // Renders the shared public error page for public event failures.
     private function renderError(RuntimeException $exception): void
     {
         $message = $exception->getMessage();

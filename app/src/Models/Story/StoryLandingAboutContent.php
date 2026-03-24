@@ -6,8 +6,7 @@ final class StoryLandingAboutContent
 {
     public function __construct(
         public string $body = '',
-        public string $paragraphOne = '',
-        public string $paragraphTwo = '',
+        public string $imageCardLabel = '',
         public string $imageAlt = '',
     ) {}
 
@@ -19,8 +18,7 @@ final class StoryLandingAboutContent
     {
         return new self(
             body: self::stringValue($payload['body'] ?? null),
-            paragraphOne: self::stringValue($payload['paragraphOne'] ?? null),
-            paragraphTwo: self::stringValue($payload['paragraphTwo'] ?? null),
+            imageCardLabel: self::stringValue($payload['imageCardLabel'] ?? null),
             imageAlt: self::stringValue($payload['imageAlt'] ?? null),
         );
     }

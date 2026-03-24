@@ -134,12 +134,15 @@ body {
 
 /* ==========================================================================
    Hero block
-   Large top-stage media section with centered overlay typography.
+   Large top-stage media section with centered overlay typography and
+   true edge-to-edge image coverage across the full viewport width.
    ========================================================================== */
 .hf-hero {
   position: relative;
-  width: 100%;
+  width: 100vw;
   min-height: clamp(400px, 68vh, 760px);
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   background: #0d0d0d;
   overflow: hidden;
 }
@@ -150,9 +153,22 @@ body {
 }
 
 /* ==========================================================================
-   Hero image treatment
-   Uses cover cropping with a slightly elevated contrast similar to Figma.
+   Hero media stage
+   Makes the image wrapper fully fill the hero so the image can cover
+   the entire section without leaving gaps on either side.
    ========================================================================== */
+.hf-hero-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Hero image treatment
+   Uses full cover cropping with a slightly elevated contrast similar to Figma.
+   ========================================================================== */
+.hf-hero-stage img,
 .hf-hero img {
   width: 100%;
   height: 100%;
@@ -177,6 +193,7 @@ body {
       rgba(0, 0, 0, 0.36) 68%,
       rgba(0, 0, 0, 0.48) 100%);
   pointer-events: none;
+  z-index: 1;
 }
 
 .hf-hero::after {
@@ -186,6 +203,7 @@ body {
   background:
     radial-gradient(circle at center, rgba(255, 255, 255, 0.03), transparent 42%);
   pointer-events: none;
+  z-index: 1;
 }
 
 /* ==========================================================================
@@ -209,35 +227,97 @@ body {
 }
 
 /* ==========================================================================
-   Hero kicker / title / subtitle
-   Typography sizing tuned to better match the Figma composition.
+   Hero content group
+   Keeps eyebrow and wordmark centered together as one visual lockup.
    ========================================================================== */
-.hf-hero-text .kicker {
-  display: inline-block;
-  font-size: clamp(0.72rem, 1vw, 0.88rem);
-  font-weight: 800;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  opacity: 0.95;
+.hf-hero-copy {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-.hf-hero-text .big {
-  margin: 0.35rem 0 0.05rem;
+/* ==========================================================================
+   Hero eyebrow
+   Small gold label above the main wordmark.
+   ========================================================================== */
+.hf-hero-kicker {
+  margin: 0;
+  font-size: clamp(0.82rem, 1.1vw, 1rem);
   font-weight: 900;
-  font-size: clamp(2.6rem, 7vw, 6.2rem);
-  line-height: 0.92;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  color: var(--hf-gold);
 }
 
-.hf-hero-text .sub {
-  font-size: clamp(0.95rem, 1.6vw, 1.5rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0.18em;
+/* ==========================================================================
+   Hero wordmark wrapper
+   Holds the large title and subtle shadow duplicate behind it.
+   ========================================================================== */
+.hf-hero-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
   text-transform: uppercase;
-  opacity: 0.98;
+  line-height: 0.84;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   Hero wordmark shadow
+   Soft duplicate behind the main title for the layered Figma feel.
+   ========================================================================== */
+.hf-hero-wordmark__shadow {
+  position: absolute;
+  inset: 14px auto auto 0;
+  width: 100%;
+  font-weight: 900;
+  font-size: clamp(3.4rem, 11vw, 10rem);
+  color: rgba(255, 255, 255, 0.32);
+  filter: blur(0.5px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Hero wordmark main title
+   Large white title styled to match the homepage hero design.
+   ========================================================================== */
+.hf-hero-wordmark__main {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  font-weight: 900;
+  font-size: clamp(3.5rem, 11vw, 10rem);
+  color: #fff;
+  text-shadow: 0 18px 32px rgba(0, 0, 0, 0.22);
+}
+
+/* ==========================================================================
+   Hero ribbon
+   Floating pill on the lower-right area of the hero like the Figma design.
+   ========================================================================== */
+.hf-hero-ribbon {
+  position: absolute;
+  right: clamp(20px, 8vw, 120px);
+  bottom: clamp(48px, 12vh, 124px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  font-size: clamp(1rem, 1.8vw, 1.9rem);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  box-shadow: var(--hf-shadow-hero);
+  z-index: 2;
 }
 
 /* ==========================================================================
@@ -268,6 +348,7 @@ body {
     min-height: clamp(300px, 54vh, 520px);
   }
 
+  .hf-hero-stage img,
   .hf-hero img {
     object-position: center 50%;
   }
@@ -276,19 +357,19 @@ body {
     padding: 18px;
   }
 
-  .hf-hero-text .kicker {
-    letter-spacing: 0.24em;
+  .hf-hero-wordmark__shadow,
+  .hf-hero-wordmark__main {
+    font-size: clamp(3rem, 15vw, 6rem);
   }
 
-  .hf-hero-text .big {
-    font-size: clamp(2.15rem, 10vw, 4rem);
-    line-height: 0.96;
-    letter-spacing: 0.03em;
-  }
-
-  .hf-hero-text .sub {
-    font-size: clamp(0.82rem, 3vw, 1.1rem);
-    letter-spacing: 0.12em;
+  .hf-hero-ribbon {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 28px;
+    min-height: 44px;
+    padding: 8px 20px;
+    font-size: clamp(0.92rem, 2.8vw, 1.2rem);
   }
 }
 
@@ -309,94 +390,5 @@ body {
     min-height: 36px;
     padding: 0 14px;
     font-size: 0.74rem;
-  }
-}
-.hf-hero-stage {
-  position: absolute;
-  inset: 0;
-}
-
-.hf-hero-copy {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.hf-hero-kicker {
-  margin: 0;
-  font-size: clamp(0.82rem, 1.1vw, 1rem);
-  font-weight: 900;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--hf-gold);
-}
-
-.hf-hero-wordmark {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  text-transform: uppercase;
-  line-height: 0.84;
-  letter-spacing: 0.05em;
-}
-
-.hf-hero-wordmark__shadow {
-  position: absolute;
-  inset: 14px auto auto 0;
-  width: 100%;
-  font-weight: 900;
-  font-size: clamp(3.4rem, 11vw, 10rem);
-  color: rgba(255, 255, 255, 0.32);
-  filter: blur(0.5px);
-}
-
-.hf-hero-wordmark__main {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.08em;
-  font-weight: 900;
-  font-size: clamp(3.5rem, 11vw, 10rem);
-  color: #fff;
-  text-shadow: 0 18px 32px rgba(0, 0, 0, 0.22);
-}
-
-.hf-hero-ribbon {
-  position: absolute;
-  right: clamp(20px, 8vw, 120px);
-  bottom: clamp(48px, 12vh, 124px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 10px 26px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  font-size: clamp(1rem, 1.8vw, 1.9rem);
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #fff;
-  box-shadow: var(--hf-shadow-hero);
-}
-
-@media (max-width: 991.98px) {
-  .hf-hero-wordmark__shadow,
-  .hf-hero-wordmark__main {
-    font-size: clamp(3rem, 15vw, 6rem);
-  }
-
-  .hf-hero-ribbon {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 28px;
-    min-height: 44px;
-    padding: 8px 20px;
-    font-size: clamp(0.92rem, 2.8vw, 1.2rem);
   }
 }

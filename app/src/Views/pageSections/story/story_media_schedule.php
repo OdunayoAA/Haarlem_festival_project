@@ -2,7 +2,6 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
-
 $firstSession = $viewModel->sessions[0] ?? null;
 $scheduleSummary = array_values(array_filter([
     $viewModel->event->title,
@@ -145,5 +144,3 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
     </article>
     <?php endif; ?>
 </section>
-
-

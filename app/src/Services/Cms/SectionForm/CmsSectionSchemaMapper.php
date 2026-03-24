@@ -41,6 +41,7 @@ final class CmsSectionSchemaMapper
                     new CmsSectionFieldDefinition('subtitle', 'Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('imageAlt', 'Image Alt Text', 'text', 'text', 255),
                 ],
+                replaceStructuredPayload: true,
             );
         }
 

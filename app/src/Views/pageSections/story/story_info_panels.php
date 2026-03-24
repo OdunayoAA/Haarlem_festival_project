@@ -2,7 +2,6 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
-
 $hasInfoPanels =
     $viewModel->leftInfoTitle !== ''
     || $viewModel->leftInfoBody !== ''
@@ -50,5 +49,3 @@ if (!$hasInfoPanels) {
         <?php endif; ?>
     </article>
 </section>
-
-

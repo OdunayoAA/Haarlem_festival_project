@@ -22,7 +22,6 @@ final class StoryDetailMediaScheduleContent
         public string $scheduleTimeLabel = '',
         public string $scheduleShowLabel = '',
         public string $scheduleLanguageLabel = '',
-        public string $scheduleLocationLabel = '',
         public string $schedulePriceLabel = '',
         public string $scheduleActionLabel = '',
     ) {}
@@ -30,6 +29,7 @@ final class StoryDetailMediaScheduleContent
     /**
      * @param array<string, mixed> $payload
      */
+    // Maps the stored Story media-and-schedule payload into the typed detail content model.
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -50,12 +50,12 @@ final class StoryDetailMediaScheduleContent
             scheduleTimeLabel: self::stringValue($payload['scheduleTimeLabel'] ?? null),
             scheduleShowLabel: self::stringValue($payload['scheduleShowLabel'] ?? null),
             scheduleLanguageLabel: self::stringValue($payload['scheduleLanguageLabel'] ?? null),
-            scheduleLocationLabel: self::stringValue($payload['scheduleLocationLabel'] ?? null),
             schedulePriceLabel: self::stringValue($payload['schedulePriceLabel'] ?? null),
             scheduleActionLabel: self::stringValue($payload['scheduleActionLabel'] ?? null),
         );
     }
 
+    // Normalizes one stored Story media-and-schedule payload value into a safe string.
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

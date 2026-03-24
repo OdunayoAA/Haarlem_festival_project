@@ -13,8 +13,8 @@
 
     <div class="story-detail-hero">
         <figure class="story-detail-hero__media">
-            <?php if ((string) $viewModel->event->hero_image !== ''): ?>
-            <img src="<?= htmlspecialchars((string) $viewModel->event->hero_image, ENT_QUOTES, 'UTF-8') ?>"
+            <?php if ($viewModel->heroImage !== ''): ?>
+            <img src="<?= htmlspecialchars($viewModel->heroImage, ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($viewModel->heroImageAlt, ENT_QUOTES, 'UTF-8') ?>">
             <?php endif; ?>
 
@@ -55,5 +55,3 @@
         </div>
     </div>
 </section>
-
-

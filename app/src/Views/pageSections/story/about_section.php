@@ -2,20 +2,7 @@
 
 /** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
 
-
 $aboutTitleHtml = strip_tags($viewModel->aboutTitle, '<span><strong><em><i><b><br>');
-$paragraphs = [];
-
-foreach ([$viewModel->aboutParagraphOne, $viewModel->aboutParagraphTwo] as $paragraph) {
-    if (trim($paragraph) !== '') {
-        $paragraphs[] = $paragraph;
-    }
-}
-
-if ($paragraphs === [] && trim($viewModel->aboutBody) !== '') {
-    $paragraphs[] = $viewModel->aboutBody;
-}
-
 $hasImageCard = $viewModel->aboutImageCardLabel !== '' || $viewModel->aboutImageCardTitle !== '';
 $hasButton = $viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref !== '';
 ?>
@@ -57,9 +44,9 @@ $hasButton = $viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref 
             <h2><?= $aboutTitleHtml ?></h2>
             <?php endif; ?>
 
-            <?php foreach ($paragraphs as $paragraph): ?>
-            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($paragraph) ?></div>
-            <?php endforeach; ?>
+            <?php if ($viewModel->aboutBody !== ''): ?>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->aboutBody) ?></div>
+            <?php endif; ?>
 
             <?php if ($hasButton): ?>
             <div class="story-about__actions">
@@ -71,5 +58,3 @@ $hasButton = $viewModel->aboutButtonLabel !== '' && $viewModel->aboutButtonHref 
         </div>
     </div>
 </section>
-
-

@@ -2,7 +2,6 @@
 
 /** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
 
-
 $hasHighlights = $viewModel->highlightsTitle !== '' || $viewModel->highlightCards !== [];
 
 if (!$hasHighlights) {
@@ -40,5 +39,3 @@ if (!$hasHighlights) {
     </div>
     <?php endif; ?>
 </section>
-
-

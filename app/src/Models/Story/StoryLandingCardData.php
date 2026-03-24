@@ -18,7 +18,6 @@ final class StoryLandingCardData
         public readonly string $price,
         public readonly string $image,
         public readonly string $imageAlt,
-        public readonly string $actionLabel,
         public readonly array $dayFilters = [],
         public readonly array $languageFilters = [],
         public readonly string $ageFilter = '',

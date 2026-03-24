@@ -16,15 +16,15 @@ document.addEventListener('DOMContentLoaded', function () {
       return true;
     }
 
-    if (filter.startsWith('age ')) {
-      return (card.dataset.storyAge || '').trim().toLowerCase() === filter.replace('age ', '');
-    }
-
     if (values(card.dataset.storyLanguage).includes(filter)) {
       return true;
     }
 
-    return values(card.dataset.storyDay).includes(filter);
+    if (values(card.dataset.storyDay).includes(filter)) {
+      return true;
+    }
+
+    return values(card.dataset.storyAge).includes(filter);
   };
 
   filterButtons.forEach(function (button) {
