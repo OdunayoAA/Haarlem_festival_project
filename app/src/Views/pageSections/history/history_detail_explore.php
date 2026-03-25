@@ -22,11 +22,12 @@ $badge   = htmlspecialchars($section->labelText ?? 'Explore');
 
       
         <div class="history-detail-section__text">
-            <?php if ($badge): ?>
-                <span class="history-detail-section__badge"><?= $badge ?></span>
-            <?php endif; ?>
 
             <h2 class="history-detail-section__title"><?= nl2br($title) ?></h2>
+
+             <?php if ($badge): ?>
+                <span class="history-detail-section__badge"><?= $badge ?></span>
+            <?php endif; ?>
 
             <div class="history-detail-section__body history-detail-section__body--bordered">
                 <?php foreach (explode("\n\n", $body) as $para): ?>

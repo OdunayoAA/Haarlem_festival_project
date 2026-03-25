@@ -187,6 +187,22 @@
     box-shadow: 0 4px 20px rgba(0,0,0,.1);
 }
 
+.history-detail-back {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    color: #FFBD7B;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 3;
+    transition: opacity 0.2s;
+}
+
+.history-detail-back:hover {
+    opacity: 0.75;
+}
+
 @media (max-width: 1024px) {
     .history-detail-hero__title-line {
         font-size: 4rem;

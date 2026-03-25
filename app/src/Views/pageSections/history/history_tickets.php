@@ -111,7 +111,7 @@ $basePath  = '/assets/history/';
         <div class="history-modal__spots">
             <span class="history-modal__spots-label">Available Spots</span>
             <span class="history-modal__spots-count">
-                <span id="modalSpotsUsed">0</span><sup>/<?= $maxSpots ?></sup>
+                <span id="modalSpotsRemaining"><?= $maxSpots ?></span><sup>/<?= $maxSpots ?></sup>
             </span>
         </div>
 
@@ -208,7 +208,7 @@ $basePath  = '/assets/history/';
         });
     });
 
-    //Open modal 
+    // Open modal 
     window.openHistoryModal = function(ticketIndex) {
         const card    = document.querySelectorAll('.history-ticket-card')[ticketIndex];
         const selects = card.querySelectorAll('.history-ticket-card__select');
@@ -228,36 +228,51 @@ $basePath  = '/assets/history/';
             t.querySelector('.history-modal__ticket-remove').classList.remove('is-visible');
         });
         document.getElementById('modalSummary').classList.remove('is-visible');
-        document.getElementById('modalSpotsUsed').textContent = '0';
+        document.getElementById('modalSpotsRemaining').textContent = MAX_SPOTS;
 
         const nextBtn = document.getElementById('modalNextBtn');
-        nextBtn.textContent = 'Next';
+        nextBtn.innerHTML = 'Next';
         nextBtn.disabled = true;
 
         document.getElementById('historyModalOverlay').classList.add('is-open');
         document.body.style.overflow = 'hidden';
     };
 
-    //Close modal 
+    // Close modal 
     window.closeHistoryModal = function() {
         document.getElementById('historyModalOverlay').classList.remove('is-open');
         document.body.style.overflow = '';
     };
 
-    // Click overlay to close
     document.getElementById('historyModalOverlay').addEventListener('click', function(e) {
         if (e.target === this) closeHistoryModal();
     });
 
-    //Counter logic 
+    // Get total spots used 
+    function getTotalSpotsUsed() {
+        let spots = 0;
+        document.querySelectorAll('.history-modal__ticket').forEach(t => {
+            const count    = parseInt(t.querySelector('.history-modal__counter-value').textContent, 10) || 0;
+            const spotsper = parseInt(t.dataset.spotsPer, 10) || 1;
+            spots += count * spotsper;
+        });
+        return spots;
+    }
+
+    // Counter logic 
     document.querySelectorAll('.history-modal__counter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
-            const ticket  = this.closest('.history-modal__ticket');
-            const counter = ticket.querySelector('.history-modal__counter-value');
+            const ticket   = this.closest('.history-modal__ticket');
+            const counter  = ticket.querySelector('.history-modal__counter-value');
+            const spotsper = parseInt(ticket.dataset.spotsPer, 10) || 1;
             let val = parseInt(counter.textContent, 10) || 0;
 
             if (this.dataset.action === 'increase') {
-                if (getTotalSpots() < MAX_SPOTS) val++;
+                const spotsUsed = getTotalSpotsUsed();
+                const remaining = MAX_SPOTS - spotsUsed;
+                if (remaining >= spotsper) {
+                    val++;
+                }
             } else {
                 if (val > 0) val--;
             }
@@ -267,7 +282,7 @@ $basePath  = '/assets/history/';
         });
     });
 
-    //Remove buttons 
+    // Remove buttons 
     document.querySelectorAll('.history-modal__ticket-remove').forEach(btn => {
         btn.addEventListener('click', function() {
             const ticket  = this.closest('.history-modal__ticket');
@@ -279,17 +294,7 @@ $basePath  = '/assets/history/';
         });
     });
 
-    //Update totals 
-    function getTotalSpots() {
-        let spots = 0;
-        document.querySelectorAll('.history-modal__ticket').forEach(t => {
-            const count    = parseInt(t.querySelector('.history-modal__counter-value').textContent, 10) || 0;
-            const spotsper = parseInt(t.dataset.spotsPer, 10) || 1;
-            spots += count * spotsper;
-        });
-        return spots;
-    }
-
+    // Update totals 
     function updateModalTotals() {
         let totalTickets = 0;
         let totalPrice   = 0;
@@ -304,23 +309,21 @@ $basePath  = '/assets/history/';
             totalPrice   += count * price;
             totalSpots   += count * spotsper;
 
-            // Update subtotal display
             const subtotalEl = t.querySelector('.history-modal__ticket-subtotal strong');
             if (subtotalEl) subtotalEl.textContent = '€ ' + (count * price).toFixed(2);
         });
 
-        document.getElementById('modalSpotsUsed').textContent = totalSpots;
+        const remaining = MAX_SPOTS - totalSpots;
+        document.getElementById('modalSpotsRemaining').textContent = remaining;
         document.getElementById('modalTotalTickets').textContent = totalTickets;
         document.getElementById('modalTotalPrice').textContent = '€ ' + totalPrice.toFixed(2);
 
-        // Enable/disable next button
         document.getElementById('modalNextBtn').disabled = totalTickets === 0;
     }
 
-    //Next button logic 
+    // Next button logic 
     window.handleModalNext = function() {
         if (modalState.phase === 'select') {
-            // Show subtotals, remove buttons, summary
             document.querySelectorAll('.history-modal__ticket').forEach(t => {
                 const count = parseInt(t.querySelector('.history-modal__counter-value').textContent, 10) || 0;
                 if (count > 0) {

@@ -22,7 +22,7 @@ $title   = htmlspecialchars($section->title ?? '');
         <div class="history-detail-section__text">
             <h2 class="history-detail-section__title"><?= nl2br($title) ?></h2>
 
-            <div class="history-detail-section__body">
+            <div class="history-detail-section__body history-detail-section__body--bordered">
                 <?php foreach (explode("\n\n", $body) as $para): ?>
                     <p><?= nl2br(htmlspecialchars(trim($para))) ?></p>
                 <?php endforeach; ?>

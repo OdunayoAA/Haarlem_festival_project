@@ -27,4 +27,5 @@ $btnUrl  = htmlspecialchars($section->buttonUrl ?? '/history/#tickets');
             </span>
         </a>
     </div>
+    <a href="/history" class="history-detail-back">&larr; Back to History</a>
 </section>
