@@ -258,52 +258,64 @@ final class PageService implements IPageService
             SectionType::ArtistGallery,
             SectionType::ArtistPlatforms => [],
 
+            SectionType::HistoryHeroBanner,
+            SectionType::HistoryAbout,
+            SectionType::HistoryExplore,
+            SectionType::HistoryStroll,
+            SectionType::HistoryLocations,
+            SectionType::HistoryTickets,
+            SectionType::HistoryDetailHero,
+            SectionType::HistoryDetailExplore,
+            SectionType::HistoryDetailSignificance,
+            SectionType::HistoryDetailRelevance,
+            SectionType::HistoryDetailLocation => [],
+
             default => [],
         };
     }
 
     private function buildHero(int $eventId, ?string $eventType = null): array
-{
-    $eventService = new EventService();
-    $imageService = new ImageService();
+    {
+        $eventService = new EventService();
+        $imageService = new ImageService();
 
-    $event = $eventService->findById($eventId);
+        $event = $eventService->findById($eventId);
 
-    $cardImage = $imageService->findOneByEventAndType($eventId, 'card_image');
-    $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
-    $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
+        $cardImage = $imageService->findOneByEventAndType($eventId, 'card_image');
+        $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
+        $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
 
-    $rawHeroPath =
-        $detailHeroImage?->fileName
-        ?? $cardImage?->fileName
-        ?? $event?->hero_image
-        ?? $heroSectionBg?->fileName
-        ?? '';
+        $rawHeroPath =
+            $detailHeroImage?->fileName
+            ?? $cardImage?->fileName
+            ?? $event?->hero_image
+            ?? $heroSectionBg?->fileName
+            ?? '';
 
-    $detailHeroPath = $rawHeroPath;
+        $detailHeroPath = $rawHeroPath;
 
-    if ($this->isJazzEventType($eventType)) {
-        $detailHeroPath = $this->resolveLegacyAssetPath(
-            $rawHeroPath,
-            '/assets/jazz/events',
-            '/assets/jazz/events/default-hero.png'
-        );
-    } else {
-        $detailHeroPath = $this->normalizeStoredImagePath($rawHeroPath);
+        if ($this->isJazzEventType($eventType)) {
+            $detailHeroPath = $this->resolveLegacyAssetPath(
+                $rawHeroPath,
+                '/assets/jazz/events',
+                '/assets/jazz/events/default-hero.png'
+            );
+        } else {
+            $detailHeroPath = $this->normalizeStoredImagePath($rawHeroPath);
+        }
+
+        $data = [
+            'event' => $event,
+            'detail_hero' => $detailHeroPath,
+            'videoUrl' => $event?->promo_video_url ?? '',
+        ];
+
+        if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
+            $data['hero'] = $eventService->getHero($eventId);
+        }
+
+        return $data;
     }
-
-    $data = [
-        'event' => $event,
-        'detail_hero' => $detailHeroPath,
-        'videoUrl' => $event?->promo_video_url ?? '',
-    ];
-
-    if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
-        $data['hero'] = $eventService->getHero($eventId);
-    }
-
-    return $data;
-}
 
     private function buildAbout(int $eventId): array
     {
@@ -496,11 +508,11 @@ final class PageService implements IPageService
 
                     $cardImageUrl = $isJazz
                         ? $this->resolveLegacyAssetPath(
-                        $rawCardImage,
-                        '/assets/jazz/events',
-                        '/assets/jazz/events/default-card.png'
-                    )
-                    : $this->normalizeStoredImagePath($rawCardImage);
+                            $rawCardImage,
+                            '/assets/jazz/events',
+                            '/assets/jazz/events/default-card.png'
+                        )
+                        : $this->normalizeStoredImagePath($rawCardImage);
 
                     $sessionDays = [];
                     $sessionRows = [];

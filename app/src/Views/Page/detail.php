@@ -36,7 +36,7 @@ $css = match($viewFolder) {
     'jazz'    => '/css/jazz/detail.css',
     'story'   => '/css/story/detailPage.css',
     'dance'   => '/css/dance/dance.css',
-    'history' => '/css/style.css',
+    'history' => ['/css/history/history.css', '/css/history/history-detail.css'],
     default   => '/css/style.css',
 };
 
