@@ -19,7 +19,7 @@ $css = match($viewFolder) {
     'jazz'    => '/css/jazz/jazz.css',
     'story'   => '/css/story/homePage.css',
     'dance'   => '/css/dance/dance.css',
-    'history' => '/css/style.css',
+    'history' => '/css/history/history.css',
     default   => '/css/style.css',
 };
 

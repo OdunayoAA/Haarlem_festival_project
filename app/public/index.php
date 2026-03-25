@@ -169,6 +169,8 @@ try {
         $r->addRoute('GET', '/admin/sections/{id:\d+}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
         $r->addRoute('POST', '/admin/sections/{id:\d+}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
         $r->addRoute('POST', '/admin/sections/{id:\d+}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
+
+        $r->addRoute('GET', '/under-construction', ['App\Controllers\PageController', 'underConstruction']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -210,7 +212,3 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
-
-
-
-

@@ -3,8 +3,8 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3308
--- Generation Time: Mar 23, 2026 at 01:06 PM
--- Server version: 12.2.2-MariaDB-ubu2404
+-- Generation Time: Mar 24, 2026 at 11:56 PM
+-- Server version: 12.1.2-MariaDB-ubu2404
 -- PHP Version: 8.3.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -320,7 +320,8 @@ INSERT INTO `cms_page_definitions` (`id`, `code`, `title`, `slug`, `page_type`, 
 (2, 'landing-yummy', 'Yummy Experience', 'yummy', 'landing', 2, 1),
 (3, 'landing-jazz', 'Haarlem Jazz', 'jazz', 'landing', 1, 1),
 (4, 'landing-stories', 'STORIES IN HAARLEM', 'stories', 'landing', 4, 1),
-(5, 'landing-dance', 'Dance', 'dance', 'landing', 3, 1);
+(5, 'landing-dance', 'Dance', 'dance', 'landing', 3, 1),
+(6, 'landing-history', 'History', 'history', 'landing', 5, 1);
 
 -- --------------------------------------------------------
 
@@ -405,7 +406,10 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (42, 3, 'Armin van Buuren', 'armin-van-buuren-live', 'A trance-driven Armin van Buuren live set.', '/assets/dance/events/armin-van-buuren.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (43, 3, 'Hardwell', 'hardwell-live', 'A Hardwell mainstage performance.', '/assets/dance/events/hardwell.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (44, 3, 'Hardwell / Martin Garrix / Armin van Buuren', 'hardwell-martin-garrix-armin-van-buuren', 'A multi-DJ daytime dance event.', '/assets/dance/events/hardwell-martin-garrix-armin.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
-(45, 3, 'Afrojack / Tiësto / Nicky Romero', 'afrojack-tiesto-nicky-romero', 'A closing multi-DJ experience.', '/assets/dance/events/afrojack-tiesto-nicky-romero.jpg', 1, '2026-03-11 18:14:58', NULL, NULL);
+(45, 3, 'Afrojack / Tiësto / Nicky Romero', 'afrojack-tiesto-nicky-romero', 'A closing multi-DJ experience.', '/assets/dance/events/afrojack-tiesto-nicky-romero.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
+(46, 5, 'A Stroll Through History', 'history-walking-tour', 'A guided walking tour visiting 9 historic landmarks that define the soul of Haarlem.', '/assets/history/Hero_Section_History_Landing_Page.jpg', 5, '2026-03-24 21:51:18', NULL, NULL),
+(47, 5, 'Church of St. Bavo', 'church-of-st-bavo', 'St. Bavo Church stands on the Grote Markt in the very heart of Haarlem.', '/assets/history/Hero-Image_Church_of_St.Bavo.png', 5, '2026-03-24 21:51:18', NULL, NULL),
+(48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 'Molen De Adriaan is a traditional Dutch smock mill on the River Spaarne.', '/assets/history/Hero_Section_Molen_de_Adraain.jpg', 5, '2026-03-24 21:51:18', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -735,7 +739,16 @@ INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
 (16, 'Puncher comedy club', 'Grote Markt 10, 2011 RD', 'Haarlem'),
 (17, 'XO the Club', 'Grote Markt 8, 2011 RD', 'Haarlem'),
 (18, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
-(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal');
+(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal'),
+(20, 'Church of St. Bavo', 'Grote Markt 22, 2011 HL', 'Haarlem'),
+(21, 'Grote Markt', 'Grote Markt 22, 2011 HL', 'Haarlem'),
+(22, 'De Hallen', 'Grote Markt 16, 2011 RD', 'Haarlem'),
+(23, 'Proveniershof', 'Grote Houtstraat 142D, 2011 SW', 'Haarlem'),
+(24, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
+(25, 'Waalse Kerk Haarlem', 'Begijnhof 28, 2011 HE', 'Haarlem'),
+(26, 'Molen de Adriaan', 'Papentorenvest 1A, 2011 AV', 'Haarlem'),
+(27, 'Amsterdamse Poort', 'Amsterdamse Poort, 2011 BZ', 'Haarlem'),
+(28, 'Haarlem\'s Oldest Courtyard', 'Wijde Appelaarsteeg 11G, 2011 HB', 'Haarlem');
 
 -- --------------------------------------------------------
 
@@ -858,7 +871,10 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (141, NULL, NULL, 3, 'Armin van Buuren', 'armin-van-buuren', 1),
 (142, NULL, NULL, 3, 'Tiësto', 'tiesto', 1),
 (143, NULL, NULL, 3, 'Hardwell', 'hardwell', 1),
-(144, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1);
+(144, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1),
+(150, 6, NULL, 5, 'History', 'history', 5),
+(151, NULL, 47, 5, 'Church of St. Bavo', 'church-of-st-bavo', 5),
+(152, NULL, 48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 5);
 
 -- --------------------------------------------------------
 
@@ -887,7 +903,7 @@ CREATE TABLE `page_sections` (
 
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
 (1, 1, 'hero_banner', 'FESTIVAL', '{\"eyebrow\":\"THE\",\"subline\":\"HAARLEM\",\"subtitle\":\"WELCOME TO THE TPT\",\"imageAlt\":\"HAARLEM CITY\"}', '/uploads/cms-20260320195504-f8cbed127d26.jpg', 0, 1, NULL, NULL, NULL, NULL),
-(2, 1, 'about_section', 'Experience THE FESTIVAL', 'The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.', '/uploads/cms-20260320210238-64c51498e1e8.jpg', 0, 1, NULL, NULL, NULL, NULL),
+(2, 1, 'about_section', 'Experience THE FESTIVAL', '{\"body\":\"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.\",\"featureTitle\":\"Experience THE FESTIVAL\",\"featureBody\":\"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.\",\"experienceEyebrow\":\"Explore\",\"statsDaysLabel\":\"days\",\"statsEventsLabel\":\"event types\",\"statsVenuesLabel\":\"venues\",\"locationsTitle\":\"Check locations\",\"locationsSubtitle\":\"Filter by event type and explore the venues behind the festival.\",\"locationsFilterHeading\":\"Filter by event type\",\"locationsFilterHelp\":\"Browse the venues connected to the festival categories.\",\"locationsAllLabel\":\"All\"}', '/uploads/cms-20260320210238-64c51498e1e8.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (3, 1, 'jazz_card', 'Jazz', 'Live jazz performances across iconic Haarlem venues.', '/uploads/cms-20260320210344-6c15b6d776fc.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (4, 1, 'yummy_card', 'Yummy', 'Fine dining experiences at Haarlem\'s best restaurants.', 'yummy_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (5, 1, 'dance_card', 'Dance', 'Late night dance events with world-class DJs.', 'dance_card.jpg', 0, 1, NULL, NULL, NULL, NULL),
@@ -952,19 +968,19 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (64, 11, 'gallery', 'Gallery', NULL, '/uploads/cms-20260321183402-7046e2ed6a8f.jpg', 5, 1, NULL, NULL, NULL, NULL),
 (97, 100, 'hero_banner', 'STORIES IN HAARLEM', '{\"subtitle\":\"Discover family stories, impact stories, and live podcast recordings across Haarlem during the festival weekend.\",\"eyebrow\":\"TELLING\",\"subline\":\"IN HAARLEM\"}', '/uploads/841f34f77fe575fe595b94e000537aee.jpg', 0, 1, NULL, NULL, NULL, NULL),
 (102, 100, 'story_info', NULL, '{\"expectTitle\": \"WHAT TO EXPECT\", \"expectBody\": \"At Stories in Haarlem, every performance opens a door into a new world. Across cozy venues, theatres, cafés, and cultural spaces, storytellers share tales shaped by history, humor, imagination, and personal experience.\\r\\n\\r\\nYou might hear a children’s story in the afternoon, join a live podcast recording at night, or listen to local voices sharing stories with impact. The festival invites everyone to slow down, gather, and experience Haarlem through words.\", \"budgetTitle\": \"BUDGET FRIENDLY\", \"budgetBody\": \"Low on budget? Don’t worry,couple of story telling sessions don’t have a fee. You reserve a seat to guarantee entry, and after the performance you donate what you can based on how much you enjoyed it. \\r\\n\\r\\nThis keeps the festival accessible, while still supporting the storytellers and venues.\", \"buttonLabel\": \"View all story schedules\", \"buttonHref\": \"/stories/schedule\", \"galleryImage1\": \"/uploads/cms-20260321104125-02b98f9b8bf2.jpg\", \"galleryImage2\": \"/uploads/cms-20260321104125-d2189de36e35.jpg\", \"galleryImage3\": \"/uploads/cms-20260321104125-9bdede514797.jpg\", \"galleryImage4\": \"/uploads/cms-20260321104125-76d1dce0350b.jpg\"}', NULL, 2, 1, NULL, NULL, NULL, NULL),
-(103, 101, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"Winnie the Pooh brings a beloved classic to Haarlem. A. A. Milne\'s gentle bear from the Hundred Acre Wood arrives with warmth, comfort, and playful wonder for younger audiences and their families.\", \"paragraphTwo\": \"In this family performance, Pooh, Piglet, Eeyore, and Tigger guide the audience through small adventures full of humor, warmth, and honey-sweet surprises.\", \"paragraphThree\": \"Children enjoy the playful storytelling while adults notice the quiet themes of friendship, patience, and courage in everyday worries.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winnie de Poeh ??? Hundred Acre Tales\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, 1, 'Reserve your seat', '/stories', 'A playful Winnie de Poeh storytelling hour for children aged 4+ and their families.', NULL),
-(104, 102, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A live Omdenken podcast recording with audience participation at De Schuur.\", \"paragraphTwo\": \"Expect an evening built around sharp observations, live conversation, and audience energy.\", \"paragraphThree\": \"Reserve ahead if you want to be part of the room during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Omdenken Podcast\"}', 'omdenken_podcast_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A live Omdenken podcast recording with audience participation at De Schuur.', NULL),
-(105, 103, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English-language impact story connected to Buurderij Haarlem and the local community.\", \"paragraphTwo\": \"This session explores place, people, and everyday initiatives that shape shared city life.\", \"paragraphThree\": \"The event uses a pay-as-you-like model while still requiring reservation.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"The story of Buurderij Haarlem\"}', 'buurderij_story_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English-language community story about Buurderij Haarlem and local impact.', NULL),
-(106, 104, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A family story session inspired by the world around Corrie ten Boom.\", \"paragraphTwo\": \"This Friday afternoon program welcomes younger listeners inside a meaningful historic setting.\", \"paragraphThree\": \"The session uses a pay-as-you-like model while staying family-friendly and accessible.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Corrie voor kinderen\"}', 'corrie_kids_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A warm family storytelling session in the Corrie ten Boom house.', NULL),
-(107, 105, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A best-of Story session featuring winners from the Haarlem storytelling competition.\", \"paragraphTwo\": \"The competition is organized in June and the winning storytellers return in July for this showcase.\", \"paragraphThree\": \"Reserve ahead if you want to experience the strongest festival voices in one evening.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem\"}', 'story_competition_nl_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A best-of evening with winners from the Haarlem storytelling competition.', NULL),
-(108, 106, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch impact story about the Oeserzwammerij and the people behind it.\", \"paragraphTwo\": \"This session connects storytelling with local initiative, people, and community relevance.\", \"paragraphThree\": \"The event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Het verhaal van de Oeserzwammerij\"}', 'oeserzwammerij_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A Dutch impact story about the Oeserzwammerij initiative.', NULL),
-(109, 107, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A live English podcast session built around Flip Thinking and audience energy.\", \"paragraphTwo\": \"This session is for listeners who enjoy reflective conversation with a live-performance edge.\", \"paragraphThree\": \"Reserve early if you want to be part of the room during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Flip Thinking Podcast\"}', 'flip_thinking_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A live English Flip Thinking podcast session with audience.', NULL),
-(110, 108, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch Anansi storytelling performance for all ages in Theater Elswout.\", \"paragraphTwo\": \"This weekend family program combines humor, rhythm, and classic trickster energy.\", \"paragraphThree\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Meneer Anansi\"}', 'meneer_anansi_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A Dutch Anansi performance for all ages in Theater Elswout.', NULL),
-(111, 109, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English Anansi storytelling performance for all ages in Theater Elswout.\", \"paragraphTwo\": \"This weekend family program combines humor, rhythm, and classic trickster energy for English-speaking audiences.\", \"paragraphThree\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Mister Anansi\"}', 'mister_anansi_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English Anansi performance for all ages in Theater Elswout.', NULL),
-(112, 110, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Haarlem special podcast recording created for a live audience.\", \"paragraphTwo\": \"This session brings local atmosphere and live podcast energy into the Story festival weekend.\", \"paragraphThree\": \"Reserve early if you want to be present during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Podcastlast Haarlem Special\"}', 'podcastlast_special_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A Haarlem special live podcast recording for audience members aged 12+.', NULL),
-(113, 111, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"De geschiedenis van familie ten Boom\"}', 'ten_boom_nl_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'A Dutch storytelling session on the history of the Ten Boom family.', NULL),
-(114, 112, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"The history of the Ten Boom Family\"}', 'ten_boom_eng_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English storytelling session on the history of the Ten Boom family.', NULL),
-(115, 113, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English best-of session with competition winners and stories for Haarlem.\", \"paragraphTwo\": \"The competition is organized in June and the winning storytellers return in July for this showcase.\", \"paragraphThree\": \"Reserve ahead if you want to experience the strongest festival voices in one evening.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/stories\", \"imageAlt\": \"Winners of story telling competition, stories for Haarlem\"}', 'story_competition_eng_hero.jpg', 1, 1, 'Reserve your seat', '/stories', 'An English best-of session with competition winners and stories for Haarlem.', NULL),
+(103, 101, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"Winnie the Pooh brings a beloved classic to Haarlem. A. A. Milne\'s gentle bear from the Hundred Acre Wood arrives with warmth, comfort, and playful wonder for younger audiences and their families.\", \"paragraphTwo\": \"In this family performance, Pooh, Piglet, Eeyore, and Tigger guide the audience through small adventures full of humor, warmth, and honey-sweet surprises.\", \"paragraphThree\": \"Children enjoy the playful storytelling while adults notice the quiet themes of friendship, patience, and courage in everyday worries.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=9\", \"imageAlt\": \"Winnie de Poeh ??? Hundred Acre Tales\"}', '/uploads/361f717c79491d5d5b2d84f48b3b0259.jpg', 1, 1, 'Reserve your seat', '/cart?event=9', 'A playful Winnie de Poeh storytelling hour for children aged 4+ and their families.', NULL),
+(104, 102, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A live Omdenken podcast recording with audience participation at De Schuur.\", \"paragraphTwo\": \"Expect an evening built around sharp observations, live conversation, and audience energy.\", \"paragraphThree\": \"Reserve ahead if you want to be part of the room during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=10\", \"imageAlt\": \"Omdenken Podcast\"}', 'omdenken_podcast_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=10', 'A live Omdenken podcast recording with audience participation at De Schuur.', NULL),
+(105, 103, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English-language impact story connected to Buurderij Haarlem and the local community.\", \"paragraphTwo\": \"This session explores place, people, and everyday initiatives that shape shared city life.\", \"paragraphThree\": \"The event uses a pay-as-you-like model while still requiring reservation.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=11\", \"imageAlt\": \"The story of Buurderij Haarlem\"}', 'buurderij_story_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=11', 'An English-language community story about Buurderij Haarlem and local impact.', NULL),
+(106, 104, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A family story session inspired by the world around Corrie ten Boom.\", \"paragraphTwo\": \"This Friday afternoon program welcomes younger listeners inside a meaningful historic setting.\", \"paragraphThree\": \"The session uses a pay-as-you-like model while staying family-friendly and accessible.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=12\", \"imageAlt\": \"Corrie voor kinderen\"}', 'corrie_kids_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=12', 'A warm family storytelling session in the Corrie ten Boom house.', NULL),
+(107, 105, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A best-of Story session featuring winners from the Haarlem storytelling competition.\", \"paragraphTwo\": \"The competition is organized in June and the winning storytellers return in July for this showcase.\", \"paragraphThree\": \"Reserve ahead if you want to experience the strongest festival voices in one evening.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=13\", \"imageAlt\": \"Winnaars van verhalenvertel wedstrijd, verhalen voor Haarlem\"}', 'story_competition_nl_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=13', 'A best-of evening with winners from the Haarlem storytelling competition.', NULL),
+(108, 106, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch impact story about the Oeserzwammerij and the people behind it.\", \"paragraphTwo\": \"This session connects storytelling with local initiative, people, and community relevance.\", \"paragraphThree\": \"The event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=14\", \"imageAlt\": \"Het verhaal van de Oeserzwammerij\"}', 'oeserzwammerij_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=14', 'A Dutch impact story about the Oeserzwammerij initiative.', NULL),
+(109, 107, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A live English podcast session built around Flip Thinking and audience energy.\", \"paragraphTwo\": \"This session is for listeners who enjoy reflective conversation with a live-performance edge.\", \"paragraphThree\": \"Reserve early if you want to be part of the room during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=15\", \"imageAlt\": \"Flip Thinking Podcast\"}', 'flip_thinking_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=15', 'A live English Flip Thinking podcast session with audience.', NULL),
+(110, 108, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch Anansi storytelling performance for all ages in Theater Elswout.\", \"paragraphTwo\": \"This weekend family program combines humor, rhythm, and classic trickster energy.\", \"paragraphThree\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=16\", \"imageAlt\": \"Meneer Anansi\"}', 'meneer_anansi_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=16', 'A Dutch Anansi performance for all ages in Theater Elswout.', NULL),
+(111, 109, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English Anansi storytelling performance for all ages in Theater Elswout.\", \"paragraphTwo\": \"This weekend family program combines humor, rhythm, and classic trickster energy for English-speaking audiences.\", \"paragraphThree\": \"HaarlemPas holders receive the shared Story discount on this paid session.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=17\", \"imageAlt\": \"Mister Anansi\"}', 'mister_anansi_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=17', 'An English Anansi performance for all ages in Theater Elswout.', NULL),
+(112, 110, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Haarlem special podcast recording created for a live audience.\", \"paragraphTwo\": \"This session brings local atmosphere and live podcast energy into the Story festival weekend.\", \"paragraphThree\": \"Reserve early if you want to be present during the recording.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=18\", \"imageAlt\": \"Podcastlast Haarlem Special\"}', 'podcastlast_special_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=18', 'A Haarlem special live podcast recording for audience members aged 12+.', NULL),
+(113, 111, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"A Dutch storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=19\", \"imageAlt\": \"De geschiedenis van familie ten Boom\"}', 'ten_boom_nl_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=19', 'A Dutch storytelling session on the history of the Ten Boom family.', NULL),
+(114, 112, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English storytelling session about the history of the Ten Boom family.\", \"paragraphTwo\": \"The program connects historical narrative, place, and reflection in an intimate setting.\", \"paragraphThree\": \"This event uses a pay-as-you-like model while keeping reservation available.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=20\", \"imageAlt\": \"The history of the Ten Boom Family\"}', 'ten_boom_eng_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=20', 'An English storytelling session on the history of the Ten Boom family.', NULL),
+(115, 113, 'hero', NULL, '{\"backLabel\": \"Back\", \"backHref\": \"/stories\", \"paragraphOne\": \"An English best-of session with competition winners and stories for Haarlem.\", \"paragraphTwo\": \"The competition is organized in June and the winning storytellers return in July for this showcase.\", \"paragraphThree\": \"Reserve ahead if you want to experience the strongest festival voices in one evening.\", \"imageCaption\": null, \"reserveLabel\": \"Reserve your seat\", \"reserveHref\": \"/cart?event=21\", \"imageAlt\": \"Winners of story telling competition, stories for Haarlem\"}', 'story_competition_eng_hero.jpg', 1, 1, 'Reserve your seat', '/cart?event=21', 'An English best-of session with competition winners and stories for Haarlem.', NULL),
 (133, 122, 'event_hero', NULL, 'Eric Vloeimans & Hotspot combine lyrical trumpet lines, warm melodies and rich ensemble interplay.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
 (134, 123, 'event_hero', NULL, 'Evolve delivers a modern jazz set full of groove, texture, and late-night festival energy.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
 (135, 124, 'event_hero', NULL, 'Gumbo Kings blend brass, funk, rhythm and infectious New Orleans spirit into a vibrant live performance.', NULL, 1, 1, '??? Back to main', '/jazz', NULL, NULL),
@@ -1035,9 +1051,9 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (238, 106, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Impact focus\", \"highlight1Body\": \"The session looks at action, people, and outcomes rather than spectacle.\", \"highlight1Image\": \"oeserzwammerij_hero.jpg\", \"highlight2Title\": \"Dutch-language evening\", \"highlight2Body\": \"The storytelling is rooted in a local Dutch-speaking audience.\", \"highlight2Image\": \"oeserzwammerij_hero.jpg\", \"highlight3Title\": \"Community setting\", \"highlight3Body\": \"The venue supports a closer and more reflective atmosphere.\", \"highlight3Image\": \"oeserzwammerij_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (239, 107, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Live recording\", \"highlight1Body\": \"The audience experiences the podcast format as it happens.\", \"highlight1Image\": \"flip_thinking_hero.jpg\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"This event helps keep the Story program welcoming for international visitors too.\", \"highlight2Image\": \"flip_thinking_hero.jpg\", \"highlight3Title\": \"Thinking in public\", \"highlight3Body\": \"The live setting gives the conversation more momentum and immediacy.\", \"highlight3Image\": \"flip_thinking_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (240, 108, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"Family rhythm\", \"highlight2Body\": \"The pace works well for mixed-age audiences across the weekend.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Accessible format\", \"highlight3Body\": \"A short, clear session that fits well into a family festival day.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(241, 109, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"The event adds a clear English family option to the Story program.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Weekend family show\", \"highlight3Body\": \"Its running time and tone make it easy to pair with other family events.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(242, 110, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local edition\", \"highlight1Body\": \"The session is tuned specifically to Haarlem and its audience.\", \"highlight1Image\": \"podcastlast_special_hero.jpg\", \"highlight2Title\": \"Live room atmosphere\", \"highlight2Body\": \"The audience is part of the pace and feel of the evening.\", \"highlight2Image\": \"podcastlast_special_hero.jpg\", \"highlight3Title\": \"Festival crossover\", \"highlight3Body\": \"It brings a podcast format into a festival storytelling setting.\", \"highlight3Image\": \"podcastlast_special_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
+(241, 109, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"Mr Anansi Holding mic.png\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"The event adds a clear English family option to the Story program.\", \"highlight2Image\": \"mr anansi tailer.jpeg\", \"highlight3Title\": \"Weekend family show\", \"highlight3Body\": \"Its running time and tone make it easy to pair with other family events.\", \"highlight3Image\": \"Mr Anansi Holding mic.png\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
+(242, 110, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local edition\", \"highlight1Body\": \"The session is tuned specifically to Haarlem and its audience.\", \"highlight1Image\": \"podcastlast_special_hero.jpg\", \"highlight2Title\": \"Live room atmosphere\", \"highlight2Body\": \"The audience is part of the pace and feel of the evening.\", \"highlight2Image\": \"podcastlast_special_hero.jpg\", \"highlight3Title\": \"Festival crossover\", \"highlight3Body\": \"It brings a podcast format into a festival storytelling setting.\", \"highlight3Image\": \"podcastlast_special_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (243, 111, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Historic focus\", \"highlight1Body\": \"The session centers history, place, and people rather than spectacle.\", \"highlight1Image\": \"ten_boom_nl_hero.jpg\", \"highlight2Title\": \"Meaningful venue\", \"highlight2Body\": \"The setting deepens the connection between story and subject.\", \"highlight2Image\": \"ten_boom_nl_hero.jpg\", \"highlight3Title\": \"Reflective pacing\", \"highlight3Body\": \"This is a quieter session that rewards listening and attention.\", \"highlight3Image\": \"ten_boom_nl_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (244, 112, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Historic focus\", \"highlight1Body\": \"The session centers history, place, and people rather than spectacle.\", \"highlight1Image\": \"ten_boom_eng_hero.jpg\", \"highlight2Title\": \"English access\", \"highlight2Body\": \"The event opens the Ten Boom story to a broader audience.\", \"highlight2Image\": \"ten_boom_eng_hero.jpg\", \"highlight3Title\": \"Reflective pacing\", \"highlight3Body\": \"This is a quieter session that rewards listening and attention.\", \"highlight3Image\": \"ten_boom_eng_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (245, 113, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Winner showcase\", \"highlight1Body\": \"The strongest competition entries are brought together in one curated program.\", \"highlight1Image\": \"story_competition_eng_hero.jpg\", \"highlight2Title\": \"Festival best of\", \"highlight2Body\": \"This is one of the clearest ways to sample multiple storytelling voices in one visit.\", \"highlight2Image\": \"story_competition_eng_hero.jpg\", \"highlight3Title\": \"City stories\", \"highlight3Body\": \"The session keeps Haarlem itself at the center of the program.\", \"highlight3Image\": \"story_competition_eng_hero.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
@@ -1097,7 +1113,23 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (344, 144, 'artist_gallery', 'Gallery', NULL, NULL, 5, 1, NULL, NULL, NULL, NULL),
 (345, 144, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
 (346, 4, 'reservation', 'Ready to Reserve?', 'Reservation required. A €10 fee per person applies and will be deducted from the final bill.', NULL, 90, 1, 'Reserve your Table', '', 'Reservation Information', 'Fill out the form below to reserve your table'),
-(347, 5, 'reservation', 'Ready to Reserve?', 'Reservation required. A €10 fee per person applies and will be deducted from the final bill.', NULL, 90, 1, 'Reserve your Table', '', 'Reservation Information', 'Fill out the form below to reserve your table');
+(347, 5, 'reservation', 'Ready to Reserve?', 'Reservation required. A €10 fee per person applies and will be deducted from the final bill.', NULL, 90, 1, 'Reserve your Table', '', 'Reservation Information', 'Fill out the form below to reserve your table'),
+(348, 150, 'history_hero_banner', 'THE HISTORY OF HAARLEM', '{\"hero_text_top\":\"THE\",\"hero_text_middle\":\"History\",\"hero_text_bottom\":\"OF HAARLEM\",\"sphere_image\":\"Hero_Image_History_Landing_Pages.jpg\",\"sphere_caption\":\"Muses, St. Bavo Church\"}', 'Hero_Section_History_Landing_Page.jpg', 1, 1, 'Explore Historic Venues', '#locations', NULL, NULL),
+(349, 150, 'history_about', 'A City Of Resilience & Creation', '{\"card_image\":\"A_legacy_in_stone_History_Landing_Page.jpg\",\"card_bullet_text\":\"Where History Lives\",\"card_heading\":\"A legacy in stone\",\"about_body\":\"Haarlem is one of the Netherlands\\u0027 oldest cities, shaped by centuries of trade, art, and innovation. From its early settlement along the River Spaarne to its rise as a medieval trading hub, the city grew into a center of craftsmanship and culture. Granted city rights in 1245 during the Dutch Golden age, Haarlem is a city today that defines creativity, resilience and architecture.\"}', NULL, 2, 1, NULL, NULL, NULL, 'About'),
+(350, 150, 'history_explore', 'Ready to walk through Haarlem\'s history?', '{\"body_text\":\"Step back in time and discover the stories that shaped one of the Netherlands\\u0027 most historic cities. Our guided walking tour takes you through 2.5 hours of fascinating history, visiting nine carefully selected landmarks that showcase Haarlem\\u0027s rich and turbulent past.\\n\\nFrom medieval churches to historic windmills, from peaceful courtyards to grand city gates, each stop reveals a chapter in Haarlem\\u0027s extraordinary story. Let our knowledgeable guides bring the past to life as you walk the same streets that merchants, artists, and revolutionaries once traversed.\",\"grid_0_0_image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"grid_0_0_text\":\"Haarlem history lives on, in its streets, landmarks, and stories.\",\"grid_0_1_text\":\"A historic city shaped by resilience, craftsmanship, and architecture.\",\"grid_1_0_text\":\"A city where past and present walk side by side.\",\"grid_1_1_image\":\"History_Church_of_St.Bavo.jpg\",\"grid_1_1_text\":\"Historic landmarks that reveal Haarlem\\u0027s layered past.\"}', NULL, 3, 1, 'Book your Tickets', '#tickets', NULL, 'Explore'),
+(351, 150, 'history_stroll', 'A Stroll through History', '{\"subtitle\":\"Join our guided walking tour visiting 9 historic landmarks that define the soul of Haarlem.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(352, 150, 'history_locations', 'Historic Locations', '{\"locations\":[{\"image\":\"Church_of_St.Bavo_History_Landing_Page.jpg\",\"title\":\"Church of St.Bavo\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Grote Markt 22, 2011 HL \\u00b7 10 min walk from Centrum\",\"slug\":\"church-of-st-bavo\",\"lat\":52.3814,\"lng\":4.6368,\"has_detail\":true},{\"image\":\"Grote_Markt_History_Landing_Page.png\",\"title\":\"Grote Markt\",\"subtitle\":\"The Historic Center\",\"address\":\"Grote Markt 22, 2011 HL \\u00b7 1 min walk from Bavo Church\",\"slug\":\"grote-markt\",\"lat\":52.3813,\"lng\":4.636,\"has_detail\":false},{\"image\":\"De_Hallen_History_Landing_Page.jpg\",\"title\":\"De Hallen\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Grote Markt 16, 2011 RD \\u00b7 1 min walk from Bavo Church\",\"slug\":\"de-hallen\",\"lat\":52.3808,\"lng\":4.6355,\"has_detail\":false},{\"image\":\"Proveniershof_History_Landing_Page.png\",\"title\":\"Proveniershof\",\"subtitle\":\"A Hidden Oasis\",\"address\":\"Grote Houtstraat 142D, 2011 SW \\u00b7 9 min walk from Bavo Church\",\"slug\":\"proveniershof\",\"lat\":52.3778,\"lng\":4.6332,\"has_detail\":false},{\"image\":\"JopenKerk_History_Landing_Page.png\",\"title\":\"Jopenkerk\",\"subtitle\":\"Brewery in a Church\",\"address\":\"Gedempte Voldersgracht 2, 2011 WD \\u00b7 8 min walk from Bavo Church\",\"slug\":\"jopenkerk\",\"lat\":52.383,\"lng\":4.631,\"has_detail\":false},{\"image\":\"Waalse_Kerk_History_landing_Page.png\",\"title\":\"Waalse Kerk Haarlem\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Begijnhof 28, 2011 HE \\u00b7 3 min walk from Bavo Church\",\"slug\":\"waalse-kerk-haarlem\",\"lat\":52.3805,\"lng\":4.6385,\"has_detail\":false},{\"image\":\"Relevance_Molen_de_Adriaan.png\",\"title\":\"Molen de Adriaan\",\"subtitle\":\"Iconic Windmill on the Spaarne\",\"address\":\"Papentorenvest 1A, 2011 AV \\u00b7 11 min walk from Bavo Church\",\"slug\":\"molen-de-adriaan\",\"lat\":52.3836,\"lng\":4.642,\"has_detail\":true},{\"image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"title\":\"Amsterdamse Poort\",\"subtitle\":\"Medieval City Gate\",\"address\":\"2011 BZ \\u00b7 13 min walk from Bavo Church\",\"slug\":\"amsterdamse-poort\",\"lat\":52.377,\"lng\":4.647,\"has_detail\":false},{\"image\":\"Hof_van_Bakenes_History_Landing_Page.png\",\"title\":\"Haarlem\\u0027s Oldest Courtyard\",\"subtitle\":\"Iconic Windmill on the Spaarne\",\"address\":\"Wijde Appelaarsteeg 11G, 2011 HB \\u00b7 4 min walk from Bavo Church\",\"slug\":\"hof-van-bakenes\",\"lat\":52.382,\"lng\":4.64,\"has_detail\":false}]}', NULL, 5, 1, NULL, NULL, NULL, NULL),
+(353, 150, 'history_tickets', 'Tickets & Pricing', '{\"intro\":\"Choose the ticket that fits your group. Reservation is mandatory for all tours.\",\"tickets\":[{\"title\":\"Regular Ticket\",\"subtitle\":\"per person (12+ years)\",\"price\":17.50,\"price_label\":\"\\u20ac17.50\",\"perks\":[\"Full 2.5 hour guided tour\",\"1 Drink at Jopenkerk included\",\"Professional Local guide\"],\"btn_text\":\"Buy Ticket\",\"btn_color\":\"#24140C\",\"card_bg\":\"#FFFFFF\",\"border_color\":\"#24140C\",\"image\":\"regular_ticket.png\"},{\"title\":\"Family Ticket\",\"subtitle\":\"Up to 4 people\",\"price\":60.00,\"price_label\":\"\\u20ac60.00\",\"perks\":[\"Valid for 4 people (Save \\u20ac10)\",\"Great for families or groups\",\"4 drinks at Jopenkerk included\"],\"btn_text\":\"Buy Ticket\",\"btn_color\":\"#FFBD7B\",\"card_bg\":\"#F2EEE5\",\"border_color\":\"#FFBD7B\",\"image\":null}],\"days\":[\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"],\"times\":[\"10:00\",\"13:00\",\"16:00\"],\"languages\":[\"English\",\"Dutch\"],\"max_spots\":12,\"event_id\":46}', NULL, 6, 1, NULL, NULL, NULL, NULL),
+(354, 151, 'history_detail_hero', 'Church Of St. Bavo', '{\"title_line1\":\"Church\",\"title_line2\":\"Of St. Bavo\"}', 'Hero-Image_Church_of_St.Bavo.png', 1, 1, 'Book a Tour', '/history/#tickets', NULL, NULL),
+(355, 151, 'history_detail_explore', 'Exploring the Gothic Heart of Haarlem', '{\"image\":\"Church_of_Bavo.png\",\"image_caption\":\"Entrance to The Church of St. Bavo\",\"body\":\"St. Bavo Church (Grote Kerk) stands on the Grote Markt in the very heart of Haarlem. It dominates the main square and is easy to reach from all directions in the city centre, making it a natural starting point for a historic walking route. Its 78-metre tower can be seen from far away and acts as a visual anchor when navigating through Haarlem\\u0027s old streets.\\n\\nSt. Bavo is a late-medieval Gothic cross-basilica with a tall central tower, a light wooden vaulted ceiling, colourful stained-glass windows and more than 400 gravestones set in the floor. Inside, visitors see richly carved choir stalls, a brass choir screen and ship models hanging near the former Seamen\\u0027s Chapel, all telling stories of faith, trade and everyday life in old Haarlem. The world-famous M\\u00fcller organ covers the entire west wall and immediately draws the eye when you enter.\"}', NULL, 2, 1, NULL, NULL, NULL, 'Explore'),
+(356, 151, 'history_detail_significance', 'History and Significance', '{\"image\":\"Church_of_St.Bavo_History_Landing_Page.jpg\",\"image_caption\":\"Exterior of Church of St. Bavo\",\"body\":\"St. Bavo Church was built between 1370 and 1520, making it one of the finest examples of late-Gothic architecture in the Netherlands. It served as a Catholic church until the Reformation of 1578, after which it became a Protestant church.\\n\\nThe church tower, rising 78 metres above the Grote Markt, was used for centuries as a landmark by sailors navigating the Dutch coastline.\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(357, 151, 'history_detail_relevance', 'Relevance to Haarlem', '{\"image\":\"Relevance_Church_of_St_Bavo.jpg\",\"image_caption\":\"Muller Organ In Church of St. Bavo\",\"body\":\"St. Bavo has long been the centre of religious and civic life in Haarlem, hosting services, markets, ceremonies and public gatherings on the Grote Markt around it. Its M\\u00fcller organ, once the largest in the world and played by Handel, Mozart and other famous musicians, has made the church an international music destination and home to organ concerts and festivals. As one of the city\\u0027s most recognisable landmarks, it symbolises Haarlem\\u0027s history, craftsmanship and cultural identity.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(358, 151, 'history_detail_location', 'Information about Location', '{\"body\":\"St. Bavo Church is the official starting point of the A Stroll Through History walking tour, which visits nine historic locations in and around the city centre.\\nIt is located at Grote Markt 22, 2011 HL. It is a 11 minutes walk from Haarlem Centrum\",\"lat\":52.3814,\"lng\":4.6368,\"zoom\":19}', NULL, 5, 1, NULL, NULL, NULL, NULL),
+(359, 152, 'history_detail_hero', 'Molen De Adriaan', '{\"title_line1\":\"Molen\",\"title_line2\":\"De Adriaan\"}', 'Hero_Section_Molen_de_Adraain.jpg', 1, 1, 'Book a Tour', '/history/#tickets', NULL, NULL),
+(360, 152, 'history_detail_explore', 'Exploring the Iconic Windmill on the Spaarne', '{\"image\":\"Explore_Molen_de_adriaan.jpg\",\"image_caption\":\"First model Engine for the Adriaan\",\"body\":\"Molen De Adriaan is a traditional Dutch smock mill with large sails, a wooden cap, and a sturdy stone base beside the water. Visitors can tour the interior, climb up through its floors, and step onto the outer platform where the sails are set. Today it functions as a working demonstration mill and visitor attraction, with museum-style displays and guided tours.\"}', NULL, 2, 1, NULL, NULL, NULL, 'Explore'),
+(361, 152, 'history_detail_significance', 'History and Significance', '{\"image\":\"History_Molen_de_Adriaan.jpg\",\"image_caption\":\"Hot Plate for Crushing Flax Seed\",\"body\":\"The original Adriaan windmill was built in 1779 and served as a working mill grinding pigments and later snuff tobacco. It burned down in 1932 during a fireworks display and lay in ruins for decades. After years of community effort and fundraising, the mill was fully reconstructed and reopened in 2002.\\n\\nThe mill name comes from Adriaan Loos, a former owner, and its riverside position on the Spaarne made it a vital part of Haarlem industrial and trading history.\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(362, 152, 'history_detail_relevance', 'Relevance to Haarlem', '{\"image\":\"Relevance_Molen_de_Adriaan.png\",\"image_caption\":\"The Adriaan Windmill\",\"body\":\"Molen De Adriaan is one of Haarlem\\u0027s best-known symbols, linking the city to the Netherlands\\u0027 windmill and trading heritage. Its waterfront setting and dramatic silhouette make it a key part of Haarlem\\u0027s historic skyline and a popular stop for visitors exploring the old town. It also preserves local craft knowledge by showing how wind power was used for real production over centuries.\\nIt offers panoramic views of Haarlem and is also used to host various events, making it a popular destination for both locals and tourists. The windmill symbolizes Haarlem\\u0027s connection to its agricultural roots.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
+(363, 152, 'history_detail_location', 'Information about Location', '{\"body\":\"Molen De Adriaan is a historic windmill on the River Spaarne in Haarlem\\u0027s city centre, at Papentorenvest 1A (2011 AV). It sits directly by the waterfront near the old city walls, making it an 11 minutes walk from the Bavo Church. The mill\\u0027s high position gives wide views across Haarlem and makes it a clear landmark along the river route.\",\"lat\":52.3836,\"lng\":4.642,\"zoom\":19}', NULL, 5, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1230,7 +1262,31 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (70, 42, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
 (71, 43, 18, NULL, NULL, '2026-07-25', '22:00:00', '23:30:00', 'ENG', 300, 300, 'Saturday dance event', '2026-03-11 18:15:09'),
 (72, 44, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
-(73, 45, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10');
+(73, 45, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
+(80, 46, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(81, 46, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(82, 46, 20, NULL, NULL, '2026-07-23', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(83, 46, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(84, 46, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(85, 46, 20, NULL, NULL, '2026-07-23', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(86, 46, 20, NULL, NULL, '2026-07-24', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(87, 46, 20, NULL, NULL, '2026-07-24', '13:00:00', '15:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(88, 46, 20, NULL, NULL, '2026-07-24', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(89, 46, 20, NULL, NULL, '2026-07-24', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(90, 46, 20, NULL, NULL, '2026-07-24', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(91, 46, 20, NULL, NULL, '2026-07-24', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(92, 46, 20, NULL, NULL, '2026-07-25', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(93, 46, 20, NULL, NULL, '2026-07-25', '13:00:00', '15:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(94, 46, 20, NULL, NULL, '2026-07-25', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(95, 46, 20, NULL, NULL, '2026-07-25', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(96, 46, 20, NULL, NULL, '2026-07-25', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(97, 46, 20, NULL, NULL, '2026-07-25', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(98, 46, 20, NULL, NULL, '2026-07-26', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(99, 46, 20, NULL, NULL, '2026-07-26', '13:00:00', '15:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(100, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour — English', '2026-03-24 21:51:18'),
+(101, 46, 20, NULL, NULL, '2026-07-26', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(102, 46, 20, NULL, NULL, '2026-07-26', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18'),
+(103, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour — Dutch', '2026-03-24 21:51:18');
 
 -- --------------------------------------------------------
 
@@ -1418,7 +1474,57 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (124, 17, 3, 10.00, 0.00),
 (125, 18, 3, 10.00, 0.00),
 (126, 19, 3, 10.00, 0.00),
-(127, 20, 3, 10.00, 0.00);
+(127, 20, 3, 10.00, 0.00),
+(128, 48, 1, 0.00, 0.00),
+(129, 55, 1, 0.00, 0.00),
+(130, 80, 1, 17.50, 0.00),
+(131, 81, 1, 17.50, 0.00),
+(132, 82, 1, 17.50, 0.00),
+(133, 83, 1, 17.50, 0.00),
+(134, 84, 1, 17.50, 0.00),
+(135, 85, 1, 17.50, 0.00),
+(136, 86, 1, 17.50, 0.00),
+(137, 87, 1, 17.50, 0.00),
+(138, 88, 1, 17.50, 0.00),
+(139, 89, 1, 17.50, 0.00),
+(140, 90, 1, 17.50, 0.00),
+(141, 91, 1, 17.50, 0.00),
+(142, 92, 1, 17.50, 0.00),
+(143, 93, 1, 17.50, 0.00),
+(144, 94, 1, 17.50, 0.00),
+(145, 95, 1, 17.50, 0.00),
+(146, 96, 1, 17.50, 0.00),
+(147, 97, 1, 17.50, 0.00),
+(148, 98, 1, 17.50, 0.00),
+(149, 99, 1, 17.50, 0.00),
+(150, 100, 1, 17.50, 0.00),
+(151, 101, 1, 17.50, 0.00),
+(152, 102, 1, 17.50, 0.00),
+(153, 103, 1, 17.50, 0.00),
+(154, 80, 4, 60.00, 0.00),
+(155, 81, 4, 60.00, 0.00),
+(156, 82, 4, 60.00, 0.00),
+(157, 83, 4, 60.00, 0.00),
+(158, 84, 4, 60.00, 0.00),
+(159, 85, 4, 60.00, 0.00),
+(160, 86, 4, 60.00, 0.00),
+(161, 87, 4, 60.00, 0.00),
+(162, 88, 4, 60.00, 0.00),
+(163, 89, 4, 60.00, 0.00),
+(164, 90, 4, 60.00, 0.00),
+(165, 91, 4, 60.00, 0.00),
+(166, 92, 4, 60.00, 0.00),
+(167, 93, 4, 60.00, 0.00),
+(168, 94, 4, 60.00, 0.00),
+(169, 95, 4, 60.00, 0.00),
+(170, 96, 4, 60.00, 0.00),
+(171, 97, 4, 60.00, 0.00),
+(172, 98, 4, 60.00, 0.00),
+(173, 99, 4, 60.00, 0.00),
+(174, 100, 4, 60.00, 0.00),
+(175, 101, 4, 60.00, 0.00),
+(176, 102, 4, 60.00, 0.00),
+(177, 103, 4, 60.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -1439,7 +1545,8 @@ CREATE TABLE `ticket_types` (
 INSERT INTO `ticket_types` (`id`, `name`, `is_all_access`) VALUES
 (1, 'Regular', 0),
 (2, 'Reduced (Kids U12)', 0),
-(3, 'Reservation Fee', 0);
+(3, 'Reservation Fee', 0),
+(4, 'Family (up to 4)', 0);
 
 -- --------------------------------------------------------
 
@@ -1757,7 +1864,7 @@ ALTER TABLE `chefs`
 -- AUTO_INCREMENT for table `cms_page_definitions`
 --
 ALTER TABLE `cms_page_definitions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `cuisines`
@@ -1769,7 +1876,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -1799,7 +1906,7 @@ ALTER TABLE `images`
 -- AUTO_INCREMENT for table `locations`
 --
 ALTER TABLE `locations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -1817,13 +1924,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=145;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=153;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=348;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=364;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1835,7 +1942,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=104;
 
 --
 -- AUTO_INCREMENT for table `tickets`
@@ -1847,13 +1954,13 @@ ALTER TABLE `tickets`
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=178;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`
 --
 ALTER TABLE `ticket_types`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -1921,25 +2028,3 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
--- Codex sync: homepage CMS payload and missing pay-as-you-like story pricing
-UPDATE `page_sections`
-SET `content` = '{"body":"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.","featureTitle":"Experience THE FESTIVAL","featureBody":"The Haarlem Festival brings together the best of music, culture, food and history across the city. Join thousands of visitors for an unforgettable experience in one of the Netherlands most beautiful cities.","experienceEyebrow":"Explore","statsDaysLabel":"days","statsEventsLabel":"event types","statsVenuesLabel":"venues","locationsTitle":"Check locations","locationsSubtitle":"Filter by event type and explore the venues behind the festival.","locationsFilterHeading":"Filter by event type","locationsFilterHelp":"Browse the venues connected to the festival categories.","locationsAllLabel":"All"}'
-WHERE `id` = 2;
-
-INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `discount`) VALUES
-(128, 48, 1, 0.00, 0.00),
-(129, 55, 1, 0.00, 0.00);
-
--- Normalize Story detail reserve links to the shared cart flow.
-UPDATE page_sections ps
-JOIN pages p ON p.id = ps.page_id
-SET ps.content = REPLACE(
-        ps.content,
-        '"reserveHref": "/stories"',
-        CONCAT('"reserveHref": "/cart?event=', p.event_id, '"')
-    ),
-    ps.button_url = CONCAT('/cart?event=', p.event_id)
-WHERE ps.section_type = 'hero'
-  AND p.event_type_id = 4
-  AND p.id BETWEEN 101 AND 113;

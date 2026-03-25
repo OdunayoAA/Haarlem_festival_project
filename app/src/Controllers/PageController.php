@@ -152,4 +152,9 @@ final class PageController extends Controller
             ),
         ]);
     }
+
+    public function underConstruction(array $vars = []): void
+    {
+        $this->view('Shared/under-construction');
+    }
 }

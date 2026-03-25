@@ -1,0 +1,213 @@
+.history-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: opacity .2s, transform .2s;
+}
+
+.history-btn:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+}
+
+.history-btn__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.08);
+}
+
+.history-btn__arrow svg {
+    width: 14px;
+    height: 14px;
+}
+
+.history-btn--primary {
+    background: #FFBD7B;
+    color: #24140C;
+}
+
+.history-btn--primary .history-btn__arrow {
+    background: rgba(36, 20, 12, .12);
+}
+
+.history-btn--primary .history-btn__arrow svg {
+    fill: #24140C;
+}
+
+.history-detail-hero {
+    position: relative;
+    width: 100%;
+    min-height: 70vh;
+    background-color: #190900;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.history-detail-hero__bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: .35;
+    z-index: 1;
+}
+
+.history-detail-hero__inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 100px 40px 80px;
+}
+
+.history-detail-hero__title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    margin: 0;
+}
+
+.history-detail-hero__title-line {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.history-detail-section {
+    padding: 60px 40px;
+}
+
+.history-detail-section__inner {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.history-detail-section__inner--reversed {
+    flex-direction: row-reverse;
+}
+
+.history-detail-section__media,
+.history-detail-section__text {
+    flex: 1;
+}
+
+.history-detail-section__image-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.history-detail-section__image-wrap img {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+       max-height: 450px;
+    object-fit: cover;
+}
+
+.history-detail-section__caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 20px;
+    background: #24140C;
+    color: #FFBD7B;
+    font-size: .85rem;
+    font-weight: 500;
+    border-radius: 0 0 12px 12px;
+}
+
+.history-detail-section__badge {
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    padding: 6px 20px;
+    font-size: .85rem;
+    color: #131735;
+    width: fit-content;
+    margin-bottom: 12px;
+}
+
+.history-detail-section__title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #24140C;
+    line-height: 1.1;
+    font-weight: 700;
+    margin: 0 0 16px;
+}
+
+.history-detail-section__body {
+    font-size: .92rem;
+    line-height: 1.75;
+    color: #24140C;
+}
+
+.history-detail-section__body p {
+    margin: 0 0 14px;
+}
+
+.history-detail-section__body p:last-child {
+    margin-bottom: 0;
+}
+
+.history-detail-section__body--bordered {
+    border-left: 4px solid #FFBD7B;
+    padding-left: 24px;
+}
+
+.history-detail-section__map-wrap {
+    border-radius: 12px;
+    overflow: hidden;
+    height: 400px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+}
+
+@media (max-width: 1024px) {
+    .history-detail-hero__title-line {
+        font-size: 4rem;
+    }
+
+    .history-detail-section__inner,
+    .history-detail-section__inner--reversed {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+    .history-detail-hero__title-line {
+        font-size: 2.8rem;
+    }
+
+    .history-detail-section {
+        padding: 40px 20px;
+    }
+
+    .history-detail-section__title {
+        font-size: 2rem;
+    }
+}
