@@ -58,24 +58,18 @@ final class StoryLandingMapper
             price: $this->storyFormatter->formatPriceRange($aggregate->prices),
             image: $this->resolveLandingImage($aggregate),
             imageAlt: $this->storyFormatter->firstNonEmpty([
-                $this->storyFormatter->findImageByType($aggregate->images, 'card_image')?->altText ?? '',
-                $aggregate->event->title,
+                $this->storyFormatter->stringValue($aggregate->event->title),
             ]),
-            actionLabel: 'Read more',
             dayFilters: $this->resolveLandingDayFilters($aggregate->sessions),
             languageFilters: $this->resolveLandingLanguageFilters($aggregate->sessions),
             ageFilter: $this->resolveLandingAgeFilterForGroup($aggregate->sessions),
         );
     }
 
-    // Resolves the shared Story landing image using the current event and image priority.
+    // Resolves the Story landing image from the shared Story event record.
     private function resolveLandingImage(StoryEventAggregate $aggregate): string
     {
-        return $this->storyFormatter->normalizeImagePath($this->storyFormatter->firstNonEmpty([
-            $aggregate->event->hero_image,
-            $this->storyFormatter->findImageByType($aggregate->images, 'card_image')?->fileName,
-            $this->storyFormatter->findImageByType($aggregate->images, 'detail_hero')?->fileName,
-        ]));
+        return $this->publicPathValue($aggregate->event->hero_image);
     }
 
     // Resolves the Story landing day filters from the live shared session data.
@@ -99,7 +93,7 @@ final class StoryLandingMapper
         $labels = [];
 
         foreach ($sessions as $session) {
-            $language = $this->storyFormatter->resolveLandingLanguageFilter($session);
+            $language = $this->storyFormatter->resolveLanguageLabel($session);
             if ($language !== '' && !in_array($language, $labels, true)) {
                 $labels[] = $language;
             }
@@ -116,6 +110,21 @@ final class StoryLandingMapper
             if ($age !== '') {
                 return $age;
             }
+        }
+
+        return '';
+    }
+
+    // Returns one explicit public Story image path when the stored value already points at a public asset.
+    private function publicPathValue(mixed $value): string
+    {
+        $path = trim((string) $value);
+        if ($path === '') {
+            return '';
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
         }
 
         return '';

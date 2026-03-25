@@ -3,12 +3,8 @@
 namespace App\Services\Page;
 
 use App\Enum\SectionType;
-use App\Models\Event;
-use App\Models\Homepage\HomepagePageData;
-use App\Models\Homepage\HomepagePromoCardData;
 use App\Models\Page;
 use App\Models\PageSection;
-use App\Models\Session;
 use App\Repositories\FestivalPass\FestivalPassRepository;
 use App\Repositories\Hall\HallRepository;
 use App\Repositories\Location\LocationRepository;
@@ -45,6 +41,7 @@ final class PageService implements IPageService
         }
 
         $sections = $this->sectionRepo->findByPageId($page->id ?? 0);
+        $pageContext = $this->buildPageContext($page);
 
         foreach ($sections as $section) {
             $sectionType = SectionType::tryFrom($section->sectionType);
@@ -56,7 +53,9 @@ final class PageService implements IPageService
             $enrichedData = $this->enrichSection(
                 $sectionType,
                 $page->eventId ?? 0,
-                $page->eventType ?? null
+                $page->eventType ?? null,
+                (string) ($page->slug ?? ''),
+                $pageContext,
             );
 
             $section->data = $enrichedData;
@@ -72,39 +71,144 @@ final class PageService implements IPageService
         return $page;
     }
 
-    public function getHomepageData(): HomepagePageData
-    {
-        $page = $this->getPage('home');
-        $events = (new EventService())->findAll();
-        $eventIds = array_values(array_filter(
-            array_map(static fn(Event $event): ?int => $event->id, $events),
-            static fn(?int $eventId): bool => $eventId !== null
-        ));
-        $sessions = (new SessionRepository())->findByEventIds($eventIds);
-        $locations = (new LocationRepository())->findAll();
-        $dayCount = count(array_unique(array_map(
-            static fn(Session $session): string => $session->sessionDate,
-            $sessions
-        )));
 
-        return new HomepagePageData(
-            page: $page,
-            dayCount: $dayCount,
-            eventTypeCount: count($this->homepageCardSections($page->sections)),
-            venueCount: count($locations),
-            cards: $this->mapHomepageCards($page->sections),
-            locations: $locations,
+    // This builds the extra runtime data needed by the shared homepage sections.
+    private function buildPageContext(Page $page): array
+    {
+        return strtolower(trim((string) ($page->slug ?? ''))) === 'home'
+            ? $this->buildHomePageContext()
+            : [];
+    }
+
+    // This collects the live homepage metrics and location filter data from the shared DB.
+    private function buildHomePageContext(): array
+    {
+        $eventService = new EventService();
+        $sessionRepository = new SessionRepository();
+        $locationRepository = new LocationRepository();
+        $events = $eventService->findAll();
+        $eventMap = [];
+        $eventTypeNames = [];
+
+        foreach ($events as $event) {
+            if (($event->id ?? 0) <= 0) {
+                continue;
+            }
+
+            $eventMap[$event->id] = $event;
+            $eventTypeName = $this->resolveHomeEventTypeName($event->eventTypeName);
+            if ($eventTypeName !== '') {
+                $eventTypeNames[$eventTypeName] = $eventTypeName;
+            }
+        }
+
+        $sessions = $sessionRepository->findByEventIds(array_keys($eventMap));
+        $allLocations = $locationRepository->findAll();
+        $days = [];
+        $locationEventTypes = [];
+        $usedLocationIds = [];
+
+        foreach ($sessions as $session) {
+            $days[$session->sessionDate] = $session->sessionDate;
+            $event = $eventMap[$session->eventId] ?? null;
+            $eventTypeName = $this->resolveHomeEventTypeName($event?->eventTypeName ?? null);
+
+            if ($eventTypeName === '' || ($session->locationId ?? 0) <= 0) {
+                continue;
+            }
+
+            $usedLocationIds[$session->locationId] = true;
+            $locationEventTypes[$session->locationId][$eventTypeName] = $eventTypeName;
+        }
+
+        $locations = array_values(array_filter(
+            $allLocations,
+            static fn(\App\Models\Location $location): bool => isset($usedLocationIds[$location->id ?? 0]),
+        ));
+
+        return [
+            'dayCount' => count($days),
+            'eventTypeCount' => count($eventTypeNames),
+            'venueCount' => count($locations),
+            'filters' => $this->resolveHomeFilterOrder(array_values($eventTypeNames)),
+            'locations' => $this->buildHomeLocationCards($locations, $locationEventTypes),
+        ];
+    }
+
+    // This maps live location rows into filterable homepage cards.
+    private function buildHomeLocationCards(array $locations, array $locationEventTypes): array
+    {
+        return array_map(
+            function (\App\Models\Location $location) use ($locationEventTypes): array {
+                return [
+                    'id' => $location->id,
+                    'name' => $location->name,
+                    'address' => $location->fullAddress(),
+                    'tags' => $this->resolveHomeFilterOrder(array_values($locationEventTypes[$location->id] ?? [])),
+                ];
+            },
+            $locations
         );
     }
 
+    // This keeps the homepage filter order stable regardless of DB row order.
+    private function resolveHomeFilterOrder(array $filters): array
+    {
+        $preferredOrder = ['Jazz', 'Dance', 'Yummy', 'Stories', 'History'];
+        $lookup = array_fill_keys($filters, true);
+        $ordered = [];
+
+        foreach ($preferredOrder as $label) {
+            if (isset($lookup[$label])) {
+                $ordered[] = $label;
+                unset($lookup[$label]);
+            }
+        }
+
+        foreach (array_keys($lookup) as $label) {
+            $ordered[] = $label;
+        }
+
+        return $ordered;
+    }
+
+    // This normalizes one event type label for homepage filters and counts.
+    private function resolveHomeEventTypeName(?string $eventTypeName): string
+    {
+        $value = trim((string) $eventTypeName);
+
+        return match (strtolower($value)) {
+            'jazz' => 'Jazz',
+            'dance' => 'Dance',
+            'yummy' => 'Yummy',
+            'stories' => 'Stories',
+            'history' => 'History',
+            default => $value,
+        };
+    }
     /**
      * @param SectionType $type
      * @param int $eventId
      * @param ?string $eventType
      * @return array<string, mixed>
      */
-    private function enrichSection(SectionType $type, int $eventId, ?string $eventType = null): array
+    private function enrichSection(SectionType $type, int $eventId, ?string $eventType = null, string $pageSlug = '', array $pageContext = []): array
     {
+        if ($pageSlug === 'home') {
+            return match ($type) {
+                SectionType::AboutSection => [
+                    'dayCount' => (int) ($pageContext['dayCount'] ?? 0),
+                    'eventTypeCount' => (int) ($pageContext['eventTypeCount'] ?? 0),
+                    'venueCount' => (int) ($pageContext['venueCount'] ?? 0),
+                ],
+                SectionType::Locations => [
+                    'filters' => is_array($pageContext['filters'] ?? null) ? $pageContext['filters'] : [],
+                    'locations' => is_array($pageContext['locations'] ?? null) ? $pageContext['locations'] : [],
+                ],
+                default => [],
+            };
+        }
+
         return match ($type) {
             SectionType::HeroBanner,
             SectionType::AboutSection,
@@ -154,52 +258,64 @@ final class PageService implements IPageService
             SectionType::ArtistGallery,
             SectionType::ArtistPlatforms => [],
 
+            SectionType::HistoryHeroBanner,
+            SectionType::HistoryAbout,
+            SectionType::HistoryExplore,
+            SectionType::HistoryStroll,
+            SectionType::HistoryLocations,
+            SectionType::HistoryTickets,
+            SectionType::HistoryDetailHero,
+            SectionType::HistoryDetailExplore,
+            SectionType::HistoryDetailSignificance,
+            SectionType::HistoryDetailRelevance,
+            SectionType::HistoryDetailLocation => [],
+
             default => [],
         };
     }
 
     private function buildHero(int $eventId, ?string $eventType = null): array
-{
-    $eventService = new EventService();
-    $imageService = new ImageService();
+    {
+        $eventService = new EventService();
+        $imageService = new ImageService();
 
-    $event = $eventService->findById($eventId);
+        $event = $eventService->findById($eventId);
 
-    $cardImage = $imageService->findOneByEventAndType($eventId, 'card_image');
-    $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
-    $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
+        $cardImage = $imageService->findOneByEventAndType($eventId, 'card_image');
+        $heroSectionBg = $imageService->findOneByEventAndType($eventId, 'hero_section_bg');
+        $detailHeroImage = $imageService->findOneByEventAndType($eventId, 'detail_hero');
 
-    $rawHeroPath =
-        $detailHeroImage?->fileName
-        ?? $cardImage?->fileName
-        ?? $event?->hero_image
-        ?? $heroSectionBg?->fileName
-        ?? '';
+        $rawHeroPath =
+            $detailHeroImage?->fileName
+            ?? $cardImage?->fileName
+            ?? $event?->hero_image
+            ?? $heroSectionBg?->fileName
+            ?? '';
 
-    $detailHeroPath = $rawHeroPath;
+        $detailHeroPath = $rawHeroPath;
 
-    if ($this->isJazzEventType($eventType)) {
-        $detailHeroPath = $this->resolveLegacyAssetPath(
-            $rawHeroPath,
-            '/assets/jazz/events',
-            '/assets/jazz/events/default-hero.png'
-        );
-    } else {
-        $detailHeroPath = $this->normalizeStoredImagePath($rawHeroPath);
+        if ($this->isJazzEventType($eventType)) {
+            $detailHeroPath = $this->resolveLegacyAssetPath(
+                $rawHeroPath,
+                '/assets/jazz/events',
+                '/assets/jazz/events/default-hero.png'
+            );
+        } else {
+            $detailHeroPath = $this->normalizeStoredImagePath($rawHeroPath);
+        }
+
+        $data = [
+            'event' => $event,
+            'detail_hero' => $detailHeroPath,
+            'videoUrl' => $event?->promo_video_url ?? '',
+        ];
+
+        if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
+            $data['hero'] = $eventService->getHero($eventId);
+        }
+
+        return $data;
     }
-
-    $data = [
-        'event' => $event,
-        'detail_hero' => $detailHeroPath,
-        'videoUrl' => $event?->promo_video_url ?? '',
-    ];
-
-    if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
-        $data['hero'] = $eventService->getHero($eventId);
-    }
-
-    return $data;
-}
 
     private function buildAbout(int $eventId): array
     {
@@ -392,11 +508,11 @@ final class PageService implements IPageService
 
                     $cardImageUrl = $isJazz
                         ? $this->resolveLegacyAssetPath(
-                        $rawCardImage,
-                        '/assets/jazz/events',
-                        '/assets/jazz/events/default-card.png'
-                    )
-                    : $this->normalizeStoredImagePath($rawCardImage);
+                            $rawCardImage,
+                            '/assets/jazz/events',
+                            '/assets/jazz/events/default-card.png'
+                        )
+                        : $this->normalizeStoredImagePath($rawCardImage);
 
                     $sessionDays = [];
                     $sessionRows = [];
@@ -783,87 +899,4 @@ final class PageService implements IPageService
         return null;
     }
 
-    /**
-     * @param PageSection[] $sections
-     * @return PageSection[]
-     */
-    private function homepageCardSections(array $sections): array
-    {
-        return array_values(array_filter(
-            $sections,
-            static fn(PageSection $section): bool => in_array($section->sectionType, [
-                'jazz_card',
-                'yummy_card',
-                'dance_card',
-                'stories_card',
-                'history_card',
-            ], true)
-        ));
-    }
-
-    /**
-     * @param PageSection[] $sections
-     * @return HomepagePromoCardData[]
-     */
-    private function mapHomepageCards(array $sections): array
-    {
-        $defaults = [
-            'jazz_card' => '/jazz',
-            'yummy_card' => '/yummy',
-            'dance_card' => '/dance',
-            'stories_card' => '/stories',
-            'history_card' => '/history',
-        ];
-
-        $cards = [];
-
-        foreach ($defaults as $sectionType => $defaultHref) {
-            $section = $this->findSectionByType($sections, $sectionType);
-
-            if ($section === null) {
-                continue;
-            }
-
-            $payload = $this->decodeHomepagePayload($section->content);
-            $cards[] = new HomepagePromoCardData(
-                sectionType: $sectionType,
-                title: trim((string) ($section->title ?? '')),
-                body: trim((string) ($section->content ?? '')),
-                imagePath: trim((string) ($section->imageUrl ?? '')),
-                imageAlt: trim((string) ($payload['imageAlt'] ?? $section->title ?? '')),
-                buttonLabel: trim((string) ($payload['buttonLabel'] ?? $section->buttonText ?? 'Explore now')),
-                buttonHref: trim((string) ($payload['buttonHref'] ?? $section->buttonUrl ?? $defaultHref)),
-            );
-        }
-
-        return $cards;
-    }
-
-    /**
-     * @param PageSection[] $sections
-     */
-    private function findSectionByType(array $sections, string $sectionType): ?PageSection
-    {
-        foreach ($sections as $section) {
-            if ($section->sectionType === $sectionType && ($section->isVisible ?? true)) {
-                return $section;
-            }
-        }
-
-        return null;
-    }
-
-    /** @return array<string, mixed> */
-    private function decodeHomepagePayload(?string $content): array
-    {
-        $text = trim((string) $content);
-
-        if ($text === '' || !str_starts_with($text, '{')) {
-            return [];
-        }
-
-        $decoded = json_decode($text, true);
-
-        return is_array($decoded) ? $decoded : [];
-    }
 }

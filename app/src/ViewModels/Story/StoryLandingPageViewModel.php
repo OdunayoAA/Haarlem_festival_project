@@ -5,15 +5,16 @@ namespace App\ViewModels\Story;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Story\StoryLandingAboutContent;
-use App\Models\Story\StoryLandingCardsContent;
 use App\Models\Story\StoryLandingCardData;
+use App\Models\Story\StoryLandingCardsContent;
+use App\Models\Story\StoryLandingHeroContent;
 use App\Models\Story\StoryLandingInfoContent;
 use App\Models\Story\StoryLandingPageData;
 
 final class StoryLandingPageViewModel
 {
     /**
-     * @param string[] $filters
+     * @param StoryFilterViewModel[] $filters
      * @param StoryCardViewModel[] $cards
      */
     public function __construct(
@@ -26,8 +27,6 @@ final class StoryLandingPageViewModel
         public string $aboutChipLabel,
         public string $aboutTitle,
         public string $aboutBody,
-        public string $aboutParagraphOne,
-        public string $aboutParagraphTwo,
         public string $aboutImage,
         public string $aboutImageAlt,
         public string $aboutImageCardLabel,
@@ -51,6 +50,8 @@ final class StoryLandingPageViewModel
         public string $cardsIntroTitle,
         public string $cardsIntroBody,
         public string $filtersLabel,
+        public string $cardTimeLabel,
+        public string $cardLocationLabel,
         public string $bottomCtaEyebrow,
         public string $bottomCtaTitle,
         public string $bottomCtaBody,
@@ -59,7 +60,6 @@ final class StoryLandingPageViewModel
         public array $filters,
         public array $cards,
         public string $title = 'Stories - Haarlem Festival',
-        public string $css = '/css/story/homePage.css',
     ) {}
 
     // Maps the typed Story landing data into the render-ready landing page viewmodel.
@@ -71,43 +71,41 @@ final class StoryLandingPageViewModel
         $infoSection = self::findFirstSection($page, 'story_info');
         $cardsSection = self::findFirstSection($page, 'story_cards');
 
-        $heroContent = self::decodePayload($heroSection?->content);
+        $heroContent = StoryLandingHeroContent::fromPayload(self::decodePayload($heroSection?->content));
         $aboutContent = StoryLandingAboutContent::fromPayload(self::decodePayload($aboutSection?->content));
         $infoContent = StoryLandingInfoContent::fromPayload(self::decodePayload($infoSection?->content));
         $cardsContent = StoryLandingCardsContent::fromPayload(self::decodePayload($cardsSection?->content));
-        $cards = self::mapCards($data->cards);
+        $cards = self::mapCards($data->cards, $cardsContent->cardActionLabel);
 
         return new self(
-            heroEyebrow: self::stringValue($heroContent['eyebrow'] ?? null),
+            heroEyebrow: $heroContent->eyebrow,
             heroTitle: self::stringValue($heroSection?->title),
-            heroSubline: self::stringValue($heroContent['subline'] ?? null),
-            heroSubtitle: self::stringValue($heroContent['subtitle'] ?? null),
-            heroImage: self::normalizeImagePath($heroSection?->imageUrl),
+            heroSubline: $heroContent->subline,
+            heroSubtitle: $heroContent->subtitle,
+            heroImage: self::publicPathValue($heroSection?->imageUrl),
             heroImageAlt: self::firstNonEmpty([
-                self::stringValue($heroContent['imageAlt'] ?? null),
+                $heroContent->imageAlt,
                 self::stringValue($heroSection?->title),
             ]),
             aboutChipLabel: self::stringValue($aboutSection?->labelText),
             aboutTitle: self::stringValue($aboutSection?->title),
             aboutBody: $aboutContent->body,
-            aboutParagraphOne: $aboutContent->paragraphOne,
-            aboutParagraphTwo: $aboutContent->paragraphTwo,
-            aboutImage: self::normalizeImagePath($aboutSection?->imageUrl),
+            aboutImage: self::publicPathValue($aboutSection?->imageUrl),
             aboutImageAlt: self::firstNonEmpty([
                 $aboutContent->imageAlt,
                 self::stringValue($aboutSection?->title),
             ]),
-            aboutImageCardLabel: self::stringValue($aboutSection?->labelText),
+            aboutImageCardLabel: $aboutContent->imageCardLabel,
             aboutImageCardTitle: self::stringValue($aboutSection?->subtitle),
             aboutButtonLabel: self::stringValue($aboutSection?->buttonText),
             aboutButtonHref: self::stringValue($aboutSection?->buttonUrl),
-            infoGalleryImage1: self::normalizeImagePath($infoContent->galleryImage1),
+            infoGalleryImage1: self::publicPathValue($infoContent->galleryImage1),
             infoGalleryImage1Alt: $infoContent->galleryImage1Alt,
-            infoGalleryImage2: self::normalizeImagePath($infoContent->galleryImage2),
+            infoGalleryImage2: self::publicPathValue($infoContent->galleryImage2),
             infoGalleryImage2Alt: $infoContent->galleryImage2Alt,
-            infoGalleryImage3: self::normalizeImagePath($infoContent->galleryImage3),
+            infoGalleryImage3: self::publicPathValue($infoContent->galleryImage3),
             infoGalleryImage3Alt: $infoContent->galleryImage3Alt,
-            infoGalleryImage4: self::normalizeImagePath($infoContent->galleryImage4),
+            infoGalleryImage4: self::publicPathValue($infoContent->galleryImage4),
             infoGalleryImage4Alt: $infoContent->galleryImage4Alt,
             infoExpectTitle: $infoContent->expectTitle,
             infoExpectBody: $infoContent->expectBody,
@@ -118,19 +116,21 @@ final class StoryLandingPageViewModel
             cardsIntroTitle: self::stringValue($cardsSection?->title),
             cardsIntroBody: $cardsContent->introBody,
             filtersLabel: $cardsContent->filtersLabel,
+            cardTimeLabel: $cardsContent->timeLabel,
+            cardLocationLabel: $cardsContent->locationLabel,
             bottomCtaEyebrow: $cardsContent->bottomCtaEyebrow,
             bottomCtaTitle: $cardsContent->bottomCtaTitle,
             bottomCtaBody: $cardsContent->bottomCtaBody,
             bottomCtaButtonLabel: $cardsContent->bottomCtaButtonLabel,
             bottomCtaButtonHref: $cardsContent->bottomCtaButtonHref,
-            filters: self::collectFilters($cards),
+            filters: self::collectFilters($cards, $cardsContent->allFilterLabel),
             cards: $cards,
             title: self::stringValue($page->title),
         );
     }
 
     // Maps the typed landing cards into render-ready card viewmodels.
-    private static function mapCards(array $cards): array
+    private static function mapCards(array $cards, string $actionLabel): array
     {
         return array_map(
             static fn(StoryLandingCardData $card): StoryCardViewModel => new StoryCardViewModel(
@@ -143,7 +143,7 @@ final class StoryLandingPageViewModel
                 price: $card->price,
                 image: $card->image,
                 imageAlt: $card->imageAlt,
-                actionLabel: $card->actionLabel,
+                actionLabel: $actionLabel,
                 dayFilters: $card->dayFilters,
                 languageFilters: $card->languageFilters,
                 ageFilter: $card->ageFilter,
@@ -153,30 +153,28 @@ final class StoryLandingPageViewModel
     }
 
     // Collects the Story landing filter labels from the DB-driven Story card data.
-    private static function collectFilters(array $cards): array
+    private static function collectFilters(array $cards, string $allFilterLabel): array
     {
-        $languages = [];
-        $days = [];
-        $ages = [];
+        $filters = [];
+
+        self::appendUniqueFilter($filters, 'all', $allFilterLabel);
 
         foreach ($cards as $card) {
             foreach ($card->languageFilters as $language) {
-                $languages[$language] = $language;
-            }
-
-            foreach ($card->dayFilters as $day) {
-                $days[$day] = $day;
-            }
-
-            if ($card->ageFilter !== '') {
-                $ages[$card->ageFilter] = $card->ageFilter;
+                self::appendUniqueFilter($filters, strtolower($language), $language);
             }
         }
 
-        $orderedDays = [];
-        foreach (['Thursday', 'Friday', 'Saturday', 'Sunday'] as $day) {
-            if (isset($days[$day])) {
-                $orderedDays[] = $day;
+        foreach ($cards as $card) {
+            foreach ($card->dayFilters as $day) {
+                self::appendUniqueFilter($filters, strtolower($day), $day);
+            }
+        }
+
+        $ages = [];
+        foreach ($cards as $card) {
+            if ($card->ageFilter !== '') {
+                $ages[$card->ageFilter] = $card->ageFilter;
             }
         }
 
@@ -185,12 +183,33 @@ final class StoryLandingPageViewModel
             return (int) filter_var($left, FILTER_SANITIZE_NUMBER_INT) <=> (int) filter_var($right, FILTER_SANITIZE_NUMBER_INT);
         });
 
-        return [
-            'All',
-            ...array_values($languages),
-            ...$orderedDays,
-            ...array_map(static fn(string $age): string => 'Age ' . $age, $orderedAges),
-        ];
+        foreach ($orderedAges as $age) {
+            self::appendUniqueFilter($filters, strtolower($age), $age);
+        }
+
+        return $filters;
+    }
+
+    // Adds one Story landing filter once while preserving the public display order.
+    private static function appendUniqueFilter(array &$filters, string $key, string $label): void
+    {
+        $normalizedKey = trim($key);
+        $normalizedLabel = trim($label);
+
+        if ($normalizedKey === '' || $normalizedLabel === '') {
+            return;
+        }
+
+        foreach ($filters as $filter) {
+            if ($filter->key === $normalizedKey) {
+                return;
+            }
+        }
+
+        $filters[] = new StoryFilterViewModel(
+            key: $normalizedKey,
+            label: $normalizedLabel,
+        );
     }
 
     // Finds the first visible page section for the requested Story landing section type.
@@ -218,8 +237,8 @@ final class StoryLandingPageViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    // Resolves one Story landing image path into the public URL used by the frontend.
-    private static function normalizeImagePath(mixed $value): string
+    // Returns one explicit public Story image path when the stored value already points at a public asset.
+    private static function publicPathValue(mixed $value): string
     {
         $path = trim((string) $value);
         if ($path === '') {
@@ -230,7 +249,7 @@ final class StoryLandingPageViewModel
             return $path;
         }
 
-        return '/assets/media/' . ltrim($path, '/');
+        return '';
     }
 
     // Normalizes one Story landing payload value into a safe string.

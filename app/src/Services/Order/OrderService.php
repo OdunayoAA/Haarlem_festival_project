@@ -215,6 +215,29 @@ final class OrderService implements IOrderService
         });
     }
 
+
+    /**
+     * Resolves the reservation fee for one session and adds it to the cart.
+     */
+    public function addReservationSelectionToCart(int $userId, int $sessionId, int $adults, int $children, string $dietary): void
+    {
+        $ticketPrice = $this->ticketRepository->findReservationFeeBySessionId($sessionId);
+
+        if ($ticketPrice === null) {
+            throw new RuntimeException('Reservation option not found for the selected session.');
+        }
+
+        $this->addReservationToCart(
+            $userId,
+            $sessionId,
+            $ticketPrice->id,
+            $adults,
+            $children,
+            $dietary
+        );
+    }
+
+
     /**
      * Adds a reservation-fee line tied to a session into the cart.
      */
@@ -575,3 +598,4 @@ final class OrderService implements IOrderService
         }
     }
 }
+

@@ -30,6 +30,7 @@ enum SectionType: string
     case HistoryCards = 'history_cards';
     case History = 'history';
     case Stats = 'stats';
+    case Locations = 'locations';
     case Reservation = 'reservation';
     case EventHero = 'event_hero';
     case EventMeta = 'event_meta';
@@ -51,6 +52,17 @@ enum SectionType: string
     case ArtistSchedule = 'artist_schedule';
     case ArtistGallery = 'artist_gallery';
     case ArtistPlatforms = 'artist_platforms';
+    case HistoryHeroBanner = 'history_hero_banner';
+    case HistoryAbout = 'history_about';
+    case HistoryExplore = 'history_explore';
+    case HistoryStroll = 'history_stroll';
+    case HistoryLocations = 'history_locations';
+    case HistoryTickets = 'history_tickets';
+    case HistoryDetailHero = 'history_detail_hero';
+    case HistoryDetailExplore = 'history_detail_explore';
+    case HistoryDetailSignificance = 'history_detail_significance';
+    case HistoryDetailRelevance = 'history_detail_relevance';
+    case HistoryDetailLocation = 'history_detail_location';
 
     public function label(): string
     {
@@ -70,6 +82,7 @@ enum SectionType: string
             self::StoriesCard => 'Stories Card',
             self::HistoryCard => 'History Card',
             self::HistoryCards => 'History Cards',
+            self::Locations => 'Locations',
             self::EventHero => 'Event Hero',
             self::EventMeta => 'Event Meta',
             self::EventDescription => 'Event Description',
@@ -91,6 +104,17 @@ enum SectionType: string
             self::ArtistGallery => 'Artist Gallery',
             self::ArtistPlatforms => 'Artist Platforms',
             self::Reservation => 'Reservation',
+            self::HistoryHeroBanner => 'History Hero Banner',
+            self::HistoryAbout => 'History About',
+            self::HistoryExplore => 'History Explore',
+            self::HistoryStroll => 'History Stroll',
+            self::HistoryLocations => 'History Locations',
+            self::HistoryTickets => 'History Tickets',
+            self::HistoryDetailHero => 'History Detail Hero',
+            self::HistoryDetailExplore => 'History Detail Explore',
+            self::HistoryDetailSignificance => 'History Detail Significance',
+            self::HistoryDetailRelevance => 'History Detail Relevance',
+            self::HistoryDetailLocation => 'History Detail Location',
             default => ucwords(str_replace('_', ' ', $this->value)),
         };
     }

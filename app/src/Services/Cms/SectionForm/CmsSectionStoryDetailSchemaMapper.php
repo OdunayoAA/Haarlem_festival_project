@@ -13,7 +13,7 @@ final class CmsSectionStoryDetailSchemaMapper
     {
         return match ($sectionType) {
             'hero' => new CmsSectionSchema(
-                showTitle: true,
+                showTitle: false,
                 showContent: false,
                 showImageUpload: true,
                 showButton: false,
@@ -22,7 +22,7 @@ final class CmsSectionStoryDetailSchemaMapper
                 preserveRawContent: false,
                 fields: [
                     new CmsSectionFieldDefinition('backLabel', 'Back Label', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('backHref', 'Back URL', 'text', 'url', 255),
+                    new CmsSectionFieldDefinition('backHref', 'Back Button URL', 'text', 'url', 255),
                     new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('paragraphThree', 'Paragraph Three', 'textarea', 'html', 2000),
@@ -31,6 +31,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('reserveHref', 'Reserve Button URL', 'text', 'url', 255),
                     new CmsSectionFieldDefinition('imageAlt', 'Hero Image Alt Text', 'text', 'text', 255),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_info_panels' => new CmsSectionSchema(
                 showTitle: false,
@@ -47,6 +48,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionFieldDefinition('rightInfoTitle', 'Right Info Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('rightInfoBody', 'Right Info Body', 'textarea', 'html', 2000),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_highlights' => new CmsSectionSchema(
                 showTitle: false,
@@ -70,6 +72,7 @@ final class CmsSectionStoryDetailSchemaMapper
                     new CmsSectionImageFieldDefinition('highlight2Image', 'Highlight 2 Image'),
                     new CmsSectionImageFieldDefinition('highlight3Image', 'Highlight 3 Image'),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_media_schedule' => new CmsSectionSchema(
                 showTitle: false,
@@ -80,29 +83,28 @@ final class CmsSectionStoryDetailSchemaMapper
                 showSubtitle: false,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('mediaLeftTitle', 'Left Media Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('mediaLeftImageAlt', 'Left Media Image Alt Text', 'text', 'text', 255),
+                    new CmsSectionFieldDefinition('mediaLeftTitle', 'Preview Section Title', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('mediaLeftImageAlt', 'Preview Poster Alt Text', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('previewTitle', 'Preview Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('previewMeta', 'Preview Meta', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('previewTipPrimary', 'Preview Tip Title', 'text', 'text', 255),
                     new CmsSectionFieldDefinition('previewTipSecondary', 'Preview Tip Body', 'textarea', 'html', 1000),
-                    new CmsSectionFieldDefinition('previewPlayLabel', 'Preview Play Label', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('mediaRightTitle', 'Right Media Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('mediaRightImageAlt', 'Right Media Image Alt Text', 'text', 'text', 255),
+                    new CmsSectionFieldDefinition('mediaRightTitle', 'Schedule Section Title', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('scheduleIntro', 'Schedule Intro', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('scheduleNote', 'Schedule Note', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('scheduleDayLabel', 'Schedule Day Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleTimeLabel', 'Schedule Time Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleShowLabel', 'Schedule Show Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleLanguageLabel', 'Schedule Language Label', 'text', 'text', 60),
-                    new CmsSectionFieldDefinition('scheduleLocationLabel', 'Schedule Location Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('schedulePriceLabel', 'Schedule Price Label', 'text', 'text', 60),
                     new CmsSectionFieldDefinition('scheduleActionLabel', 'Schedule Action Label', 'text', 'text', 60),
+                    new CmsSectionFieldDefinition('scheduleActionHref', 'Schedule Action URL', 'text', 'url', 255),
                 ],
                 imageFields: [
-                    new CmsSectionImageFieldDefinition('mediaLeftImage', 'Left Media Image'),
-                    new CmsSectionImageFieldDefinition('mediaRightImage', 'Right Media Image'),
+                    new CmsSectionImageFieldDefinition('mediaLeftImage', 'Preview Poster Image'),
+                    new CmsSectionImageFieldDefinition('previewVideo', 'Preview Video', false, 'video', '.mp4,.webm,.ogv,.mov'),
                 ],
+                replaceStructuredPayload: true,
             ),
             'gallery' => new CmsSectionSchema(
                 showTitle: true,
@@ -113,19 +115,18 @@ final class CmsSectionStoryDetailSchemaMapper
                 showSubtitle: false,
                 preserveRawContent: false,
                 fields: [
-                    new CmsSectionFieldDefinition('galleryTitle', 'Gallery Title', 'text', 'text', 120),
-                    new CmsSectionFieldDefinition('galleryImage1Caption', 'Gallery Image 1 Caption', 'text', 'text', 255),
-                    new CmsSectionFieldDefinition('galleryImage2Caption', 'Gallery Image 2 Caption', 'text', 'text', 255),
-                    new CmsSectionFieldDefinition('galleryImage3Caption', 'Gallery Image 3 Caption', 'text', 'text', 255),
+                    new CmsSectionFieldDefinition('galleryImage1Alt', 'Gallery Image 1 Alt Text', 'text', 'text', 255),
+                    new CmsSectionFieldDefinition('galleryImage2Alt', 'Gallery Image 2 Alt Text', 'text', 'text', 255),
+                    new CmsSectionFieldDefinition('galleryImage3Alt', 'Gallery Image 3 Alt Text', 'text', 'text', 255),
                 ],
                 imageFields: [
                     new CmsSectionImageFieldDefinition('galleryImage1', 'Gallery Image 1'),
                     new CmsSectionImageFieldDefinition('galleryImage2', 'Gallery Image 2'),
                     new CmsSectionImageFieldDefinition('galleryImage3', 'Gallery Image 3'),
                 ],
+                replaceStructuredPayload: true,
             ),
             default => null,
         };
     }
 }
-

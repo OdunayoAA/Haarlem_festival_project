@@ -58,7 +58,9 @@ final class PageSectionEditViewModel
                     'key' => $field->key,
                     'label' => $field->label,
                     'currentValue' => $storedValue,
-                    'currentPreviewUrl' => self::resolvePublicImagePath($storedValue),
+                    'currentPreviewUrl' => self::resolvePublicMediaPath($storedValue),
+                    'storageKind' => $field->storageKind,
+                    'accept' => $field->accept,
                 ];
             },
             $state->schema->imageFields,
@@ -120,8 +122,8 @@ final class PageSectionEditViewModel
         return $errors;
     }
 
-    // Resolves the public preview URL used by the generic section image fields.
-    private static function resolvePublicImagePath(string $path): string
+    // Resolves the public preview URL used by the generic section media fields.
+    private static function resolvePublicMediaPath(string $path): string
     {
         $trimmed = trim($path);
         if ($trimmed === '') {
@@ -133,4 +135,3 @@ final class PageSectionEditViewModel
         return '/uploads/' . ltrim($trimmed, '/');
     }
 }
-

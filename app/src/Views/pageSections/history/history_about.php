@@ -1,0 +1,37 @@
+<?php
+$data = json_decode($section->content ?? '{}', true) ?: [];
+$basePath = '/assets/history/';
+
+$cardImage     = $basePath . ($data['card_image'] ?? '');
+$cardBullet    = htmlspecialchars($data['card_bullet_text'] ?? '');
+$cardHeading   = htmlspecialchars($data['card_heading'] ?? '');
+$aboutBody     = htmlspecialchars($data['about_body'] ?? '');
+$heading       = htmlspecialchars($section->title ?? '');
+$label         = htmlspecialchars($section->labelText ?? 'About');
+?>
+
+<section class="history-about history-section" id="about">
+    <div class="history-about__inner">
+        <div class="history-about__card" style="background-image: url('<?= $cardImage ?>');">
+            <div class="history-about__card-border">
+                <div class="history-about__card-blur">
+                    <div class="history-about__card-bullet">
+                        <span class="history-about__card-bullet-dot"></span>
+                        <?= $cardBullet ?>
+                    </div>
+                    <div class="history-about__card-heading"><?= $cardHeading ?></div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="history-about__text">
+            <?php if ($label): ?>
+                <span class="history-about__label"><?= $label ?></span>
+            <?php endif; ?>
+
+            <h2 class="history-about__heading"><?= nl2br($heading) ?></h2>
+            <p class="history-about__body"><?= nl2br($aboutBody) ?></p>
+        </div>
+    </div>
+</section>

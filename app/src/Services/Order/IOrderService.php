@@ -22,6 +22,8 @@ interface IOrderService
 
     public function removeCartItem(int $userId, int $orderItemId): void;
 
+    public function addReservationSelectionToCart(int $userId, int $sessionId, int $adults, int $children, string $dietary): void;
+
     /**
      * @return UserOrder[]
      */

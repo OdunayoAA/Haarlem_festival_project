@@ -38,7 +38,13 @@ final class CmsSectionValidationMapper
                 $structuredErrors[$field->key] = $field->label . ' is required.';
                 continue;
             }
-            if ($value !== '' && mb_strlen($value) > $field->maxLength) {
+            $valueToMeasure = $value;
+             // For HTML content, we measure the length of the decoded plain text to allow for basic formatting without penalizing the character count.
+            if ($field->kind === 'html') {
+                $valueToMeasure = trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+
+            if ($value !== '' && mb_strlen($valueToMeasure) > $field->maxLength) {
                 $structuredErrors[$field->key] = $field->label . ' cannot be longer than ' . $field->maxLength . ' characters.';
                 continue;
             }

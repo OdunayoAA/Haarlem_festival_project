@@ -31,6 +31,10 @@ final class StoryFormatter
         $min = min($values);
         $max = max($values);
 
+        if ($max <= 0.0) {
+            return 'Pay as you like';
+        }
+
         if ($min === $max) {
             return 'EUR ' . number_format($min, 2);
         }
@@ -82,16 +86,6 @@ final class StoryFormatter
         ]);
     }
 
-    // Resolves the Story landing language filter label from one shared Story session.
-    public function resolveLandingLanguageFilter(SessionWithLocation $session): string
-    {
-        return match (strtoupper($this->stringValue($session->language))) {
-            'NL' => 'Dutch',
-            'ENG', 'EN' => 'English',
-            default => '',
-        };
-    }
-
     // Resolves the Story landing age filter label from one shared Story session.
     public function resolveLandingAgeFilter(SessionWithLocation $session): string
     {
@@ -125,23 +119,29 @@ final class StoryFormatter
     // Resolves the Story schedule card image path from the live shared image set.
     public function resolveScheduleImagePath(array $images, ?string $eventImage): string
     {
-        if ($this->stringValue($eventImage) !== '') {
-            return $this->normalizeImagePath($eventImage);
+        $eventPath = $this->publicPathValue($eventImage);
+        if ($eventPath !== '') {
+            return $eventPath;
         }
 
         foreach (['card_image', 'detail_hero', 'gallery_1'] as $imageType) {
             foreach ($images as $image) {
-                if ($image->imageType === $imageType && $image->fileName !== '') {
-                    return $this->normalizeImagePath($image->fileName);
+                if ($image->imageType !== $imageType) {
+                    continue;
+                }
+
+                $imagePath = $this->publicPathValue($image->fileName);
+                if ($imagePath !== '') {
+                    return $imagePath;
                 }
             }
         }
 
-        return $this->normalizeImagePath($this->firstNonEmpty([$eventImage]));
+        return '';
     }
 
-    // Resolves one shared Story image path into the public URL used by the frontend.
-    public function normalizeImagePath(mixed $value): string
+    // Resolves one explicit public Story image path into the public URL used by the frontend.
+    public function publicPathValue(mixed $value): string
     {
         $path = trim((string) $value);
         if ($path === '') {
@@ -152,7 +152,7 @@ final class StoryFormatter
             return $path;
         }
 
-        return '/assets/media/' . ltrim($path, '/');
+        return '';
     }
 
     // Normalizes one shared Story value into a safe string.
@@ -174,3 +174,4 @@ final class StoryFormatter
         return '';
     }
 }
+

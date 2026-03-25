@@ -5,8 +5,8 @@ namespace App\Controllers\Admin;
 use App\Framework\Controller;
 use App\Services\Cms\Artist\CmsArtistService;
 use App\Services\Cms\Artist\ICmsArtistService;
-use App\Repositories\EventType\EventTypeRepository;
-use App\Repositories\EventType\IEventTypeRepository;
+use App\Services\Cms\Event\CmsEventService;
+use App\Services\Cms\Event\ICmsEventService;
 use App\Services\Cms\Page\CmsPageService;
 use App\Services\Cms\Page\ICmsPageService;
 use App\Services\Event\EventService;
@@ -19,12 +19,12 @@ final class CmsDashboardController extends Controller
     public function __construct(
         private ?ICmsPageService $cmsPageService = null,
         private ?IEventService $eventService = null,
-        private ?IEventTypeRepository $eventTypeRepository = null,
+        private ?ICmsEventService $cmsEventService = null,
         private ?ICmsArtistService $cmsArtistService = null,
     ) {
         $this->cmsPageService = $this->cmsPageService ?? new CmsPageService();
         $this->eventService = $this->eventService ?? new EventService();
-        $this->eventTypeRepository = $this->eventTypeRepository ?? new EventTypeRepository();
+        $this->cmsEventService = $this->cmsEventService ?? new CmsEventService();
         $this->cmsArtistService = $this->cmsArtistService ?? new CmsArtistService();
     }
 
@@ -39,7 +39,7 @@ final class CmsDashboardController extends Controller
         try {
             $pages = $this->cmsPageService->getPages();
             $events = $this->eventService->findAll();
-            $eventTypes = $this->eventTypeRepository->findAll();
+            $eventTypes = $this->cmsEventService->getEventFormOptions()->eventTypes;
             $viewModel = CmsDashboardViewModel::fromData(
                 $pages,
                 $events,
