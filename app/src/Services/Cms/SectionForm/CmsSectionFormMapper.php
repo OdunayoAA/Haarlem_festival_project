@@ -102,9 +102,13 @@ final class CmsSectionFormMapper
         if ($storeUploads) {
             foreach ($schema->imageFields as $field) {
                 $uploadedStructuredImage = $uploadMapper->extractNestedUpload($files, 'structured_images', $field->key);
-                if ($uploadedStructuredImage->hasUpload()) {
-                    $structuredImagePaths[$field->key] = $uploadMapper->storeUploadedImage($uploadedStructuredImage);
+                if (!$uploadedStructuredImage->hasUpload()) {
+                    continue;
                 }
+
+                $structuredImagePaths[$field->key] = $field->storageKind === 'video'
+                    ? $uploadMapper->storeUploadedVideo($uploadedStructuredImage)
+                    : $uploadMapper->storeUploadedImage($uploadedStructuredImage);
             }
         }
 

@@ -148,7 +148,7 @@ final class CmsPageService implements ICmsPageService
         }
     }
 
-    // Provides the fallback section types when the live DB context is still sparse.
+    // This defines the clean homepage section ownership used by the shared CMS.
     private function defaultSectionTypesForPage(Page $page): array
     {
         $slug = strtolower(trim((string) ($page->slug ?? '')));
@@ -156,7 +156,21 @@ final class CmsPageService implements ICmsPageService
         $hasEvent = $page->eventId !== null;
 
         if ($slug === 'home' || ($slug === '' && !$hasEvent && $eventType === '')) {
-            return ['hero_banner', 'about_section', 'jazz_card', 'yummy_card', 'dance_card', 'stories_card', 'history_card'];
+            return [
+                'hero_banner',
+                'about_section',
+                'explore',
+                'explore_tile_a',
+                'explore_tile_b',
+                'explore_tile_c',
+                'explore_tile_d',
+                'history_card',
+                'stories_card',
+                'jazz_card',
+                'dance_card',
+                'yummy_card',
+                'locations',
+            ];
         }
 
         return match ($eventType) {
@@ -179,7 +193,7 @@ final class CmsPageService implements ICmsPageService
         };
     }
 
-    // Removes duplicates and empty entries while keeping the first meaningful order.
+    // This removes duplicates while keeping the first meaningful order.
     private function uniqueSectionTypes(array $sectionTypes): array
     {
         $unique = [];

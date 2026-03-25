@@ -16,8 +16,7 @@ class PageSection
     public ?string $subtitleAlias;
     public mixed $data;
 
-    // Enriched data properties (set by PageService::enrichSection)
-    // These allow consistent $section->propertyName access throughout views
+    // Enriched data properties used by shared section partials
     public mixed $event = null;
     public mixed $events = null;
     public mixed $detail_hero = null;
@@ -33,6 +32,10 @@ class PageSection
     public mixed $min_price = null;
     public mixed $passes = null;
     public mixed $hero = null;
+    public int $dayCount = 0;
+    public int $eventTypeCount = 0;
+    public int $venueCount = 0;
+    public mixed $locations = null;
 
     public function __construct(
         public ?int $id = null,
@@ -61,16 +64,9 @@ class PageSection
         $this->data = $data;
     }
 
-    /**
-     * Safely enriches the section with typed data.
-     * Assigns array values to explicit properties to maintain type safety.
-     * Only sets properties that are explicitly defined on this class.
-     *
-     * @param array<string, mixed> $enrichedData Data from enrichSection methods
-     */
+    // This maps explicit enriched keys onto the page section instance.
     public function enrichWithData(array $enrichedData): void
     {
-        // Map array keys to object properties, only if they exist
         $propertyMap = [
             'event' => 'event',
             'events' => 'events',
@@ -87,6 +83,10 @@ class PageSection
             'min_price' => 'min_price',
             'passes' => 'passes',
             'hero' => 'hero',
+            'dayCount' => 'dayCount',
+            'eventTypeCount' => 'eventTypeCount',
+            'venueCount' => 'venueCount',
+            'locations' => 'locations',
         ];
 
         foreach ($propertyMap as $key => $property) {

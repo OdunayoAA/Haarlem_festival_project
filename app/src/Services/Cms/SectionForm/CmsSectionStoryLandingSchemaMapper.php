@@ -22,10 +22,10 @@ final class CmsSectionStoryLandingSchemaMapper
                 preserveRawContent: false,
                 fields: [
                     new CmsSectionFieldDefinition('body', 'Body', 'textarea', 'html', 2000),
-                    new CmsSectionFieldDefinition('paragraphOne', 'Paragraph One', 'textarea', 'html', 2000),
-                    new CmsSectionFieldDefinition('paragraphTwo', 'Paragraph Two', 'textarea', 'html', 2000),
+                    new CmsSectionFieldDefinition('imageCardLabel', 'Image Card Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('imageAlt', 'Main Image Alt Text', 'text', 'text', 255),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_info' => new CmsSectionSchema(
                 showTitle: false,
@@ -53,6 +53,7 @@ final class CmsSectionStoryLandingSchemaMapper
                     new CmsSectionImageFieldDefinition('galleryImage3', 'Gallery Image 3'),
                     new CmsSectionImageFieldDefinition('galleryImage4', 'Gallery Image 4'),
                 ],
+                replaceStructuredPayload: true,
             ),
             'story_cards' => new CmsSectionSchema(
                 showTitle: true,
@@ -65,12 +66,17 @@ final class CmsSectionStoryLandingSchemaMapper
                 fields: [
                     new CmsSectionFieldDefinition('introBody', 'Intro Body', 'textarea', 'html', 2000),
                     new CmsSectionFieldDefinition('filtersLabel', 'Filters Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('allFilterLabel', 'All Filter Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('timeLabel', 'Time Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('locationLabel', 'Location Label', 'text', 'text', 120),
+                    new CmsSectionFieldDefinition('cardActionLabel', 'Card Button Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('bottomCtaEyebrow', 'Bottom CTA Eyebrow', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('bottomCtaTitle', 'Bottom CTA Title', 'text', 'text', 160),
                     new CmsSectionFieldDefinition('bottomCtaBody', 'Bottom CTA Body', 'textarea', 'html', 1000),
                     new CmsSectionFieldDefinition('bottomCtaButtonLabel', 'Bottom CTA Button Label', 'text', 'text', 120),
                     new CmsSectionFieldDefinition('bottomCtaButtonHref', 'Bottom CTA Button URL', 'text', 'url', 255),
                 ],
+                replaceStructuredPayload: true,
             ),
             default => null,
         };

@@ -52,7 +52,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
                 <?php /** @var PageSectionListItemViewModel $section */ ?>
                 <tr>
                     <td><?= (int) $section->id ?></td>
-                    <td><?= htmlspecialchars($section->sectionType) ?></td>
+                    <td><?= htmlspecialchars($section->sectionTypeLabel) ?></td>
                     <td><?= htmlspecialchars($section->title) ?></td>
                     <td><?= (int) $section->sortOrder ?></td>
                     <td><?= $section->isVisible ? 'Yes' : 'No' ?></td>

@@ -19,6 +19,6 @@ final class CmsSectionSchema
         public readonly bool $contentUsesTextEditor = false,
         public readonly array $fields = [],
         public readonly array $imageFields = [],
+        public readonly bool $replaceStructuredPayload = false,
     ) {}
 }
-

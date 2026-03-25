@@ -30,6 +30,7 @@ enum SectionType: string
     case HistoryCards = 'history_cards';
     case History = 'history';
     case Stats = 'stats';
+    case Locations = 'locations';
     case Reservation = 'reservation';
     case EventHero = 'event_hero';
     case EventMeta = 'event_meta';
@@ -81,6 +82,7 @@ enum SectionType: string
             self::StoriesCard => 'Stories Card',
             self::HistoryCard => 'History Card',
             self::HistoryCards => 'History Cards',
+            self::Locations => 'Locations',
             self::EventHero => 'Event Hero',
             self::EventMeta => 'Event Meta',
             self::EventDescription => 'Event Description',

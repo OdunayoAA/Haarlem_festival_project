@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Story\IStoryService;
-use App\ViewModels\Homepage\HomepageViewModel;
+use App\ViewModels\Homepage\HomepagePageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
 use App\ViewModels\Story\StorySchedulePageViewModel;
@@ -30,7 +30,7 @@ final class PageController extends Controller
     public function home(array $vars = []): void
     {
         try {
-            $viewModel = HomepageViewModel::fromData($this->pageService->getHomepageData());
+            $viewModel = HomepagePageViewModel::fromPage($this->pageService->getPage('home'));
 
             $this->view('Home/Index', [
                 'viewModel' => $viewModel,
@@ -50,9 +50,13 @@ final class PageController extends Controller
 
         try {
             if ($slug === 'stories') {
-                $viewModel = StoryLandingPageViewModel::fromData($this->storyService->getLandingPageData());
+                $data = $this->storyService->getLandingPageData();
+                $viewModel = StoryLandingPageViewModel::fromData($data);
 
-                $this->view('story/index', [
+                $this->view('Page/landing', [
+                    'page' => $data->page,
+                    'viewFolder' => 'story',
+                    'title' => $viewModel->title,
                     'viewModel' => $viewModel,
                 ]);
 
@@ -105,6 +109,7 @@ final class PageController extends Controller
         }
     }
 
+    // Builds the default shared page service used by the public controllers.
     private static function defaultPageService(): IPageService
     {
         $serviceClass = 'App\\Services\\Page\\PageService';
@@ -115,6 +120,7 @@ final class PageController extends Controller
         return $service;
     }
 
+    // Builds the default Story service used by the public Story pages.
     private static function defaultStoryService(): IStoryService
     {
         $serviceClass = 'App\\Services\\Story\\StoryService';
@@ -125,6 +131,7 @@ final class PageController extends Controller
         return $service;
     }
 
+    // Resolves the shared page-section view folder for the selected event type.
     private function resolveViewFolder(?string $eventType): string
     {
         return match ($eventType) {
@@ -137,6 +144,7 @@ final class PageController extends Controller
         };
     }
 
+    // Renders the shared public error page for page and schedule failures.
     private function renderError(RuntimeException $exception, string $notFoundTitle, string $errorTitle): void
     {
         $message = $exception->getMessage();
