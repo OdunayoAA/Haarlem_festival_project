@@ -8,6 +8,7 @@
 
     <!-- PAY NOW — Stripe Checkout -->
     <form method="POST" action="/payments/stripe/start">
+        <!-- protects against CSRF attacks by including a unique token in the form that must be validated on the server side upon submission -->
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
         <button type="submit" class="btn btn-primary btn-lg w-100">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
