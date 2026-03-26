@@ -16,9 +16,7 @@ final class TicketScannerAdminController extends Controller
         $this->orderFulfillmentService = $this->orderFulfillmentService ?? OrderFulfillmentService::createDefault();
     }
 
-    /**
-     * Loads the empty admin ticket scanner page.
-     */
+    //Loads the empty admin ticket scanner page//
     public function index(array $vars = []): void
     {
         $this->requireRole('admin', 'employee');
@@ -28,9 +26,7 @@ final class TicketScannerAdminController extends Controller
         ]);
     }
 
-    /**
-     * Processes one scanned or pasted ticket code through the shared ticket scanner flow.
-     */
+    //Processes one scanned or pasted ticket code through the shared ticket scanner flow//
     public function scan(array $vars = []): void
     {
         $this->requireRole('admin', 'employee');
