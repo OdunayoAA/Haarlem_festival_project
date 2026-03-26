@@ -29,8 +29,8 @@ final class CmsArtistUploadMapper
             return 'The ' . $label . ' upload failed. Please try again.';
         }
 
-        if ($file->size <= 0 || $file->size > 5 * 1024 * 1024) {
-            return 'The ' . $label . ' must be smaller than ' . $this->formatMegabytes(5 * 1024 * 1024) . ' MB.';
+        if ($file->size <= 0 || $file->size > 20 * 1024 * 1024) {
+            return 'The ' . $label . ' must be smaller than ' . $this->formatMegabytes(20 * 1024 * 1024) . ' MB.';
         }
 
         if ($file->temporaryPath === '' || !is_uploaded_file($file->temporaryPath)) {
