@@ -98,7 +98,8 @@ final class StripeApiClient
         $body = curl_exec($curl);
         $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $curlError = curl_error($curl);
-        curl_close($curl);
+        // PHP 8.5 deprecates curl_close for CurlHandle; releasing the handle is unnecessary.
+        $curl = null;
 
         if ($body === false || $curlError !== '') {
             throw new RuntimeException('Stripe request failed: ' . $curlError);

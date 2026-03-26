@@ -1,0 +1,12 @@
+.payment-success__icon svg {
+    height: 72px;
+    width: 72px;
+}
+
+.payment-success__title {
+    letter-spacing: -0.3px;
+}
+
+.payment-success__subtitle {
+    color: #6c757d;
+}

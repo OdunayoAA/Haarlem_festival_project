@@ -60,10 +60,14 @@ try {
         $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'payFromCart']);
         $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\CheckoutController', 'detail']);
         $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'payForOrder']);
+        // Stripe payment flow (new URLs)
+        $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'start']);
+        $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\PaymentController', 'retry']);
         $r->addRoute('GET', '/tickets/{code:[A-Za-z0-9\-]+}', ['App\Controllers\TicketController', 'detail']);
         $r->addRoute('GET', '/payments/success', ['App\Controllers\PaymentController', 'success']);
         $r->addRoute('GET', '/payments/cancel', ['App\Controllers\PaymentController', 'cancel']);
         $r->addRoute('POST', '/payments/webhook', ['App\Controllers\PaymentController', 'webhook']);
+        $r->addRoute('POST', '/payments/webhook/stripe', ['App\Controllers\PaymentController', 'webhook']);
 
         // Reservation
         $r->addRoute('POST', '/reservation', ['App\Controllers\ReservationController', 'store']);
@@ -212,3 +216,6 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+
+
+
