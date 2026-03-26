@@ -35,13 +35,13 @@ final class CmsEventMediaMapper
     // Validates one uploaded event image selection against the shared CMS rules.
     public function validateImageUpload(CmsUploadedFile $file, string $label): string
     {
-        return $this->validateUploadedFile($file, $label, self::IMAGE_MIME_TO_EXTENSION, 5 * 1024 * 1024);
+        return $this->validateUploadedFile($file, $label, self::IMAGE_MIME_TO_EXTENSION, 20 * 1024 * 1024);
     }
 
     // Validates one uploaded event video selection against the shared CMS rules.
     public function validateVideoUpload(CmsUploadedFile $file, string $label): string
     {
-        return $this->validateUploadedFile($file, $label, self::VIDEO_MIME_TO_EXTENSION, 50 * 1024 * 1024);
+        return $this->validateUploadedFile($file, $label, self::VIDEO_MIME_TO_EXTENSION, 100 * 1024 * 1024);
     }
 
     // Resolves the stored media paths after applying any uploaded event assets.
@@ -52,11 +52,11 @@ final class CmsEventMediaMapper
         $promoVideoThumbnail = $existingEvent?->promo_video_thumbnail ?? $input->promoVideoThumbnail;
 
         if ($input->heroImageUpload->hasUpload()) {
-            $heroImage = $this->storeUploadedFile($input->heroImageUpload, 'event-card', self::IMAGE_MIME_TO_EXTENSION, 5 * 1024 * 1024, 'card image');
+            $heroImage = $this->storeUploadedFile($input->heroImageUpload, 'event-card', self::IMAGE_MIME_TO_EXTENSION, 20 * 1024 * 1024, 'card image');
         }
 
         if ($input->promoVideoUpload->hasUpload()) {
-            $promoVideoUrl = $this->storeUploadedFile($input->promoVideoUpload, 'event-video', self::VIDEO_MIME_TO_EXTENSION, 50 * 1024 * 1024, 'promo video');
+            $promoVideoUrl = $this->storeUploadedFile($input->promoVideoUpload, 'event-video', self::VIDEO_MIME_TO_EXTENSION, 100 * 1024 * 1024, 'promo video');
         }
 
         if ($input->promoVideoThumbnailUpload->hasUpload()) {
