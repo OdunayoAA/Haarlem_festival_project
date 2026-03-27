@@ -1,7 +1,6 @@
 <?php
 // Yummy hero banner using shared design
 /** @var \App\Models\PageSection $section */
-$eventFolder = $viewFolder ?? strtolower($page->eventType ?? 'yummy');
 ?>
 <header class="hero-section py-4">
     <div class="container">
@@ -13,7 +12,7 @@ $eventFolder = $viewFolder ?? strtolower($page->eventType ?? 'yummy');
             </div>
             <?php if (!empty($section->imageUrl)): ?>
                 <div class="col-md-6 text-center">
-                    <img src="/assets/<?= htmlspecialchars($eventFolder) ?>/<?= htmlspecialchars($section->imageUrl) ?>"
+                    <img src="<?= htmlspecialchars($section->imageUrl) ?>"
                          alt="<?= htmlspecialchars($section->title ?? '') ?>"
                          class="hero-img img-fluid shadow">
                 </div>

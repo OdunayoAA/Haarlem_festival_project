@@ -3,6 +3,7 @@
 namespace App\Services\Page;
 
 use App\Enum\SectionType;
+use App\Exceptions\PageNotFoundException;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Repositories\FestivalPass\FestivalPassRepository;
@@ -37,7 +38,7 @@ final class PageService implements IPageService
         $page = $this->pageRepo->findBySlug($slug);
 
         if ($page === null) {
-            throw new \RuntimeException("Page not found: {$slug}");
+            throw new PageNotFoundException("Page not found: {$slug}");
         }
 
         $sections = $this->sectionRepo->findByPageId($page->id ?? 0);
@@ -64,13 +65,16 @@ final class PageService implements IPageService
             if ($this->isJazzEventType($page->eventType)) {
                 $this->normalizeJazzSectionMedia($section, $sectionType);
             }
+
+            if ($this->isYummyEventType($page->eventType)) {
+                $this->normalizeYummySectionMedia($section, $sectionType);
+            }
         }
 
         $page->sections = $sections;
 
         return $page;
     }
-
 
     // This builds the extra runtime data needed by the shared homepage sections.
     private function buildPageContext(Page $page): array
@@ -258,17 +262,17 @@ final class PageService implements IPageService
             SectionType::ArtistGallery,
             SectionType::ArtistPlatforms => [],
 
-            SectionType::HistoryHeroBanner,
+                        SectionType::HistoryHeroBanner,
             SectionType::HistoryAbout,
             SectionType::HistoryExplore,
             SectionType::HistoryStroll,
-            SectionType::HistoryLocations,
-            SectionType::HistoryTickets,
             SectionType::HistoryDetailHero,
             SectionType::HistoryDetailExplore,
             SectionType::HistoryDetailSignificance,
             SectionType::HistoryDetailRelevance,
             SectionType::HistoryDetailLocation => [],
+            SectionType::HistoryLocations => $this->buildHistoryLocations(),
+            SectionType::HistoryTickets => $this->buildHistoryTickets(),
 
             default => [],
         };
@@ -311,7 +315,17 @@ final class PageService implements IPageService
         ];
 
         if ($eventType !== null && strcasecmp($eventType, 'yummy') === 0) {
-            $data['hero'] = $eventService->getHero($eventId);
+            $hero = $eventService->getHero($eventId);
+            $data['hero'] = $hero === null
+                ? null
+                : new \App\Models\Yummy\YummyHero(
+                    title: $hero->title,
+                    heroImage: $this->normalizeStoredImagePath($hero->heroImage !== '' ? $hero->heroImage : $rawHeroPath),
+                    address: $hero->address,
+                    city: $hero->city,
+                    sessionCount: $hero->sessionCount,
+                    cuisines: $hero->cuisines,
+                );
         }
 
         return $data;
@@ -351,6 +365,18 @@ final class PageService implements IPageService
                 ],
                 $images
             );
+        } elseif ($this->isYummyEventType($eventType)) {
+            $images = array_map(
+                fn($image) => (object) [
+                    'id' => $image->id ?? null,
+                    'eventId' => $image->eventId ?? null,
+                    'imageType' => $image->imageType ?? null,
+                    'altText' => $image->altText ?? null,
+                    'sortOrder' => $image->sortOrder ?? 0,
+                    'fileName' => $this->normalizeStoredImagePath($image->fileName ?? ''),
+                ],
+                $images
+            );
         }
 
         return [
@@ -361,22 +387,44 @@ final class PageService implements IPageService
     private function buildSessions(int $eventId): array
     {
         $sessionService = new SessionService();
+        $image = (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image');
 
         return [
             'sessions' => $sessionService->findByEventIdWithLocation($eventId),
-            'image' => (new ImageService())->findOneByEventAndType($eventId, 'sessions_timing_image'),
+            'image' => $image === null
+                ? null
+                : (object) [
+                    'id' => $image->id,
+                    'eventId' => $image->eventId,
+                    'imageType' => $image->imageType,
+                    'altText' => $image->altText,
+                    'sortOrder' => $image->sortOrder,
+                    'fileName' => $this->normalizeStoredImagePath($image->fileName),
+                ],
         ];
     }
 
     private function buildPricing(int $eventId): array
     {
+        $images = (new ImageService())->findByEventAndTypes($eventId, [
+            'pricing_section_img_1',
+            'pricing_section_img_2',
+            'pricing_section_img_3',
+        ]);
+
         return [
             'prices' => (new TicketService())->findPricingByEventId($eventId),
-            'images' => (new ImageService())->findByEventAndTypes($eventId, [
-                'pricing_section_img_1',
-                'pricing_section_img_2',
-                'pricing_section_img_3',
-            ]),
+            'images' => array_map(
+                fn($image) => (object) [
+                    'id' => $image->id ?? null,
+                    'eventId' => $image->eventId ?? null,
+                    'imageType' => $image->imageType ?? null,
+                    'altText' => $image->altText ?? null,
+                    'sortOrder' => $image->sortOrder ?? 0,
+                    'fileName' => $this->normalizeStoredImagePath($image->fileName ?? ''),
+                ],
+                $images
+            ),
         ];
     }
 
@@ -798,20 +846,222 @@ final class PageService implements IPageService
         $passes = $festivalPassRepo->findVisibleByEventTypeId($eventTypeId);
         $event = (new EventService())->findById($eventId);
 
-        if ($this->isJazzEventType($eventType)) {
-            foreach ($passes as $pass) {
-                $pass->imageUrl = $this->resolveLegacyAssetPath(
-                    $pass->imageUrl ?? '',
-                    '/assets/jazz/passes',
-                    '/assets/jazz/passes/pass-all.png'
-                );
-            }
+                foreach ($passes as $pass) {
+            $pass->imageUrl = $this->resolveFestivalPassImagePath($pass->imageUrl ?? '', $eventType);
         }
 
         return [
             'event' => $event,
             'passes' => $passes,
         ];
+    }
+
+    // Builds the live History venue cards from the stored History detail pages and events.
+    private function buildHistoryLocations(): array
+    {
+        $historyPages = array_values(array_filter(
+            $this->pageRepo->findAll(),
+            static fn(Page $page): bool => $page->pageDefinitionCode === 'detail-history-event' && ($page->eventId ?? 0) > 0,
+        ));
+
+        if ($historyPages === []) {
+            return ['locations' => []];
+        }
+
+        $eventIds = array_values(array_map(
+            static fn(Page $page): int => (int) $page->eventId,
+            $historyPages,
+        ));
+        $eventsById = (new EventService())->findByIds($eventIds);
+        $sessionsByEventId = (new SessionService())->findGroupedByEventIds($eventIds, 1);
+        $locationIds = [];
+
+        foreach ($sessionsByEventId as $sessions) {
+            $firstSession = $sessions[0] ?? null;
+            if (($firstSession?->locationId ?? 0) > 0) {
+                $locationIds[] = (int) $firstSession->locationId;
+            }
+        }
+
+        $locationsById = (new LocationRepository())->findByIds(array_values(array_unique($locationIds)));
+        $items = [];
+
+        foreach ($historyPages as $historyPage) {
+            $event = $eventsById[(int) $historyPage->eventId] ?? null;
+            if ($event === null) {
+                continue;
+            }
+
+            $sections = $historyPage->id !== null ? $this->sectionRepo->findByPageId($historyPage->id) : [];
+            $detailHeroSection = $this->findSectionByType($sections, 'history_detail_hero');
+            $detailLocationSection = $this->findSectionByType($sections, 'history_detail_location');
+            $locationPayload = $this->decodeSectionPayload($detailLocationSection?->content ?? null);
+            $firstSession = ($sessionsByEventId[(int) $historyPage->eventId] ?? [])[0] ?? null;
+            $location = $firstSession?->locationId !== null ? ($locationsById[(int) $firstSession->locationId] ?? null) : null;
+
+            $items[] = [
+                'title' => trim((string) ($historyPage->title ?? $event->title)),
+                'slug' => trim((string) ($historyPage->slug ?? $event->slug)),
+                'subtitle' => $this->historySubtitle((string) ($event->description ?? '')),
+                'address' => $location?->fullAddress() ?? '',
+                'imageUrl' => $this->resolveHistoryMediaPath((string) ($detailHeroSection?->imageUrl ?? $event->hero_image ?? '')),
+                'lat' => (float) ($locationPayload['lat'] ?? 0),
+                'lng' => (float) ($locationPayload['lng'] ?? 0),
+                'zoom' => (int) ($locationPayload['zoom'] ?? 17),
+                'hasMap' => isset($locationPayload['lat'], $locationPayload['lng']),
+            ];
+        }
+
+        return ['locations' => $items];
+    }
+
+    // Builds the live History ticket and schedule data from the shared sessions and pricing rows.
+    private function buildHistoryTickets(): array
+    {
+        $events = (new EventService())->findByType('History');
+        $eventIds = array_values(array_filter(array_map(static fn($event): ?int => $event->id, $events)));
+
+        if ($eventIds === []) {
+            return ['ticketCards' => [], 'sessions' => [], 'eventId' => 0];
+        }
+
+        $sessionsByEventId = (new SessionService())->findGroupedByEventIds($eventIds, 100);
+        $mainEventId = $this->resolveHistoryScheduleEventId($events, $sessionsByEventId);
+        $historySessions = $mainEventId > 0 ? ($sessionsByEventId[$mainEventId] ?? []) : [];
+        $ticketPrices = $mainEventId > 0 ? (new TicketService())->findPricingByEventId($mainEventId) : [];
+
+        return [
+            'eventId' => $mainEventId,
+            'ticketCards' => $this->buildHistoryTicketCards($ticketPrices),
+            'sessions' => array_map(fn($session) => $this->mapHistorySessionRow($session), $historySessions),
+        ];
+    }
+
+    /**
+     * @param array<int, array<int, \App\Models\Session>> $sessionsByEventId
+     */
+    // Resolves the History event that owns the public tour schedule.
+    private function resolveHistoryScheduleEventId(array $events, array $sessionsByEventId): int
+    {
+        $selectedEventId = 0;
+        $largestSchedule = -1;
+
+        foreach ($events as $event) {
+            $eventId = (int) ($event->id ?? 0);
+            $sessionCount = count($sessionsByEventId[$eventId] ?? []);
+
+            if ($sessionCount > $largestSchedule) {
+                $largestSchedule = $sessionCount;
+                $selectedEventId = $eventId;
+            }
+        }
+
+        return $selectedEventId;
+    }
+
+    // Maps one History session into the public landing-page schedule row.
+    private function mapHistorySessionRow($session): array
+    {
+        $date = new \DateTimeImmutable($session->sessionDate);
+
+        return [
+            'id' => (int) $session->id,
+            'dayLabel' => $date->format('l'),
+            'dateLabel' => $date->format('d M Y'),
+            'timeLabel' => substr((string) $session->startTime, 0, 5) . ' - ' . substr((string) $session->endTime, 0, 5),
+            'language' => trim((string) ($session->language ?? '')),
+            'availableSeats' => (int) ($session->availableSeats ?? 0),
+            'totalSeats' => (int) ($session->totalSeats ?? 0),
+        ];
+    }
+
+    // Builds the public History ticket cards from the shared ticket-type prices.
+    private function buildHistoryTicketCards(array $ticketPrices): array
+    {
+        $cards = [];
+
+        foreach ($ticketPrices as $ticketPrice) {
+            $ticketTypeId = (int) ($ticketPrice->ticketTypeId ?? 0);
+            if ($ticketTypeId <= 0 || isset($cards[$ticketTypeId])) {
+                continue;
+            }
+
+            $ticketType = trim((string) ($ticketPrice->ticketType ?? 'Ticket'));
+            $isFamily = str_contains(strtolower($ticketType), 'family');
+            $cards[$ticketTypeId] = [
+                'title' => $ticketType,
+                'priceLabel' => '€' . number_format((float) $ticketPrice->price, 2),
+                'note' => $isFamily ? 'Up to 4 people' : 'Per person',
+                'spotLabel' => $isFamily ? '4 spots per ticket' : '1 spot per ticket',
+            ];
+        }
+
+        return array_values($cards);
+    }
+
+    // Resolves one stored History media value into a public asset or upload path.
+    private function resolveHistoryMediaPath(string $path): string
+    {
+        return $this->resolveLegacyAssetPath($path, '/assets/history');
+    }
+
+    // Resolves one stored festival-pass image value into its public path.
+    private function resolveFestivalPassImagePath(string $path, ?string $eventType): string
+    {
+        if ($path === '') {
+            return '';
+        }
+
+        if ($this->isRenderablePath($path)) {
+            return $path;
+        }
+
+        return match (strtolower((string) $eventType)) {
+            'jazz' => '/assets/jazz/passes/' . ltrim($path, '/'),
+            'dance' => '/assets/dance/passes/' . ltrim($path, '/'),
+            default => '/uploads/' . ltrim($path, '/'),
+        };
+    }
+
+    /**
+     * @param PageSection[] $sections
+     */
+    // Finds one section of the selected type from a stored page section list.
+    private function findSectionByType(array $sections, string $sectionType): ?PageSection
+    {
+        foreach ($sections as $section) {
+            if ($section->sectionType === $sectionType) {
+                return $section;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<string, mixed> */
+    // Decodes one structured section payload into a simple associative array.
+    private function decodeSectionPayload(?string $content): array
+    {
+        $trimmed = trim((string) $content);
+        if ($trimmed === '' || !str_starts_with($trimmed, '{')) {
+            return [];
+        }
+
+        $decoded = json_decode($trimmed, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    // Builds the short History venue subtitle shown on the landing cards.
+    private function historySubtitle(string $description): string
+    {
+        $plain = trim(\App\Services\Cms\Text\CmsTextSanitizer::toPlainText($description));
+
+        if ($plain === '') {
+            return '';
+        }
+
+        return mb_strlen($plain) > 90 ? mb_substr($plain, 0, 87) . '...' : $plain;
     }
 
     private function normalizeJazzSectionMedia(PageSection $section, SectionType $sectionType): void
@@ -831,6 +1081,19 @@ final class PageService implements IPageService
                 '/assets/jazz/jazz_about.png'
             ),
 
+            default => $section->imageUrl,
+        };
+    }
+
+    private function normalizeYummySectionMedia(PageSection $section, SectionType $sectionType): void
+    {
+        $section->imageUrl = match ($sectionType) {
+            SectionType::HeroBanner,
+            SectionType::HowItWorks,
+            SectionType::Chef => $this->resolveLegacyAssetPath(
+                $section->imageUrl ?? '',
+                '/assets/yummy'
+            ),
             default => $section->imageUrl,
         };
     }
@@ -900,3 +1163,6 @@ final class PageService implements IPageService
     }
 
 }
+
+
+

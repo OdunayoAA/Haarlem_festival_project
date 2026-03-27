@@ -36,7 +36,7 @@ final class PageIndexViewModel
             static fn(Page $page): PageListItemViewModel => PageListItemViewModel::fromPage($page),
             array_values(array_filter(
                 $pages,
-                static fn(Page $page): bool => $page->event_id === null
+                static fn(Page $page): bool => $page->event_id === null && !str_starts_with($page->pageDefinitionCode, 'detail-')
             ))
         );
 

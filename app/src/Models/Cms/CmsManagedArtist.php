@@ -13,5 +13,7 @@ final class CmsManagedArtist
         public readonly Artist $artist,
         public readonly int $sessionsCount,
         public readonly array $eventTypeNames,
+        public readonly ?int $pageId,
+        public readonly int $sectionsCount,
     ) {}
 }

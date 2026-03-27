@@ -1,12 +1,15 @@
 <?php
 
-namespace App\Services\Cms\Artist;
+namespace App\Mappers\CmsMapper;
 
+use App\Enum\ArtistType;
 use App\Models\Artist;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
 use App\Models\Cms\CmsArtistSessionOption;
 use App\Models\Cms\CmsManagedArtist;
+use App\Repositories\Page\IPageRepository;
+use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\Session\ISessionRepository;
 use App\Services\Artist\IArtistService;
 use App\Services\Event\IEventService;
@@ -17,6 +20,8 @@ final class CmsArtistMapper
         private IArtistService $artistService,
         private IEventService $eventService,
         private ISessionRepository $sessionRepository,
+        private IPageRepository $pageRepository,
+        private IPageSectionRepository $pageSectionRepository,
     ) {}
 
     // Maps the shared artist records into the admin listing model used by the CMS.
@@ -26,10 +31,16 @@ final class CmsArtistMapper
 
         foreach ($this->artistService->findAll() as $artist) {
             $sessionIds = $artist->id !== null ? $this->artistService->findSessionIdsByArtistId($artist->id) : [];
+            $page = $artist->slug !== null && $artist->slug !== ''
+                ? $this->pageRepository->findBySlug($artist->slug)
+                : null;
+
             $managedArtists[] = new CmsManagedArtist(
                 artist: $artist,
                 sessionsCount: count($sessionIds),
                 eventTypeNames: $this->resolveEventTypeNamesForSessionIds($sessionIds),
+                pageId: $page?->id,
+                sectionsCount: $page?->id !== null ? count($this->pageSectionRepository->findByPageId($page->id)) : 0,
             );
         }
 
@@ -40,7 +51,7 @@ final class CmsArtistMapper
     public function mapFormOptions(): CmsArtistFormOptions
     {
         return new CmsArtistFormOptions(
-            artistTypes: $this->artistService->findDistinctTypes(),
+            artistTypes: ArtistType::values(),
             sessionOptions: $this->buildSessionOptions(),
         );
     }

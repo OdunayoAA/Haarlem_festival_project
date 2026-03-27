@@ -28,7 +28,7 @@ $title = htmlspecialchars($section->title ?? '');
 
         <div class="history-detail-section__media">
             <div class="history-detail-section__map-wrap">
-                <div id="historyDetailMap" style="width:100%;height:100%;min-height:350px;border-radius:12px;"></div>
+                <div id="historyDetailMap" class="history-detail-section__map"></div>
             </div>
         </div>
     </div>

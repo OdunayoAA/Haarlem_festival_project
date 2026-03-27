@@ -13,7 +13,7 @@ interface IAuthService
     public function createRegistrationCaptcha(): RegistrationCaptchaChallenge;
 
     // returns void because registration requires verification first
-    public function registerUser(RegisterUserInput $input): void;
+    public function registerUser(RegisterUserInput $input, string $remoteIp = ''): void;
 
     // Email verification
     public function verifyEmail(string $token): void;

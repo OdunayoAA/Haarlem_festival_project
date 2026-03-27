@@ -21,7 +21,7 @@ final class HallsAdminController extends Controller
     // Loads the admin hall library.
     public function index(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         try {
             $viewModel = HallIndexViewModel::fromData(
@@ -45,14 +45,14 @@ final class HallsAdminController extends Controller
     // Loads the create-hall screen.
     public function create(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $this->renderCreateForm($this->cmsHallService->buildEmptyHallFormInput(), CmsHallFormErrors::empty());
     }
 
     // Stores one new hall.
     public function store(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $input = $this->cmsHallService->buildHallFormInputFromRequest($_POST);
 
         try {
@@ -75,7 +75,7 @@ final class HallsAdminController extends Controller
     // Loads one hall into the edit form.
     public function edit(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {
@@ -95,7 +95,7 @@ final class HallsAdminController extends Controller
     // Updates one existing hall.
     public function update(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
         $input = $this->cmsHallService->buildHallFormInputFromRequest($_POST);
 
@@ -119,7 +119,7 @@ final class HallsAdminController extends Controller
     // Deletes one existing hall.
     public function delete(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {

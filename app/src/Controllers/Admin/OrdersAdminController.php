@@ -25,7 +25,7 @@ final class OrdersAdminController extends Controller
     //Loads the admin order library//
     public function index(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         try {
             $this->view('admin/orders/index', [
@@ -42,7 +42,7 @@ final class OrdersAdminController extends Controller
     //Loads one order detail page for admin review and printing//
     public function detail(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
 
         try {
@@ -58,7 +58,7 @@ final class OrdersAdminController extends Controller
     //Marks one pending order as paid so the shared fulfillment flow can generate tickets//
     public function markPaid(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
 
         try {
@@ -76,7 +76,7 @@ final class OrdersAdminController extends Controller
     //Streams the admin order export in the selected format and column set//
     public function export(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         try {
             $file = $this->adminOrderService->exportOrders(AdminOrderExportSelection::fromRequest($_GET));

@@ -11,13 +11,13 @@ require_once __DIR__ . '/../../shared/alerts.php';
 <div class="container py-4">
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
-            <h1 class="mb-1">Artists</h1>
-            <p class="text-muted mb-0">Manage artists and attach them to the real shared festival sessions.</p>
+            <h1 class="mb-1">Dance Artists</h1>
+            <p class="text-muted mb-0">Manage Dance artist detail pages and attach each artist to the real shared festival sessions.</p>
         </div>
 
         <div class="d-flex gap-2">
             <a href="/admin/cms" class="btn btn-outline-secondary">Back to Dashboard</a>
-            <a href="/admin/artists/create" class="btn btn-primary">Create Artist</a>
+            <a href="/admin/artists/create" class="btn btn-primary">Create Dance Artist</a>
         </div>
     </div>
 
@@ -42,7 +42,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
         </div>
     </form>
 
-    <div class="mb-3 text-muted"><?= (int) $viewModel->totalArtists ?> artists</div>
+    <div class="mb-3 text-muted"><?= (int) $viewModel->totalArtists ?> dance artists</div>
 
     <?php if ($viewModel->items === []): ?>
     <div class="alert alert-secondary mb-0">No artists match the current filters.</div>
@@ -64,7 +64,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
                     <td>
                         <div class="d-flex align-items-center gap-3">
                             <?php if ($item->imageUrl !== ''): ?>
-                            <img src="<?= htmlspecialchars($item->imageUrl) ?>" alt="<?= htmlspecialchars($item->name) ?>" style="width:56px;height:56px;object-fit:cover;border-radius:12px;">
+                            <img src="<?= htmlspecialchars($item->imageUrl) ?>" alt="<?= htmlspecialchars($item->name) ?>" class="img-thumbnail rounded-3" width="56" height="56">
                             <?php endif; ?>
                             <div>
                                 <strong class="d-block"><?= htmlspecialchars($item->name) ?></strong>
@@ -76,7 +76,10 @@ require_once __DIR__ . '/../../shared/alerts.php';
                     </td>
                     <td><?= htmlspecialchars($item->type) ?></td>
                     <td><?= htmlspecialchars($item->eventTypesLabel) ?></td>
-                    <td><?= (int) $item->sessionsCount ?></td>
+                    <td>
+                        <div><?= (int) $item->sessionsCount ?> sessions</div>
+                        <div class="small text-muted"><?= (int) $item->sectionsCount ?> content sections</div>
+                    </td>
                     <td class="text-end">
                         <div class="d-flex justify-content-end gap-2">
                             <a href="<?= htmlspecialchars($item->editUrl) ?>" class="btn btn-outline-dark btn-sm">Edit</a>

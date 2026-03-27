@@ -6,13 +6,16 @@ use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
 use App\Models\Cms\CmsArtistSessionOption;
+use App\Models\Cms\CmsSectionFormState;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
+use App\ViewModels\Admin\Pages\PageSectionBlockViewModel;
 
 final class ArtistFormViewModel
 {
     /**
      * @param AdminSelectOptionViewModel[] $typeOptions
      * @param ArtistSessionGroupViewModel[] $sessionGroups
+     * @param PageSectionBlockViewModel[] $detailPageBlocks
      */
     public function __construct(
         public readonly ?int $id,
@@ -28,31 +31,36 @@ final class ArtistFormViewModel
         public readonly string $imageError,
         public readonly array $typeOptions,
         public readonly array $sessionGroups,
+        public readonly array $detailPageBlocks,
     ) {}
 
     // Builds the create-artist viewmodel from the typed CMS artist form state.
-    public static function forCreate(CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors): self
+    public static function forCreate(CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors, array $detailBlocks = []): self
     {
         return self::build(
             id: null,
-            heading: 'Create Artist',
+            heading: 'Create Dance Artist',
             formAction: '/admin/artists/store',
             input: $input,
             options: $options,
             errors: $errors,
+            detailBlocks: $detailBlocks,
         );
     }
 
     // Builds the edit-artist viewmodel from the typed CMS artist form state.
-    public static function forEdit(int $id, CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors): self
+    public static function forEdit(int $id, CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors, array $detailBlocks = []): self
     {
+        $heading = trim($input->name) !== '' ? 'Edit ' . $input->name : 'Edit Dance Artist ' . $id;
+
         return self::build(
             id: $id,
-            heading: 'Edit Artist ' . $id,
+            heading: $heading,
             formAction: '/admin/artists/' . $id . '/update',
             input: $input,
             options: $options,
             errors: $errors,
+            detailBlocks: $detailBlocks,
         );
     }
 
@@ -64,6 +72,7 @@ final class ArtistFormViewModel
         CmsArtistFormInput $input,
         CmsArtistFormOptions $options,
         CmsArtistFormErrors $errors,
+        array $detailBlocks,
     ): self {
         return new self(
             id: $id,
@@ -79,6 +88,7 @@ final class ArtistFormViewModel
             imageError: $errors->image,
             typeOptions: self::buildTypeOptions($input, $options),
             sessionGroups: self::buildSessionGroups($input, $options->sessionOptions),
+            detailPageBlocks: self::buildDetailPageBlocks($detailBlocks),
         );
     }
 
@@ -128,5 +138,15 @@ final class ArtistFormViewModel
         }
 
         return $viewModels;
+    }
+
+    /**
+     * @param CmsSectionFormState[] $detailBlocks
+     * @return PageSectionBlockViewModel[]
+     */
+    // Builds the render-ready Dance artist detail-page blocks shown inside the artist editor.
+    private static function buildDetailPageBlocks(array $detailBlocks): array
+    {
+        return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
     }
 }

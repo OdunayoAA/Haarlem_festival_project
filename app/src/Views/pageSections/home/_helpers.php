@@ -42,11 +42,11 @@ if (!function_exists('homeSectionImagePath')) {
 }
 
 if (!function_exists('homeFindFirstSection')) {
-    // This finds the first visible homepage section with the requested type.
+    // This finds the first homepage section with the requested type.
     function homeFindFirstSection(array $sections, string $sectionType): ?PageSection
     {
         foreach ($sections as $section) {
-            if (($section->sectionType ?? '') === $sectionType && ($section->isVisible ?? true)) {
+            if (($section->sectionType ?? '') === $sectionType) {
                 return $section;
             }
         }
@@ -56,7 +56,7 @@ if (!function_exists('homeFindFirstSection')) {
 }
 
 if (!function_exists('homeVisibleSectionsByType')) {
-    // This returns the visible homepage sections for the requested ordered types.
+    // This returns the homepage sections for the requested ordered types.
     function homeVisibleSectionsByType(array $sections, array $types): array
     {
         $ordered = [];

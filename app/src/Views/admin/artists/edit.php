@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
         <h1 class="mb-0"><?= htmlspecialchars($viewModel->heading) ?></h1>
 
         <div class="d-flex gap-2">
-            <a href="/admin/artists" class="btn btn-outline-secondary">Back to Artists</a>
+            <a href="/admin/artists" class="btn btn-outline-secondary">Back to Dance Artists</a>
             <a href="/admin/cms" class="btn btn-outline-secondary">Back to Dashboard</a>
         </div>
     </div>
@@ -32,7 +32,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
     <?php if ($viewModel->id !== null): ?>
     <form method="post" action="/admin/artists/<?= (int) $viewModel->id ?>/delete" class="mt-4" onsubmit="return confirm('Delete this artist and its linked records?');">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-        <button type="submit" class="btn btn-outline-danger">Delete Artist</button>
+        <button type="submit" class="btn btn-outline-danger">Delete Dance Artist</button>
     </form>
     <?php endif; ?>
 </div>

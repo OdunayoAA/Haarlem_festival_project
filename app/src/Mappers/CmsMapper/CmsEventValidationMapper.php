@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Services\Cms\Event;
+namespace App\Mappers\CmsMapper;
 
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
+use App\Models\Cms\CmsEventMediaSlotInput;
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
@@ -58,6 +59,7 @@ final class CmsEventValidationMapper
             promoVideoThumbnail: $promoThumbnailError,
             sessions: $this->validateSessions($input->sessions),
             passes: $this->validatePasses($input->passes),
+            mediaSlots: $this->validateMediaSlots($input->mediaSlots),
         );
     }
 
@@ -154,6 +156,7 @@ final class CmsEventValidationMapper
             }
 
             $prefix = (string) $passIndex;
+            $imageError = $this->mediaMapper->validateImageUpload($festivalPass->imageUpload, 'festival pass image');
 
             if ($festivalPass->title === '') {
                 $errors[$prefix . '.title'] = 'Please enter the pass title.';
@@ -163,12 +166,36 @@ final class CmsEventValidationMapper
                 $errors[$prefix . '.price'] = 'Please enter a valid pass price.';
             }
 
+            if ($imageError !== '') {
+                $errors[$prefix . '.image_upload'] = $imageError;
+            }
+
             if ($festivalPass->sortOrder !== '' && !$this->isIntegerString($festivalPass->sortOrder)) {
                 $errors[$prefix . '.sort_order'] = 'Sort order must be a whole number.';
             }
 
             if ($festivalPass->buttonUrl !== '' && !$this->isValidUrlLikeValue($festivalPass->buttonUrl)) {
                 $errors[$prefix . '.button_url'] = 'Please enter a valid pass button URL.';
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param CmsEventMediaSlotInput[] $mediaSlots
+     * @return array<string, string>
+     */
+    // Validates the template-specific event media slot uploads.
+    private function validateMediaSlots(array $mediaSlots): array
+    {
+        $errors = [];
+
+        foreach ($mediaSlots as $mediaSlot) {
+            $message = $this->mediaMapper->validateImageUpload($mediaSlot->upload, str_replace('_', ' ', $mediaSlot->imageType));
+
+            if ($message !== '') {
+                $errors[$mediaSlot->imageType] = $message;
             }
         }
 
@@ -287,3 +314,4 @@ final class CmsEventValidationMapper
         return preg_match('/^(https?:|mailto:|tel:|\/|#)/i', $value) === 1;
     }
 }
+

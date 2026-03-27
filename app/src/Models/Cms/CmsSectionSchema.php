@@ -20,5 +20,6 @@ final class CmsSectionSchema
         public readonly array $fields = [],
         public readonly array $imageFields = [],
         public readonly bool $replaceStructuredPayload = false,
+        public readonly string $formNotice = '',
     ) {}
 }

@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
         <h1 class="mb-0"><?= htmlspecialchars($viewModel->heading) ?></h1>
 
         <div class="d-flex gap-2">
-            <a href="/admin/artists" class="btn btn-outline-secondary">Back to Artists</a>
+            <a href="/admin/artists" class="btn btn-outline-secondary">Back to Dance Artists</a>
             <a href="/admin/cms" class="btn btn-outline-secondary">Back to Dashboard</a>
         </div>
     </div>
@@ -24,7 +24,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
         <?php require __DIR__ . '/form.php'; ?>
 
         <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Create Artist</button>
+            <button type="submit" class="btn btn-primary">Create Dance Artist</button>
             <a href="/admin/artists" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>

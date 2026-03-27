@@ -31,6 +31,11 @@ interface IPageSectionRepository
     /**
      * @return string[]
      */
+    public function findSectionTypesForPageDefinitionId(int $pageDefinitionId): array;
+
+    /**
+     * @return string[]
+     */
     public function findSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array;
 
     public function findById(int $id): ?PageSection;

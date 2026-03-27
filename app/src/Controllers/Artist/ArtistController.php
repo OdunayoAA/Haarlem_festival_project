@@ -2,10 +2,14 @@
 
 namespace App\Controllers\Artist;
 
+use App\Exceptions\PageNotFoundException;
+use App\Framework\Controller;
 use App\Services\Dance\IDanceService;
 use App\Services\Dance\DanceService;
+use App\ViewModels\Dance\DanceArtistDetailPageViewModel;
+use App\ViewModels\Shared\ErrorViewModel;
 
-final class ArtistController
+final class ArtistController extends Controller
 {
     private IDanceService $danceService;
 
@@ -14,33 +18,38 @@ final class ArtistController
         $this->danceService = $danceService ?? new DanceService();
     }
 
+    // Loads the public Dance artist detail page.
     public function detail(array $params): void
     {
-        $slug = $params['slug'] ?? null;
+        $slug = trim((string) ($params['slug'] ?? ''));
 
-        if (!$slug) {
-            http_response_code(404);
-            exit('Artist not found');
+        if ($slug === '') {
+            $this->renderError('Artist not found.', 404, 'Artist not found');
+            return;
         }
 
         try {
-            $data = $this->danceService->getArtistDetailPage($slug);
-        } catch (\RuntimeException $e) {
-            http_response_code(500);
-            exit($e->getMessage());
+            $viewModel = DanceArtistDetailPageViewModel::fromData($this->danceService->getArtistDetailPage($slug));
+
+            $this->view('dance/artist_detail', [
+                'viewModel' => $viewModel,
+            ]);
+        } catch (PageNotFoundException $exception) {
+            $this->renderError($exception->getMessage(), 404, 'Artist not found');
         }
+    }
 
-        $artist = $data['artist'];
-        $page = $data['page'];
-        $albums = $data['albums'];
-        $media = $data['media'];
-        $schedule = $data['schedule'];
-        $stats = $data['stats'];
+    // Renders the shared public error page for Dance artist failures.
+    private function renderError(string $message, int $statusCode, string $title): void
+    {
+        http_response_code($statusCode);
 
-        $title = $artist->name . ' - Dance - Haarlem Festival';
-        $css = '/css/dance/artist-detail.css';
-        $viewFolder = 'dance';
-
-        require __DIR__ . '/../../Views/dance/artist_detail.php';
+        $this->view('Shared/error', [
+            'viewModel' => new ErrorViewModel(
+                title: $title,
+                message: $message,
+                statusCode: $statusCode,
+            ),
+        ]);
     }
 }

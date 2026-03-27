@@ -31,4 +31,5 @@ require_once __DIR__ . '/../../shared/alerts.php';
 </div>
 
 <script src="/js/cms-text-editor.js"></script>
+<script src="/js/admin-event-form.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

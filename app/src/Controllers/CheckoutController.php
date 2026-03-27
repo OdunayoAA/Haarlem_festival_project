@@ -22,7 +22,7 @@ final class CheckoutController extends Controller
     public function index(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
 
         try {
             $this->view('orders/checkout', [
@@ -35,32 +35,12 @@ final class CheckoutController extends Controller
     }
 
     /**
-     * Places the current cart as a pending-payment order with a 24-hour payment window.
-     */
-    public function payLater(array $vars = []): void
-    {
-        $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
-
-        try {
-            $this->requireCsrfToken();
-            $result = $this->checkoutService->placeOrderForLaterPayment($userId);
-            $message = $result->emailSent
-                ? 'Order placed. A confirmation email has been sent.'
-                : 'Order placed. The confirmation email could not be sent.';
-            $this->ok('/orders/' . $result->orderId, $message);
-        } catch (RuntimeException $exception) {
-            $this->fail('/checkout', $exception->getMessage());
-        }
-    }
-
-    /**
      * Loads one user-owned order detail page.
      */
     public function detail(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderId = (int) ($vars['id'] ?? 0);
 
         try {

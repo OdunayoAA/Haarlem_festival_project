@@ -56,7 +56,6 @@ try {
         $r->addRoute('POST', '/cart/items/{id:\d+}/update', ['App\Controllers\CartController', 'updateItem']);
         $r->addRoute('POST', '/cart/items/{id:\d+}/remove', ['App\Controllers\CartController', 'removeItem']);
         $r->addRoute('GET', '/checkout', ['App\Controllers\CheckoutController', 'index']);
-        $r->addRoute('POST', '/checkout/pay-later', ['App\Controllers\CheckoutController', 'payLater']);
         $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'payFromCart']);
         $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\CheckoutController', 'detail']);
         $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'payForOrder']);
@@ -100,7 +99,6 @@ try {
         $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Artist\ArtistController', 'detail']);
-        $r->addRoute('GET', '/dance/{slug}', ['App\Controllers\EventController', 'show']);
         $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
 
         // -----------------------------------------------------------------
@@ -162,17 +160,13 @@ try {
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
         $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
+        $r->addRoute('GET', '/admin/pages/{id:\d+}/edit', ['App\Controllers\Admin\PagesAdminController', 'edit']);
+        $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
         $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
 
         // -----------------------------------------------------------------
         // Admin: Page Sections CMS
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections', ['App\Controllers\Admin\PageSectionsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/pages/{pageId:\d+}/sections/create', ['App\Controllers\Admin\PageSectionsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/pages/{pageId:\d+}/sections/store', ['App\Controllers\Admin\PageSectionsAdminController', 'store']);
-        $r->addRoute('GET', '/admin/sections/{id:\d+}/edit', ['App\Controllers\Admin\PageSectionsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/sections/{id:\d+}/update', ['App\Controllers\Admin\PageSectionsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/sections/{id:\d+}/delete', ['App\Controllers\Admin\PageSectionsAdminController', 'delete']);
 
         $r->addRoute('GET', '/under-construction', ['App\Controllers\PageController', 'underConstruction']);
     });
@@ -216,6 +210,8 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+
+
 
 
 

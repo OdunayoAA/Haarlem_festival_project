@@ -1,13 +1,15 @@
 <?php
 
-namespace App\Services\Cms\Event;
+namespace App\Mappers\CmsMapper;
 
+use App\Exceptions\CmsEventException;
 use App\Models\Cms\CmsEventFormInput;
+use App\Models\Cms\CmsEventMediaSlotDefinition;
+use App\Models\Cms\CmsEventMediaSlotInput;
 use App\Models\Cms\CmsUploadedFile;
 use App\Models\Event;
 use App\Models\Image;
 use App\Services\Image\IImageService;
-use RuntimeException;
 
 final class CmsEventMediaMapper
 {
@@ -70,6 +72,59 @@ final class CmsEventMediaMapper
         ];
     }
 
+    /**
+     * @param CmsEventMediaSlotInput[] $mediaSlots
+     * @return array<string, string>
+     */
+    // Resolves the stored image paths for the template-specific event media slots.
+    public function resolveSlotPaths(array $mediaSlots): array
+    {
+        $resolved = [];
+
+        foreach ($mediaSlots as $mediaSlot) {
+            $path = trim($mediaSlot->currentValue);
+
+            if ($mediaSlot->upload->hasUpload()) {
+                $path = $this->storeUploadedFile($mediaSlot->upload, 'event-media', self::IMAGE_MIME_TO_EXTENSION, 20 * 1024 * 1024, $mediaSlot->imageType);
+            }
+
+            $resolved[$mediaSlot->imageType] = trim($path);
+        }
+
+        return $resolved;
+    }
+    /**
+     * @param \App\Models\Cms\CmsEventPassFormInput[] $requestedPasses
+     * @param \App\Models\Cms\CmsEventPassFormInput[] $existingPasses
+     * @return \App\Models\Cms\CmsEventPassFormInput[]
+     */
+    // Resolves uploaded festival-pass images into the stored pass inputs used by the shared pass editor.
+    public function resolvePassInputs(array $requestedPasses, array $existingPasses = []): array
+    {
+        $existingPassesById = [];
+
+        foreach ($existingPasses as $existingPass) {
+            if ($existingPass->id !== null) {
+                $existingPassesById[$existingPass->id] = $existingPass;
+            }
+        }
+
+        $resolvedPasses = [];
+
+        foreach ($requestedPasses as $requestedPass) {
+            $existingPass = $requestedPass->id !== null ? ($existingPassesById[$requestedPass->id] ?? null) : null;
+            $imageUrl = $existingPass?->imageUrl ?? $requestedPass->imageUrl;
+
+            if ($requestedPass->imageUpload->hasUpload()) {
+                $imageUrl = $this->storeUploadedFile($requestedPass->imageUpload, 'event-pass', self::IMAGE_MIME_TO_EXTENSION, 20 * 1024 * 1024, 'festival pass image');
+            }
+
+            $resolvedPasses[] = $requestedPass->withImageUrl(trim((string) $imageUrl));
+        }
+
+        return $resolvedPasses;
+    }
+
     // Syncs the shared images table with the event hero and promo thumbnail uploads.
     public function syncSharedEventImages(Event $event, array $mediaPaths): void
     {
@@ -79,6 +134,58 @@ final class CmsEventMediaMapper
 
         $this->replaceSharedImageType($event->id, self::HERO_IMAGE_TYPE, $mediaPaths['heroImage'], $event->title !== '' ? $event->title . ' card image' : null);
         $this->replaceSharedImageType($event->id, self::PROMO_THUMBNAIL_IMAGE_TYPE, $mediaPaths['promoVideoThumbnail'], $event->title !== '' ? $event->title . ' promo thumbnail' : null);
+    }
+
+    /**
+     * @param array<string, string> $slotPaths
+     */
+    // Syncs the template-specific event media slots into the shared images table.
+    public function syncEventMediaSlots(Event $event, array $slotPaths): void
+    {
+        if ($event->id === null) {
+            return;
+        }
+
+        foreach ($slotPaths as $imageType => $path) {
+            $altText = $event->title !== ''
+                ? $event->title . ' ' . str_replace('_', ' ', $imageType)
+                : null;
+
+            $this->replaceSharedImageType($event->id, $imageType, $path, $altText);
+        }
+    }
+
+    /**
+     * @param CmsEventMediaSlotDefinition[] $mediaSlotDefinitions
+     * @return CmsEventMediaSlotInput[]
+     */
+    // Maps one stored event image set onto the typed event media-slot inputs used by the CMS form.
+    public function mapStoredMediaSlots(int $eventId, array $mediaSlotDefinitions): array
+    {
+        if ($mediaSlotDefinitions === []) {
+            return [];
+        }
+
+        $imageTypes = array_map(
+            static fn(CmsEventMediaSlotDefinition $definition): string => $definition->imageType,
+            $mediaSlotDefinitions,
+        );
+        $imagesByType = [];
+
+        foreach ($this->imageService->findByEventAndTypes($eventId, $imageTypes) as $image) {
+            $imagesByType[$image->imageType] = trim((string) $image->fileName);
+        }
+
+        $slots = [];
+
+        foreach ($mediaSlotDefinitions as $definition) {
+            $slots[] = new CmsEventMediaSlotInput(
+                imageType: $definition->imageType,
+                currentValue: $imagesByType[$definition->imageType] ?? '',
+            );
+        }
+
+        return $slots;
     }
 
     // Replaces one shared event image type so the shared DB stays aligned with the event row.
@@ -92,14 +199,7 @@ final class CmsEventMediaMapper
             return;
         }
 
-        $path = (string) parse_url($publicPath, PHP_URL_PATH);
-        $fileName = basename($path !== '' ? $path : $publicPath);
-
-        if ($fileName === '') {
-            return;
-        }
-
-        $this->imageService->create(new Image(id: 0, eventId: $eventId, fileName: $fileName, imageType: $imageType, altText: $altText, sortOrder: 1));
+        $this->imageService->create(new Image(id: 0, eventId: $eventId, fileName: $publicPath, imageType: $imageType, altText: $altText, sortOrder: 1));
     }
 
     // Validates one uploaded file selection for the event CMS form.
@@ -129,27 +229,28 @@ final class CmsEventMediaMapper
     {
         $validationMessage = $this->validateUploadedFile($file, $label, $allowedMimeTypes, $maxSize);
         if ($validationMessage !== '') {
-            throw new RuntimeException($validationMessage);
+            throw new CmsEventException($validationMessage);
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = (string) $finfo->file($file->temporaryPath);
         $extension = $allowedMimeTypes[$mimeType] ?? null;
         if ($extension === null) {
-            throw new RuntimeException('The uploaded file type is not supported.');
+            throw new CmsEventException('The uploaded file type is not supported.');
         }
 
-        $uploadDirectory = dirname(__DIR__, 4) . '/public/uploads';
+        $uploadDirectory = dirname(__DIR__, 3) . '/public/uploads';
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
-            throw new RuntimeException('Unable to create the upload directory.');
+            throw new CmsEventException('Unable to create the upload directory.');
         }
 
         $fileName = $prefix . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
         $targetPath = $uploadDirectory . '/' . $fileName;
         if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new RuntimeException('The uploaded file could not be saved.');
+            throw new CmsEventException('The uploaded file could not be saved.');
         }
 
         return '/uploads/' . $fileName;
     }
 }
+

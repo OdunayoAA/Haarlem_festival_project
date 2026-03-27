@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms\Event;
+namespace App\Mappers\CmsMapper;
 
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
@@ -13,7 +13,7 @@ use App\Repositories\FestivalPass\IFestivalPassRepository;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
-use RuntimeException;
+use App\Exceptions\CmsEventException;
 
 final class CmsEventSessionMapper
 {
@@ -98,7 +98,7 @@ final class CmsEventSessionMapper
             $existingSession = $sessionInput->id !== null ? ($existingSessionsById[$sessionInput->id] ?? null) : null;
 
             if ($sessionInput->id !== null && $existingSession === null) {
-                throw new RuntimeException('A submitted session could not be matched to this event.');
+                throw new CmsEventException('A submitted session could not be matched to this event.');
             }
 
             $sessionModel = $this->mapSession($sessionInput, $eventId, $existingSession);
@@ -146,7 +146,7 @@ final class CmsEventSessionMapper
             $existingPass = $festivalPassInput->id !== null ? ($existingPassesById[$festivalPassInput->id] ?? null) : null;
 
             if ($festivalPassInput->id !== null && $existingPass === null) {
-                throw new RuntimeException('A submitted festival pass could not be matched to this event type.');
+                throw new CmsEventException('A submitted festival pass could not be matched to this event type.');
             }
 
             $festivalPassModel = $this->mapFestivalPass($festivalPassInput, $eventTypeId, $existingPass);
@@ -247,7 +247,6 @@ final class CmsEventSessionMapper
             buttonText: $festivalPassInput->buttonText !== '' ? $festivalPassInput->buttonText : null,
             buttonUrl: $festivalPassInput->buttonUrl !== '' ? $festivalPassInput->buttonUrl : null,
             sortOrder: (int) $festivalPassInput->sortOrder,
-            isVisible: $festivalPassInput->isVisible,
         );
     }
 
@@ -257,3 +256,6 @@ final class CmsEventSessionMapper
         return strlen($value) === 5 ? $value . ':00' : $value;
     }
 }
+
+
+

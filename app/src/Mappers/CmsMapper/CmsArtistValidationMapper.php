@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Services\Cms\Artist;
+namespace App\Mappers\CmsMapper;
 
+use App\Enum\ArtistType;
 use App\Models\Artist;
 use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
@@ -33,7 +34,9 @@ final class CmsArtistValidationMapper
         }
 
         if ($input->type === '') {
-            $typeError = 'Please choose or enter the artist type.';
+            $typeError = 'Please choose the artist type.';
+        } elseif (ArtistType::tryFrom($input->type) === null) {
+            $typeError = 'Please choose a valid artist type.';
         }
 
         return new CmsArtistFormErrors(

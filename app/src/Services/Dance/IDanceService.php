@@ -2,17 +2,10 @@
 
 namespace App\Services\Dance;
 
+use App\Models\Dance\DanceArtistDetailPageData;
+
 interface IDanceService
 {
-    /**
-     * @return array{
-     *   artist: \App\Models\Artist,
-     *   page: \App\Models\Page,
-     *   albums: array,
-     *   media: array,
-     *   schedule: array
-     *   stats: array
-     * }
-     */
-    public function getArtistDetailPage(string $slug): array;
+    // Loads the typed public Dance artist detail page data for one artist slug.
+    public function getArtistDetailPage(string $slug): DanceArtistDetailPageData;
 }

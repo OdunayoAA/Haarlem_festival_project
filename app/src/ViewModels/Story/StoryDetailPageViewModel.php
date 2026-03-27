@@ -2,6 +2,8 @@
 
 namespace App\ViewModels\Story;
 
+use App\Models\Page;
+
 use App\Models\PageSection;
 use App\Models\Story\StoryDetailGalleryContent;
 use App\Models\Story\StoryDetailHeroContent;
@@ -57,6 +59,10 @@ final class StoryDetailPageViewModel
         public array $sessions,
         public string $galleryTitle,
         public array $galleryImages,
+        public Page $page,
+        public string $css = '/css/story/detailPage.css',
+        public string $mainClass = 'story-detail',
+        public string $viewFolder = 'story',
         public string $title = 'Story Detail - Haarlem Festival',
     ) {}
 
@@ -119,6 +125,7 @@ final class StoryDetailPageViewModel
             sessions: self::buildSessionViewModels($data->sessions, $data->prices, $mediaScheduleContent->scheduleActionHref, $event->title),
             galleryTitle: self::stringValue($gallerySection?->title),
             galleryImages: self::buildGalleryImages($galleryContent, $event->title),
+            page: $data->page,
             title: $event->title !== '' ? $event->title : 'Story Detail',
         );
     }
@@ -200,11 +207,11 @@ final class StoryDetailPageViewModel
         return $galleryImages;
     }
 
-    // Finds the first visible Story detail section for the requested shared section type.
+    // Finds the first Story detail section for the requested shared section type.
     private static function findFirstSection(array $sections, string $sectionType): ?PageSection
     {
         foreach ($sections as $section) {
-            if ($section->sectionType === $sectionType && ($section->isVisible ?? true)) {
+            if ($section->sectionType === $sectionType) {
                 return $section;
             }
         }
@@ -300,3 +307,6 @@ final class StoryDetailPageViewModel
         return '';
     }
 }
+
+
+

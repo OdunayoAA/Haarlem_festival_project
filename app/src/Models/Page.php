@@ -8,6 +8,7 @@ final class Page
     public ?int $eventId;
     public ?int $eventTypeId;
     public string $eventType;
+    public string $pageDefinitionCode;
     public array $sections;
 
     public function __construct(
@@ -19,12 +20,14 @@ final class Page
         public ?string $slug = null,
         public int $created_by = 0,
         ?string $event_type = null,
+        ?string $page_definition_code = null,
         array $sections = [],
     ) {
         $this->pageDefinitionId = $this->page_definition_id;
         $this->eventId = $this->event_id;
         $this->eventTypeId = $this->event_type_id;
         $this->eventType = (string) ($event_type ?? '');
+        $this->pageDefinitionCode = (string) ($page_definition_code ?? '');
         $this->sections = $sections;
     }
 
@@ -39,6 +42,7 @@ final class Page
             slug: isset($row['slug']) ? (string) $row['slug'] : null,
             created_by: (int) ($row['created_by'] ?? 0),
             event_type: isset($row['event_type']) ? (string) $row['event_type'] : null,
+            page_definition_code: isset($row['page_definition_code']) ? (string) $row['page_definition_code'] : null,
         );
     }
 }

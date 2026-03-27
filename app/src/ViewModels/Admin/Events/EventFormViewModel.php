@@ -2,17 +2,21 @@
 
 namespace App\ViewModels\Admin\Events;
 
+use App\Enum\EventType as EventTypeEnum;
+use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
+use App\Models\Cms\CmsSectionFormState;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
 use App\Models\Cms\CmsEventTypeTemplate;
 use App\Models\EventType;
 use App\Models\Hall;
 use App\Models\Location;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
+use App\ViewModels\Admin\Pages\PageSectionBlockViewModel;
 
 final class EventFormViewModel
 {
@@ -23,6 +27,8 @@ final class EventFormViewModel
      * @param AdminSelectOptionViewModel[] $hallOptions
      * @param EventSessionViewModel[] $sessions
      * @param EventPassViewModel[] $passes
+     * @param EventMediaGroupViewModel[] $mediaGroups
+     * @param PageSectionBlockViewModel[] $detailPageBlocks
      */
     public function __construct(
         public readonly ?int $id,
@@ -36,6 +42,12 @@ final class EventFormViewModel
         public readonly string $promoVideoThumbnail,
         public readonly string $derivedSlug,
         public readonly string $eventTypeLabel,
+        public readonly string $descriptionHelp,
+        public readonly string $cardImageLabel,
+        public readonly string $cardImageHelp,
+        public readonly bool $showPromoVideoFields,
+        public readonly string $promoVideoHelp,
+        public readonly string $promoVideoThumbnailHelp,
         public readonly bool $showEventTypeSelector,
         public readonly bool $showPassManager,
         public readonly string $sharedPassNotice,
@@ -51,11 +63,15 @@ final class EventFormViewModel
         public readonly array $locationOptions,
         public readonly array $hallOptions,
         public readonly array $sessions,
+        public readonly EventSessionViewModel $emptySession,
         public readonly array $passes,
+        public readonly EventPassViewModel $emptyPass,
+        public readonly array $mediaGroups,
+        public readonly array $detailPageBlocks,
     ) {}
 
     // Builds the create-event viewmodel from the typed CMS event form state.
-    public static function forCreate(CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors): self
+    public static function forCreate(CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors, array $detailBlocks = []): self
     {
         return self::build(
             id: null,
@@ -64,19 +80,23 @@ final class EventFormViewModel
             input: $input,
             options: $options,
             errors: $errors,
+            detailBlocks: $detailBlocks,
         );
     }
 
     // Builds the edit-event viewmodel from the typed CMS event form state.
-    public static function forEdit(int $id, CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors): self
+    public static function forEdit(int $id, CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors, array $detailBlocks = []): self
     {
+        $heading = trim($input->title) !== '' ? 'Edit ' . $input->title : 'Edit Event ' . $id;
+
         return self::build(
             id: $id,
-            heading: 'Edit Event ' . $id,
+            heading: $heading,
             formAction: '/admin/events/' . $id . '/update',
             input: $input,
             options: $options,
             errors: $errors,
+            detailBlocks: $detailBlocks,
         );
     }
 
@@ -88,8 +108,10 @@ final class EventFormViewModel
         CmsEventFormInput $input,
         CmsEventFormOptions $options,
         CmsEventFormErrors $errors,
+        array $detailBlocks,
     ): self {
         $showPassManager = $id !== null;
+        $selectedEventType = self::selectedEventType($input->eventTypeId);
 
         return new self(
             id: $id,
@@ -103,6 +125,12 @@ final class EventFormViewModel
             promoVideoThumbnail: $input->promoVideoThumbnail,
             derivedSlug: $input->derivedSlug(),
             eventTypeLabel: self::resolveEventTypeLabel($input, $options->eventTypes),
+            descriptionHelp: self::descriptionHelp($selectedEventType),
+            cardImageLabel: self::cardImageLabel($selectedEventType),
+            cardImageHelp: self::cardImageHelp($selectedEventType),
+            showPromoVideoFields: self::showPromoVideoFields($selectedEventType),
+            promoVideoHelp: 'This video appears in the Jazz detail hero.',
+            promoVideoThumbnailHelp: 'This thumbnail appears before the Jazz promo video starts playing.',
             showEventTypeSelector: $id === null,
             showPassManager: $showPassManager,
             sharedPassNotice: $showPassManager
@@ -120,9 +148,60 @@ final class EventFormViewModel
             locationOptions: self::buildLocationOptions($options->locations),
             hallOptions: self::buildHallOptions($options->halls, $options->locations),
             sessions: self::buildSessionViewModels($input, $options, $errors),
+            emptySession: self::buildEmptySessionViewModel($options),
             passes: self::buildPassViewModels($input, $showPassManager, $errors),
+            emptyPass: self::buildEmptyPassViewModel(),
+            mediaGroups: self::buildMediaGroups($input, $options->templates, $errors),
+            detailPageBlocks: self::buildDetailPageBlocks($detailBlocks),
         );
     }
+    // Resolves the selected enum-backed event type used by the CMS form.
+    private static function selectedEventType(?int $eventTypeId): ?EventTypeEnum
+    {
+        return $eventTypeId !== null ? EventTypeEnum::fromId($eventTypeId) : null;
+    }
+
+    // Resolves the description guidance shown for the selected event type.
+    private static function descriptionHelp(?EventTypeEnum $eventType): string
+    {
+        return match ($eventType) {
+            EventTypeEnum::Jazz => 'This description appears in the Jazz detail hero and the Jazz landing cards.',
+            EventTypeEnum::Stories => 'This description appears on Story landing cards and in the Story schedule.',
+            EventTypeEnum::Yummy => 'This description supports the restaurant card summary and the public event overview.',
+            EventTypeEnum::History => 'This description feeds the History landing cards and overview copy.',
+            default => 'This description supports the public event cards and detail page summary.',
+        };
+    }
+
+    // Resolves the main event image label shown for the selected event type.
+    private static function cardImageLabel(?EventTypeEnum $eventType): string
+    {
+        return match ($eventType) {
+            EventTypeEnum::Stories => 'Story Card Image',
+            EventTypeEnum::Yummy => 'Restaurant Card Image',
+            EventTypeEnum::History => 'History Card Image',
+            default => 'Card Image',
+        };
+    }
+
+    // Resolves the main event image help text shown for the selected event type.
+    private static function cardImageHelp(?EventTypeEnum $eventType): string
+    {
+        return match ($eventType) {
+            EventTypeEnum::Jazz => 'This image feeds the Jazz landing cards and acts as the fallback when no Jazz detail hero image is uploaded.',
+            EventTypeEnum::Stories => 'This image feeds the Story landing cards and the Story schedule cards.',
+            EventTypeEnum::Yummy => 'This image feeds the Yummy restaurant cards on the public landing page.',
+            EventTypeEnum::History => 'This image feeds the History landing cards and the map location previews.',
+            default => 'This image feeds the public landing and card views for this event.',
+        };
+    }
+
+    // Tells the form whether the selected event type uses the Jazz promo video fields.
+    private static function showPromoVideoFields(?EventTypeEnum $eventType): bool
+    {
+        return $eventType === EventTypeEnum::Jazz;
+    }
+
 
     /**
      * @param EventType[] $eventTypes
@@ -179,6 +258,10 @@ final class EventFormViewModel
                 defaultSectionLabels: array_map(
                     static fn(string $sectionType): string => ucwords(str_replace('_', ' ', $sectionType)),
                     $template->defaultSectionTypes,
+                ),
+                mediaSlotLabels: array_map(
+                    static fn($mediaSlot): string => $mediaSlot->label,
+                    $template->mediaSlots,
                 ),
             ),
             $templates
@@ -282,6 +365,35 @@ final class EventFormViewModel
         return $sessions;
     }
 
+    // Builds the empty session card template used by the event CMS add-session action.
+    private static function buildEmptySessionViewModel(CmsEventFormOptions $options): EventSessionViewModel
+    {
+        $session = CmsEventSessionFormInput::empty($options->ticketTypes);
+
+        return new EventSessionViewModel(
+            id: '',
+            locationId: '',
+            hallId: '',
+            sessionDate: '',
+            startTime: '',
+            endTime: '',
+            language: '',
+            totalSeats: '',
+            availableSeats: '',
+            remarks: '',
+            locationError: '',
+            hallError: '',
+            sessionDateError: '',
+            startTimeError: '',
+            endTimeError: '',
+            totalSeatsError: '',
+            availableSeatsError: '',
+            remarksError: '',
+            ticketPricesError: '',
+            ticketPrices: self::buildTicketPriceViewModels(-1, $session->ticketPrices, CmsEventFormErrors::empty()),
+        );
+    }
+
     /**
      * @param CmsEventTicketPriceFormInput[] $ticketPrices
      * @return EventTicketPriceViewModel[]
@@ -324,6 +436,7 @@ final class EventFormViewModel
         }
 
         $passes = [];
+        $eventTypeId = $input->eventTypeId;
 
         foreach ($sourcePasses as $passIndex => $festivalPass) {
             $passes[] = new EventPassViewModel(
@@ -335,12 +448,13 @@ final class EventFormViewModel
                 badgeText: $festivalPass->badgeText,
                 disclaimer: $festivalPass->disclaimer,
                 imageUrl: $festivalPass->imageUrl,
+                imagePreviewUrl: self::resolvePassPreviewPath($eventTypeId, $festivalPass->imageUrl),
                 buttonText: $festivalPass->buttonText,
                 buttonUrl: $festivalPass->buttonUrl,
                 sortOrder: $festivalPass->sortOrder,
-                isVisible: $festivalPass->isVisible,
                 titleError: $errors->passError($passIndex . '.title'),
                 priceError: $errors->passError($passIndex . '.price'),
+                imageError: $errors->passError($passIndex . '.image_upload'),
                 buttonUrlError: $errors->passError($passIndex . '.button_url'),
                 sortOrderError: $errors->passError($passIndex . '.sort_order'),
             );
@@ -348,4 +462,114 @@ final class EventFormViewModel
 
         return $passes;
     }
+
+    // Builds the empty shared pass card template used by the event CMS add-pass action.
+    private static function buildEmptyPassViewModel(): EventPassViewModel
+    {
+        return new EventPassViewModel(
+            id: '',
+            title: '',
+            subtitle: '',
+            description: '',
+            price: '',
+            badgeText: '',
+            disclaimer: '',
+            imageUrl: '',
+            imagePreviewUrl: '',
+            buttonText: '',
+            buttonUrl: '',
+            sortOrder: '0',
+            titleError: '',
+            priceError: '',
+            imageError: '',
+            buttonUrlError: '',
+            sortOrderError: '',
+        );
+    }
+
+    // Resolves the current public preview path used by one shared festival-pass image.
+    private static function resolvePassPreviewPath(?int $eventTypeId, string $storedValue): string
+    {
+        $value = trim($storedValue);
+
+        if ($value === '') {
+            return '';
+        }
+
+        if (str_starts_with($value, '/') || str_starts_with($value, 'http://') || str_starts_with($value, 'https://') || str_starts_with($value, '//')) {
+            return $value;
+        }
+
+        return match ($eventTypeId) {
+            1 => '/assets/jazz/passes/' . ltrim($value, '/'),
+            3 => '/assets/dance/passes/' . ltrim($value, '/'),
+            default => '/uploads/' . ltrim($value, '/'),
+        };
+    }
+
+    /**
+     * @param CmsEventTypeTemplate[] $templates
+     * @return EventMediaGroupViewModel[]
+     */
+    // Builds the template-aware event media groups shown by the shared event CMS form.
+    private static function buildMediaGroups(CmsEventFormInput $input, array $templates, CmsEventFormErrors $errors): array
+    {
+        $groups = [];
+        $schemaMapper = new CmsEventMediaSchemaMapper();
+        $slotsByType = [];
+
+        foreach ($input->mediaSlots as $mediaSlot) {
+            $slotsByType[$mediaSlot->imageType] = $mediaSlot;
+        }
+
+        foreach ($templates as $template) {
+            if ($template->mediaSlots === []) {
+                continue;
+            }
+
+            $slotViewModels = [];
+
+            foreach ($template->mediaSlots as $mediaSlotDefinition) {
+                $mediaSlot = $slotsByType[$mediaSlotDefinition->imageType] ?? null;
+                $currentValue = $mediaSlot?->currentValue ?? '';
+
+                $slotViewModels[] = new EventMediaSlotViewModel(
+                    imageType: $mediaSlotDefinition->imageType,
+                    label: $mediaSlotDefinition->label,
+                    helpText: $mediaSlotDefinition->helpText,
+                    currentValue: $currentValue,
+                    currentPreviewUrl: $schemaMapper->resolvePreviewPath($template->eventType->id, $mediaSlotDefinition->imageType, $currentValue),
+                    error: $errors->mediaSlotError($mediaSlotDefinition->imageType),
+                );
+            }
+
+            $groups[] = new EventMediaGroupViewModel(
+                eventTypeId: (string) ($template->eventType->id ?? 0),
+                eventTypeLabel: $template->eventType->name,
+                slots: $slotViewModels,
+            );
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param CmsSectionFormState[] $detailBlocks
+     * @return PageSectionBlockViewModel[]
+     */
+    // Builds the render-ready detail-page content blocks shown inside the event editor.
+    private static function buildDetailPageBlocks(array $detailBlocks): array
+    {
+        return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
+    }
 }
+
+
+
+
+
+
+
+
+
+

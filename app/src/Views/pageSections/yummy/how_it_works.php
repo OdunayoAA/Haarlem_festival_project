@@ -8,7 +8,7 @@
             <?php if (!empty($section->imageUrl)): ?>
             <div class="yummy-hiw-badge flex-shrink-0">
                 <img class="img-fluid shadow-sm object-fit-cover yummy-hiw-avatar"
-                     src="/assets/yummy/<?= htmlspecialchars($section->imageUrl) ?>"
+                     src="<?= htmlspecialchars($section->imageUrl) ?>"
                      alt="<?= htmlspecialchars($section->title ?? 'Step') ?>">
             </div>
             <?php endif; ?>

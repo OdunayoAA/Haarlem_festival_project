@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Cms\Event;
+namespace App\Mappers\CmsMapper;
 
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
@@ -27,6 +27,7 @@ final class CmsEventMapper
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private ITicketTypeRepository $ticketTypeRepository,
+        private CmsEventMediaSchemaMapper $mediaSchemaMapper = new CmsEventMediaSchemaMapper(),
     ) {}
 
     // Maps the shared event rows into the admin event library model.
@@ -56,6 +57,7 @@ final class CmsEventMapper
             fn(EventType $eventType): CmsEventTypeTemplate => new CmsEventTypeTemplate(
                 eventType: $eventType,
                 defaultSectionTypes: $eventType->id !== null ? $this->pageSectionRepository->findDefaultSectionTypesForEventTypeId($eventType->id) : [],
+                mediaSlots: $this->mediaSchemaMapper->mapForEventTypeId($eventType->id),
             ),
             $eventTypes,
         );

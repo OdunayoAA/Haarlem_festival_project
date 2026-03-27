@@ -9,7 +9,6 @@ class PageSection
     public string $sectionType;
     public ?string $imageUrl;
     public ?int $sortOrder;
-    public ?bool $isVisible;
     public ?string $buttonText;
     public ?string $buttonUrl;
     public ?string $labelText;
@@ -56,7 +55,6 @@ class PageSection
         $this->sectionType = $this->section_type;
         $this->imageUrl = $this->image_url;
         $this->sortOrder = $this->sort_order;
-        $this->isVisible = $this->is_visible;
         $this->buttonText = $this->button_text;
         $this->buttonUrl = $this->button_url;
         $this->labelText = $this->label_text;

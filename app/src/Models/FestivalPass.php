@@ -16,7 +16,6 @@ class FestivalPass
     public ?string $buttonText;
     public ?string $buttonUrl;
     public int $sortOrder;
-    public bool $isVisible;
 
     public function __construct(
         int $id,
@@ -31,7 +30,6 @@ class FestivalPass
         ?string $buttonText,
         ?string $buttonUrl,
         int $sortOrder,
-        bool $isVisible
     ) {
         $this->id = $id;
         $this->eventTypeId = $eventTypeId;
@@ -45,7 +43,6 @@ class FestivalPass
         $this->buttonText = $buttonText;
         $this->buttonUrl = $buttonUrl;
         $this->sortOrder = $sortOrder;
-        $this->isVisible = $isVisible;
     }
 
     public static function fromArray(array $row): self
@@ -63,7 +60,6 @@ class FestivalPass
             $row['button_text'] ?? null,
             $row['button_url'] ?? null,
             (int) ($row['sort_order'] ?? 0),
-            (bool) ($row['is_visible'] ?? false)
         );
     }
 }
