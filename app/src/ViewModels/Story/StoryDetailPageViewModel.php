@@ -3,7 +3,6 @@
 namespace App\ViewModels\Story;
 
 use App\Models\Page;
-
 use App\Models\PageSection;
 use App\Models\Story\StoryDetailGalleryContent;
 use App\Models\Story\StoryDetailHeroContent;
@@ -82,6 +81,7 @@ final class StoryDetailPageViewModel
         $galleryContent = StoryDetailGalleryContent::fromPayload(self::decodePayload($gallerySection?->content));
 
         $event = $data->event;
+        $defaultCartHref = self::eventCartHref((int) ($event->id ?? 0));
 
         return new self(
             event: $event,
@@ -97,7 +97,7 @@ final class StoryDetailPageViewModel
             heroParagraphThree: $heroContent->paragraphThree,
             heroImageCaption: $heroContent->imageCaption,
             reserveLabel: $heroContent->reserveLabel,
-            reserveHref: $heroContent->reserveHref,
+            reserveHref: self::firstNonEmpty([$heroContent->reserveHref, $defaultCartHref]),
             leftInfoTitle: $infoPanelsContent->leftInfoTitle,
             leftInfoBody: $infoPanelsContent->leftInfoBody,
             leftInfoNote: $infoPanelsContent->leftInfoNote,
@@ -122,7 +122,7 @@ final class StoryDetailPageViewModel
             scheduleLanguageLabel: $mediaScheduleContent->scheduleLanguageLabel,
             schedulePriceLabel: $mediaScheduleContent->schedulePriceLabel,
             scheduleActionLabel: $mediaScheduleContent->scheduleActionLabel,
-            sessions: self::buildSessionViewModels($data->sessions, $data->prices, $mediaScheduleContent->scheduleActionHref, $event->title),
+            sessions: self::buildSessionViewModels($data->sessions, $data->prices, self::firstNonEmpty([$mediaScheduleContent->scheduleActionHref, $defaultCartHref]), $event->title),
             galleryTitle: self::stringValue($gallerySection?->title),
             galleryImages: self::buildGalleryImages($galleryContent, $event->title),
             page: $data->page,
@@ -272,6 +272,14 @@ final class StoryDetailPageViewModel
         return substr($session->startTime, 0, 5) . ' - ' . substr($session->endTime, 0, 5);
     }
 
+    // Builds the shared cart URL for one public Story event action.
+    private static function eventCartHref(int $eventId): string
+    {
+        return $eventId > 0
+            ? '/cart?event=' . urlencode((string) $eventId)
+            : '/cart';
+    }
+
     // Returns one explicit public Story image path when the stored value already points at a public asset.
     private static function publicPathValue(mixed $value): string
     {
@@ -307,6 +315,3 @@ final class StoryDetailPageViewModel
         return '';
     }
 }
-
-
-

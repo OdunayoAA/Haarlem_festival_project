@@ -6,6 +6,8 @@ $passes = $section->passes ?? [];
 $titleText = $section->title ?? '/ All-Access pass';
 $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
+$eventId = (int) ($section->event?->id ?? $page->eventId ?? 0);
+$defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) : '/cart';
 ?>
 
 <section class="jazz-section jazz-pass">
@@ -34,7 +36,7 @@ $emptyText = $section->subtitle ?? 'Passes will appear here once they are added 
             $badge = $pass->badgeText;
             $disclaimer = $pass->disclaimer;
             $buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $buttonUrl = $pass->buttonUrl ?? '/cart';
+            $buttonUrl = $pass->buttonUrl ?? $defaultPassUrl;
             ?>
             <article class="pass-card">
                 <?php if ($imageUrl !== ''): ?>
