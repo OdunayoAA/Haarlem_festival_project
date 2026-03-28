@@ -18,5 +18,7 @@ final class OrderLine
         public readonly ?int $sessionId = null,
         public readonly ?int $ticketPriceId = null,
         public readonly ?int $festivalPassId = null,
+        public readonly ?int $availableSeats = null,
+        public readonly ?int $totalSeats = null,
     ) {}
 }

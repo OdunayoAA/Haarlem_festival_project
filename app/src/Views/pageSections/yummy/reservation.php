@@ -44,15 +44,19 @@ $dates = array_values(array_unique($dates));
         <div class="modal-content">
             <div class="modal-header flex-column align-items-start">
                 <div class="d-flex justify-content-between w-100">
-                    <h4 class="modal-title">Reservation Information</h4>
+                    <h4 class="modal-title">
+                        <?= htmlspecialchars((string) ($section->subtitle ?? 'Reservation Information'), ENT_QUOTES, 'UTF-8'); ?>
+                    </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <p class="modal-subtitle">Fill out the form below to reserve your table</p>
+                <p class="modal-subtitle">
+                    <?= htmlspecialchars((string) ($section->labelText ?? 'Fill out the form below to reserve your table'), ENT_QUOTES, 'UTF-8'); ?>
+                </p>
             </div>
 
             <div class="modal-body">
                 <form id="reservationForm" method="post" action="/reservation">
-                    <input type="hidden" name="_token" value="<?= htmlspecialchars(\App\Framework\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(\App\Framework\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="event_id" value="<?= htmlspecialchars($event->id ?? ''); ?>">
 
                     <h5 class="section-title">Reservation Date and Time</h5>
@@ -206,4 +210,3 @@ $dates = array_values(array_unique($dates));
     }
 })();
 </script>
-
