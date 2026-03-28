@@ -243,6 +243,11 @@ final class OrderPaymentCoordinator
         $quantities = [];
 
         foreach ($orderItems as $orderItem) {
+            // Reservation fee lines already reserve seats when added to the cart.
+            if ($orderItem->reservationDate !== null) {
+                continue;
+            }
+
             if ($orderItem->ticketPriceId === null) {
                 continue;
             }

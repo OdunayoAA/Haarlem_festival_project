@@ -130,6 +130,9 @@ require __DIR__ . '/../partials/navbar.php';
                             </h3>
                             <div class="fw-semibold"><?= htmlspecialchars($line->lineTitle) ?></div>
                             <div class="text-muted"><?= htmlspecialchars($line->lineSubtitle) ?></div>
+                            <?php if ($line->availabilityLabel !== null): ?>
+                            <div class="text-muted small">Seats available: <?= htmlspecialchars($line->availabilityLabel) ?></div>
+                            <?php endif; ?>
                         </div>
 
                         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-end">

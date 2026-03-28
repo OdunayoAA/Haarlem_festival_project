@@ -21,6 +21,14 @@ $buttonText = $section->buttonText ?? '← Back to main';
 $buttonUrl  = $section->buttonUrl ?? '/jazz';
 
 $videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');
+
+$extension = strtolower(pathinfo($videoUrl, PATHINFO_EXTENSION));
+$mimeType = match ($extension) {
+    'mp4'  => 'video/mp4',
+    'webm' => 'video/webm',
+    'ogv', 'ogg' => 'video/ogg',
+    default => 'video/mp4',
+};
 ?>
 
 <section class="jazz-detail-hero">
@@ -42,13 +50,11 @@ $videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');
                   </div>
 
                   <div class="jazz-detail-video">
-                        <!--
-                <iframe class="frame-highlights"
-                    src="<?= htmlspecialchars($videoUrl) ?>?autoplay=1&mute=1&modestbranding=1&controls=1&rel=0&showinfo=0&loop=1&rel=0&playsinline=1"
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowfullscreen>
-                </iframe>
-                -->
+                        <video class="frame-highlights" controls preload="metadata">
+                              <source src="<?= htmlspecialchars($videoUrl) ?>"
+                                    type="<?= htmlspecialchars($mimeType) ?>">
+                              Your browser does not support the video tag.
+                        </video>
                   </div>
             </div>
       </div>

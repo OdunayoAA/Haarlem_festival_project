@@ -18,6 +18,7 @@ final class CartLineViewModel
         public readonly string $updateAction,
         public readonly string $removeAction,
         public readonly bool $isFestivalPass,
+        public readonly ?string $availabilityLabel = null,
     ) {}
 
     /**
@@ -28,6 +29,13 @@ final class CartLineViewModel
         $eventHref = $line->type->value === 'festival_pass'
             ? '/' . strtolower($line->eventType)
             : '/' . strtolower($line->eventType) . '/' . $line->eventSlug;
+
+        $availabilityLabel = null;
+        if ($line->availableSeats !== null) {
+            $availabilityLabel = $line->totalSeats !== null
+                ? sprintf('%d/%d', $line->availableSeats, $line->totalSeats)
+                : sprintf('%d', $line->availableSeats);
+        }
 
         return new self(
             orderItemId: $line->orderItemId,
@@ -41,6 +49,7 @@ final class CartLineViewModel
             updateAction: '/cart/items/' . $line->orderItemId . '/update',
             removeAction: '/cart/items/' . $line->orderItemId . '/remove',
             isFestivalPass: $line->type->value === 'festival_pass',
+            availabilityLabel: $availabilityLabel,
         );
     }
 

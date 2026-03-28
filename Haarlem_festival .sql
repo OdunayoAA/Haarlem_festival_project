@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3308
--- Generation Time: Mar 25, 2026 at 02:29 AM
+-- Generation Time: Mar 26, 2026 at 12:22 AM
 -- Server version: 12.0.2-MariaDB-ubu2404
 -- PHP Version: 8.3.27
 
@@ -409,7 +409,8 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 (45, 3, 'Afrojack / TiÃƒÆ’Ã‚Â«sto / Nicky Romero', 'afrojack-tiesto-nicky-romero', 'A closing multi-DJ experience.', '/assets/dance/events/afrojack-tiesto-nicky-romero.jpg', 1, '2026-03-11 18:14:58', NULL, NULL),
 (46, 5, 'A Stroll Through History', 'history-walking-tour', 'A guided walking tour visiting 9 historic landmarks that define the soul of Haarlem.', '/assets/history/Hero_Section_History_Landing_Page.jpg', 5, '2026-03-25 01:54:24', NULL, NULL),
 (47, 5, 'Church of St. Bavo', 'church-of-st-bavo', 'St. Bavo Church stands on the Grote Markt in the very heart of Haarlem.', '/assets/history/Hero-Image_Church_of_St.Bavo.png', 5, '2026-03-25 01:54:24', NULL, NULL),
-(48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 'Molen De Adriaan is a traditional Dutch smock mill on the River Spaarne.', '/assets/history/Hero_Section_Molen_de_Adraain.jpg', 5, '2026-03-25 01:54:24', NULL, NULL);
+(48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 'Molen De Adriaan is a traditional Dutch smock mill on the River Spaarne.', '/assets/history/Hero_Section_Molen_de_Adraain.jpg', 5, '2026-03-25 01:54:24', NULL, NULL),
+(49, 5, 'Jopenkerk', 'jopenkerk', 'Jopenkerk is a unique combination of history and modern use, set inside a restored church with high ceilings, large windows, and original architectural details. Inside, visitors can see brewing equipment alongside dining areas, creating a lively atmosphere where heritage and contemporary culture meet.', '/uploads/event-card-20260325192203-da21393fe5cb.jpg', 1, '2026-03-25 19:22:03', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -701,7 +702,9 @@ INSERT INTO `images` (`id`, `event_id`, `file_name`, `image_type`, `alt_text`, `
 (230, 20, 'event-hero-20260321163307-0e235cd7e320.jpg', 'hero_section_bg', 'The history of the Ten Boom Family hero image', 1),
 (232, 33, 'event-hero-20260321182102-bc6c4560c53e.jpg', 'hero_section_bg', 'Eric Vloeimans & Hotspot hero image', 1),
 (233, 8, 'event-hero-20260321182336-2aab568a40e6.jpg', 'hero_section_bg', 'Gare du South hero image', 1),
-(234, 28, 'event-hero-20260321185956-2653a3665399.jpg', 'hero_section_bg', 'Afrojack / TiÃƒÆ’Ã‚Â«sto / Nicky Romero hero image', 1);
+(234, 28, 'event-hero-20260321185956-2653a3665399.jpg', 'hero_section_bg', 'Afrojack / TiÃƒÆ’Ã‚Â«sto / Nicky Romero hero image', 1),
+(235, 49, 'event-card-20260325192203-da21393fe5cb.jpg', 'card_image', 'Jopenkerk card image', 1),
+(238, 48, 'Hero_Section_Molen_de_Adraain.jpg', 'card_image', 'Molen de Adriaan card image', 1);
 
 -- --------------------------------------------------------
 
@@ -769,7 +772,7 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `user_id`, `total_amount`, `status`, `created_at`) VALUES
-(1, 1, 325.00, 'pending', '2026-03-22 22:17:40'),
+(1, 1, 325.00, 'cancelled', '2026-03-22 22:17:40'),
 (2, 1, 0.00, 'pending', '2026-03-22 22:18:33'),
 (3, 6, 80.00, 'pending', '2026-03-23 12:28:15');
 
@@ -874,7 +877,8 @@ INSERT INTO `pages` (`id`, `page_definition_id`, `event_id`, `event_type_id`, `t
 (144, NULL, NULL, 3, 'Martin Garrix', 'martin-garrix', 1),
 (145, 6, NULL, 5, 'History', 'history', 5),
 (146, NULL, 47, 5, 'Church of St. Bavo', 'church-of-st-bavo', 5),
-(147, NULL, 48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 5);
+(147, NULL, 48, 5, 'Molen de Adriaan', 'molen-de-adriaan', 5),
+(148, NULL, 49, 5, 'Jopenkerk', 'jopenkerk', 1);
 
 -- --------------------------------------------------------
 
@@ -1120,9 +1124,9 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (351, 1, 'explore_tile_c', 'Jazz', 'Late sets, intimate stages, and warm city nights.', '/assets/homepage/jazz-card.jpg', 33, 1, NULL, NULL, NULL, NULL),
 (352, 1, 'explore_tile_d', 'Yummy', 'Festival menus and local flavors worth planning around.', '/assets/homepage/yummy-card.jpg', 34, 1, NULL, NULL, NULL, NULL),
 (353, 1, 'locations', 'Check locations', '{\"body\":\"<p>Filter the venues by event type and see where the festival comes to life across Haarlem.</p>\",\"filterHeading\":\"Filter by event type\",\"filterHelp\":\"Browse the venues connected to each part of the festival.\",\"allLabel\":\"All\",\"mapImage\":\"/assets/homepage/locations-map.png\"}', NULL, 90, 1, NULL, NULL, NULL, NULL),
-(354, 145, 'history_hero_banner', 'THE HISTORY OF HAARLEM', '{\"hero_text_top\":\"THE\",\"hero_text_middle\":\"History\",\"hero_text_bottom\":\"OF HAARLEM\",\"sphere_image\":\"Hero_Image_History_Landing_Pages.jpg\",\"sphere_caption\":\"Muses, St. Bavo Church\"}', 'Hero_Section_History_Landing_Page.jpg', 1, 1, 'Explore Historic Venues', '#locations', NULL, NULL),
+(354, 145, 'history_hero_banner', 'THE HISTORY OF HAARLEM', '{\"hero_text_top\":\"THE\",\"hero_text_middle\":\"History\",\"hero_text_bottom\":\"OF HAARLEM\",\"sphere_image\":\"Hero_Image_History_Landing_Pages.jpg\",\"sphere_caption\":\"Muses, St. Bavo Church\"}', 'Hero_Section_History_Landing_Page.jpg', 1, 1, NULL, NULL, NULL, NULL),
 (355, 145, 'history_about', 'A City Of Resilience & Creation', '{\"card_image\":\"A_legacy_in_stone_History_Landing_Page.jpg\",\"card_bullet_text\":\"Where History Lives\",\"card_heading\":\"A legacy in stone\",\"about_body\":\"Haarlem is one of the Netherlands\\u0027 oldest cities, shaped by centuries of trade, art, and innovation. From its early settlement along the River Spaarne to its rise as a medieval trading hub, the city grew into a center of craftsmanship and culture. Granted city rights in 1245 during the Dutch Golden age, Haarlem is a city today that defines creativity, resilience and architecture.\"}', NULL, 2, 1, NULL, NULL, NULL, 'About'),
-(356, 145, 'history_explore', 'Ready to walk through Haarlem\\u0027s history?', '{\"body_text\":\"Step back in time and discover the stories that shaped one of the Netherlands\\u0027 most historic cities. Our guided walking tour takes you through 2.5 hours of fascinating history, visiting nine carefully selected landmarks that showcase Haarlem\\u0027s rich and turbulent past.\\n\\nFrom medieval churches to historic windmills, from peaceful courtyards to grand city gates, each stop reveals a chapter in Haarlem\\u0027s extraordinary story. Let our knowledgeable guides bring the past to life as you walk the same streets that merchants, artists, and revolutionaries once traversed.\",\"grid_0_0_image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"grid_0_0_text\":\"Haarlem history lives on, in its streets, landmarks, and stories.\",\"grid_0_1_text\":\"A historic city shaped by resilience, craftsmanship, and architecture.\",\"grid_1_0_text\":\"A city where past and present walk side by side.\",\"grid_1_1_image\":\"History_Church_of_St.Bavo.jpg\",\"grid_1_1_text\":\"Historic landmarks that reveal Haarlem\\u0027s layered past.\"}', NULL, 3, 1, 'Book your Tickets', '#tickets', NULL, 'Explore'),
+(356, 145, 'history_explore', 'Ready to walk through Haarlem\'s history?', '{\"body_text\":\"Step back in time and discover the stories that shaped one of the Netherlands\\u0027 most historic cities. Our guided walking tour takes you through 2.5 hours of fascinating history, visiting nine carefully selected landmarks that showcase Haarlem\\u0027s rich and turbulent past.\\n\\nFrom medieval churches to historic windmills, from peaceful courtyards to grand city gates, each stop reveals a chapter in Haarlem\\u0027s extraordinary story. Let our knowledgeable guides bring the past to life as you walk the same streets that merchants, artists, and revolutionaries once traversed.\",\"grid_0_0_image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"grid_0_0_text\":\"Haarlem history lives on, in its streets, landmarks, and stories.\",\"grid_0_1_text\":\"A historic city shaped by resilience, craftsmanship, and architecture.\",\"grid_1_0_text\":\"A city where past and present walk side by side.\",\"grid_1_1_image\":\"History_Church_of_St.Bavo.jpg\",\"grid_1_1_text\":\"Historic landmarks that reveal Haarlem\\u0027s layered past.\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (357, 145, 'history_stroll', 'A Stroll through History', '{\"subtitle\":\"Join our guided walking tour visiting 9 historic landmarks that define the soul of Haarlem.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (358, 145, 'history_locations', 'Historic Locations', '{\"locations\":[{\"image\":\"Church_of_St.Bavo_History_Landing_Page.jpg\",\"title\":\"Church of St.Bavo\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Grote Markt 22, 2011 HL \\u00b7 10 min walk from Centrum\",\"slug\":\"church-of-st-bavo\",\"lat\":52.3814,\"lng\":4.6368,\"has_detail\":true},{\"image\":\"Grote_Markt_History_Landing_Page.png\",\"title\":\"Grote Markt\",\"subtitle\":\"The Historic Center\",\"address\":\"Grote Markt 22, 2011 HL \\u00b7 1 min walk from Bavo Church\",\"slug\":\"grote-markt\",\"lat\":52.3813,\"lng\":4.636,\"has_detail\":false},{\"image\":\"De_Hallen_History_Landing_Page.jpg\",\"title\":\"De Hallen\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Grote Markt 16, 2011 RD \\u00b7 1 min walk from Bavo Church\",\"slug\":\"de-hallen\",\"lat\":52.3808,\"lng\":4.6355,\"has_detail\":false},{\"image\":\"Proveniershof_History_Landing_Page.png\",\"title\":\"Proveniershof\",\"subtitle\":\"A Hidden Oasis\",\"address\":\"Grote Houtstraat 142D, 2011 SW \\u00b7 9 min walk from Bavo Church\",\"slug\":\"proveniershof\",\"lat\":52.3778,\"lng\":4.6332,\"has_detail\":false},{\"image\":\"JopenKerk_History_Landing_Page.png\",\"title\":\"Jopenkerk\",\"subtitle\":\"Brewery in a Church\",\"address\":\"Gedempte Voldersgracht 2, 2011 WD \\u00b7 8 min walk from Bavo Church\",\"slug\":\"jopenkerk\",\"lat\":52.383,\"lng\":4.631,\"has_detail\":false},{\"image\":\"Waalse_Kerk_History_landing_Page.png\",\"title\":\"Waalse Kerk Haarlem\",\"subtitle\":\"The Gothic Heart of Haarlem\",\"address\":\"Begijnhof 28, 2011 HE \\u00b7 3 min walk from Bavo Church\",\"slug\":\"waalse-kerk-haarlem\",\"lat\":52.3805,\"lng\":4.6385,\"has_detail\":false},{\"image\":\"Relevance_Molen_de_Adriaan.png\",\"title\":\"Molen de Adriaan\",\"subtitle\":\"Iconic Windmill on the Spaarne\",\"address\":\"Papentorenvest 1A, 2011 AV \\u00b7 11 min walk from Bavo Church\",\"slug\":\"molen-de-adriaan\",\"lat\":52.3836,\"lng\":4.642,\"has_detail\":true},{\"image\":\"Amsterdamse_poort_History_Landing_Page.png\",\"title\":\"Amsterdamse Poort\",\"subtitle\":\"Medieval City Gate\",\"address\":\"2011 BZ \\u00b7 13 min walk from Bavo Church\",\"slug\":\"amsterdamse-poort\",\"lat\":52.377,\"lng\":4.647,\"has_detail\":false},{\"image\":\"Hof_van_Bakenes_History_Landing_Page.png\",\"title\":\"Haarlem\\u0027s Oldest Courtyard\",\"subtitle\":\"Iconic Windmill on the Spaarne\",\"address\":\"Wijde Appelaarsteeg 11G, 2011 HB \\u00b7 4 min walk from Bavo Church\",\"slug\":\"hof-van-bakenes\",\"lat\":52.382,\"lng\":4.64,\"has_detail\":false}]}', NULL, 5, 1, NULL, NULL, NULL, NULL),
 (359, 145, 'history_tickets', 'Tickets & Pricing', '{\"intro\":\"Choose the ticket that fits your group. Reservation is mandatory for all tours.\",\"tickets\":[{\"title\":\"Regular Ticket\",\"subtitle\":\"per person (12+ years)\",\"price\":17.50,\"price_label\":\"\\u20ac17.50\",\"perks\":[\"Full 2.5 hour guided tour\",\"1 Drink at Jopenkerk included\",\"Professional Local guide\"],\"btn_text\":\"Buy Ticket\",\"btn_color\":\"#24140C\",\"card_bg\":\"#FFFFFF\",\"border_color\":\"#24140C\",\"image\":\"regular_ticket.png\"},{\"title\":\"Family Ticket\",\"subtitle\":\"Up to 4 people\",\"price\":60.00,\"price_label\":\"\\u20ac60.00\",\"perks\":[\"Valid for 4 people (Save \\u20ac10)\",\"Great for families or groups\",\"4 drinks at Jopenkerk included\"],\"btn_text\":\"Buy Ticket\",\"btn_color\":\"#FFBD7B\",\"card_bg\":\"#F2EEE5\",\"border_color\":\"#FFBD7B\",\"image\":null}],\"days\":[\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"],\"times\":[\"10:00\",\"13:00\",\"16:00\"],\"languages\":[\"English\",\"Dutch\"],\"max_spots\":12,\"event_id\":46}', NULL, 6, 1, NULL, NULL, NULL, NULL),
@@ -1131,11 +1135,16 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (362, 146, 'history_detail_significance', 'History and Significance', '{\"image\":\"Church_of_St.Bavo_History_Landing_Page.jpg\",\"image_caption\":\"Exterior of Church of St. Bavo\",\"body\":\"St. Bavo Church was built between 1370 and 1520, making it one of the finest examples of late-Gothic architecture in the Netherlands. It served as a Catholic church until the Reformation of 1578, after which it became a Protestant church.\\n\\nThe church tower, rising 78 metres above the Grote Markt, was used for centuries as a landmark by sailors navigating the Dutch coastline.\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (363, 146, 'history_detail_relevance', 'Relevance to Haarlem', '{\"image\":\"Relevance_Church_of_St_Bavo.jpg\",\"image_caption\":\"Muller Organ In Church of St. Bavo\",\"body\":\"St. Bavo has long been the centre of religious and civic life in Haarlem, hosting services, markets, ceremonies and public gatherings on the Grote Markt around it. Its M\\u00fcller organ, once the largest in the world and played by Handel, Mozart and other famous musicians, has made the church an international music destination and home to organ concerts and festivals. As one of the city\\u0027s most recognisable landmarks, it symbolises Haarlem\\u0027s history, craftsmanship and cultural identity.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
 (364, 146, 'history_detail_location', 'Information about Location', '{\"body\":\"St. Bavo Church is the official starting point of the A Stroll Through History walking tour, which visits nine historic locations in and around the city centre.\\nIt is located at Grote Markt 22, 2011 HL. It is a 11 minutes walk from Haarlem Centrum\",\"lat\":52.3814,\"lng\":4.6368,\"zoom\":19}', NULL, 5, 1, NULL, NULL, NULL, NULL),
-(365, 147, 'history_detail_hero', 'Molen De Adriaan', '{\"title_line1\":\"Molen\",\"title_line2\":\"De Adriaan\"}', 'Hero_Section_Molen_de_Adraain.jpg', 1, 1, 'Book a Tour', '/history#tickets', NULL, NULL),
+(365, 147, 'history_detail_hero', 'Molen De Adriaan', '{\"title_line1\":\"molen\",\"title_line2\":\"de adriaan\"}', 'Hero_Section_Molen_de_Adraain.jpg', 1, 1, NULL, '/history#tickets', NULL, NULL),
 (366, 147, 'history_detail_explore', 'Exploring the Iconic Windmill on the Spaarne', '{\"image\":\"Explore_Molen_de_adriaan.jpg\",\"image_caption\":\"First model Engine for the Adriaan\",\"body\":\"Molen De Adriaan is a traditional Dutch smock mill with large sails, a wooden cap, and a sturdy stone base beside the water. Visitors can tour the interior, climb up through its floors, and step onto the outer platform where the sails are set. Today it functions as a working demonstration mill and visitor attraction, with museum-style displays and guided tours.\"}', NULL, 2, 1, NULL, NULL, NULL, 'Explore'),
 (367, 147, 'history_detail_significance', 'History and Significance', '{\"image\":\"History_Molen_de_Adriaan.jpg\",\"image_caption\":\"Hot Plate for Crushing Flax Seed\",\"body\":\"The original Adriaan windmill was built in 1779 and served as a working mill grinding pigments and later snuff tobacco. It burned down in 1932 during a fireworks display and lay in ruins for decades. After years of community effort and fundraising, the mill was fully reconstructed and reopened in 2002.\\n\\nThe mill name comes from Adriaan Loos, a former owner, and its riverside position on the Spaarne made it a vital part of Haarlem industrial and trading history.\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (368, 147, 'history_detail_relevance', 'Relevance to Haarlem', '{\"image\":\"Relevance_Molen_de_Adriaan.png\",\"image_caption\":\"The Adriaan Windmill\",\"body\":\"Molen De Adriaan is one of Haarlem\\u0027s best-known symbols, linking the city to the Netherlands\\u0027 windmill and trading heritage. Its waterfront setting and dramatic silhouette make it a key part of Haarlem\\u0027s historic skyline and a popular stop for visitors exploring the old town. It also preserves local craft knowledge by showing how wind power was used for real production over centuries.\\nIt offers panoramic views of Haarlem and is also used to host various events, making it a popular destination for both locals and tourists. The windmill symbolizes Haarlem\\u0027s connection to its agricultural roots.\"}', NULL, 4, 1, NULL, NULL, NULL, NULL),
-(369, 147, 'history_detail_location', 'Information about Location', '{\"body\":\"Molen De Adriaan is a historic windmill on the River Spaarne in Haarlem\\u0027s city centre, at Papentorenvest 1A (2011 AV). It sits directly by the waterfront near the old city walls, making it an 11 minutes walk from the Bavo Church. The mill\\u0027s high position gives wide views across Haarlem and makes it a clear landmark along the river route.\",\"lat\":52.3836,\"lng\":4.642,\"zoom\":19}', NULL, 5, 1, NULL, NULL, NULL, NULL);
+(369, 147, 'history_detail_location', 'Information about Location', '{\"body\":\"Molen De Adriaan is a historic windmill on the River Spaarne in Haarlem\\u0027s city centre, at Papentorenvest 1A (2011 AV). It sits directly by the waterfront near the old city walls, making it an 11 minutes walk from the Bavo Church. The mill\\u0027s high position gives wide views across Haarlem and makes it a clear landmark along the river route.\",\"lat\":52.3836,\"lng\":4.642,\"zoom\":19}', NULL, 5, 1, NULL, NULL, NULL, NULL),
+(370, 148, 'history_detail_hero', NULL, NULL, NULL, 1, 1, NULL, NULL, NULL, NULL),
+(371, 148, 'history_detail_explore', NULL, NULL, NULL, 2, 1, NULL, NULL, NULL, NULL),
+(372, 148, 'history_detail_significance', NULL, NULL, NULL, 3, 1, NULL, NULL, NULL, NULL),
+(373, 148, 'history_detail_relevance', NULL, NULL, NULL, 4, 1, NULL, NULL, NULL, NULL),
+(374, 148, 'history_detail_location', NULL, NULL, NULL, 5, 1, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1262,7 +1271,7 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (58, 20, 12, NULL, NULL, '2026-07-26', '13:00:00', '14:30:00', 'ENG', 45, 45, 'Recommended age: 12+. Stories with impact.', '2026-03-19 14:32:56'),
 (59, 21, 9, NULL, NULL, '2026-07-26', '16:00:00', '17:30:00', 'ENG', 80, 80, 'Recommended age: 12+. Best of storytelling competition.', '2026-03-19 14:32:56'),
 (66, 28, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
-(67, 39, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1499, 'Friday dance event', '2026-03-11 18:11:53'),
+(67, 39, 14, NULL, NULL, '2026-07-24', '20:00:00', '02:00:00', 'ENG', 1500, 1500, 'Friday dance event', '2026-03-11 18:11:53'),
 (68, 40, 15, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
 (69, 41, 16, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
 (70, 42, 17, NULL, NULL, '2026-07-24', '22:00:00', '23:30:00', 'ENG', 200, 200, 'Friday club session', '2026-03-11 18:15:09'),
@@ -1292,7 +1301,8 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (94, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (95, 46, 20, NULL, NULL, '2026-07-26', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (96, 46, 20, NULL, NULL, '2026-07-26', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
-(97, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24');
+(97, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
+(98, 49, 24, NULL, NULL, '2026-03-25', '10:00:00', '16:00:00', 'English', 4, 4, NULL, '2026-03-25 19:22:03');
 
 -- --------------------------------------------------------
 
@@ -1530,7 +1540,8 @@ INSERT INTO `ticket_prices` (`id`, `session_id`, `ticket_type_id`, `price`, `dis
 (174, 94, 4, 60.00, 0.00),
 (175, 95, 4, 60.00, 0.00),
 (176, 96, 4, 60.00, 0.00),
-(177, 97, 4, 60.00, 0.00);
+(177, 97, 4, 60.00, 0.00),
+(178, 98, 4, 60.00, 0.00);
 
 -- --------------------------------------------------------
 
@@ -1575,20 +1586,23 @@ CREATE TABLE `users` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `email_verified_at` datetime DEFAULT NULL,
   `email_verify_token_hash` char(64) DEFAULT NULL,
-  `email_verify_expires_at` datetime DEFAULT NULL
+  `email_verify_expires_at` datetime DEFAULT NULL,
+  `pending_password_hash` varchar(255) DEFAULT NULL,
+  `pending_password_token_hash` char(64) DEFAULT NULL,
+  `pending_password_expires_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `role`, `name`, `username`, `email`, `password_hash`, `phone`, `address`, `profile_image_path`, `reset_token_hash`, `reset_expires_at`, `created_at`, `email_verified_at`, `email_verify_token_hash`, `email_verify_expires_at`) VALUES
-(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', '4f378370b1d98a7d1e17cb69c12afbcd78c0b1ff44142221a31ac8ec2983685d', '2026-03-22 10:40:58', '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL),
-(2, 'visitor', 'Nikita Bratus', 'nikita', 'nikita@gmail.com', '$2y$12$rVWlPMLfyWnYEPkJrAFS5.QSIPUVW4HmlqrwX0cAIe9H.ZtojLgUa', '0987458575', 'kiki 66', NULL, NULL, NULL, '2026-02-11 21:02:56', '2026-02-11 21:02:56', NULL, NULL),
-(3, 'admin', 'Kawtar Goodwill', 'goodwill', 'goodwill@gmail.com', '$2y$12$ml9/4f9wViqUetCK5vVKxupOqjfZ0msT6oF3zi2j3/6htKtfoEmEO', '98587767676576', 'kiki 78', NULL, NULL, NULL, '2026-02-11 21:04:00', '2026-02-11 21:04:00', NULL, NULL),
-(4, 'visitor', 'Zakhar Zikary', 'zakhar', 'zakhar@gmail.com', '$2y$12$LJIKoJzVJA2gcTpTGALBeu5Ovd7qI1XT9yilJdd.sYdOwkAMH6dwi', '9876554444343', 'lalaland 66', NULL, NULL, NULL, '2026-02-11 21:05:13', '2026-02-11 21:05:13', NULL, NULL),
-(5, 'visitor', 'Kosisochukwu Ibadun', '733639', '733639@student.inholland.nl', '$2y$12$HU.mDMP889/gOWWSgnvM4urnYa1EG9lCvKot1Dc/JNnycAzBv5mHC', '0976455646464', 'lalaland 76', NULL, NULL, NULL, '2026-02-11 21:06:31', NULL, NULL, NULL),
-(6, 'visitor', 'Kawtar sk', 'kawtar', 'sadikkawtar43@gmail.com', '$2y$12$EqGUz82u7hDc5zolBCU02O1xXn7q0fPnqG9VkHWp7opTW/gm.vDjq', '+212661458138', 'casa', '/uploads/profile-6-d1c5e91c06d605ff.jpg', NULL, NULL, '2026-03-23 12:23:40', '2026-03-23 12:23:57', NULL, NULL);
+INSERT INTO `users` (`id`, `role`, `name`, `username`, `email`, `password_hash`, `phone`, `address`, `profile_image_path`, `reset_token_hash`, `reset_expires_at`, `created_at`, `email_verified_at`, `email_verify_token_hash`, `email_verify_expires_at`, `pending_password_hash`, `pending_password_token_hash`, `pending_password_expires_at`) VALUES
+(1, 'admin', 'Odunayo Ajakaye', 'odunayoajakaye00', 'odunayoajakaye00@gmail.com', '$2y$12$LQUldirJIbahapb5nNZFZuSMDecdTLF/jSmfyA4UKh0T8IICqq6ii', '0685508980', 'Lakkade 156', '/uploads/profile-1-4ddde2a45867ab28.png', '4f378370b1d98a7d1e17cb69c12afbcd78c0b1ff44142221a31ac8ec2983685d', '2026-03-22 10:40:58', '2026-02-11 20:28:09', '2026-02-11 20:28:47', NULL, NULL, NULL, NULL, NULL),
+(2, 'visitor', 'Nikita Bratus', 'nikita', 'nikita@gmail.com', '$2y$12$rVWlPMLfyWnYEPkJrAFS5.QSIPUVW4HmlqrwX0cAIe9H.ZtojLgUa', '0987458575', 'kiki 66', NULL, NULL, NULL, '2026-02-11 21:02:56', '2026-02-11 21:02:56', NULL, NULL, NULL, NULL, NULL),
+(3, 'admin', 'Kawtar Goodwill', 'goodwill', 'goodwill@gmail.com', '$2y$12$ml9/4f9wViqUetCK5vVKxupOqjfZ0msT6oF3zi2j3/6htKtfoEmEO', '98587767676576', 'kiki 78', NULL, NULL, NULL, '2026-02-11 21:04:00', '2026-02-11 21:04:00', NULL, NULL, NULL, NULL, NULL),
+(4, 'visitor', 'Zakhar Zikary', 'zakhar', 'zakhar@gmail.com', '$2y$12$LJIKoJzVJA2gcTpTGALBeu5Ovd7qI1XT9yilJdd.sYdOwkAMH6dwi', '9876554444343', 'lalaland 66', NULL, NULL, NULL, '2026-02-11 21:05:13', '2026-02-11 21:05:13', NULL, NULL, NULL, NULL, NULL),
+(5, 'visitor', 'Kosisochukwu Ozougwu', '733639', 'kohcee0609@gmail.com', '$2y$12$HU.mDMP889/gOWWSgnvM4urnYa1EG9lCvKot1Dc/JNnycAzBv5mHC', '0976455646464', 'ButterFly Street', NULL, NULL, NULL, '2026-02-11 21:06:31', NULL, NULL, NULL, NULL, NULL, NULL),
+(6, 'visitor', 'Kawtar sk', 'kawtar', 'sadikkawtar43@gmail.com', '$2y$12$EqGUz82u7hDc5zolBCU02O1xXn7q0fPnqG9VkHWp7opTW/gm.vDjq', '+212661458138', 'casa', '/uploads/profile-6-d1c5e91c06d605ff.jpg', NULL, NULL, '2026-03-23 12:23:40', '2026-03-23 12:23:57', NULL, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1823,7 +1837,9 @@ ALTER TABLE `users`
   ADD KEY `idx_reset_token_hash` (`reset_token_hash`),
   ADD KEY `idx_reset_expires_at` (`reset_expires_at`),
   ADD KEY `idx_email_verify_token_hash` (`email_verify_token_hash`),
-  ADD KEY `idx_email_verify_expires_at` (`email_verify_expires_at`);
+  ADD KEY `idx_email_verify_expires_at` (`email_verify_expires_at`),
+  ADD KEY `idx_pending_password_token_hash` (`pending_password_token_hash`),
+  ADD KEY `idx_pending_password_expires_at` (`pending_password_expires_at`);
 
 --
 -- Indexes for table `yummy_cuisines`
@@ -1882,7 +1898,7 @@ ALTER TABLE `cuisines`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
 
 --
 -- AUTO_INCREMENT for table `event_types`
@@ -1906,7 +1922,7 @@ ALTER TABLE `halls`
 -- AUTO_INCREMENT for table `images`
 --
 ALTER TABLE `images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=235;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=239;
 
 --
 -- AUTO_INCREMENT for table `locations`
@@ -1930,13 +1946,13 @@ ALTER TABLE `order_items`
 -- AUTO_INCREMENT for table `pages`
 --
 ALTER TABLE `pages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=148;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=149;
 
 --
 -- AUTO_INCREMENT for table `page_sections`
 --
 ALTER TABLE `page_sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=370;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=375;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -1948,7 +1964,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=98;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 --
 -- AUTO_INCREMENT for table `tickets`
@@ -1960,7 +1976,7 @@ ALTER TABLE `tickets`
 -- AUTO_INCREMENT for table `ticket_prices`
 --
 ALTER TABLE `ticket_prices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=178;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=179;
 
 --
 -- AUTO_INCREMENT for table `ticket_types`

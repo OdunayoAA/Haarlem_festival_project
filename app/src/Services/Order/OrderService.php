@@ -63,7 +63,7 @@ final class OrderService implements IOrderService
 
     /**
      * Returns the live cart quantity for the logged-in user.
-     * Uses no mapper dependencies.
+     * Uses no mapper dependencies. 
      */
     public function countCartItems(int $userId): int
     {
@@ -210,6 +210,9 @@ final class OrderService implements IOrderService
         $orderItem = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $orderItem): void {
+            if ($orderItem->sessionId !== null) {
+                $this->releaseSessionSeats($orderItem->sessionId, $orderItem->quantity);
+            }
             $this->orderItemRepository->delete($orderItem->id ?? 0);
             $this->refreshOrderTotal($order->id ?? 0);
         });
@@ -265,6 +268,8 @@ final class OrderService implements IOrderService
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate): void {
             $order = $this->ensureActiveCart($userId);
+            $quantity = max(1, $adults + $children);
+            $this->reserveSessionSeats($session, $quantity);
 
             // One reservation line per add; no merging so each attempt stays distinct.
             $this->storeReservationLine(
@@ -396,6 +401,33 @@ final class OrderService implements IOrderService
             children: $children,
             dietary: $dietary !== '' ? $dietary : null,
         ));
+    }
+
+    private function reserveSessionSeats(Session $session, int $quantity): void
+    {
+        $cap = max(1, (int) floor($session->totalSeats * 0.9));
+        $allowedQuantity = min($session->availableSeats, $cap);
+
+        if ($quantity > $allowedQuantity) {
+            throw new RuntimeException('One of the selected sessions no longer has enough available seats.');
+        }
+
+        $this->sessionRepository->updateAvailableSeats(
+            $session->id ?? 0,
+            $session->availableSeats - $quantity
+        );
+    }
+
+    private function releaseSessionSeats(int $sessionId, int $quantity): void
+    {
+        $session = $this->sessionRepository->findById($sessionId);
+
+        if (!$session instanceof Session) {
+            return;
+        }
+
+        $restored = min($session->totalSeats, $session->availableSeats + max(0, $quantity));
+        $this->sessionRepository->updateAvailableSeats($sessionId, $restored);
     }
 
     /**
@@ -598,4 +630,3 @@ final class OrderService implements IOrderService
         }
     }
 }
-

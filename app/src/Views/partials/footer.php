@@ -75,6 +75,9 @@ $agenda = [
       </div>
 </footer>
 
+<!-- Bootstrap JS bundle (needed for modals like reservation) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
 <!-- JS of the login form pop up and nav burger. -->
 <script src="/js/nav.js" defer></script>
 <script src="/js/jazz.js" defer></script>
