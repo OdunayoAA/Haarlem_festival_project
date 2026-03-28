@@ -167,7 +167,7 @@ $inputs = $form->inputs;
 
             <?php if ($form->showButton): ?>
             <div class="col-12 col-lg-6">
-                <label for="<?= htmlspecialchars($inputId('button_text')) ?>" class="form-label">Button Text</label>
+                <label for="<?= htmlspecialchars($inputId('button_text')) ?>" class="form-label"><?= htmlspecialchars($form->buttonTextLabel) ?></label>
                 <input type="text" class="form-control <?= ($errors['button_text'] ?? '') !== '' ? 'is-invalid' : '' ?>"
                     id="<?= htmlspecialchars($inputId('button_text')) ?>"
                     name="<?= htmlspecialchars($inputName('button_text')) ?>"
@@ -177,8 +177,9 @@ $inputs = $form->inputs;
                 <?php endif; ?>
             </div>
 
+            <?php if ($form->showButtonUrl): ?>
             <div class="col-12 col-lg-6">
-                <label for="<?= htmlspecialchars($inputId('button_url')) ?>" class="form-label">Button URL</label>
+                <label for="<?= htmlspecialchars($inputId('button_url')) ?>" class="form-label"><?= htmlspecialchars($form->buttonUrlLabel) ?></label>
                 <input type="text" class="form-control <?= ($errors['button_url'] ?? '') !== '' ? 'is-invalid' : '' ?>"
                     id="<?= htmlspecialchars($inputId('button_url')) ?>"
                     name="<?= htmlspecialchars($inputName('button_url')) ?>"
@@ -187,6 +188,7 @@ $inputs = $form->inputs;
                 <div class="invalid-feedback"><?= htmlspecialchars($errors['button_url']) ?></div>
                 <?php endif; ?>
             </div>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>

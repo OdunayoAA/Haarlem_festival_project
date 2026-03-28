@@ -8,11 +8,10 @@ use App\Mappers\CmsMapper\CmsArtistPageMapper;
 use App\Mappers\CmsMapper\CmsArtistUploadMapper;
 use App\Mappers\CmsMapper\CmsArtistValidationMapper;
 use App\Models\Artist;
+use App\Models\Cms\CmsArtistEditorState;
 use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
-use App\Models\Cms\CmsManagedArtist;
-use App\Models\Cms\CmsSectionFormState;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
@@ -69,103 +68,59 @@ final class CmsArtistService implements ICmsArtistService
         return $this->artistMapper->mapManagedArtists();
     }
 
-    // Loads one artist by id for the admin edit flow.
-    public function getArtistById(int $id): ?Artist
-    {
-        return $this->artistService->findById($id);
-    }
-
-    // Loads the artist form options with the artist mapper so the CMS form stays DB-driven.
+    // Loads the shared metadata needed to build the CMS artist form.
     public function getArtistFormOptions(): CmsArtistFormOptions
     {
         return $this->artistMapper->mapFormOptions();
     }
 
-    /**
-     * @return CmsSectionFormState[]
-     */
-    // Builds the editable Dance artist detail-page blocks for the create form.
-    public function buildDetailBlocksForCreate(): array
+    // Loads the clean create-state used by the Dance artist CMS form.
+    public function getCreateEditorState(): CmsArtistEditorState
     {
-        return $this->cmsPageEditorService->buildTemplateBlocks($this->requireDetailPageDefinitionId());
+        return $this->editorState(null, CmsArtistFormInput::empty(), CmsArtistFormErrors::empty(), $this->templateDetailBlocks());
     }
 
-    // Builds the artist form input with the artist mapper so edit screens reuse one typed source.
-    public function buildArtistFormInputFromArtist(Artist $artist): CmsArtistFormInput
-    {
-        return $this->artistMapper->mapFormInput($artist);
-    }
-
-    /**
-     * @return CmsSectionFormState[]
-     */
-    // Builds the editable Dance artist detail-page blocks for one stored artist.
-    public function buildDetailBlocksFromArtist(Artist $artist): array
-    {
-        return $this->cmsPageEditorService->buildPageBlocks($this->requireDetailPage($artist));
-    }
-
-    /**
-     * @return CmsSectionFormState[]
-     */
-    // Builds the submitted Dance artist detail-page blocks for the create form.
-    public function buildSubmittedDetailBlocksForCreate(array $request, array $files): array
-    {
-        return $this->cmsPageEditorService->buildSubmittedTemplateBlocks($this->requireDetailPageDefinitionId(), $request, $files);
-    }
-
-    /**
-     * @return CmsSectionFormState[]
-     */
-    // Builds the submitted Dance artist detail-page blocks for one stored artist.
-    public function buildSubmittedDetailBlocksFromArtist(int $artistId, array $request, array $files): array
+    // Loads the clean edit-state used by the Dance artist CMS form.
+    public function getEditEditorState(int $artistId): CmsArtistEditorState
     {
         $artist = $this->requireArtist($artistId, 'Artist not found.');
 
-        return $this->cmsPageEditorService->buildSubmittedPageBlocks($this->requireDetailPage($artist), $request, $files);
+        return $this->editorState($artistId, $this->artistMapper->mapFormInput($artist), CmsArtistFormErrors::empty(), $this->detailBlocksForArtist($artist));
     }
 
-    /**
-     * @param CmsSectionFormState[] $detailBlocks
-     */
-    // Tells the controller whether the submitted Dance artist detail-page blocks contain validation errors.
-    public function detailBlocksHaveErrors(array $detailBlocks): bool
+    // Builds the submitted create-state used by the Dance artist CMS form.
+    public function getSubmittedCreateEditorState(array $request, array $files): CmsArtistEditorState
     {
-        return $this->cmsPageEditorService->hasErrors($detailBlocks);
+        return $this->submittedState(null, CmsArtistFormInput::fromRequest($request, $files), $request, $files);
     }
 
-    // Validates the artist form input with the artist validation mapper.
-    public function validateArtistFormInput(CmsArtistFormInput $input, ?int $artistId = null): CmsArtistFormErrors
+    // Builds the submitted edit-state used by the Dance artist CMS form.
+    public function getSubmittedEditEditorState(int $artistId, array $request, array $files): CmsArtistEditorState
     {
-        return $this->validationMapper->validate($input, $artistId);
+        return $this->submittedState($artistId, CmsArtistFormInput::fromRequest($request, $files), $request, $files);
     }
 
-    // Creates one artist with the validation, upload, artist, and page mappers.
-    public function createArtistFromInput(CmsArtistFormInput $input, int $createdBy, array $detailBlocks = []): int
+    // Creates one Dance artist from the typed CMS editor state.
+    public function createArtist(CmsArtistEditorState $state, int $createdBy): int
     {
-        $this->assertValidInput($input);
-        $imagePath = $this->uploadMapper->resolveImagePath($input, null);
-        $artistId = $this->artistService->create($this->artistMapper->mapArtist($input, null, $imagePath));
+        $this->ensureSavable($state);
+        $artistId = $this->storeArtist($state->input, null);
         $artist = $this->requireArtist($artistId, 'The artist was created but could not be loaded afterwards.');
-        $this->artistMapper->syncSessionLinks($artistId, [], $input->sessionIds);
-        $this->artistPageMapper->ensureDetailPageForArtist($artist, $createdBy);
-        $this->syncDetailBlocks($artist, $detailBlocks);
+        $this->syncArtistDetails($artist, [], $state->input->sessionIds, $createdBy, $state->detailBlocks);
 
         return $artistId;
     }
 
-    // Updates one artist with the validation, upload, artist, and page mappers.
-    public function updateArtistFromInput(int $artistId, CmsArtistFormInput $input, array $detailBlocks = []): bool
+    // Updates one Dance artist from the typed CMS editor state.
+    public function updateArtist(CmsArtistEditorState $state): bool
     {
+        $artistId = $this->requireStateId($state);
         $existingArtist = $this->requireArtist($artistId, 'Artist not found.');
-        $this->assertValidInput($input, $artistId);
         $existingSessionIds = $this->artistService->findSessionIdsByArtistId($artistId);
-        $imagePath = $this->uploadMapper->resolveImagePath($input, $existingArtist);
-        $result = $this->artistService->update($this->artistMapper->mapArtist($input, $existingArtist, $imagePath));
-        $this->artistMapper->syncSessionLinks($artistId, $existingSessionIds, $input->sessionIds);
+        $this->ensureSavable($state);
+        $result = $this->storeArtist($state->input, $existingArtist) > 0;
         $artist = $this->requireArtist($artistId, 'Artist not found.');
-        $this->artistPageMapper->ensureDetailPageForArtist($artist, 0);
-        $this->syncDetailBlocks($artist, $detailBlocks);
+        $this->syncArtistDetails($artist, $existingSessionIds, $state->input->sessionIds, 0, $state->detailBlocks);
 
         return $result;
     }
@@ -179,14 +134,88 @@ final class CmsArtistService implements ICmsArtistService
         return $this->artistService->delete($artistId);
     }
 
-    // Throws the first business validation message when the CMS artist form is not valid.
-    private function assertValidInput(CmsArtistFormInput $input, ?int $artistId = null): void
+    // Builds the submitted editor state so the controller can render the same typed form on validation errors.
+    private function submittedState(?int $artistId, CmsArtistFormInput $input, array $request, array $files): CmsArtistEditorState
     {
-        $errors = $this->validationMapper->validate($input, $artistId);
+        $artist = $artistId !== null ? $this->requireArtist($artistId, 'Artist not found.') : null;
+        $detailBlocks = $artist !== null
+            ? $this->cmsPageEditorService->buildSubmittedPageBlocks($this->requireDetailPage($artist), $request, $files)
+            : $this->cmsPageEditorService->buildSubmittedTemplateBlocks($this->requireDetailPageDefinitionId(), $request, $files);
 
-        if ($errors->hasAny()) {
-            throw new CmsArtistException($errors->firstMessage());
+        return $this->editorState($artistId, $input, $this->validationMapper->validate($input, $artistId), $detailBlocks);
+    }
+
+    // Builds the typed artist editor state used by the CMS create and edit screens.
+    private function editorState(?int $artistId, CmsArtistFormInput $input, CmsArtistFormErrors $errors, array $detailBlocks): CmsArtistEditorState
+    {
+        return new CmsArtistEditorState(
+            id: $artistId,
+            input: $input,
+            options: $this->artistMapper->mapFormOptions(),
+            errors: $errors,
+            detailBlocks: $detailBlocks,
+        );
+    }
+
+    // Builds the clean Dance artist template blocks used by the create form.
+    private function templateDetailBlocks(): array
+    {
+        return $this->cmsPageEditorService->buildTemplateBlocks($this->requireDetailPageDefinitionId());
+    }
+
+    // Builds the stored Dance artist page blocks used by the edit form.
+    private function detailBlocksForArtist(Artist $artist): array
+    {
+        return $this->cmsPageEditorService->buildPageBlocks($this->requireDetailPage($artist));
+    }
+
+    // Stores one artist and keeps the upload path handling inside the CMS mapper layer.
+    private function storeArtist(CmsArtistFormInput $input, ?Artist $existingArtist): int
+    {
+        $imagePath = $this->uploadMapper->resolveImagePath($input, $existingArtist);
+        $artist = $this->artistMapper->mapArtist($input, $existingArtist, $imagePath);
+
+        return $existingArtist === null ? $this->artistService->create($artist) : ($this->artistService->update($artist) ? (int) $artist->id : 0);
+    }
+
+    /**
+     * @param int[] $existingSessionIds
+     * @param int[] $submittedSessionIds
+     */
+    // Syncs the saved artist sessions and linked Dance detail page in one place.
+    private function syncArtistDetails(Artist $artist, array $existingSessionIds, array $submittedSessionIds, int $createdBy, array $detailBlocks): void
+    {
+        $artistId = (int) ($artist->id ?? 0);
+        $this->artistMapper->syncSessionLinks($artistId, $existingSessionIds, $submittedSessionIds);
+        $this->artistPageMapper->ensureDetailPageForArtist($artist, $createdBy);
+
+        if ($detailBlocks !== []) {
+            $this->cmsPageEditorService->syncPageBlocks($this->requireDetailPage($artist), $detailBlocks);
         }
+    }
+
+    // Guards the CMS artist save flow so invalid editor states never reach storage.
+    private function ensureSavable(CmsArtistEditorState $state): void
+    {
+        if ($state->hasErrors()) {
+            throw new CmsArtistException($this->firstStateMessage($state));
+        }
+    }
+
+    // Resolves the first business message that should be shown for a failed artist save.
+    private function firstStateMessage(CmsArtistEditorState $state): string
+    {
+        if ($state->errors->hasAny()) {
+            return $state->errors->firstMessage();
+        }
+
+        foreach ($state->detailBlocks as $detailBlock) {
+            if ($detailBlock->errors->hasAny()) {
+                return $detailBlock->errors->firstMessage();
+            }
+        }
+
+        return 'The artist could not be saved.';
     }
 
     // Loads one artist or throws the business-rule message used by the CMS.
@@ -226,16 +255,13 @@ final class CmsArtistService implements ICmsArtistService
         return $page;
     }
 
-    /**
-     * @param CmsSectionFormState[] $detailBlocks
-     */
-    // Syncs the submitted Dance artist detail-page blocks onto the linked page.
-    private function syncDetailBlocks(Artist $artist, array $detailBlocks): void
+    // Loads the required artist id from the typed editor state.
+    private function requireStateId(CmsArtistEditorState $state): int
     {
-        if ($detailBlocks === []) {
-            return;
+        if ($state->id === null) {
+            throw new CmsArtistException('Artist not found.');
         }
 
-        $this->cmsPageEditorService->syncPageBlocks($this->requireDetailPage($artist), $detailBlocks);
+        return $state->id;
     }
 }

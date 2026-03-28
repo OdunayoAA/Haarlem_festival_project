@@ -4,9 +4,9 @@ namespace App\ViewModels\Admin\Events;
 
 use App\Enum\EventType as EventTypeEnum;
 use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
+use App\Models\Cms\CmsEventEditorState;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
-use App\Models\Cms\CmsEventFormOptions;
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsSectionFormState;
@@ -70,33 +70,23 @@ final class EventFormViewModel
         public readonly array $detailPageBlocks,
     ) {}
 
-    // Builds the create-event viewmodel from the typed CMS event form state.
-    public static function forCreate(CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors, array $detailBlocks = []): self
+    // Builds the event form viewmodel from one typed CMS editor state.
+    public static function fromEditorState(CmsEventEditorState $state): self
     {
-        return self::build(
-            id: null,
-            heading: 'Create Event',
-            formAction: '/admin/events/store',
-            input: $input,
-            options: $options,
-            errors: $errors,
-            detailBlocks: $detailBlocks,
-        );
-    }
-
-    // Builds the edit-event viewmodel from the typed CMS event form state.
-    public static function forEdit(int $id, CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors, array $detailBlocks = []): self
-    {
-        $heading = trim($input->title) !== '' ? 'Edit ' . $input->title : 'Edit Event ' . $id;
+        $id = $state->id;
+        $heading = $id === null
+            ? 'Create Event'
+            : (trim($state->input->title) !== '' ? 'Edit ' . $state->input->title : 'Edit Event ' . $id);
+        $formAction = $id === null ? '/admin/events/store' : '/admin/events/' . $id . '/update';
 
         return self::build(
             id: $id,
             heading: $heading,
-            formAction: '/admin/events/' . $id . '/update',
-            input: $input,
-            options: $options,
-            errors: $errors,
-            detailBlocks: $detailBlocks,
+            formAction: $formAction,
+            input: $state->input,
+            options: $state->options,
+            errors: $state->errors,
+            detailBlocks: $state->detailBlocks,
         );
     }
 
@@ -106,7 +96,7 @@ final class EventFormViewModel
         string $heading,
         string $formAction,
         CmsEventFormInput $input,
-        CmsEventFormOptions $options,
+        $options,
         CmsEventFormErrors $errors,
         array $detailBlocks,
     ): self {
@@ -155,6 +145,7 @@ final class EventFormViewModel
             detailPageBlocks: self::buildDetailPageBlocks($detailBlocks),
         );
     }
+
     // Resolves the selected enum-backed event type used by the CMS form.
     private static function selectedEventType(?int $eventTypeId): ?EventTypeEnum
     {
@@ -201,7 +192,6 @@ final class EventFormViewModel
     {
         return $eventType === EventTypeEnum::Jazz;
     }
-
 
     /**
      * @param EventType[] $eventTypes
@@ -327,7 +317,7 @@ final class EventFormViewModel
      * @return EventSessionViewModel[]
      */
     // Builds the nested CMS session rows used by the shared event form.
-    private static function buildSessionViewModels(CmsEventFormInput $input, CmsEventFormOptions $options, CmsEventFormErrors $errors): array
+    private static function buildSessionViewModels(CmsEventFormInput $input, $options, CmsEventFormErrors $errors): array
     {
         $sourceSessions = $input->sessions;
 
@@ -366,7 +356,7 @@ final class EventFormViewModel
     }
 
     // Builds the empty session card template used by the event CMS add-session action.
-    private static function buildEmptySessionViewModel(CmsEventFormOptions $options): EventSessionViewModel
+    private static function buildEmptySessionViewModel($options): EventSessionViewModel
     {
         $session = CmsEventSessionFormInput::empty($options->ticketTypes);
 
@@ -563,13 +553,3 @@ final class EventFormViewModel
         return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
     }
 }
-
-
-
-
-
-
-
-
-
-

@@ -64,11 +64,27 @@ final class CmsEventFormErrors
 
         return 'The event could not be saved.';
     }
-
     // Builds an empty typed error bag for the CMS event form.
     public static function empty(): self
     {
         return new self();
+    }
+
+    // Returns the same event error bag with a new top-level form message.
+    public function withFormError(string $message): self
+    {
+        return new self(
+            form: $message,
+            eventTypeId: $this->eventTypeId,
+            title: $this->title,
+            description: $this->description,
+            heroImage: $this->heroImage,
+            promoVideoUrl: $this->promoVideoUrl,
+            promoVideoThumbnail: $this->promoVideoThumbnail,
+            sessions: $this->sessions,
+            passes: $this->passes,
+            mediaSlots: $this->mediaSlots,
+        );
     }
 
     // Returns one nested CMS session error message by its dotted field path.

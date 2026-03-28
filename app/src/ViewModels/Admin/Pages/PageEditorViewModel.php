@@ -2,6 +2,7 @@
 
 namespace App\ViewModels\Admin\Pages;
 
+use App\Models\Cms\CmsPageEditorState;
 use App\Models\Cms\CmsSectionFormState;
 use App\Models\Page;
 
@@ -25,23 +26,20 @@ final class PageEditorViewModel
         public readonly string $css = '/css/admin/cms-text-editor.css',
     ) {}
 
-    /**
-     * @param CmsSectionFormState[] $blockStates
-     */
-    // Builds the aggregated page editor from the stored page and block states.
-    public static function fromPage(Page $page, array $blockStates, string $formError = ''): self
+    // Builds the aggregated page editor from one typed page editor state.
+    public static function fromEditorState(CmsPageEditorState $state): self
     {
         return new self(
-            id: (int) ($page->id ?? 0),
-            heading: self::pageHeading($page),
-            formAction: '/admin/pages/' . (int) ($page->id ?? 0) . '/update',
-            title: trim((string) ($page->title ?? '')),
-            slug: trim((string) ($page->slug ?? '')),
-            pageKindLabel: self::pageKindLabel($page),
+            id: (int) ($state->page->id ?? 0),
+            heading: self::pageHeading($state->page),
+            formAction: '/admin/pages/' . (int) ($state->page->id ?? 0) . '/update',
+            title: trim((string) ($state->page->title ?? '')),
+            slug: trim((string) ($state->page->slug ?? '')),
+            pageKindLabel: self::pageKindLabel($state->page),
             backUrl: '/admin/pages',
             backLabel: 'Back to Pages',
-            formError: $formError,
-            blocks: self::buildBlocks($blockStates),
+            formError: $state->formError,
+            blocks: self::buildBlocks($state->blocks),
         );
     }
 

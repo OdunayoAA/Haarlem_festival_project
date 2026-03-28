@@ -3,6 +3,7 @@
 namespace App\Services\Cms\Page;
 
 use App\Exceptions\CmsPageException;
+use App\Models\Cms\CmsPageEditorState;
 use App\Models\Cms\CmsSectionFormState;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -21,6 +22,24 @@ final class CmsPageEditorService implements ICmsPageEditorService
         $this->cmsPageService = $this->cmsPageService ?? new CmsPageService();
         $this->cmsSectionFormService = $this->cmsSectionFormService ?? new CmsSectionFormService($this->cmsPageService);
         $this->pageRepository = $this->pageRepository ?? new PageRepository();
+    }
+
+    // Builds the clean standalone page editor state for one stored page.
+    public function getEditorState(Page $page): CmsPageEditorState
+    {
+        return new CmsPageEditorState($page, $this->buildPageBlocks($page));
+    }
+
+    // Builds the submitted standalone page editor state for one stored page.
+    public function getSubmittedEditorState(Page $page, array $request, array $files): CmsPageEditorState
+    {
+        return new CmsPageEditorState($page, $this->buildSubmittedPageBlocks($page, $request, $files));
+    }
+
+    // Syncs one submitted standalone page editor state back to storage.
+    public function updateEditorState(CmsPageEditorState $state): void
+    {
+        $this->syncPageBlocks($state->page, $state->blocks);
     }
 
     /**
@@ -59,20 +78,6 @@ final class CmsPageEditorService implements ICmsPageEditorService
         return $this->mapSubmittedBlocks($this->blankTemplatePage($this->requireTemplatePage($pageDefinitionId)), $request, $files);
     }
 
-    /**
-     * @param CmsSectionFormState[] $blockStates
-     */
-    // Tells the caller whether any page content block contains validation errors.
-    public function hasErrors(array $blockStates): bool
-    {
-        foreach ($blockStates as $blockState) {
-            if ($blockState->errors->hasAny()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     /**
      * @param CmsSectionFormState[] $blockStates
@@ -120,7 +125,6 @@ final class CmsPageEditorService implements ICmsPageEditorService
             $blockFiles = $this->blockFiles($files, $index);
             $input = $this->cmsSectionFormService->collectSubmittedInput($page, $section, $blockRequest, $blockFiles);
             $errors = $this->cmsSectionFormService->validateFormInput($page, $input);
-
             $blockStates[] = $this->cmsSectionFormService->buildEditFormStateFromInput($page, $section, $input, $errors);
         }
 
@@ -150,7 +154,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
 
         $this->syncMissingTemplateSections($storedPage, $this->cmsPageService->getSectionsForPage($templatePage->id));
 
-        return $this->cmsPageService->getPageById($storedPage->id) ?? $storedPage;
+        return $this->cmsPageService->getPageById((int) $storedPage->id) ?? $storedPage;
     }
 
     // Loads the first real page for the selected definition and ensures it has editable sections.

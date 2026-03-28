@@ -5,8 +5,7 @@ namespace App\Controllers\Admin;
 use App\Exceptions\CmsArtistException;
 use App\Exceptions\CmsPageException;
 use App\Framework\Controller;
-use App\Models\Cms\CmsArtistFormErrors;
-use App\Models\Cms\CmsArtistFormInput;
+use App\Models\Cms\CmsArtistEditorState;
 use App\Services\Cms\Artist\CmsArtistService;
 use App\Services\Cms\Artist\ICmsArtistService;
 use App\ViewModels\Admin\Artists\ArtistFormViewModel;
@@ -26,18 +25,9 @@ final class ArtistsAdminController extends Controller
         $selectedType = trim((string) ($_GET['type'] ?? ''));
         $search = trim((string) ($_GET['q'] ?? ''));
         $managedArtists = $this->cmsArtistService->getManagedArtists();
-        $options = $this->cmsArtistService->getArtistFormOptions();
-        $viewModel = ArtistIndexViewModel::fromManagedArtists(
-            managedArtists: $managedArtists,
-            artistTypes: $options->artistTypes,
-            selectedType: $selectedType,
-            search: $search,
-        );
-
-        $this->view('admin/artists/index', [
-            'viewModel' => $viewModel,
-            'csrfToken' => $this->csrfToken(),
-        ]);
+        $artistTypes = $this->cmsArtistService->getArtistFormOptions()->artistTypes;
+        $viewModel = ArtistIndexViewModel::fromManagedArtists($managedArtists, $artistTypes, $selectedType, $search);
+        $this->view('admin/artists/index', ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
     }
 
     // Loads the shared create-artist screen.
@@ -46,11 +36,7 @@ final class ArtistsAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderCreateForm(
-                CmsArtistFormInput::empty(),
-                CmsArtistFormErrors::empty(),
-                $this->cmsArtistService->buildDetailBlocksForCreate(),
-            );
+            $this->renderForm($this->cmsArtistService->getCreateEditorState());
         } catch (CmsArtistException|CmsPageException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
@@ -60,47 +46,21 @@ final class ArtistsAdminController extends Controller
     public function store(): void
     {
         $this->requireAdmin();
-        $input = CmsArtistFormInput::fromRequest($_POST, $_FILES);
-        $detailBlocks = [];
-
-        try {
-            $this->requireCsrfToken();
-            $detailBlocks = $this->cmsArtistService->buildSubmittedDetailBlocksForCreate($_POST, $_FILES);
-            $errors = $this->cmsArtistService->validateArtistFormInput($input);
-
-            if ($errors->hasAny() || $this->cmsArtistService->detailBlocksHaveErrors($detailBlocks)) {
-                $this->renderCreateForm($input, $errors, $detailBlocks);
-                return;
-            }
-
-            $this->cmsArtistService->createArtistFromInput($input, $this->sessionUserId(), $detailBlocks);
-            $this->ok('/admin/artists', 'Artist created successfully.');
-        } catch (CmsArtistException|CmsPageException $exception) {
-            $this->error($exception->getMessage());
-            $this->renderCreateForm($input, new CmsArtistFormErrors(form: $exception->getMessage()), $detailBlocks);
-        }
+        $this->saveSubmittedState(
+            fn(): CmsArtistEditorState => $this->cmsArtistService->getSubmittedCreateEditorState($_POST, $_FILES),
+            fn(CmsArtistEditorState $state): int => $this->cmsArtistService->createArtist($state, $this->sessionUserId()),
+            '/admin/artists',
+            'Artist created successfully.',
+        );
     }
 
     // Loads one shared artist into the edit form.
     public function edit(array $vars = []): void
     {
         $this->requireAdmin();
-        $id = (int) ($vars['id'] ?? 0);
 
         try {
-            $artist = $this->cmsArtistService->getArtistById($id);
-
-            if ($artist === null) {
-                $this->fail('/admin/artists', 'Artist not found.');
-                return;
-            }
-
-            $this->renderEditForm(
-                $id,
-                $this->cmsArtistService->buildArtistFormInputFromArtist($artist),
-                CmsArtistFormErrors::empty(),
-                $this->cmsArtistService->buildDetailBlocksFromArtist($artist),
-            );
+            $this->renderForm($this->cmsArtistService->getEditEditorState((int) ($vars['id'] ?? 0)));
         } catch (CmsArtistException|CmsPageException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
@@ -110,73 +70,68 @@ final class ArtistsAdminController extends Controller
     public function update(array $vars = []): void
     {
         $this->requireAdmin();
-        $id = (int) ($vars['id'] ?? 0);
-        $input = CmsArtistFormInput::fromRequest($_POST, $_FILES);
-        $detailBlocks = [];
-
-        try {
-            $this->requireCsrfToken();
-            $detailBlocks = $this->cmsArtistService->buildSubmittedDetailBlocksFromArtist($id, $_POST, $_FILES);
-            $errors = $this->cmsArtistService->validateArtistFormInput($input, $id);
-
-            if ($errors->hasAny() || $this->cmsArtistService->detailBlocksHaveErrors($detailBlocks)) {
-                $this->renderEditForm($id, $input, $errors, $detailBlocks);
-                return;
-            }
-
-            $this->cmsArtistService->updateArtistFromInput($id, $input, $detailBlocks);
-            $this->ok('/admin/artists', 'Artist updated successfully.');
-        } catch (CmsArtistException|CmsPageException $exception) {
-            $this->error($exception->getMessage());
-            $this->renderEditForm($id, $input, new CmsArtistFormErrors(form: $exception->getMessage()), $detailBlocks);
-        }
+        $artistId = (int) ($vars['id'] ?? 0);
+        $this->saveSubmittedState(
+            fn(): CmsArtistEditorState => $this->cmsArtistService->getSubmittedEditEditorState($artistId, $_POST, $_FILES),
+            fn(CmsArtistEditorState $state): bool => $this->cmsArtistService->updateArtist($state),
+            '/admin/artists',
+            'Artist updated successfully.',
+        );
     }
 
     // Deletes one shared artist and its linked records.
     public function delete(array $vars = []): void
     {
         $this->requireAdmin();
-        $id = (int) ($vars['id'] ?? 0);
 
         try {
             $this->requireCsrfToken();
-            $this->cmsArtistService->deleteArtist($id);
+            $this->cmsArtistService->deleteArtist((int) ($vars['id'] ?? 0));
             $this->ok('/admin/artists', 'Artist deleted successfully.');
         } catch (CmsArtistException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
     }
 
-    // Renders the create-artist screen with the typed artist form viewmodel.
-    private function renderCreateForm(CmsArtistFormInput $input, CmsArtistFormErrors $errors, array $detailBlocks): void
+    // Handles one submitted Dance artist form with the shared CMS save flow.
+    private function saveSubmittedState(callable $stateLoader, callable $saveAction, string $redirect, string $successMessage): void
     {
-        $viewModel = ArtistFormViewModel::forCreate(
-            input: $input,
-            options: $this->cmsArtistService->getArtistFormOptions(),
-            errors: $errors,
-            detailBlocks: $detailBlocks,
-        );
+        $state = null;
 
-        $this->view('admin/artists/create', [
-            'viewModel' => $viewModel,
+        try {
+            $this->requireCsrfToken();
+            $state = $stateLoader();
+
+            if ($state->hasErrors()) {
+                $this->renderForm($state);
+                return;
+            }
+
+            $saveAction($state);
+            $this->ok($redirect, $successMessage);
+        } catch (CmsArtistException|CmsPageException $exception) {
+            $this->renderFailure($state, $exception->getMessage());
+        }
+    }
+
+    // Renders the shared artist form screen with the typed artist form viewmodel.
+    private function renderForm(CmsArtistEditorState $state): void
+    {
+        $this->view('admin/artists/edit', [
+            'viewModel' => ArtistFormViewModel::fromEditorState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
 
-    // Renders the edit-artist screen with the typed artist form viewmodel.
-    private function renderEditForm(int $id, CmsArtistFormInput $input, CmsArtistFormErrors $errors, array $detailBlocks): void
+    // Shows the save failure on the artist form when a submitted state is available.
+    private function renderFailure(?CmsArtistEditorState $state, string $message): void
     {
-        $viewModel = ArtistFormViewModel::forEdit(
-            id: $id,
-            input: $input,
-            options: $this->cmsArtistService->getArtistFormOptions(),
-            errors: $errors,
-            detailBlocks: $detailBlocks,
-        );
+        if ($state === null) {
+            $this->fail('/admin/artists', $message);
+            return;
+        }
 
-        $this->view('admin/artists/edit', [
-            'viewModel' => $viewModel,
-            'csrfToken' => $this->csrfToken(),
-        ]);
+        $this->error($message);
+        $this->renderForm($state->withFormError($message));
     }
 }

@@ -41,9 +41,10 @@ final class CmsSectionUploadMapper
             return $trimmed;
         }
 
-        $publicRoot = dirname(__DIR__, 3) . '/public';
+        $publicRoot = dirname(__DIR__, 4) . '/public';
         $candidates = [
             '/uploads/' . ltrim($trimmed, '/'),
+            '/assets/homepage/' . ltrim($trimmed, '/'),
             '/assets/media/' . ltrim($trimmed, '/'),
             '/assets/story/' . ltrim($trimmed, '/'),
             '/assets/jazz/' . ltrim($trimmed, '/'),
@@ -126,7 +127,7 @@ final class CmsSectionUploadMapper
     // Stores one validated upload inside the shared CMS uploads directory.
     private function storeUploadedFile(CmsUploadedFile $file, string $extension, string $saveErrorMessage): string
     {
-        $uploadDirectory = dirname(__DIR__, 3) . '/public/uploads';
+        $uploadDirectory = dirname(__DIR__, 4) . '/public/uploads';
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
             throw new CmsPageException('Unable to create the upload directory.');
         }

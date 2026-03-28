@@ -61,6 +61,10 @@ final class CmsSectionSchemaMapper
             return $this->mapJazzLandingSchema($sectionType) ?? $this->defaultSchema($sectionType);
         }
 
+        if ($context === 'yummy_landing') {
+            return $this->mapYummyLandingSchema($sectionType) ?? $this->defaultSchema($sectionType);
+        }
+
         if ($context === 'yummy_detail') {
             return $this->mapYummyDetailSchema($sectionType) ?? $this->defaultSchema($sectionType);
         }
@@ -247,6 +251,26 @@ final class CmsSectionSchemaMapper
     private function mapJazzLandingSchema(string $sectionType): ?CmsSectionSchema
     {
         return match ($sectionType) {
+            'hero_banner' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: true,
+                showLabelText: false,
+                showSubtitle: true,
+                preserveRawContent: false,
+            ),
+            'about_section' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: true,
+                showLabelText: true,
+                showSubtitle: true,
+                preserveRawContent: false,
+                formNotice: 'Button Text is used as the small section label on the public Jazz landing page.',
+                showButtonUrl: false,
+            ),
             'artist_overview' => new CmsSectionSchema(
                 showTitle: false,
                 showContent: true,
@@ -273,6 +297,51 @@ final class CmsSectionSchemaMapper
                 showSubtitle: true,
                 preserveRawContent: false,
                 formNotice: 'Pass cards are generated from the Jazz festival pass records.',
+            ),
+            default => null,
+        };
+    }
+
+    // This maps the Yummy landing page onto the DB-backed content blocks used by its public template.
+    private function mapYummyLandingSchema(string $sectionType): ?CmsSectionSchema
+    {
+        return match ($sectionType) {
+            'hero_banner' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: false,
+                showLabelText: true,
+                showSubtitle: false,
+                preserveRawContent: false,
+            ),
+            'about_section' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: false,
+                showLabelText: true,
+                showSubtitle: false,
+                preserveRawContent: false,
+            ),
+            'how_it_works' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: false,
+                showLabelText: false,
+                showSubtitle: false,
+                preserveRawContent: false,
+            ),
+            'restaurant_cards' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: false,
+                showButton: false,
+                showLabelText: false,
+                showSubtitle: false,
+                preserveRawContent: false,
+                formNotice: 'Restaurant cards, filters, prices, and map entries are generated from the real Yummy events and sessions.',
             ),
             default => null,
         };
@@ -432,6 +501,26 @@ final class CmsSectionSchemaMapper
     private function mapDanceLandingSchema(string $sectionType): ?CmsSectionSchema
     {
         return match ($sectionType) {
+            'hero_banner' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: false,
+                showImageUpload: true,
+                showButton: true,
+                showLabelText: true,
+                showSubtitle: true,
+                preserveRawContent: false,
+            ),
+            'about_section' => new CmsSectionSchema(
+                showTitle: true,
+                showContent: true,
+                showImageUpload: true,
+                showButton: true,
+                showLabelText: true,
+                showSubtitle: true,
+                preserveRawContent: false,
+                formNotice: 'Button Text is used as the small section label on the public Dance landing page.',
+                showButtonUrl: false,
+            ),
             'artists_section' => new CmsSectionSchema(
                 showTitle: true,
                 showContent: false,

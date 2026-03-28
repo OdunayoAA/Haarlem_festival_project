@@ -136,7 +136,13 @@ class StoryService implements IStoryService
         $event = $this->requireEventBySlug($slug);
         $page = $this->requireDetailPageByEventId((int) $event->id);
 
-        return $this->storyDetailMapper->mapPageData($event, $page, $this->getSessionsForEvent((int) $event->id), $this->getPricesForEvent((int) $event->id));
+        return $this->storyDetailMapper->mapPageData(
+            $event,
+            $page,
+            $this->getSessionsForEvent((int) $event->id),
+            $this->getPricesForEvent((int) $event->id),
+            $this->getImagesForEvent((int) $event->id),
+        );
     }
 
     // Builds Story schedule page data by loading the page and passing Story event aggregates to the StoryScheduleMapper.

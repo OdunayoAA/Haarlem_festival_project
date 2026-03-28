@@ -13,6 +13,9 @@
             </div>
             <?php endif; ?>
             <div>
+                <?php if (!empty($section->title)): ?>
+                <h3 class="h5 mb-2"><?= htmlspecialchars($section->title) ?></h3>
+                <?php endif; ?>
                 <p class="text-muted mb-0 small yummy-hiw-text"><?= htmlspecialchars($section->content ?? '') ?></p>
             </div>
         </div>

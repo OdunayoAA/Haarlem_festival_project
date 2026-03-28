@@ -2,6 +2,7 @@
 
 namespace App\Services\Cms\Page;
 
+use App\Exceptions\CmsPageException;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Repositories\Page\IPageRepository;
@@ -51,12 +52,34 @@ final class CmsPageService implements ICmsPageService
         return $page;
     }
 
+    // Loads one homepage or landing page and blocks event detail pages from this CMS flow.
+    public function requireStandalonePage(int $id): Page
+    {
+        $page = $this->getPageById($id);
+
+        if ($page === null) {
+            throw new CmsPageException('The selected page could not be found.');
+        }
+
+        if ($page->event_id !== null) {
+            throw new CmsPageException('Event detail pages are managed through the shared event CMS.');
+        }
+
+        return $page;
+    }
+
+    /**
+     * @return PageSection[]
+     */
     // Loads every section for one CMS page.
     public function getSectionsForPage(int $pageId): array
     {
         return $this->pageSectionRepository->findByPageId($pageId);
     }
 
+    /**
+     * @return string[]
+     */
     // Loads the section-type choices that belong to one shared CMS page context.
     public function getSectionTypeOptionsForPage(Page $page): array
     {
@@ -107,9 +130,15 @@ final class CmsPageService implements ICmsPageService
         return $this->pageSectionRepository->delete($id);
     }
 
-    // Deletes one shared CMS page row.
-    public function deletePage(int $id): bool
+    // Deletes one standalone CMS page row after enforcing the shared page rules.
+    public function deleteStandalonePage(int $id): bool
     {
+        $page = $this->requireStandalonePage($id);
+
+        if ($page->pageDefinitionCode === 'fixed-home') {
+            throw new CmsPageException('The homepage is fixed and can only be edited.');
+        }
+
         return $this->pageRepository->delete($id);
     }
 

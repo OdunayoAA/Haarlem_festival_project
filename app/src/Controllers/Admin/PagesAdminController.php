@@ -5,15 +5,15 @@ namespace App\Controllers\Admin;
 use App\Enum\CmsPageType;
 use App\Exceptions\CmsPageException;
 use App\Framework\Controller;
-use App\Models\Page;
+use App\Models\Cms\CmsPageEditorState;
 use App\Services\Cms\Page\CmsPageEditorService;
-use App\Services\Cms\Page\ICmsPageEditorService;
 use App\Services\Cms\Page\CmsPageService;
+use App\Services\Cms\Page\ICmsPageEditorService;
 use App\Services\Cms\Page\ICmsPageService;
-use App\ViewModels\Admin\Pages\PageIndexViewModel;
 use App\ViewModels\Admin\Pages\PageEditorViewModel;
+use App\ViewModels\Admin\Pages\PageIndexViewModel;
 
-class PagesAdminController extends Controller
+final class PagesAdminController extends Controller
 {
     public function __construct(
         private ?ICmsPageService $cmsPageService = null,
@@ -23,26 +23,14 @@ class PagesAdminController extends Controller
         $this->cmsPageEditorService = $this->cmsPageEditorService ?? new CmsPageEditorService($this->cmsPageService);
     }
 
-    public static function createDefault(): self
-    {
-        $cmsPageService = new CmsPageService();
-
-        return new self($cmsPageService, new CmsPageEditorService($cmsPageService));
-    }
-
     // Loads the shared CMS page library for fixed and landing pages.
     public function index(): void
     {
         $this->requireAdmin();
         $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
         $selectedPageType = trim((string) ($_GET['page_type'] ?? CmsPageType::All->value));
-        $pages = $this->cmsPageService->getPages();
-        $viewModel = PageIndexViewModel::fromPages($pages, $selectedEventType, $selectedPageType);
-
-        $this->view('admin/pages/index', [
-            'viewModel' => $viewModel,
-            'csrfToken' => $this->csrfToken(),
-        ]);
+        $viewModel = PageIndexViewModel::fromPages($this->cmsPageService->getPages(), $selectedEventType, $selectedPageType);
+        $this->view('admin/pages/index', ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
     }
 
     // Loads the aggregated page editor for one homepage or landing page.
@@ -51,13 +39,8 @@ class PagesAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $page = $this->requireStandalonePage((int) ($vars['id'] ?? 0));
-            $viewModel = PageEditorViewModel::fromPage($page, $this->cmsPageEditorService->buildPageBlocks($page));
-
-            $this->view('admin/pages/edit', [
-                'viewModel' => $viewModel,
-                'csrfToken' => $this->csrfToken(),
-            ]);
+            $page = $this->cmsPageService->requireStandalonePage((int) ($vars['id'] ?? 0));
+            $this->renderForm($this->cmsPageEditorService->getEditorState($page));
         } catch (CmsPageException $exception) {
             $this->fail('/admin/pages', $exception->getMessage());
         }
@@ -67,25 +50,13 @@ class PagesAdminController extends Controller
     public function update(array $vars = []): void
     {
         $this->requireAdmin();
-
-        try {
-            $this->requireCsrfToken();
-            $page = $this->requireStandalonePage((int) ($vars['id'] ?? 0));
-            $blockStates = $this->cmsPageEditorService->buildSubmittedPageBlocks($page, $_POST, $_FILES);
-
-            if ($this->cmsPageEditorService->hasErrors($blockStates)) {
-                $this->view('admin/pages/edit', [
-                    'viewModel' => PageEditorViewModel::fromPage($page, $blockStates, 'Please fix the highlighted page content fields.'),
-                    'csrfToken' => $this->csrfToken(),
-                ]);
-                return;
-            }
-
-            $this->cmsPageEditorService->syncPageBlocks($page, $blockStates);
-            $this->ok('/admin/pages/' . (int) ($page->id ?? 0) . '/edit', 'Page updated successfully.');
-        } catch (CmsPageException $exception) {
-            $this->fail('/admin/pages', $exception->getMessage());
-        }
+        $pageId = (int) ($vars['id'] ?? 0);
+        $this->saveSubmittedState(
+            fn(): CmsPageEditorState => $this->submittedState($pageId),
+            function (CmsPageEditorState $state): void { $this->cmsPageEditorService->updateEditorState($state); },
+            '/admin/pages/' . $pageId . '/edit',
+            'Page updated successfully.',
+        );
     }
 
     // Deletes one shared CMS page and sends admin back to the page library.
@@ -93,43 +64,61 @@ class PagesAdminController extends Controller
     {
         $this->requireAdmin();
 
-        $id = (int) ($vars['id'] ?? 0);
-
-        $this->requireCsrfToken();
-        $page = $this->cmsPageService->getPageById($id);
-
-        if ($page === null) {
-            $this->fail('/admin/pages', 'Page not found.');
-            return;
+        try {
+            $this->requireCsrfToken();
+            $this->cmsPageService->deleteStandalonePage((int) ($vars['id'] ?? 0));
+            $this->ok('/admin/pages', 'Page deleted successfully.');
+        } catch (CmsPageException $exception) {
+            $this->fail('/admin/pages', $exception->getMessage());
         }
-
-        if ($page->event_id !== null) {
-            $this->fail('/admin/events/' . (int) $page->event_id . '/edit', 'Event detail pages are managed through the shared event CMS.');
-            return;
-        }
-
-        if ($page->pageDefinitionCode === 'fixed-home') {
-            $this->fail('/admin/pages/' . (int) ($page->id ?? 0) . '/edit', 'The homepage is fixed and can only be edited.');
-            return;
-        }
-
-        $this->cmsPageService->deletePage($id);
-        $this->ok('/admin/pages', 'Page deleted successfully.');
     }
 
-    // Loads one homepage or landing page and blocks event detail pages from this CMS flow.
-    private function requireStandalonePage(int $id): Page
+    // Builds one submitted standalone page state from the shared CMS services.
+    private function submittedState(int $pageId): CmsPageEditorState
     {
-        $page = $this->cmsPageService->getPageById($id);
+        $page = $this->cmsPageService->requireStandalonePage($pageId);
+        return $this->cmsPageEditorService->getSubmittedEditorState($page, $_POST, $_FILES);
+    }
 
-        if ($page === null) {
-            throw new CmsPageException('The selected page could not be found.');
+    // Handles one submitted standalone page form with the shared CMS save flow.
+    private function saveSubmittedState(callable $stateLoader, callable $saveAction, string $redirect, string $successMessage): void
+    {
+        $state = null;
+
+        try {
+            $this->requireCsrfToken();
+            $state = $stateLoader();
+
+            if ($state->hasErrors()) {
+                $this->renderForm($state->withFormError('Please fix the highlighted page content fields.'));
+                return;
+            }
+
+            $saveAction($state);
+            $this->ok($redirect, $successMessage);
+        } catch (CmsPageException $exception) {
+            $this->renderFailure($state, $exception->getMessage());
+        }
+    }
+
+    // Renders the shared standalone page form screen with the typed page editor viewmodel.
+    private function renderForm(CmsPageEditorState $state): void
+    {
+        $this->view('admin/pages/edit', [
+            'viewModel' => PageEditorViewModel::fromEditorState($state),
+            'csrfToken' => $this->csrfToken(),
+        ]);
+    }
+
+    // Shows the save failure on the page form when a submitted state is available.
+    private function renderFailure(?CmsPageEditorState $state, string $message): void
+    {
+        if ($state === null) {
+            $this->fail('/admin/pages', $message);
+            return;
         }
 
-        if ($page->event_id !== null) {
-            throw new CmsPageException('Event detail pages are managed through the shared event CMS.');
-        }
-
-        return $page;
+        $this->error($message);
+        $this->renderForm($state->withFormError($message));
     }
 }

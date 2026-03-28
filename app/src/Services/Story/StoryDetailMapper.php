@@ -17,7 +17,7 @@ final class StoryDetailMapper
      * @param Image[] $images
      */
     // Builds the typed Story detail page data from the shared Story event, page, session, price, and image records.
-    public function mapPageData(Event $event, Page $page, array $sessions, array $prices): StoryDetailPageData
+    public function mapPageData(Event $event, Page $page, array $sessions, array $prices, array $images): StoryDetailPageData
     {
         return new StoryDetailPageData(
             event: $event,
@@ -28,4 +28,3 @@ final class StoryDetailMapper
         );
     }
 }
-

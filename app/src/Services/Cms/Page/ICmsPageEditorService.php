@@ -2,11 +2,21 @@
 
 namespace App\Services\Cms\Page;
 
+use App\Models\Cms\CmsPageEditorState;
 use App\Models\Cms\CmsSectionFormState;
 use App\Models\Page;
 
 interface ICmsPageEditorService
 {
+    // Builds the clean standalone page editor state for one stored page.
+    public function getEditorState(Page $page): CmsPageEditorState;
+
+    // Builds the submitted standalone page editor state for one stored page.
+    public function getSubmittedEditorState(Page $page, array $request, array $files): CmsPageEditorState;
+
+    // Syncs one submitted standalone page editor state back to storage.
+    public function updateEditorState(CmsPageEditorState $state): void;
+
     /**
      * @return CmsSectionFormState[]
      */
@@ -30,12 +40,6 @@ interface ICmsPageEditorService
      */
     // Builds submitted template blocks with validation feedback for one page definition.
     public function buildSubmittedTemplateBlocks(int $pageDefinitionId, array $request, array $files): array;
-
-    /**
-     * @param CmsSectionFormState[] $blockStates
-     */
-    // Tells the caller whether any page content block contains validation errors.
-    public function hasErrors(array $blockStates): bool;
 
     /**
      * @param CmsSectionFormState[] $blockStates

@@ -21,5 +21,8 @@ final class CmsSectionSchema
         public readonly array $imageFields = [],
         public readonly bool $replaceStructuredPayload = false,
         public readonly string $formNotice = '',
+        public readonly bool $showButtonUrl = true,
+        public readonly string $buttonTextLabel = 'Button Text',
+        public readonly string $buttonUrlLabel = 'Button URL',
     ) {}
 }
