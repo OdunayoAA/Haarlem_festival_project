@@ -2,13 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Exceptions\PageNotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Story\IStoryService;
+use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryDetailPageViewModel;
 use InvalidArgumentException;
-use RuntimeException;
 
 final class EventController extends Controller
 {
@@ -39,28 +40,16 @@ final class EventController extends Controller
                 $viewModel = StoryDetailPageViewModel::fromData($data);
 
                 $this->view('Page/detail', [
-                    'page' => $data->page,
-                    'viewFolder' => 'story',
-                    'title' => $viewModel->title,
                     'viewModel' => $viewModel,
                 ]);
 
                 return;
             }
 
-            $page = $this->pageService->getPage($slug);
-
-            // Ensure Yummy detail pages get the Yummy view folder/CSS even if eventType is missing.
-            $uri = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '';
-            $viewFolder = str_starts_with($uri, '/yummy/')
-                ? 'yummy'
-                : $this->resolveViewFolder($page->eventType);
-
             $this->view('Page/detail', [
-                'page' => $page,
-                'viewFolder' => $viewFolder,
+                'viewModel' => PublicPageViewModel::forDetail($this->pageService->getPage($slug)),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (PageNotFoundException $exception) {
             $this->renderError($exception);
         }
     }
@@ -95,21 +84,8 @@ final class EventController extends Controller
         return $service;
     }
 
-    // Resolves the shared page-section view folder for the selected event type.
-    private function resolveViewFolder(?string $eventType): string
-    {
-        return match ($eventType) {
-            'Yummy' => 'yummy',
-            'Jazz' => 'jazz',
-            'Dance' => 'dance',
-            'Stories' => 'story',
-            'History' => 'history',
-            default => 'home',
-        };
-    }
-
     // Renders the shared public error page for public event failures.
-    private function renderError(RuntimeException $exception): void
+    private function renderError(PageNotFoundException $exception): void
     {
         $message = $exception->getMessage();
         $statusCode = stripos($message, 'not found') !== false ? 404 : 500;

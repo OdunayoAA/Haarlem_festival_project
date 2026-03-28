@@ -1,21 +1,33 @@
 <?php
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$basePath = '/assets/history/';
+$resolveMediaPath = static function (?string $path, string $fallback = ''): string {
+    $value = trim((string) $path);
+    if ($value === '') {
+        $value = trim($fallback);
+    }
+    if ($value === '') {
+        return '';
+    }
+    if (preg_match('#^(?:/|https?://|//|data:)#i', $value) === 1) {
+        return $value;
+    }
+    return '/assets/history/' . ltrim($value, '/');
+};
 
-$heroTextTop    = htmlspecialchars($data['hero_text_top'] ?? 'THE');
+$heroTextTop = htmlspecialchars($data['hero_text_top'] ?? 'THE');
 $heroTextMiddle = htmlspecialchars($data['hero_text_middle'] ?? 'History');
 $heroTextBottom = htmlspecialchars($data['hero_text_bottom'] ?? 'OF HAARLEM');
-
-$bgImage     = $basePath . ($section->imageUrl ?? 'Hero_Section_History_Landing_Page.jpg');
-$sphereImage = $basePath . ($data['sphere_image'] ?? 'Hero_Image_History_Landing_Pages.jpg');
+$bgImage = $resolveMediaPath($section->imageUrl, 'Hero_Section_History_Landing_Page.jpg');
+$sphereImage = $resolveMediaPath($data['sphere_image'] ?? '', 'Hero_Image_History_Landing_Pages.jpg');
 $sphereCaption = htmlspecialchars($data['sphere_caption'] ?? '');
-
 $btnText = htmlspecialchars($section->buttonText ?? 'Explore Historic Venues');
-$btnUrl  = htmlspecialchars($section->buttonUrl ?? '#locations');
+$btnUrl = htmlspecialchars($section->buttonUrl ?? '#locations');
 ?>
 
 <section class="history-hero">
-    <div class="history-hero__bg" style="background-image: url('<?= $bgImage ?>');" aria-hidden="true"></div>
+    <?php if ($bgImage !== ''): ?>
+    <img class="history-hero__bg-image" src="<?= htmlspecialchars($bgImage) ?>" alt="" aria-hidden="true">
+    <?php endif; ?>
 
     <div class="history-hero__inner">
         <div class="history-hero__left">
@@ -28,18 +40,18 @@ $btnUrl  = htmlspecialchars($section->buttonUrl ?? '#locations');
             <a href="<?= $btnUrl ?>" class="history-btn">
                 <?= $btnText ?>
                 <span class="history-btn__arrow">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </span>
             </a>
         </div>
 
         <div class="history-hero__right">
             <div class="history-hero__sphere">
-                <img src="<?= $sphereImage ?>" alt="<?= $sphereCaption ?>" loading="lazy">
-                <?php if ($sphereCaption): ?>
-                    <div class="history-hero__sphere-caption"><?= $sphereCaption ?></div>
+                <?php if ($sphereImage !== ''): ?>
+                <img src="<?= htmlspecialchars($sphereImage) ?>" alt="<?= $sphereCaption ?>" loading="lazy">
+                <?php endif; ?>
+                <?php if ($sphereCaption !== ''): ?>
+                <div class="history-hero__sphere-caption"><?= $sphereCaption ?></div>
                 <?php endif; ?>
             </div>
         </div>

@@ -19,7 +19,6 @@ final class CmsSectionFormInput
         public readonly string $buttonUrl = '',
         public readonly string $imageUrl = '',
         public readonly string $sortOrder = '0',
-        public readonly bool $isVisible = true,
         public readonly array $structuredValues = [],
         public readonly array $structuredImagePaths = [],
         public readonly CmsUploadedFile $imageUpload = new CmsUploadedFile(),

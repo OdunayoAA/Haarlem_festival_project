@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Enum\UserRole;
+use App\Exceptions\UserFacingException;
 use App\Framework\Controller;
 use App\Models\Auth\RegisterUserInput;
 use App\Services\Auth\AuthService;
@@ -40,7 +41,7 @@ final class AuthController extends Controller
             }
 
             $this->ok('/profile', 'Logged in');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $this->view('auth/login', ['model' => AuthViewModel::login($_POST)]);
         }
@@ -66,9 +67,9 @@ final class AuthController extends Controller
         $input = RegisterUserInput::fromPost($_POST);
 
         try {
-            $this->authService->registerUser($input);
+            $this->authService->registerUser($input, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
             $this->ok('/login', 'Account created. Please check your email to verify before logging in.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $captcha = $this->authService->createRegistrationCaptcha();
             $this->view('auth/register', ['model' => AuthViewModel::register($input->toOldInput(), $captcha)]);
@@ -82,7 +83,7 @@ final class AuthController extends Controller
             $token = (string) ($_GET['token'] ?? '');
             $this->authService->verifyEmail($token);
             $this->ok('/login', 'Email verified. You can now login.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->fail('/login', $exception->getMessage());
         }
     }
@@ -105,13 +106,13 @@ final class AuthController extends Controller
         try {
             $this->requireCsrfToken();
             $this->authService->requestPasswordChange(
-                (int) ($_SESSION['user']['id'] ?? 0),
+                $this->sessionUserId(),
                 (string) ($_POST['current_password'] ?? ''),
                 (string) ($_POST['new_password'] ?? ''),
                 (string) ($_POST['confirm_password'] ?? '')
             );
             $this->ok('/changePassword', 'Check your email to verify the password change.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $this->view('auth/changePassword', [
                 'model' => AuthViewModel::changePassword($_POST),
@@ -132,7 +133,7 @@ final class AuthController extends Controller
         try {
             $this->authService->createResetToken($_POST['email'] ?? '');
             $this->ok('/login', 'If that email exists, we sent a reset link.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $this->view('auth/forgetPassword', ['model' => AuthViewModel::forgotPassword($_POST)]);
         }
@@ -155,7 +156,7 @@ final class AuthController extends Controller
                 $_POST['confirm'] ?? ''
             );
             $this->ok('/login', 'Password updated');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $token = (string) ($_POST['token'] ?? '');
             $this->view('auth/resetPassword', ['model' => AuthViewModel::resetPassword($token)]);
@@ -170,7 +171,7 @@ final class AuthController extends Controller
             $this->authService->verifyPasswordChange($token);
             $this->authService->logout();
             $this->ok('/login', 'Password changed. Please log in again.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->fail('/login', $exception->getMessage());
         }
     }
@@ -188,7 +189,7 @@ final class AuthController extends Controller
         $this->requireLogin();
 
         try {
-            $userId = (int) ($_SESSION['user']['id'] ?? 0);
+            $userId = $this->sessionUserId();
 
             $this->authService->changeEmail(
                 $userId,
@@ -199,7 +200,7 @@ final class AuthController extends Controller
 
             $this->authService->logout();
             $this->ok('/login', 'Email updated. Please check your inbox to verify your new email before logging in.');
-        } catch (\Exception $exception) {
+        } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
             $this->view('auth/changeEmail', ['model' => AuthViewModel::changeEmail($_POST)]);
         }

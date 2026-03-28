@@ -80,7 +80,7 @@ require __DIR__ . '/../partials/navbar.php';
                         <span class="fw-semibold"><?= htmlspecialchars($viewModel->totalAmountLabel) ?></span>
                     </div>
 
-                    <p class="text-muted">Online payment uses Stripe Checkout. Pay later reserves your selections for 24 hours.</p>
+                    <p class="text-muted">Online payment uses Stripe Checkout. If payment fails, you can retry from the order page within the payment window.</p>
 
                     <?php require __DIR__ . '/partials/pay_now_button.php'; ?>
                 </div>
@@ -90,3 +90,4 @@ require __DIR__ . '/../partials/navbar.php';
 </main>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>
+

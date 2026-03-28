@@ -1,18 +1,16 @@
 <?php
 /** @var \App\Models\PageSection $section */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 $sessions = $section->sessions ?? [];
 $event = $section->event ?? null;
 $modalId = 'reservationModal-' . ($event->id ?? uniqid());
-$isLoggedIn = !empty($_SESSION['user']['id'] ?? null);
+$isLoggedIn = isset($_SESSION['user']['id']) && (int) $_SESSION['user']['id'] > 0;
+$modalTitle = $section->subtitle ?? 'Reservation Information';
+$modalSubtitle = $section->labelText ?? 'Fill out the form below to reserve your table';
 
-// Build date/time options from sessions
 $dates = [];
-foreach ($sessions as $s) {
-    if (!empty($s->sessionDate)) {
-        $dates[] = $s->sessionDate;
+foreach ($sessions as $session) {
+    if (!empty($session->sessionDate)) {
+        $dates[] = $session->sessionDate;
     }
 }
 $dates = array_values(array_unique($dates));
@@ -24,15 +22,15 @@ $dates = array_values(array_unique($dates));
             <h2 class="cta-title mb-2"><?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8'); ?></h2>
             <p class="cta-text mb-3"><?= htmlspecialchars((string) ($section->content ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
             <?php if ($isLoggedIn): ?>
-                <button type="button" class="btn-cta" data-bs-toggle="modal" data-bs-target="#<?= htmlspecialchars($modalId); ?>">
-                    <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                    <i class="bi bi-arrow-right"></i>
-                </button>
+            <button type="button" class="btn-cta" data-bs-toggle="modal" data-bs-target="#<?= htmlspecialchars($modalId); ?>">
+                <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                <i class="bi bi-arrow-right"></i>
+            </button>
             <?php else: ?>
-                <a class="btn-cta" href="/login?redirect=<?= urlencode($_SERVER['REQUEST_URI'] ?? '/'); ?>">
-                    <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                    <i class="bi bi-arrow-right"></i>
-                </a>
+            <a class="btn-cta" href="/login?redirect=<?= urlencode($_SERVER['REQUEST_URI'] ?? '/'); ?>">
+                <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                <i class="bi bi-arrow-right"></i>
+            </a>
             <?php endif; ?>
         </div>
     </div>
@@ -44,14 +42,10 @@ $dates = array_values(array_unique($dates));
         <div class="modal-content">
             <div class="modal-header flex-column align-items-start">
                 <div class="d-flex justify-content-between w-100">
-                    <h4 class="modal-title">
-                        <?= htmlspecialchars((string) ($section->subtitle ?? 'Reservation Information'), ENT_QUOTES, 'UTF-8'); ?>
-                    </h4>
+                    <h4 class="modal-title"><?= htmlspecialchars($modalTitle) ?></h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <p class="modal-subtitle">
-                    <?= htmlspecialchars((string) ($section->labelText ?? 'Fill out the form below to reserve your table'), ENT_QUOTES, 'UTF-8'); ?>
-                </p>
+                <p class="modal-subtitle"><?= htmlspecialchars($modalSubtitle) ?></p>
             </div>
 
             <div class="modal-body">
@@ -68,8 +62,8 @@ $dates = array_values(array_unique($dates));
                             <select class="form-select" name="session_date" id="reservation-date-<?= htmlspecialchars($modalId); ?>" required>
                                 <option value="" disabled selected>Select date</option>
                                 <?php foreach ($dates as $date): ?>
-                                    <?php $dateObj = new DateTimeImmutable($date); ?>
-                                    <option value="<?= htmlspecialchars($date); ?>"><?= htmlspecialchars($dateObj->format('D d M')); ?></option>
+                                <?php $dateObj = new DateTimeImmutable($date); ?>
+                                <option value="<?= htmlspecialchars($date); ?>"><?= htmlspecialchars($dateObj->format('D d M')); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -79,19 +73,16 @@ $dates = array_values(array_unique($dates));
                             </label>
                             <select class="form-select" name="session_id" id="reservation-time-<?= htmlspecialchars($modalId); ?>" required>
                                 <option value="" disabled>Select Time</option>
-                                <?php foreach ($sessions as $s): ?>
-                                    <?php
-                                        $timeLabel = '';
-                                        if (!empty($s->startTime) && !empty($s->endTime)) {
-                                            $timeLabel = substr((string) $s->startTime, 0, 5) . ' - ' . substr((string) $s->endTime, 0, 5);
-                                        }
-                                    ?>
-                                    <option
-                                        value="<?= htmlspecialchars($s->id ?? ''); ?>"
-                                        data-session-date="<?= htmlspecialchars($s->sessionDate ?? ''); ?>"
-                                    >
-                                        <?= htmlspecialchars($timeLabel); ?>
-                                    </option>
+                                <?php foreach ($sessions as $session): ?>
+                                <?php
+                                $timeLabel = '';
+                                if (!empty($session->startTime) && !empty($session->endTime)) {
+                                    $timeLabel = substr((string) $session->startTime, 0, 5) . ' - ' . substr((string) $session->endTime, 0, 5);
+                                }
+                                ?>
+                                <option value="<?= htmlspecialchars($session->id ?? ''); ?>" data-session-date="<?= htmlspecialchars($session->sessionDate ?? ''); ?>">
+                                    <?= htmlspecialchars($timeLabel); ?>
+                                </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -134,9 +125,9 @@ $dates = array_values(array_unique($dates));
                         </label>
                         <input type="text" class="form-control" name="dietary" placeholder="Please list any dietary restrictions (e.g. vegan, nut allergy)" required>
                     </div>
-                 
+
                     <div class="notice-box">
-                        <strong>Please note:</strong> A &euro;10 fee per person applies and will be deducted from the final bill.
+                        <strong>Please note:</strong> A �10 fee per person applies and will be deducted from the final bill.
                     </div>
 
                     <div class="modal-footer">
@@ -162,51 +153,35 @@ $dates = array_values(array_unique($dates));
     const dateSelect = document.getElementById('reservation-date-' + modalId);
     const timeSelect = document.getElementById('reservation-time-' + modalId);
 
-    // Filter time options by selected date
     if (dateSelect && timeSelect) {
         const allOptions = Array.from(timeSelect.options);
         dateSelect.addEventListener('change', () => {
-            const val = dateSelect.value;
+            const value = dateSelect.value;
             timeSelect.value = '';
-            timeSelect.querySelectorAll('option').forEach(opt => opt.hidden = false);
+            timeSelect.querySelectorAll('option').forEach((option) => option.hidden = false);
             let firstVisible = null;
-            if (val) {
-                allOptions.forEach(opt => {
-                    if (!opt.value) return;
-                    opt.hidden = opt.dataset.sessionDate !== val;
-                    if (!opt.hidden && !firstVisible) {
-                        firstVisible = opt;
+
+            if (value) {
+                allOptions.forEach((option) => {
+                    if (!option.value) {
+                        return;
+                    }
+
+                    option.hidden = option.dataset.sessionDate !== value;
+                    if (!option.hidden && !firstVisible) {
+                        firstVisible = option;
                     }
                 });
             }
+
             if (firstVisible) {
                 firstVisible.selected = true;
-            } else {
-                // no times for selected date; force user to pick another date
-                timeSelect.value = '';
-                timeSelect.options[0].selected = true;
+                return;
             }
-        });
-    }
 
-    // Stepper logic
-    document.querySelectorAll('#' + modalId + ' .stepper-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const targetId = btn.dataset.target;
-            const delta = parseInt(btn.dataset.delta, 10);
-            const displayEl = document.getElementById(targetId);
-            if (!displayEl) return;
-            const hiddenInput = document.getElementById(targetId.replace('count', 'input'));
-            let current = parseInt(displayEl.textContent, 10) || 0;
-            current = Math.max(0, current + delta);
-            displayEl.textContent = current;
-            if (hiddenInput) hiddenInput.value = current;
+            timeSelect.value = '';
+            timeSelect.options[0].selected = true;
         });
-    });
-
-    // Ensure time options reflect initial date selection
-    if (dateSelect && timeSelect && dateSelect.value) {
-        dateSelect.dispatchEvent(new Event('change'));
     }
 })();
 </script>

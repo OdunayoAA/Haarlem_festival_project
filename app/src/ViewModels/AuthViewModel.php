@@ -13,19 +13,17 @@ final class AuthViewModel
     public array $old;
 
     public string $token;
-    public string $captchaQuestion;
-    public string $captchaToken;
+    public string $captchaSiteKey;
 
     /**
      * @param array<string,mixed> $old
      */
-    public function __construct(string $title, array $old = [], string $token = '', string $captchaQuestion = '', string $captchaToken = '')
+    public function __construct(string $title, array $old = [], string $token = '', string $captchaSiteKey = '')
     {
         $this->title = $title;
         $this->old = $old;
         $this->token = $token;
-        $this->captchaQuestion = $captchaQuestion;
-        $this->captchaToken = $captchaToken;
+        $this->captchaSiteKey = $captchaSiteKey;
     }
 
     public static function login(array $old = []): self
@@ -38,8 +36,7 @@ final class AuthViewModel
         return new self(
             title: 'Sign up',
             old: $old,
-            captchaQuestion: $captcha?->question ?? '',
-            captchaToken: $captcha?->token ?? '',
+            captchaSiteKey: $captcha?->siteKey ?? '',
         );
     }
 

@@ -15,6 +15,15 @@ interface IPageRepository
     // Loads the detail page that is linked to one event.
     public function findByEventId(int $eventId): ?Page;
 
+    // Loads the event-detail page-definition id for one event type.
+    public function findEventDetailPageDefinitionId(int $eventTypeId): ?int;
+
+    // Loads one page-definition id by its unique CMS code.
+    public function findPageDefinitionIdByCode(string $code): ?int;
+
+    // Loads the first real page that uses the selected definition as the editable template source.
+    public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page;
+
     /**
      * @return Page[]
      */

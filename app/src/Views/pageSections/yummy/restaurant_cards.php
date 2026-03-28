@@ -4,11 +4,10 @@
  * Expects:
  *   $section — PageSection with title/content
  *   $section->restaurants — array of restaurant card data (from PageService::buildRestaurantCards)
- *   (fallback) $data['restaurants'] if older code paths still pass it
  */
 
-$restaurants = $section->restaurants ?? ($data['restaurants'] ?? []);
-$filters     = $section->filters ?? ($data['filters'] ?? []);
+$restaurants = $section->restaurants ?? [];
+$filters = $section->filters ?? [];
 ?>
 <section class="container my-5">
     <div class="row g-4">

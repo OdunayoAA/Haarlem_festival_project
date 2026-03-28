@@ -5,6 +5,7 @@ namespace App\Repositories\Artist;
 use App\Framework\BaseRepository;
 use App\Models\Artist;
 use App\Models\ArtistAlbum;
+use App\Models\Dance\DanceArtistScheduleItem;
 use App\Models\Dance\ArtistStat;
 
 class ArtistRepository extends BaseRepository implements IArtistRepository
@@ -179,7 +180,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
 
     public function findScheduleByArtistId(int $artistId): array
     {
-        return $this->fetchAll(
+        $rows = $this->fetchAll(
             'SELECT
                 s.id AS session_id,
                 s.event_id,
@@ -211,6 +212,11 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
                 l.address
              ORDER BY s.session_date ASC, s.start_time ASC',
             [$artistId]
+        );
+
+        return array_map(
+            static fn(array $row): DanceArtistScheduleItem => DanceArtistScheduleItem::fromRow($row),
+            $rows,
         );
     }
 

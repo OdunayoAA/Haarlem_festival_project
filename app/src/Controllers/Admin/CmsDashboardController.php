@@ -12,7 +12,6 @@ use App\Services\Cms\Page\ICmsPageService;
 use App\Services\Event\EventService;
 use App\Services\Event\IEventService;
 use App\ViewModels\Admin\CmsDashboardViewModel;
-use RuntimeException;
 
 final class CmsDashboardController extends Controller
 {
@@ -31,32 +30,23 @@ final class CmsDashboardController extends Controller
     // Loads the shared CMS dashboard.
     public function index(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
-        $selectedSectionType = trim((string) ($_GET['section_type'] ?? ''));
+        $pages = $this->cmsPageService->getPages();
+        $events = $this->eventService->findAll();
+        $eventTypes = $this->cmsEventService->getEventFormOptions()->eventTypes;
+        $viewModel = CmsDashboardViewModel::fromData(
+            $pages,
+            $events,
+            $eventTypes,
+            $selectedEventType,
+            count($this->cmsArtistService->getManagedArtists()),
+        );
 
-        try {
-            $pages = $this->cmsPageService->getPages();
-            $events = $this->eventService->findAll();
-            $eventTypes = $this->cmsEventService->getEventFormOptions()->eventTypes;
-            $viewModel = CmsDashboardViewModel::fromData(
-                $pages,
-                $events,
-                $eventTypes,
-                $selectedEventType,
-                $selectedSectionType,
-                count($this->cmsArtistService->getManagedArtists()),
-            );
-
-            $this->view('admin/cms/dashboard', [
-                'viewModel' => $viewModel,
-            ]);
-        } catch (RuntimeException $exception) {
-            $this->error($exception->getMessage());
-            $this->view('admin/cms/dashboard', [
-                'viewModel' => CmsDashboardViewModel::fromData([], [], [], $selectedEventType, $selectedSectionType, 0),
-            ]);
-        }
+        $this->view('admin/cms/dashboard', [
+            'viewModel' => $viewModel,
+        ]);
     }
 }
+

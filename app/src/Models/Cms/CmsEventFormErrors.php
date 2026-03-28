@@ -7,6 +7,7 @@ final class CmsEventFormErrors
     /**
      * @param array<string, string> $sessions
      * @param array<string, string> $passes
+     * @param array<string, string> $mediaSlots
      */
     public function __construct(
         public readonly string $form = '',
@@ -18,6 +19,7 @@ final class CmsEventFormErrors
         public readonly string $promoVideoThumbnail = '',
         public readonly array $sessions = [],
         public readonly array $passes = [],
+        public readonly array $mediaSlots = [],
     ) {}
 
     // Tells the controller whether the event form has any validation problems to show.
@@ -31,7 +33,8 @@ final class CmsEventFormErrors
             || $this->promoVideoUrl !== ''
             || $this->promoVideoThumbnail !== ''
             || $this->sessions !== []
-            || $this->passes !== [];
+            || $this->passes !== []
+            || $this->mediaSlots !== [];
     }
 
     // Returns the first validation message that should be shown as the save failure.
@@ -51,7 +54,7 @@ final class CmsEventFormErrors
             }
         }
 
-        foreach ([$this->sessions, $this->passes] as $nestedErrors) {
+        foreach ([$this->sessions, $this->passes, $this->mediaSlots] as $nestedErrors) {
             foreach ($nestedErrors as $message) {
                 if ($message !== '') {
                     return $message;
@@ -61,11 +64,27 @@ final class CmsEventFormErrors
 
         return 'The event could not be saved.';
     }
-
     // Builds an empty typed error bag for the CMS event form.
     public static function empty(): self
     {
         return new self();
+    }
+
+    // Returns the same event error bag with a new top-level form message.
+    public function withFormError(string $message): self
+    {
+        return new self(
+            form: $message,
+            eventTypeId: $this->eventTypeId,
+            title: $this->title,
+            description: $this->description,
+            heroImage: $this->heroImage,
+            promoVideoUrl: $this->promoVideoUrl,
+            promoVideoThumbnail: $this->promoVideoThumbnail,
+            sessions: $this->sessions,
+            passes: $this->passes,
+            mediaSlots: $this->mediaSlots,
+        );
     }
 
     // Returns one nested CMS session error message by its dotted field path.
@@ -78,5 +97,11 @@ final class CmsEventFormErrors
     public function passError(string $path): string
     {
         return trim((string) ($this->passes[$path] ?? ''));
+    }
+
+    // Returns one event media-slot validation message by its shared image type.
+    public function mediaSlotError(string $imageType): string
+    {
+        return trim((string) ($this->mediaSlots[$imageType] ?? ''));
     }
 }

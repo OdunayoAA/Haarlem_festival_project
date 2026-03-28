@@ -2,17 +2,20 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\Cms\CmsArtistFormErrors;
+use App\Models\Cms\CmsArtistEditorState;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
 use App\Models\Cms\CmsArtistSessionOption;
+use App\Models\Cms\CmsSectionFormState;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
+use App\ViewModels\Admin\Pages\PageSectionBlockViewModel;
 
 final class ArtistFormViewModel
 {
     /**
      * @param AdminSelectOptionViewModel[] $typeOptions
      * @param ArtistSessionGroupViewModel[] $sessionGroups
+     * @param PageSectionBlockViewModel[] $detailPageBlocks
      */
     public function __construct(
         public readonly ?int $id,
@@ -28,57 +31,33 @@ final class ArtistFormViewModel
         public readonly string $imageError,
         public readonly array $typeOptions,
         public readonly array $sessionGroups,
+        public readonly array $detailPageBlocks,
     ) {}
 
-    // Builds the create-artist viewmodel from the typed CMS artist form state.
-    public static function forCreate(CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors): self
+    // Builds the artist form viewmodel from one typed CMS editor state.
+    public static function fromEditorState(CmsArtistEditorState $state): self
     {
-        return self::build(
-            id: null,
-            heading: 'Create Artist',
-            formAction: '/admin/artists/store',
-            input: $input,
-            options: $options,
-            errors: $errors,
-        );
-    }
+        $id = $state->id;
+        $heading = $id === null
+            ? 'Create Dance Artist'
+            : (trim($state->input->name) !== '' ? 'Edit ' . $state->input->name : 'Edit Dance Artist ' . $id);
+        $formAction = $id === null ? '/admin/artists/store' : '/admin/artists/' . $id . '/update';
 
-    // Builds the edit-artist viewmodel from the typed CMS artist form state.
-    public static function forEdit(int $id, CmsArtistFormInput $input, CmsArtistFormOptions $options, CmsArtistFormErrors $errors): self
-    {
-        return self::build(
-            id: $id,
-            heading: 'Edit Artist ' . $id,
-            formAction: '/admin/artists/' . $id . '/update',
-            input: $input,
-            options: $options,
-            errors: $errors,
-        );
-    }
-
-    // Builds the shared artist form payload used by create and edit.
-    private static function build(
-        ?int $id,
-        string $heading,
-        string $formAction,
-        CmsArtistFormInput $input,
-        CmsArtistFormOptions $options,
-        CmsArtistFormErrors $errors,
-    ): self {
         return new self(
             id: $id,
             heading: $heading,
             formAction: $formAction,
-            name: $input->name,
-            type: $input->type,
-            shortDescription: $input->shortDescription,
-            imageUrl: $input->imageUrl,
-            formError: $errors->form,
-            nameError: $errors->name,
-            typeError: $errors->type,
-            imageError: $errors->image,
-            typeOptions: self::buildTypeOptions($input, $options),
-            sessionGroups: self::buildSessionGroups($input, $options->sessionOptions),
+            name: $state->input->name,
+            type: $state->input->type,
+            shortDescription: $state->input->shortDescription,
+            imageUrl: $state->input->imageUrl,
+            formError: $state->errors->form,
+            nameError: $state->errors->name,
+            typeError: $state->errors->type,
+            imageError: $state->errors->image,
+            typeOptions: self::buildTypeOptions($state->input, $state->options),
+            sessionGroups: self::buildSessionGroups($state->input, $state->options->sessionOptions),
+            detailPageBlocks: self::buildDetailPageBlocks($state->detailBlocks),
         );
     }
 
@@ -128,5 +107,15 @@ final class ArtistFormViewModel
         }
 
         return $viewModels;
+    }
+
+    /**
+     * @param CmsSectionFormState[] $detailBlocks
+     * @return PageSectionBlockViewModel[]
+     */
+    // Builds the render-ready Dance artist detail-page blocks shown inside the artist editor.
+    private static function buildDetailPageBlocks(array $detailBlocks): array
+    {
+        return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
     }
 }

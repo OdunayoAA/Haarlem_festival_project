@@ -15,6 +15,7 @@ final class ArtistListItemViewModel
         public readonly int $sessionsCount,
         public readonly string $eventTypesLabel,
         public readonly string $editUrl,
+        public readonly int $sectionsCount,
     ) {}
 
     // Builds one artist library row from the typed managed artist model.
@@ -25,12 +26,13 @@ final class ArtistListItemViewModel
         return new self(
             id: (int) ($artist->id ?? 0),
             name: $artist->name,
-            type: trim((string) ($artist->type ?? '')) !== '' ? (string) $artist->type : 'No type',
+            type: trim((string) ($artist->type ?? '')) !== '' ? (string) ($artist->type ?? '') : 'No type',
             slug: trim((string) ($artist->slug ?? '')),
             imageUrl: trim((string) ($artist->imageUrl ?? '')),
             sessionsCount: $managedArtist->sessionsCount,
             eventTypesLabel: $managedArtist->eventTypeNames === [] ? 'Not linked to sessions yet' : implode(' | ', $managedArtist->eventTypeNames),
             editUrl: '/admin/artists/' . (int) ($artist->id ?? 0) . '/edit',
+            sectionsCount: $managedArtist->sectionsCount,
         );
     }
 }

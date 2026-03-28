@@ -23,3 +23,4 @@ final class StoryDetailPageData
         public readonly array $images,
     ) {}
 }
+

@@ -19,10 +19,10 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         image_url,
         button_text,
         button_url,
-        sort_order,
-        is_visible
+        sort_order
     ';
 
+    // Maps one database row onto the shared festival-pass model.
     private function mapRowToFestivalPass(array $row): FestivalPass
     {
         return FestivalPass::fromArray($row);
@@ -52,18 +52,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
      */
     public function findVisibleByEventTypeId(int $eventTypeId): array
     {
-        $rows = $this->fetchAll(
-            'SELECT ' . self::SELECT_FIELDS . '
-             FROM festival_passes
-             WHERE event_type_id = ? AND is_visible = 1
-             ORDER BY sort_order ASC, id ASC',
-            [$eventTypeId]
-        );
-
-        return array_map(
-            fn(array $row): FestivalPass => $this->mapRowToFestivalPass($row),
-            $rows
-        );
+        return $this->findByEventTypeId($eventTypeId);
     }
 
     /**
@@ -111,7 +100,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 button_url,
                 sort_order,
                 is_visible
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [
                 $festivalPass->eventTypeId,
                 $festivalPass->title,
@@ -124,7 +113,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 $festivalPass->buttonText,
                 $festivalPass->buttonUrl,
                 $festivalPass->sortOrder,
-                $festivalPass->isVisible ? 1 : 0,
             ]
         );
 
@@ -147,7 +135,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                  button_text = ?,
                  button_url = ?,
                  sort_order = ?,
-                 is_visible = ?
+                 is_visible = 1
              WHERE id = ?',
             [
                 $festivalPass->eventTypeId,
@@ -161,7 +149,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 $festivalPass->buttonText,
                 $festivalPass->buttonUrl,
                 $festivalPass->sortOrder,
-                $festivalPass->isVisible ? 1 : 0,
                 $festivalPass->id,
             ]
         );

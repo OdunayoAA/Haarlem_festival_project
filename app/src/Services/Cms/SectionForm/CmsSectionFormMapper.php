@@ -63,7 +63,6 @@ final class CmsSectionFormMapper
             buttonUrl: trim((string) ($section->button_url ?? '')),
             imageUrl: trim((string) ($section->image_url ?? '')),
             sortOrder: (string) ($section->sort_order ?? 0),
-            isVisible: (bool) ($section->is_visible ?? true),
             structuredValues: $structuredValues,
             structuredImagePaths: $structuredImagePaths,
         );
@@ -122,7 +121,6 @@ final class CmsSectionFormMapper
             buttonUrl: trim((string) ($request['button_url'] ?? '')),
             imageUrl: $imageUrl,
             sortOrder: trim((string) ($request['sort_order'] ?? (string) ($existingSection?->sort_order ?? '0'))),
-            isVisible: isset($request['is_visible']),
             structuredValues: $structuredValues,
             structuredImagePaths: $structuredImagePaths,
             imageUpload: $imageUpload,
@@ -140,7 +138,7 @@ final class CmsSectionFormMapper
             content: $this->contentMapper->buildStoredContent($schema, $input, $existingSection?->content),
             image_url: $this->contentMapper->nullable($input->imageUrl),
             sort_order: (int) $input->sortOrder,
-            is_visible: $input->isVisible,
+            is_visible: true,
             button_text: $this->contentMapper->nullable($input->buttonText),
             button_url: $this->contentMapper->nullable($input->buttonUrl),
             subtitle: $this->contentMapper->nullable($input->subtitle),
@@ -149,3 +147,4 @@ final class CmsSectionFormMapper
         );
     }
 }
+

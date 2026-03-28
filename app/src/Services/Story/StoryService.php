@@ -2,6 +2,7 @@
 
 namespace App\Services\Story;
 
+use App\Exceptions\PageNotFoundException;
 use App\Models\Event;
 use App\Models\Image;
 use App\Models\Page;
@@ -19,7 +20,6 @@ use App\Repositories\Session\ISessionRepository;
 use App\Services\Event\EventService;
 use App\Services\Image\ImageService;
 use App\Services\Ticket\TicketService;
-use RuntimeException;
 
 class StoryService implements IStoryService
 {
@@ -136,7 +136,13 @@ class StoryService implements IStoryService
         $event = $this->requireEventBySlug($slug);
         $page = $this->requireDetailPageByEventId((int) $event->id);
 
-        return $this->storyDetailMapper->mapPageData($event, $page, $this->getSessionsForEvent((int) $event->id), $this->getPricesForEvent((int) $event->id), $this->getImagesForEvent((int) $event->id));
+        return $this->storyDetailMapper->mapPageData(
+            $event,
+            $page,
+            $this->getSessionsForEvent((int) $event->id),
+            $this->getPricesForEvent((int) $event->id),
+            $this->getImagesForEvent((int) $event->id),
+        );
     }
 
     // Builds Story schedule page data by loading the page and passing Story event aggregates to the StoryScheduleMapper.
@@ -151,7 +157,7 @@ class StoryService implements IStoryService
         $page = $this->getLandingPageWithSections();
 
         if ($page === null || $page->id === null) {
-            throw new RuntimeException('Story landing page not found.');
+            throw new PageNotFoundException('Story landing page not found.');
         }
 
         return $page;
@@ -163,7 +169,7 @@ class StoryService implements IStoryService
         $event = $this->getEventBySlug($slug);
 
         if ($event === null || $event->id === null) {
-            throw new RuntimeException('Story event not found.');
+            throw new PageNotFoundException('Story event not found.');
         }
 
         return $event;
@@ -175,9 +181,10 @@ class StoryService implements IStoryService
         $page = $this->getPageByEventId($eventId);
 
         if ($page === null || $page->id === null) {
-            throw new RuntimeException('Story detail page not found.');
+            throw new PageNotFoundException('Story detail page not found.');
         }
 
         return $page;
     }
 }
+

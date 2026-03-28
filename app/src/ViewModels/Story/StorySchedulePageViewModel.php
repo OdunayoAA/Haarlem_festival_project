@@ -73,11 +73,11 @@ final class StorySchedulePageViewModel
         );
     }
 
-    // Finds the first visible Story schedule section for the requested section type.
+    // Finds the first Story schedule section for the requested section type.
     private static function findFirstSection(array $sections, string $sectionType): ?\App\Models\PageSection
     {
         foreach ($sections as $section) {
-            if ($section->sectionType === $sectionType && ($section->isVisible ?? true)) {
+            if ($section->sectionType === $sectionType) {
                 return $section;
             }
         }

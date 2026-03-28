@@ -1,6 +1,7 @@
 <?php
 /** @var \App\Models\PageSection $section */
 
+$badgeText = $section->labelText ?? 'About us';
 ?>
 
 <section class="py-5 yummy-about-detail-bg mt-5">
@@ -14,7 +15,7 @@
             </div>
 
             <div class="col-md-6">
-                <span class="badge bg-light text-muted rounded-pill mb-3 border border-dark">About us</span>
+                <span class="badge bg-light text-muted rounded-pill mb-3 border border-dark"><?= htmlspecialchars($badgeText) ?></span>
 
                 <p class="text-muted yummy-about-detail-text">
                     <?= nl2br(htmlspecialchars($section->content ?? '')); ?>

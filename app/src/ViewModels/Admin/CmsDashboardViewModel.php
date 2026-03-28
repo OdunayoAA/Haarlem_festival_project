@@ -9,13 +9,11 @@ final class CmsDashboardViewModel
 {
     /**
      * @param AdminSelectOptionViewModel[] $eventTypeOptions
-     * @param AdminSelectOptionViewModel[] $sectionTypeOptions
      * @param CmsDashboardPageCardViewModel[] $landingPages
      * @param CmsDashboardPageCardViewModel[] $eventPages
      */
     public function __construct(
         public readonly array $eventTypeOptions,
-        public readonly array $sectionTypeOptions,
         public readonly array $landingPages,
         public readonly array $eventPages,
         public readonly int $totalPages,
@@ -24,7 +22,6 @@ final class CmsDashboardViewModel
         public readonly int $totalSections,
         public readonly int $totalArtists,
         public readonly string $selectedEventType,
-        public readonly string $selectedSectionType,
         public readonly string $restaurantsUrl,
         public readonly string $createRestaurantUrl,
         public readonly string $title = 'CMS Dashboard - Haarlem Festival',
@@ -42,12 +39,11 @@ final class CmsDashboardViewModel
         array $events,
         array $eventTypes,
         string $selectedEventType,
-        string $selectedSectionType,
         int $totalArtists,
     ): self {
         $filteredPages = array_values(array_filter(
             $pages,
-            static fn(Page $page): bool => self::matchesFilters($page, $selectedEventType, $selectedSectionType)
+            static fn(Page $page): bool => self::matchesFilters($page, $selectedEventType)
         ));
 
         $cards = array_map(
@@ -71,7 +67,6 @@ final class CmsDashboardViewModel
 
         return new self(
             eventTypeOptions: self::buildEventTypeOptions($eventTypes, $selectedEventType),
-            sectionTypeOptions: self::buildSectionTypeOptions($filteredPages, $selectedSectionType),
             landingPages: $landingPages,
             eventPages: $eventPages,
             totalPages: count($filteredPages),
@@ -83,7 +78,6 @@ final class CmsDashboardViewModel
             )),
             totalArtists: $totalArtists,
             selectedEventType: $selectedEventType,
-            selectedSectionType: $selectedSectionType,
             restaurantsUrl: $yummyEventTypeId !== null ? '/admin/events?event_type_id=' . $yummyEventTypeId : '/admin/events',
             createRestaurantUrl: $yummyEventTypeId !== null ? '/admin/events/create?event_type_id=' . $yummyEventTypeId : '/admin/events/create',
         );
@@ -111,58 +105,10 @@ final class CmsDashboardViewModel
         return $options;
     }
 
-    /**
-     * @param Page[] $pages
-     * @return AdminSelectOptionViewModel[]
-     */
-    // Builds the DB-backed section type filter options from the shared page section rows already in use.
-    private static function buildSectionTypeOptions(array $pages, string $selectedSectionType): array
-    {
-        $sectionTypes = [];
-
-        foreach ($pages as $page) {
-            foreach ($page->sections as $section) {
-                $sectionType = trim((string) $section->sectionType);
-
-                if ($sectionType === '' || in_array($sectionType, $sectionTypes, true)) {
-                    continue;
-                }
-
-                $sectionTypes[] = $sectionType;
-            }
-        }
-
-        sort($sectionTypes, SORT_NATURAL | SORT_FLAG_CASE);
-
-        $options = [
-            new AdminSelectOptionViewModel('', 'All section types', $selectedSectionType === ''),
-        ];
-
-        foreach ($sectionTypes as $sectionType) {
-            $options[] = new AdminSelectOptionViewModel(
-                value: $sectionType,
-                label: ucwords(str_replace('_', ' ', $sectionType)),
-                selected: $selectedSectionType === $sectionType,
-            );
-        }
-
-        return $options;
-    }
-
     // Applies the current dashboard filters to one shared page.
-    private static function matchesFilters(Page $page, string $selectedEventType, string $selectedSectionType): bool
+    private static function matchesFilters(Page $page, string $selectedEventType): bool
     {
         if ($selectedEventType !== '' && strcasecmp($page->eventType, $selectedEventType) !== 0) {
-            return false;
-        }
-
-        if ($selectedSectionType !== '') {
-            foreach ($page->sections as $section) {
-                if ($section->sectionType === $selectedSectionType) {
-                    return true;
-                }
-            }
-
             return false;
         }
 

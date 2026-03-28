@@ -19,16 +19,17 @@ require __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Admin CMS</p>
                     <h1>Festival content dashboard</h1>
                     <p class="cms-dashboard-intro">
-                        Manage homepage content, landing pages, event detail pages, and supporting festival entities from one shared CMS flow.
+                        Manage homepage content, landing pages, shared event records, and Dance artist detail pages from one cleaner CMS flow.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
                     <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
                     <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
+                    <a href="/admin/artists/create" class="btn btn-outline-light btn-lg">Create Dance Artist</a>
+                    <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Dance Artists</a>
                     <a href="<?= htmlspecialchars($viewModel->createRestaurantUrl) ?>" class="btn btn-outline-light btn-lg">Create Restaurant</a>
                     <a href="<?= htmlspecialchars($viewModel->restaurantsUrl) ?>" class="btn btn-outline-light btn-lg">Manage Restaurants</a>
-                    <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Artists</a>
                     <a href="/admin/locations" class="btn btn-outline-light btn-lg">Manage Locations</a>
                     <a href="/admin/halls" class="btn btn-outline-light btn-lg">Manage Halls</a>
                     <a href="/admin/cuisines" class="btn btn-outline-light btn-lg">Manage Cuisines</a>
@@ -76,17 +77,6 @@ require __DIR__ . '/../../partials/navbar.php';
                 </select>
             </div>
 
-            <div class="cms-dashboard-filter">
-                <label for="section_type">Section Type</label>
-                <select id="section_type" name="section_type" class="form-select">
-                    <?php foreach ($viewModel->sectionTypeOptions as $option): ?>
-                    <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($option->label) ?>
-                    </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
             <div class="cms-dashboard-filter cms-dashboard-filter--actions">
                 <button type="submit" class="btn btn-dark">Apply Filters</button>
                 <a href="/admin/cms" class="btn btn-outline-secondary">Reset</a>
@@ -124,7 +114,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 </div>
 
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->sectionsUrl) ?>" class="btn btn-dark">Edit Sections</a>
+                    <a href="<?= htmlspecialchars($page->pageContentUrl) ?>" class="btn btn-dark"><?= htmlspecialchars($page->contentLabel) ?></a>
                 </div>
             </article>
             <?php endforeach; ?>
@@ -162,8 +152,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 </div>
 
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark">Edit Event</a>
-                    <a href="<?= htmlspecialchars($page->sectionsUrl) ?>" class="btn btn-outline-dark">Edit Sections</a>
+                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark"><?= htmlspecialchars($page->editLabel) ?></a>
                 </div>
             </article>
             <?php endforeach; ?>

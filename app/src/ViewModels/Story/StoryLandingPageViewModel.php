@@ -59,6 +59,10 @@ final class StoryLandingPageViewModel
         public string $bottomCtaButtonHref,
         public array $filters,
         public array $cards,
+        public Page $page,
+        public string $css = '/css/story/homePage.css',
+        public string $mainClass = 'story',
+        public string $viewFolder = 'story',
         public string $title = 'Stories - Haarlem Festival',
     ) {}
 
@@ -78,6 +82,7 @@ final class StoryLandingPageViewModel
         $cards = self::mapCards($data->cards, $cardsContent->cardActionLabel);
 
         return new self(
+            page: $page,
             heroEyebrow: $heroContent->eyebrow,
             heroTitle: self::stringValue($heroSection?->title),
             heroSubline: $heroContent->subline,
@@ -212,11 +217,11 @@ final class StoryLandingPageViewModel
         );
     }
 
-    // Finds the first visible page section for the requested Story landing section type.
+    // Finds the first page section for the requested Story landing section type.
     private static function findFirstSection(Page $page, string $sectionType): ?PageSection
     {
         foreach ($page->sections as $section) {
-            if ($section->sectionType === $sectionType && ($section->isVisible ?? true)) {
+            if ($section->sectionType === $sectionType) {
                 return $section;
             }
         }
@@ -272,3 +277,4 @@ final class StoryLandingPageViewModel
         return '';
     }
 }
+

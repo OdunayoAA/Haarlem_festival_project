@@ -15,6 +15,7 @@ final class PageListItemViewModel
         public readonly string $eventId,
         public readonly string $pageType,
         public readonly int $sectionsCount,
+        public readonly bool $isDeletable,
     ) {}
 
     // Maps one shared page model into the page-library card viewmodel.
@@ -28,18 +29,23 @@ final class PageListItemViewModel
             eventId: $page->event_id !== null ? (string) $page->event_id : '',
             pageType: self::detectPageType($page),
             sectionsCount: count($page->sections),
+            isDeletable: $page->pageDefinitionCode !== 'fixed-home',
         );
     }
 
     // Detects the page type label used by the admin page library filters.
     private static function detectPageType(Page $page): string
     {
-        if ($page->event_id !== null) {
-            return CmsPageType::EventDetail->value;
+        if ($page->pageDefinitionCode === 'fixed-home') {
+            return CmsPageType::Fixed->value;
         }
 
-        if ($page->event_type_id !== null) {
+        if (str_starts_with($page->pageDefinitionCode, 'landing-')) {
             return CmsPageType::Landing->value;
+        }
+
+        if (str_starts_with($page->pageDefinitionCode, 'detail-')) {
+            return CmsPageType::EventDetail->value;
         }
 
         return CmsPageType::Fixed->value;

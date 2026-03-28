@@ -35,6 +35,34 @@ final class CmsSectionFormErrors
             || $this->structured !== [];
     }
 
+    // Returns the first section validation message that should be shown for the current block.
+    public function firstMessage(): string
+    {
+        foreach ([
+            $this->form,
+            $this->sectionType,
+            $this->sortOrder,
+            $this->title,
+            $this->subtitle,
+            $this->labelText,
+            $this->buttonText,
+            $this->buttonUrl,
+            $this->imageFile,
+        ] as $message) {
+            if ($message !== '') {
+                return $message;
+            }
+        }
+
+        foreach ($this->structured as $message) {
+            if ($message !== '') {
+                return $message;
+            }
+        }
+
+        return 'The page content could not be saved.';
+    }
+
     // Returns one structured field error message for the section form.
     public function structuredError(string $key): string
     {

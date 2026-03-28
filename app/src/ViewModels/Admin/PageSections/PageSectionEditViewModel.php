@@ -15,6 +15,9 @@ final class PageSectionEditViewModel
     public function __construct(
         public readonly int $id,
         public readonly int $pageId,
+        public readonly string $pageContentUrl,
+        public readonly string $backUrl,
+        public readonly string $backLabel,
         public readonly string $sectionType,
         public readonly string $eventType,
         public readonly string $heading,
@@ -27,8 +30,12 @@ final class PageSectionEditViewModel
         public readonly bool $showContentEditor,
         public readonly bool $showImageUpload,
         public readonly bool $showButton,
+        public readonly bool $showButtonUrl,
+        public readonly string $buttonTextLabel,
+        public readonly string $buttonUrlLabel,
         public readonly bool $showLabelText,
         public readonly bool $showSubtitle,
+        public readonly string $formNotice,
         public readonly string $currentImagePreviewUrl,
         public readonly array $structuredFields,
         public readonly array $structuredImageFields,
@@ -54,6 +61,7 @@ final class PageSectionEditViewModel
         $structuredImageFields = array_map(
             static function (CmsSectionImageFieldDefinition $field) use ($state): array {
                 $storedValue = $state->input->structuredImagePath($field->key);
+
                 return [
                     'key' => $field->key,
                     'label' => $field->label,
@@ -69,6 +77,9 @@ final class PageSectionEditViewModel
         return new self(
             id: (int) ($state->section?->id ?? 0),
             pageId: (int) ($state->page->id ?? 0),
+            pageContentUrl: '/admin/pages/' . (int) ($state->page->id ?? 0) . '/edit',
+            backUrl: '/admin/pages/' . (int) ($state->page->id ?? 0) . '/edit',
+            backLabel: 'Back to Page',
             sectionType: $state->input->sectionType,
             eventType: $state->eventContext,
             heading: $state->heading,
@@ -83,7 +94,6 @@ final class PageSectionEditViewModel
                 'button_url' => $state->input->buttonUrl,
                 'image_url' => $state->input->imageUrl,
                 'sort_order' => $state->input->sortOrder,
-                'is_visible' => $state->input->isVisible ? '1' : '0',
             ],
             errors: self::buildErrors($state),
             sectionTypeOptions: $state->sectionTypeOptions,
@@ -92,8 +102,12 @@ final class PageSectionEditViewModel
             showContentEditor: $state->schema->contentUsesTextEditor,
             showImageUpload: $state->schema->showImageUpload,
             showButton: $state->schema->showButton,
+            showButtonUrl: $state->schema->showButtonUrl,
+            buttonTextLabel: $state->schema->buttonTextLabel,
+            buttonUrlLabel: $state->schema->buttonUrlLabel,
             showLabelText: $state->schema->showLabelText,
             showSubtitle: $state->schema->showSubtitle,
+            formNotice: $state->schema->formNotice,
             currentImagePreviewUrl: $state->currentImagePreviewUrl,
             structuredFields: $structuredFields,
             structuredImageFields: $structuredImageFields,
@@ -126,12 +140,32 @@ final class PageSectionEditViewModel
     private static function resolvePublicMediaPath(string $path): string
     {
         $trimmed = trim($path);
+        $publicRoot = dirname(__DIR__, 4) . '/public';
+        $candidates = [
+            '/uploads/' . ltrim($trimmed, '/'),
+            '/assets/homepage/' . ltrim($trimmed, '/'),
+            '/assets/media/' . ltrim($trimmed, '/'),
+            '/assets/story/' . ltrim($trimmed, '/'),
+            '/assets/jazz/' . ltrim($trimmed, '/'),
+            '/assets/yummy/' . ltrim($trimmed, '/'),
+            '/assets/dance/' . ltrim($trimmed, '/'),
+            '/assets/history/' . ltrim($trimmed, '/'),
+        ];
+
         if ($trimmed === '') {
             return '';
         }
+
         if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
             return $trimmed;
         }
+
+        foreach ($candidates as $candidate) {
+            if (is_file($publicRoot . $candidate)) {
+                return $candidate;
+            }
+        }
+
         return '/uploads/' . ltrim($trimmed, '/');
     }
 }

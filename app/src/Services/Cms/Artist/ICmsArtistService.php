@@ -2,9 +2,7 @@
 
 namespace App\Services\Cms\Artist;
 
-use App\Models\Artist;
-use App\Models\Cms\CmsArtistFormErrors;
-use App\Models\Cms\CmsArtistFormInput;
+use App\Models\Cms\CmsArtistEditorState;
 use App\Models\Cms\CmsArtistFormOptions;
 use App\Models\Cms\CmsManagedArtist;
 
@@ -16,23 +14,26 @@ interface ICmsArtistService
     // Loads every managed artist together with its shared CMS metadata.
     public function getManagedArtists(): array;
 
-    // Loads one artist by id for the admin edit flow.
-    public function getArtistById(int $id): ?Artist;
-
     // Loads the shared metadata needed to build the CMS artist form.
     public function getArtistFormOptions(): CmsArtistFormOptions;
 
-    // Resolves the typed artist form input for an existing artist.
-    public function buildArtistFormInputFromArtist(Artist $artist): CmsArtistFormInput;
+    // Loads the clean create-state used by the Dance artist CMS form.
+    public function getCreateEditorState(): CmsArtistEditorState;
 
-    // Validates one typed artist form input against the shared DB rules.
-    public function validateArtistFormInput(CmsArtistFormInput $input, ?int $artistId = null): CmsArtistFormErrors;
+    // Loads the clean edit-state used by the Dance artist CMS form.
+    public function getEditEditorState(int $artistId): CmsArtistEditorState;
 
-    // Creates one artist and its shared session links from the typed CMS artist form input.
-    public function createArtistFromInput(CmsArtistFormInput $input): int;
+    // Builds the submitted create-state used by the Dance artist CMS form.
+    public function getSubmittedCreateEditorState(array $request, array $files): CmsArtistEditorState;
 
-    // Updates one artist and its shared session links from the typed CMS artist form input.
-    public function updateArtistFromInput(int $artistId, CmsArtistFormInput $input): bool;
+    // Builds the submitted edit-state used by the Dance artist CMS form.
+    public function getSubmittedEditEditorState(int $artistId, array $request, array $files): CmsArtistEditorState;
+
+    // Creates one Dance artist from the typed CMS editor state.
+    public function createArtist(CmsArtistEditorState $state, int $createdBy): int;
+
+    // Updates one Dance artist from the typed CMS editor state.
+    public function updateArtist(CmsArtistEditorState $state): bool;
 
     // Deletes one artist together with its linked shared records.
     public function deleteArtist(int $artistId): bool;

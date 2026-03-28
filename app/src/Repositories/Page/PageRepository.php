@@ -11,11 +11,12 @@ class PageRepository extends BaseRepository implements IPageRepository
         p.id,
         p.page_definition_id,
         p.event_id,
-        p.event_type_id,
+        COALESCE(p.event_type_id, e.event_type_id) AS event_type_id,
         p.created_by,
         COALESCE(p.title, e.title) AS title,
         COALESCE(p.slug, e.slug) AS slug,
-        et.name AS event_type
+        et.name AS event_type,
+        COALESCE(pd.code, \'\') AS page_definition_code
     ';
 
     // Maps one shared page row into the typed page model.
@@ -31,6 +32,7 @@ class PageRepository extends BaseRepository implements IPageRepository
             'SELECT ' . self::SELECT_FIELDS . '
              FROM pages p
              LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
              LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
              WHERE p.slug = ? OR e.slug = ?
              LIMIT 1',
@@ -47,6 +49,7 @@ class PageRepository extends BaseRepository implements IPageRepository
             'SELECT ' . self::SELECT_FIELDS . '
              FROM pages p
              LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
              LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
              WHERE p.id = ?
              LIMIT 1',
@@ -63,10 +66,57 @@ class PageRepository extends BaseRepository implements IPageRepository
             'SELECT ' . self::SELECT_FIELDS . '
              FROM pages p
              LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
              LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
              WHERE p.event_id = ?
              LIMIT 1',
             [$eventId]
+        );
+
+        return $row ? $this->mapRowToPage($row) : null;
+    }
+
+    // Loads the event-detail page-definition id for one event type.
+    public function findEventDetailPageDefinitionId(int $eventTypeId): ?int
+    {
+        $row = $this->fetch(
+            'SELECT id
+             FROM cms_page_definitions
+             WHERE page_type = ? AND event_type_id = ?
+             LIMIT 1',
+            ['event-detail', $eventTypeId]
+        );
+
+        return $row !== null ? (int) ($row['id'] ?? 0) : null;
+    }
+
+    // Loads one page-definition id by its unique CMS code.
+    public function findPageDefinitionIdByCode(string $code): ?int
+    {
+        $row = $this->fetch(
+            'SELECT id
+             FROM cms_page_definitions
+             WHERE code = ?
+             LIMIT 1',
+            [$code]
+        );
+
+        return $row !== null ? (int) ($row['id'] ?? 0) : null;
+    }
+
+    // Loads the first real page that uses the selected definition as the editable template source.
+    public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             WHERE p.page_definition_id = ?
+             ORDER BY p.id ASC
+             LIMIT 1',
+            [$pageDefinitionId]
         );
 
         return $row ? $this->mapRowToPage($row) : null;
@@ -82,6 +132,7 @@ class PageRepository extends BaseRepository implements IPageRepository
             'SELECT ' . self::SELECT_FIELDS . '
              FROM pages p
              LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
              LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
              ORDER BY p.id ASC'
         );

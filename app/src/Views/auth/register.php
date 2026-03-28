@@ -9,6 +9,7 @@ require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 
 $old = $model->old;
+$captchaReady = $model->captchaSiteKey !== '';
 ?>
 
 <main class="container py-4 flex-grow-1">
@@ -18,6 +19,9 @@ $old = $model->old;
 
                         <h1 class="h3 auth-title">Sign up</h1>
                         <p class="auth-subtitle mb-4">Create an account to book and manage tickets.</p>
+                        <?php if ($captchaReady): ?>
+                        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                        <?php endif; ?>
 
                         <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
@@ -75,15 +79,17 @@ $old = $model->old;
                                           minlength="8" autocomplete="new-password">
                               </div>
 
-                              <input type="hidden" name="captcha_token" value="<?= htmlspecialchars($model->captchaToken) ?>">
                               <div>
-                                    <label class="form-label" for="captcha_answer">Captcha</label>
-                                    <div class="form-text mb-2"><?= htmlspecialchars($model->captchaQuestion) ?></div>
-                                    <input class="form-control" id="captcha_answer" name="captcha_answer" required
-                                          inputmode="numeric" autocomplete="off">
+                                    <label class="form-label">Captcha</label>
+                                    <?php if ($captchaReady): ?>
+                                    <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($model->captchaSiteKey) ?>"></div>
+                                    <div class="form-text mt-2">Complete the Google reCAPTCHA before creating your account.</div>
+                                    <?php else: ?>
+                                    <div class="alert alert-warning mb-0">Registration is temporarily unavailable because reCAPTCHA is not configured.</div>
+                                    <?php endif; ?>
                               </div>
 
-                              <button class="btn btn-primary" type="submit">Create account</button>
+                              <button class="btn btn-primary" type="submit" <?= $captchaReady ? '' : 'disabled' ?>>Create account</button>
 
                               <div class="auth-links">
                                     <a class="auth-link" href="/login">Already have an account? Login</a>

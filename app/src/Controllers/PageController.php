@@ -2,15 +2,16 @@
 
 namespace App\Controllers;
 
+use App\Exceptions\PageNotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Story\IStoryService;
 use App\ViewModels\Homepage\HomepagePageViewModel;
+use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use App\ViewModels\Story\StoryLandingPageViewModel;
 use App\ViewModels\Story\StorySchedulePageViewModel;
 use InvalidArgumentException;
-use RuntimeException;
 
 final class PageController extends Controller
 {
@@ -35,7 +36,7 @@ final class PageController extends Controller
             $this->view('Home/Index', [
                 'viewModel' => $viewModel,
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (PageNotFoundException $exception) {
             $this->renderError($exception, 'Homepage not found', 'Unable to load homepage');
         }
     }
@@ -54,23 +55,16 @@ final class PageController extends Controller
                 $viewModel = StoryLandingPageViewModel::fromData($data);
 
                 $this->view('Page/landing', [
-                    'page' => $data->page,
-                    'viewFolder' => 'story',
-                    'title' => $viewModel->title,
                     'viewModel' => $viewModel,
                 ]);
 
                 return;
             }
 
-            $page = $this->pageService->getPage($slug);
-            $viewFolder = $this->resolveViewFolder($page->eventType);
-
             $this->view('Page/landing', [
-                'page' => $page,
-                'viewFolder' => $viewFolder,
+                'viewModel' => PublicPageViewModel::forLanding($this->pageService->getPage($slug)),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (PageNotFoundException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
     }
@@ -83,7 +77,7 @@ final class PageController extends Controller
             $this->view('story/schedule', [
                 'viewModel' => $viewModel,
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (PageNotFoundException $exception) {
             $this->renderError($exception, 'Story schedule not found', 'Unable to load story schedule');
         }
     }
@@ -97,14 +91,10 @@ final class PageController extends Controller
         }
 
         try {
-            $page = $this->pageService->getPage($slug);
-            $viewFolder = $this->resolveViewFolder($page->eventType);
-
             $this->view('Page/detail', [
-                'page' => $page,
-                'viewFolder' => $viewFolder,
+                'viewModel' => PublicPageViewModel::forDetail($this->pageService->getPage($slug)),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (PageNotFoundException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
     }
@@ -131,21 +121,8 @@ final class PageController extends Controller
         return $service;
     }
 
-    // Resolves the shared page-section view folder for the selected event type.
-    private function resolveViewFolder(?string $eventType): string
-    {
-        return match ($eventType) {
-            'Yummy' => 'yummy',
-            'Jazz' => 'jazz',
-            'Dance' => 'dance',
-            'Stories' => 'story',
-            'History' => 'history',
-            default => 'home',
-        };
-    }
-
     // Renders the shared public error page for page and schedule failures.
-    private function renderError(RuntimeException $exception, string $notFoundTitle, string $errorTitle): void
+    private function renderError(PageNotFoundException $exception, string $notFoundTitle, string $errorTitle): void
     {
         $message = $exception->getMessage();
         $statusCode = stripos($message, 'not found') !== false ? 404 : 500;

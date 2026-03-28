@@ -1,20 +1,36 @@
 <?php
-$data = json_decode($section->content ?? '{}', true) ?: [];
-$basePath = '/assets/history/';
+/** @var \App\Models\PageSection $section */
 
-$image   = $basePath . ($data['image'] ?? '');
+$data = json_decode($section->content ?? '{}', true) ?: [];
+$resolveMediaPath = static function (?string $value): string {
+    $path = trim((string) $value);
+
+    if ($path === '') {
+        return '';
+    }
+
+    if (str_starts_with($path, '/') || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        return $path;
+    }
+
+    return '/assets/history/' . ltrim($path, '/');
+};
+
+$imageUrl = $resolveMediaPath($data['image'] ?? '');
 $caption = htmlspecialchars($data['image_caption'] ?? '');
-$body    = $data['body'] ?? '';
-$title   = htmlspecialchars($section->title ?? '');
+$body = $data['body'] ?? '';
+$title = htmlspecialchars($section->title ?? '');
 ?>
 
 <section class="history-detail-section history-detail-section--relevance">
     <div class="history-detail-section__inner">
         <div class="history-detail-section__media">
             <div class="history-detail-section__image-wrap">
-                <img src="<?= $image ?>" alt="<?= $caption ?>" loading="lazy">
-                <?php if ($caption): ?>
-                    <div class="history-detail-section__caption"><?= $caption ?></div>
+                <?php if ($imageUrl !== ''): ?>
+                <img src="<?= htmlspecialchars($imageUrl) ?>" alt="<?= $caption ?>" loading="lazy">
+                <?php endif; ?>
+                <?php if ($caption !== ''): ?>
+                <div class="history-detail-section__caption"><?= $caption ?></div>
                 <?php endif; ?>
             </div>
         </div>
@@ -23,8 +39,8 @@ $title   = htmlspecialchars($section->title ?? '');
             <h2 class="history-detail-section__title"><?= nl2br($title) ?></h2>
 
             <div class="history-detail-section__body history-detail-section__body--bordered">
-                <?php foreach (explode("\n\n", $body) as $para): ?>
-                    <p><?= nl2br(htmlspecialchars(trim($para))) ?></p>
+                <?php foreach (explode("\n\n", $body) as $paragraph): ?>
+                <p><?= nl2br(htmlspecialchars(trim($paragraph))) ?></p>
                 <?php endforeach; ?>
             </div>
         </div>

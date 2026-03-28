@@ -138,6 +138,37 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
     /**
      * @return string[]
      */
+    // Loads the first existing section set for one page definition so new pages reuse the real template.
+    public function findSectionTypesForPageDefinitionId(int $pageDefinitionId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT ps.section_type
+             FROM page_sections ps
+             WHERE ps.page_id = (
+                 SELECT p.id
+                 FROM pages p
+                 JOIN page_sections seed_ps ON seed_ps.page_id = p.id
+                 WHERE p.page_definition_id = ?
+                 GROUP BY p.id
+                 ORDER BY p.id ASC
+                 LIMIT 1
+             )
+             ORDER BY ps.sort_order ASC, ps.id ASC',
+            [$pageDefinitionId]
+        );
+
+        return array_map(
+            static fn(array $row): string => (string) ($row['section_type'] ?? ''),
+            array_values(array_filter(
+                $rows,
+                static fn(array $row): bool => trim((string) ($row['section_type'] ?? '')) !== ''
+            ))
+        );
+    }
+
+    /**
+     * @return string[]
+     */
     // Loads the distinct section types already used by pages in the same shared CMS context.
     public function findSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array
     {

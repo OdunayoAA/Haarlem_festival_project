@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Enum\UserRole;
 use App\Framework\Controller;
 use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\UserAdminFilter;
@@ -27,7 +26,7 @@ final class UsersController extends Controller
         $this->requireLogin();
 
         try {
-            $user = $this->userService->find($this->currentUserId());
+            $user = $this->userService->find($this->sessionUserId());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile($user), 'csrfToken' => $this->csrfToken()]);
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
@@ -41,7 +40,7 @@ final class UsersController extends Controller
         $this->requireLogin();
 
         try {
-            $user = $this->userService->find($this->currentUserId());
+            $user = $this->userService->find($this->sessionUserId());
             $this->view('users/profile_edit', ['model' => UsersViewModel::editProfile($user), 'csrfToken' => $this->csrfToken()]);
         } catch (\Exception $exception) {
             $this->fail('/profile', $exception->getMessage());
@@ -56,13 +55,13 @@ final class UsersController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $this->userService->updateProfileDetails($this->currentUserId(), $input);
+            $this->userService->updateProfileDetails($this->sessionUserId(), $input);
             $this->ok('/profile', 'Profile details updated.');
         } catch (\Exception $exception) {
             $this->error($exception->getMessage());
 
             try {
-                $viewModel = UsersViewModel::editProfile($this->userService->find($this->currentUserId()));
+                $viewModel = UsersViewModel::editProfile($this->userService->find($this->sessionUserId()));
                 $viewModel->fillFromProfileInput($input);
                 $this->view('users/profile_edit', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
             } catch (\Exception $innerException) {
@@ -79,7 +78,7 @@ final class UsersController extends Controller
         try {
             $this->requireCsrfToken();
             $uploadedFile = CmsUploadedFile::fromArray($_FILES['profile_image'] ?? null);
-            $this->userService->updateProfileImage($this->currentUserId(), $uploadedFile);
+            $this->userService->updateProfileImage($this->sessionUserId(), $uploadedFile);
             $this->ok('/profile', 'Profile image updated.');
         } catch (\Exception $exception) {
             $this->fail('/profile', $exception->getMessage());
@@ -89,7 +88,7 @@ final class UsersController extends Controller
     // This method renders the admin users page with search, filter, and sorting applied from the query string.
     public function index(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
 
         $filter = UserAdminFilter::fromQuery($_GET);
         $listing = $this->userService->getAdminListing($filter);
@@ -103,7 +102,7 @@ final class UsersController extends Controller
     // This method renders the create-user form for administrators.
     public function createForm(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
         $this->view('users/create', [
             'model' => UsersViewModel::createUser(),
             'csrfToken' => $this->csrfToken(),
@@ -113,7 +112,7 @@ final class UsersController extends Controller
     // This method processes the create-user form and shows business validation errors back on the form.
     public function create(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
 
         try {
             $this->requireCsrfToken();
@@ -130,7 +129,7 @@ final class UsersController extends Controller
     // This method renders the edit-user form for the selected admin-managed user.
     public function editForm(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
 
         try {
             $user = $this->userService->find((int) ($vars['id'] ?? 0));
@@ -146,7 +145,7 @@ final class UsersController extends Controller
     // This method processes the edit-user form and redisplays the form when business validation fails.
     public function update(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
 
         try {
             $this->requireCsrfToken();
@@ -169,7 +168,7 @@ final class UsersController extends Controller
     // This method deletes the selected user after CSRF validation and service-layer checks.
     public function delete(array $vars = []): void
     {
-        $this->admin();
+        $this->requireAdmin();
 
         try {
             $this->requireCsrfToken();
@@ -178,17 +177,5 @@ final class UsersController extends Controller
         } catch (\Exception $exception) {
             $this->fail('/users', $exception->getMessage());
         }
-    }
-
-    // This method ensures that only administrators can access the CMS user management actions.
-    private function admin(): void
-    {
-        $this->requireRole(UserRole::Admin->value);
-    }
-
-    // This method returns the current logged-in user id from the session for profile loading.
-    private function currentUserId(): int
-    {
-        return (int) ($_SESSION['user']['id'] ?? 0);
     }
 }

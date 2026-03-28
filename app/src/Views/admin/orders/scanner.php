@@ -15,9 +15,9 @@ require __DIR__ . '/../../partials/navbar.php';
 
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
-            <p class="text-muted mb-1">Employee Scanner</p>
+            <p class="text-muted mb-1">Staff Scanner</p>
             <h1 class="mb-1">Scan Tickets</h1>
-            <p class="text-muted mb-0">Scan a code from a ticket page or paste it manually.</p>
+            <p class="text-muted mb-0">Admins and employees can scan a ticket with the device camera or enter the code manually when needed.</p>
         </div>
 
         <div class="d-flex gap-2">
@@ -27,16 +27,36 @@ require __DIR__ . '/../../partials/navbar.php';
 
     <section class="card shadow-sm mb-4">
         <div class="card-body">
-            <form method="post" action="/admin/tickets/scanner" class="row g-3 align-items-end">
-                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                <div class="col-12 col-lg-9">
-                    <label for="ticket_code" class="form-label">Ticket code</label>
-                    <input id="ticket_code" name="ticket_code" type="text" class="form-control" required autofocus>
+            <div class="row g-4">
+                <div class="col-12 col-xl-7">
+                    <h2 class="h5 mb-3">Camera Scanner</h2>
+                    <div class="ratio ratio-4x3 rounded overflow-hidden bg-dark mb-3">
+                        <video data-scanner-video class="w-100 h-100" autoplay playsinline muted></video>
+                    </div>
+                    <p class="text-muted mb-3" data-scanner-status>
+                        Start the camera scanner to read the QR code directly from the ticket.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-dark" data-start-scanner>Start Camera Scanner</button>
+                        <button type="button" class="btn btn-outline-secondary" data-stop-scanner disabled>Stop Camera Scanner</button>
+                    </div>
                 </div>
-                <div class="col-12 col-lg-3">
-                    <button type="submit" class="btn btn-dark w-100">Scan Ticket</button>
+
+                <div class="col-12 col-xl-5">
+                    <h2 class="h5 mb-3">Manual Fallback</h2>
+                    <form method="post" action="/admin/tickets/scanner" class="row g-3 align-items-end" data-ticket-scan-form>
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+                        <div class="col-12">
+                            <label for="ticket_code" class="form-label">Ticket code</label>
+                            <input id="ticket_code" name="ticket_code" type="text" class="form-control" required autofocus data-ticket-code-input>
+                            <div class="form-text">Use this when the camera is unavailable or when a group ticket needs manual confirmation.</div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-dark w-100">Check Ticket</button>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </section>
 
@@ -68,4 +88,5 @@ require __DIR__ . '/../../partials/navbar.php';
     <?php endif; ?>
 </main>
 
+<script src="/js/admin-ticket-scanner.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

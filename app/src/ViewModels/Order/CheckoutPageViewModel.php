@@ -19,7 +19,6 @@ final class CheckoutPageViewModel
         public readonly array $lines,
         public readonly int $itemCount,
         public readonly string $totalAmountLabel,
-        public readonly string $payLaterAction,
     ) {}
 
     /**
@@ -40,7 +39,6 @@ final class CheckoutPageViewModel
             ),
             itemCount: $checkout->itemCount,
             totalAmountLabel: 'EUR ' . number_format($checkout->totalAmount, 2),
-            payLaterAction: '/checkout/pay-later',
         );
     }
 }
