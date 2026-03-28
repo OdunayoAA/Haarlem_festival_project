@@ -137,6 +137,12 @@ final class OrderService implements IOrderService
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
 
             $this->assertSessionCapacity($session, $newQuantity);
+            $delta = $newQuantity - ($existing?->quantity ?? 0);
+            if ($delta > 0) {
+                $this->reserveSessionSeats($session, $delta);
+            } elseif ($delta < 0) {
+                $this->releaseSessionSeats($session->id ?? 0, abs($delta));
+            }
             $this->storeTicketLine($order, $ticketPrice, $existing, $newQuantity);
             $this->refreshOrderTotal($order->id ?? 0);
         });
@@ -175,15 +181,30 @@ final class OrderService implements IOrderService
         $orderItem = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $orderItem, $quantity): void {
+            $session = null;
+            $ticketPrice = null;
+
+            if ($orderItem->sessionId !== null) {
+                $session = $this->requireSession($orderItem->sessionId);
+            } elseif ($orderItem->ticketPriceId !== null) {
+                $ticketPrice = $this->requireTicketPrice($orderItem->ticketPriceId);
+                $session = $this->requireSession($ticketPrice->sessionId);
+            }
+
             if ($quantity <= 0) {
+                if ($session !== null) {
+                    $this->releaseSessionSeats($session->id ?? 0, $orderItem->quantity);
+                }
                 $this->orderItemRepository->delete($orderItem->id ?? 0);
                 $this->refreshOrderTotal($order->id ?? 0);
                 return;
             }
 
-            if ($orderItem->ticketPriceId !== null) {
-                $ticketPrice = $this->requireTicketPrice($orderItem->ticketPriceId);
-                $this->assertSessionCapacity($this->requireSession($ticketPrice->sessionId), $quantity);
+            if ($session !== null) {
+                // Reset then reserve to the new quantity.
+                $this->releaseSessionSeats($session->id ?? 0, $orderItem->quantity);
+                $this->assertSessionCapacity($session, $quantity);
+                $this->reserveSessionSeats($session, $quantity);
             }
 
             $this->orderItemRepository->update(new OrderItem(
@@ -366,6 +387,7 @@ final class OrderService implements IOrderService
                 festivalPassId: null,
                 quantity: $quantity,
                 unitPrice: $ticketPrice->finalPrice(),
+                sessionId: $ticketPrice->sessionId,
             ));
             return;
         }
@@ -375,6 +397,7 @@ final class OrderService implements IOrderService
             ticketPriceId: $ticketPrice->id,
             quantity: $quantity,
             unitPrice: $ticketPrice->finalPrice(),
+            sessionId: $ticketPrice->sessionId,
         ));
     }
 

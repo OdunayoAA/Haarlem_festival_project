@@ -56,9 +56,9 @@ try {
         $r->addRoute('POST', '/cart/items/{id:\d+}/update', ['App\Controllers\CartController', 'updateItem']);
         $r->addRoute('POST', '/cart/items/{id:\d+}/remove', ['App\Controllers\CartController', 'removeItem']);
         $r->addRoute('GET', '/checkout', ['App\Controllers\CheckoutController', 'index']);
-        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'payFromCart']);
+        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'start']);
         $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\CheckoutController', 'detail']);
-        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'payForOrder']);
+        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'retry']);
         // Stripe payment flow (new URLs)
         $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'start']);
         $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\PaymentController', 'retry']);
@@ -210,7 +210,6 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
-
 
 
 
