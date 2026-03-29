@@ -7,13 +7,9 @@ use App\Models\EventType;
 
 final class EventTypeRepository extends BaseRepository implements IEventTypeRepository
 {
-    // Maps one event type row from the shared table into the typed model.
     private function mapRowToEventType(array $row): EventType
     {
-        return new EventType(
-            id: isset($row['id']) ? (int) $row['id'] : null,
-            name: (string) ($row['name'] ?? ''),
-        );
+        return EventType::fromRow($row);
     }
 
     /**
@@ -22,7 +18,7 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
     public function findAll(): array
     {
         $rows = $this->fetchAll(
-            'SELECT id, name
+            'SELECT id, name, color, icon, slug
              FROM event_types
              ORDER BY name ASC'
         );
@@ -33,11 +29,10 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
         );
     }
 
-    // Loads one event type by id for CMS page validation.
     public function findById(int $id): ?EventType
     {
         $row = $this->fetch(
-            'SELECT id, name
+            'SELECT id, name, color, icon, slug
              FROM event_types
              WHERE id = ?
              LIMIT 1',

@@ -280,20 +280,26 @@ final class AuthService implements IAuthService
     // Validates the submitted Google reCAPTCHA response with the configured secret key.
     private function validateRegistrationCaptcha(string $captchaResponse, string $remoteIp): void
     {
-        $siteKey = trim((string) getenv('GOOGLE_RECAPTCHA_SITE_KEY'));
-        $secretKey = trim((string) getenv('GOOGLE_RECAPTCHA_SECRET_KEY'));
-        $responseToken = trim($captchaResponse);
+        $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
 
-        if ($siteKey === '' || $secretKey === '') {
-            throw new UserFacingException('Registration is temporarily unavailable. Google reCAPTCHA is not configured.');
+        if (trim($recaptchaResponse) === '') {
+            throw new \Exception('Please complete the reCAPTCHA verification.');
         }
 
-        if ($responseToken === '') {
-            throw new UserFacingException('Please complete the captcha challenge.');
-        }
+        $config = require __DIR__ . '/../../../config/recaptcha.php';
+        $secretKey = $config['secret_key'] ?? '';
 
-        if (!$this->verifyRegistrationCaptchaResponse($secretKey, $responseToken, $remoteIp)) {
-            throw new UserFacingException('Captcha verification failed. Please try again.');
+        $verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+        $response = file_get_contents($verifyUrl . '?' . http_build_query([
+            'secret'   => $secretKey,
+            'response' => $recaptchaResponse,
+            'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        ]));
+
+        $result = json_decode($response, true);
+
+        if (empty($result['success'])) {
+            throw new \Exception('reCAPTCHA verification failed. Please try again.');
         }
     }
 
