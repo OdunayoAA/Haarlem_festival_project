@@ -1,5 +1,4 @@
 <?php
-
 /** @var \App\Models\PageSection $section */
 
 require_once __DIR__ . '/_helpers.php';
@@ -22,8 +21,8 @@ $bodyHtml = homeSectionText($payload, 'body');
 
             <article class="hf-card hf-card--img hf-img1">
                 <?php if ($primaryImage !== ''): ?>
-                    <img src="<?= htmlspecialchars($primaryImage, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="<?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                <img src="<?= htmlspecialchars($primaryImage, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
             </article>
 
@@ -34,13 +33,13 @@ $bodyHtml = homeSectionText($payload, 'body');
 
             <article class="hf-card hf-card--img hf-img2">
                 <?php if ($secondaryImage !== ''): ?>
-                    <img src="<?= htmlspecialchars($secondaryImage, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="<?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                <img src="<?= htmlspecialchars($secondaryImage, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars((string) ($section->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
             </article>
 
             <article class="hf-card hf-card--stat hf-venues">
-               <span class="num"><?= $section->venueCount >= 20 ? '20+' : htmlspecialchars((string) $section->venueCount, ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="num"><?= htmlspecialchars((string) $section->venueCount, ENT_QUOTES, 'UTF-8') ?></span>
                 <span class="label"><?= htmlspecialchars($venuesLabel, ENT_QUOTES, 'UTF-8') ?></span>
             </article>
         </div>
@@ -49,22 +48,15 @@ $bodyHtml = homeSectionText($payload, 'body');
     <div class="col-lg-6">
         <article class="hf-about">
             <?php if (($section->labelText ?? '') !== ''): ?>
-                <p class="hf-section-label"><?= htmlspecialchars((string) $section->labelText, ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="hf-section-label"><?= htmlspecialchars((string) $section->labelText, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
             <?php if (($section->title ?? '') !== ''): ?>
-                <h2><?php
-                    $titleText = htmlspecialchars((string) $section->title, ENT_QUOTES, 'UTF-8');
-                    $accentWord = htmlspecialchars((string) ($section->subtitle ?? ''), ENT_QUOTES, 'UTF-8');
-                    if ($accentWord !== '') {
-                        $titleText = str_replace($accentWord, '<span class="accent">' . $accentWord . '</span>', $titleText);
-                    }
-                    echo $titleText;
-                    ?></h2>
+            <h2><?= htmlspecialchars((string) $section->title, ENT_QUOTES, 'UTF-8') ?></h2>
             <?php endif; ?>
 
             <?php if ($bodyHtml !== ''): ?>
-                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($bodyHtml) ?></div>
+            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($bodyHtml) ?></div>
             <?php endif; ?>
         </article>
     </div>

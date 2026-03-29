@@ -85,12 +85,6 @@ body {
   line-height: 1;
 }
 
-.hf-maroon .hf-section-label {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
-}
-
 /* ==========================================================================
    Shared CTA button
    Rounded golden action button used throughout the homepage.
@@ -240,8 +234,8 @@ body {
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
 }
 
 /* ==========================================================================
@@ -250,12 +244,11 @@ body {
    ========================================================================== */
 .hf-hero-kicker {
   margin: 0;
-  font-size: clamp(1rem, 1.8vw, 1.9rem);
+  font-size: clamp(0.82rem, 1.1vw, 1rem);
   font-weight: 900;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--hf-gold);
-  align-self: flex-start;
 }
 
 /* ==========================================================================
@@ -307,13 +300,24 @@ body {
    Floating pill on the lower-right area of the hero like the Figma design.
    ========================================================================== */
 .hf-hero-ribbon {
-  align-self: flex-end;
-  margin: 0;
+  position: absolute;
+  right: clamp(20px, 8vw, 120px);
+  bottom: clamp(48px, 12vh, 124px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
   font-size: clamp(1rem, 1.8vw, 1.9rem);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #fff;
+  box-shadow: var(--hf-shadow-hero);
+  z-index: 2;
 }
 
 /* ==========================================================================
@@ -349,11 +353,24 @@ body {
     object-position: center 50%;
   }
 
+  .hf-hero-text {
+    padding: 18px;
+  }
+
   .hf-hero-wordmark__shadow,
   .hf-hero-wordmark__main {
     font-size: clamp(3rem, 15vw, 6rem);
   }
 
+  .hf-hero-ribbon {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 28px;
+    min-height: 44px;
+    padding: 8px 20px;
+    font-size: clamp(0.92rem, 2.8vw, 1.2rem);
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -363,6 +380,10 @@ body {
 
   .hf-hero {
     min-height: 270px;
+  }
+
+  .hf-hero-text {
+    padding: 14px;
   }
 
   .hf-pillbtn {

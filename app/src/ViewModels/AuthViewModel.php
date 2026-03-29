@@ -2,6 +2,8 @@
 
 namespace App\ViewModels;
 
+use App\Models\Auth\RegistrationCaptchaChallenge;
+
 final class AuthViewModel
 {
     public string $css = '/css/auth.css';
@@ -11,17 +13,17 @@ final class AuthViewModel
     public array $old;
 
     public string $token;
-    public string $recaptchaSiteKey;
+    public string $captchaSiteKey;
 
     /**
      * @param array<string,mixed> $old
      */
-    public function __construct(string $title, array $old = [], string $token = '', string $recaptchaSiteKey = '')
+    public function __construct(string $title, array $old = [], string $token = '', string $captchaSiteKey = '')
     {
         $this->title = $title;
         $this->old = $old;
         $this->token = $token;
-        $this->recaptchaSiteKey = $recaptchaSiteKey;
+        $this->captchaSiteKey = $captchaSiteKey;
     }
 
     public static function login(array $old = []): self
@@ -29,14 +31,12 @@ final class AuthViewModel
         return new self('Login', $old);
     }
 
-    public static function register(array $old = []): self
+    public static function register(array $old = [], ?RegistrationCaptchaChallenge $captcha = null): self
     {
-        $config = require __DIR__ . '/../../config/recaptcha.php';
-
         return new self(
             title: 'Sign up',
             old: $old,
-            recaptchaSiteKey: $config['site_key'] ?? '',
+            captchaSiteKey: $captcha?->siteKey ?? '',
         );
     }
 

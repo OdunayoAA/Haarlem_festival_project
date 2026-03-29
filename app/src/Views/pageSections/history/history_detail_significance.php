@@ -1,27 +1,31 @@
 <?php
 /** @var \App\Models\PageSection $section */
 
-use App\ViewModels\History\HistoryDetailSectionViewModel;
-
-$vm = HistoryDetailSectionViewModel::fromSection($section, hasBorder: true);
+$data = json_decode($section->content ?? '{}', true) ?: [];
+$imageUrl = trim((string) ($data['image'] ?? ''));
+$caption = htmlspecialchars($data['image_caption'] ?? '');
+$body = $data['body'] ?? '';
+$title = htmlspecialchars($section->title ?? '');
 ?>
 
 <section class="history-detail-section">
     <div class="history-detail-section__inner">
         <div class="history-detail-section__text">
-            <h2 class="history-detail-section__title"><?= nl2br(htmlspecialchars($vm->title, ENT_QUOTES, 'UTF-8')) ?></h2>
+            <h2 class="history-detail-section__title"><?= nl2br($title) ?></h2>
             <div class="history-detail-section__body history-detail-section__body--bordered">
-                <?php foreach ($vm->bodyParagraphs() as $para): ?>
-                    <p><?= nl2br(htmlspecialchars($para, ENT_QUOTES, 'UTF-8')) ?></p>
+                <?php foreach (explode("\n\n", $body) as $paragraph): ?>
+                <p><?= nl2br(htmlspecialchars(trim($paragraph))) ?></p>
                 <?php endforeach; ?>
             </div>
         </div>
 
         <div class="history-detail-section__media">
             <div class="history-detail-section__image-wrap">
-                <img src="<?= htmlspecialchars($vm->image, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($vm->imageCaption, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                <?php if ($vm->imageCaption !== ''): ?>
-                    <div class="history-detail-section__caption"><?= htmlspecialchars($vm->imageCaption, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php if ($imageUrl !== ''): ?>
+                <img src="<?= htmlspecialchars($imageUrl) ?>" alt="<?= $caption ?>" loading="lazy">
+                <?php endif; ?>
+                <?php if ($caption !== ''): ?>
+                <div class="history-detail-section__caption"><?= $caption ?></div>
                 <?php endif; ?>
             </div>
         </div>
