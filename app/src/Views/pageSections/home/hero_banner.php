@@ -12,7 +12,6 @@ $imagePath = homeSectionImagePath($section->imageUrl);
 $heroLead = $wordmark !== '' ? mb_substr($wordmark, 0, 3) : '';
 $heroTail = $wordmark !== '' ? mb_substr($wordmark, mb_strlen($heroLead)) : '';
 ?>
-
 <section class="hf-hero hf-fullbleed">
     <?php if ($imagePath !== ''): ?>
     <div class="hf-hero-stage">
@@ -36,10 +35,10 @@ $heroTail = $wordmark !== '' ? mb_substr($wordmark, mb_strlen($heroLead)) : '';
                 </span>
             </div>
             <?php endif; ?>
-
-            <?php if ($ribbonText !== ''): ?>
-            <p class="hf-hero-ribbon"><?= htmlspecialchars($ribbonText, ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
         </div>
+
+        <?php if ($ribbonText !== ''): ?>
+        <div class="hf-hero-ribbon"><?= htmlspecialchars($ribbonText, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
     </div>
 </section>

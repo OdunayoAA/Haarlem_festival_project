@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: mysql:3308
--- Generation Time: Mar 29, 2026 at 07:59 PM
--- Server version: 12.1.2-MariaDB-ubu2404
--- PHP Version: 8.3.30
+-- Generation Time: Mar 26, 2026 at 12:22 AM
+-- Server version: 12.0.2-MariaDB-ubu2404
+-- PHP Version: 8.3.27
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -420,22 +420,19 @@ INSERT INTO `events` (`id`, `event_type_id`, `title`, `slug`, `description`, `he
 
 CREATE TABLE `event_types` (
   `id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `color` varchar(20) DEFAULT NULL,
-  `icon` text DEFAULT NULL,
-  `slug` varchar(100) DEFAULT NULL
+  `name` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `event_types`
 --
 
-INSERT INTO `event_types` (`id`, `name`, `color`, `icon`, `slug`) VALUES
-(1, 'Jazz', '#8b5cf6', '<path d=\"M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z\"/>', 'jazz'),
-(2, 'Yummy', '#f97316', '<path d=\"M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z\"/>', 'yummy'),
-(3, 'Dance', '#06b6d4', '<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-12.5v5l4.28 2.54.72-1.21-3.5-2.08V7.5H11z\"/>', 'dance'),
-(4, 'Stories', '#ec4899', '<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\"/>', 'stories'),
-(5, 'History', '#FFBD7B', '<path d=\"M12 2L3 7v2h18V7L12 2zm0 2.5L17.5 7h-11L12 4.5zM5 10v7c0 .55.45 1 1 1h1v4h2v-4h6v4h2v-4h1c.55 0 1-.45 1-1v-7H5zm2 2h2v3H7v-3zm4 0h2v3h-2v-3zm4 0h2v3h-2v-3z\"/>', 'history');
+INSERT INTO `event_types` (`id`, `name`) VALUES
+(3, 'Dance'),
+(5, 'History'),
+(1, 'Jazz'),
+(4, 'Stories'),
+(2, 'Yummy');
 
 -- --------------------------------------------------------
 
@@ -719,44 +716,42 @@ CREATE TABLE `locations` (
   `id` int(11) NOT NULL,
   `name` varchar(200) NOT NULL,
   `address` varchar(255) DEFAULT NULL,
-  `city` varchar(120) DEFAULT NULL,
-  `lat` decimal(10,7) DEFAULT NULL,
-  `lng` decimal(10,7) DEFAULT NULL
+  `city` varchar(120) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `locations`
 --
 
-INSERT INTO `locations` (`id`, `name`, `address`, `city`, `lat`, `lng`) VALUES
-(1, 'Caf?? de Roemer', 'Botermarkt 17, 2011 XL', 'Haarlem', 52.3812000, 4.6362000),
-(2, 'Ratatouille', 'Spaarne 96, 2011 CL', 'Haarlem', 52.3818000, 4.6395000),
-(3, 'Restaurant ML', 'Kleine Houtstraat 70, 2011 DR', 'Haarlem', 52.3795000, 4.6340000),
-(4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG', 'Haarlem', 52.3760000, 4.6290000),
-(5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem', 52.3830000, 4.6370000),
-(6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem', 52.3811000, 4.6358000),
-(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem', 52.3815000, 4.6365000),
-(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem', 52.3845000, 4.6280000),
-(9, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem', 52.3920000, 4.6350000),
-(10, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem', 52.3808000, 4.6378000),
-(11, 'Kweekcaf??', 'Kleverlaan 9, 2023 JC', 'Haarlem', 52.3750000, 4.6150000),
-(12, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem', 52.3810000, 4.6355000),
-(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen', 52.3980000, 4.5870000),
-(14, 'Lichtfabriek', 'Minckelersweg 2, 2031 EM', 'Haarlem', 52.3890000, 4.6450000),
-(15, 'Slachthuis', 'Rockplein 6, 2033 KK', 'Haarlem', 52.3950000, 4.6520000),
-(16, 'Puncher comedy club', 'Grote Markt 10, 2011 RD', 'Haarlem', 52.3809000, 4.6352000),
-(17, 'XO the Club', 'Grote Markt 8, 2011 RD', 'Haarlem', 52.3810000, 4.6350000),
-(18, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem', 52.3830000, 4.6310000),
-(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal', 52.3970000, 4.5720000),
-(20, 'Church of St. Bavo', 'Grote Markt 22, 2011 HL', 'Haarlem', 52.3814000, 4.6368000),
-(21, 'Grote Markt', 'Grote Markt 22, 2011 HL', 'Haarlem', 52.3813000, 4.6360000),
-(22, 'De Hallen', 'Grote Markt 16, 2011 RD', 'Haarlem', 52.3808000, 4.6355000),
-(23, 'Proveniershof', 'Grote Houtstraat 142D, 2011 SW', 'Haarlem', 52.3778000, 4.6332000),
-(24, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem', 52.3830000, 4.6310000),
-(25, 'Waalse Kerk Haarlem', 'Begijnhof 28, 2011 HE', 'Haarlem', 52.3805000, 4.6385000),
-(26, 'Molen de Adriaan', 'Papentorenvest 1A, 2011 AV', 'Haarlem', 52.3836000, 4.6420000),
-(27, 'Amsterdamse Poort', 'Amsterdamse Poort, 2011 BZ', 'Haarlem', 52.3770000, 4.6470000),
-(28, 'Haarlem\'s Oldest Courtyard', 'Wijde Appelaarsteeg 11G, 2011 HB', 'Haarlem', 52.3820000, 4.6400000);
+INSERT INTO `locations` (`id`, `name`, `address`, `city`) VALUES
+(1, 'Caf?? de Roemer', 'Botermarkt 17, 2011 XL', 'Haarlem'),
+(2, 'Ratatouille', 'Spaarne 96, 2011 CL', 'Haarlem'),
+(3, 'Restaurant ML', 'Kleine Houtstraat 70, 2011 DR', 'Haarlem'),
+(4, 'Restaurant Fris', 'Twijnderslaan 7, 2012 BG', 'Haarlem'),
+(5, 'New Vegas', 'Koningstraat 5, 2011 TB', 'Haarlem'),
+(6, 'Grand Cafe Brinkman', 'Grote Markt 13, 2011 RC', 'Haarlem'),
+(7, 'Urban Frenchy Bistro Toujours', 'Oude Groenmarkt 10-12, 2011 HL', 'Haarlem'),
+(8, 'Patronaat', 'Zijlsingel 2, 2013 DN', 'Haarlem'),
+(9, 'Verhalenhuis Haarlem', 'van Egmondstraat 7, Haarlem-Noord', 'Haarlem'),
+(10, 'De Schuur', 'Lange Begijnestraat 9, 2011 HH', 'Haarlem'),
+(11, 'Kweekcaf??', 'Kleverlaan 9, 2023 JC', 'Haarlem'),
+(12, 'Corrie ten Boom huis', 'Barteljorisstraat 19', 'Haarlem'),
+(13, 'Theater Elswout', 'Elswoutslaan 24-a, 2051 AE', 'Overveen'),
+(14, 'Lichtfabriek', 'Minckelersweg 2, 2031 EM', 'Haarlem'),
+(15, 'Slachthuis', 'Rockplein 6, 2033 KK', 'Haarlem'),
+(16, 'Puncher comedy club', 'Grote Markt 10, 2011 RD', 'Haarlem'),
+(17, 'XO the Club', 'Grote Markt 8, 2011 RD', 'Haarlem'),
+(18, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
+(19, 'Caprera Openluchttheater', 'Hoge Duin en Daalseweg 2, 2061 AG', 'Bloemendaal'),
+(20, 'Church of St. Bavo', 'Grote Markt 22, 2011 HL', 'Haarlem'),
+(21, 'Grote Markt', 'Grote Markt 22, 2011 HL', 'Haarlem'),
+(22, 'De Hallen', 'Grote Markt 16, 2011 RD', 'Haarlem'),
+(23, 'Proveniershof', 'Grote Houtstraat 142D, 2011 SW', 'Haarlem'),
+(24, 'Jopenkerk', 'Gedempte Voldersgracht 2, 2011 WD', 'Haarlem'),
+(25, 'Waalse Kerk Haarlem', 'Begijnhof 28, 2011 HE', 'Haarlem'),
+(26, 'Molen de Adriaan', 'Papentorenvest 1A, 2011 AV', 'Haarlem'),
+(27, 'Amsterdamse Poort', 'Amsterdamse Poort, 2011 BZ', 'Haarlem'),
+(28, 'Haarlem\'s Oldest Courtyard', 'Wijde Appelaarsteeg 11G, 2011 HB', 'Haarlem');
 
 -- --------------------------------------------------------
 
@@ -778,9 +773,8 @@ CREATE TABLE `orders` (
 
 INSERT INTO `orders` (`id`, `user_id`, `total_amount`, `status`, `created_at`) VALUES
 (1, 1, 325.00, 'cancelled', '2026-03-22 22:17:40'),
-(2, 1, 155.00, 'pending', '2026-03-29 19:24:38'),
-(3, 6, 80.00, 'pending', '2026-03-23 12:28:15'),
-(4, 1, 155.00, 'pending', '2026-03-29 19:53:22');
+(2, 1, 0.00, 'pending', '2026-03-22 22:18:33'),
+(3, 6, 80.00, 'pending', '2026-03-23 12:28:15');
 
 -- --------------------------------------------------------
 
@@ -811,11 +805,7 @@ INSERT INTO `order_items` (`id`, `order_id`, `ticket_price_id`, `festival_pass_i
 (1, 1, 101, NULL, 1, 1, 75.00, NULL, NULL, 0, 0, NULL),
 (2, 1, NULL, 13, 1, 1, 250.00, NULL, NULL, 0, 0, NULL),
 (6, 3, 112, NULL, 1, 5, 10.00, NULL, NULL, 0, 0, NULL),
-(7, 3, 113, NULL, 1, 3, 10.00, '2026-07-26', 6, 2, 1, 'jddjnds'),
-(12, 2, 131, NULL, 1, 2, 17.50, NULL, NULL, 0, 0, NULL),
-(13, 2, 155, NULL, 1, 2, 60.00, NULL, NULL, 0, 0, NULL),
-(14, 4, 130, NULL, 1, 2, 17.50, NULL, NULL, 0, 0, NULL),
-(15, 4, 154, NULL, 1, 2, 60.00, NULL, NULL, 0, 0, NULL);
+(7, 3, 113, NULL, 1, 3, 10.00, '2026-07-26', 6, 2, 1, 'jddjnds');
 
 -- --------------------------------------------------------
 
@@ -917,12 +907,12 @@ CREATE TABLE `page_sections` (
 
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
 (1, 1, 'hero_banner', NULL, '{\"eyebrow\":\"THE\",\"wordmark\":\"HAARLEM\",\"ribbonText\":\"FESTIVAL\",\"imageAlt\":\"Haarlem festival skyline\"}', '/assets/homepage/hero-banner.jpg', 10, 1, NULL, NULL, NULL, NULL),
-(2, 1, 'about_section', 'Experience THE FESTIVAL.', '{\"body\":\"<p>Welcome to Haarlem, where heritage and creativity meet modern life. From historic streets and live music venues to bold menus and intimate stages, the city invites discovery at every turn. Through five themes History, Jazz, Yummy, Dance, and Stories, the festival offers one shared way to explore Haarlem from morning into the night.</p>\",\"statsDaysLabel\":\"Days\",\"statsEventsLabel\":\"Different Events\",\"statsVenuesLabel\":\"Venues\",\"secondaryImage\":\"/assets/homepage/about-secondary.jpg\"}', '/assets/homepage/about-primary.jpg', 20, 1, NULL, NULL, 'Experience', 'About'),
-(3, 1, 'jazz_card', 'Let the JAZZ Lead the Night', 'Looking for something smoother? Haarlem\'s jazz bars offer warm lights, live instruments, and music that tells a story. Relax, enjoy the moment, and let the rhythm guide your night.', '/assets/homepage/jazz-card.jpg', 60, 1, 'Explore More', '/jazz', NULL, 'Jazz'),
-(4, 1, 'yummy_card', 'YUMMY Experience', '<p>Taste Haarlem like never before with YUMMY, where top local restaurants serve exclusive festival menus you won\'t find anywhere else.</p>', '/assets/homepage/yummy-card.jpg', 80, 1, 'Explore Restaurants', '/yummy', 'Where Haarlem comes to taste.', 'Yummy'),
-(5, 1, 'dance_card', 'Late-Night Beats in Haarlem', 'Haarlem\'s DJs, clubs, and late-night parties keep the energy high and the dance floors alive. From pulsing beats to crowded rooms, the city comes alive after dark. Step into the night, follow the rhythm, and let the music carry you through unforgettable hours.', '/assets/homepage/dance-card.jpg', 70, 1, 'Explore More', '/dance', NULL, 'Dance'),
-(6, 1, 'stories_card', 'Hear the City Speak', '<p>Let voices, performances, and podcasts bring Haarlem to life. From intimate storytelling spaces to lively caf&eacute; stages, stories for all ages fill the city during the festival. Expect emotion, imagination, and unforgettable moments around every corner.</p>', '/assets/homepage/stories-card.jpg', 50, 1, 'Discover Stories', '/stories', 'Winnie de Poeh', 'Explore'),
-(7, 1, 'history_card', 'Step Into Haarlem\'s Rich Past', '<p>Step into a city shaped by centuries of trade, art, and innovation. From medieval streets to Golden Age masterpieces, Haarlem\'s past is still alive today. Discover powerful stories hidden in buildings, alleys, and museums across the city.</p>', '/assets/history/Grote_Markt_History_Landing_Page.png', 40, 1, 'Explore History', '/history', 'St. Bavo Church', 'Explore'),
+(2, 1, 'about_section', 'Experience Haarlem through one festival.', '{\"body\":\"<p>Welcome to Haarlem, where heritage and creativity meet modern life. From historic streets and live music venues to bold menus and intimate stages, the city invites discovery at every turn.</p><p>Through five themes History, Jazz, Yummy, Dance, and Stories, the festival offers one shared way to explore Haarlem from morning into the night.</p>\",\"statsDaysLabel\":\"days\",\"statsEventsLabel\":\"event types\",\"statsVenuesLabel\":\"venues\",\"secondaryImage\":\"/assets/homepage/about-secondary.jpg\"}', '/assets/homepage/about-primary.jpg', 20, 1, NULL, NULL, NULL, 'About'),
+(3, 1, 'jazz_card', 'Jazz after sunset.', '<p>Looking for something smoother? Haarlem\'s jazz bars offer warm lights, live instruments, and the kind of sets that pull a night into focus.</p>', '/assets/homepage/jazz-card.jpg', 60, 1, 'Explore Jazz', '/jazz', NULL, 'Jazz'),
+(4, 1, 'yummy_card', 'Taste the festival.', '<p>Find special festival menus, local ingredients, and memorable tables across Haarlem\'s food scene.</p>', '/assets/homepage/yummy-card.jpg', 80, 1, 'Explore Yummy', '/yummy', NULL, 'Yummy'),
+(5, 1, 'dance_card', 'Late-night beats in Haarlem.', '<p>When the city gets darker, the dance floors, DJs, and club nights keep the energy moving.</p>', '/assets/homepage/dance-card.jpg', 70, 1, 'Explore Dance', '/dance', NULL, 'Dance'),
+(6, 1, 'stories_card', 'Stories that stay with you.', '<p>Discover family shows, live podcasts, and intimate performances that turn listening into an event.</p>', '/assets/homepage/stories-card.jpg', 50, 1, 'Explore Stories', '/stories', NULL, 'Stories'),
+(7, 1, 'history_card', 'History in every street.', '<p>Walk through courtyards, churches, and city routes that still shape Haarlem today.</p>', '/assets/history/Grote_Markt_History_Landing_Page.png', 40, 1, NULL, NULL, NULL, 'History'),
 (8, 2, 'hero_banner', 'YUMMY!', 'Enjoy special festival menus, unique flavors, and local restaurants at their best. Discover, dine, and enjoy the city\'s culinary side.', 'yummy_hero_salad.png', 0, 1, NULL, NULL, NULL, NULL),
 (9, 2, 'about_section', 'The YUMMY Experience', 'YUMMY celebrates the joy of food, craftsmanship, and shared moments. Local restaurants create unique festival menus, giving visitors the chance to taste Haarlem in a fresh and memorable way.', 'yummy_taste_of_craft.jpg', 0, 1, NULL, NULL, NULL, 'About'),
 (10, 2, 'how_it_works', 'Step 1', 'See all participating YUMMY restaurants and their festival menus.', 'icon_search.png', 0, 1, NULL, NULL, NULL, NULL),
@@ -1061,9 +1051,9 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (234, 102, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Live audience energy\", \"highlight1Body\": \"The audience becomes part of the evening atmosphere and the rhythm of the recording.\", \"highlight1Image\": \"/uploads/event-hero-20260321162624-f76c524fca18.jpg\", \"highlight2Title\": \"Omdenken live\", \"highlight2Body\": \"The format turns reflection and humor into a shared live experience.\", \"highlight2Image\": \"/uploads/event-hero-20260321162624-f76c524fca18.jpg\", \"highlight3Title\": \"Festival recording\", \"highlight3Body\": \"This session brings the podcast format directly into the Story festival program.\", \"highlight3Image\": \"/uploads/event-hero-20260321162624-f76c524fca18.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (235, 103, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Local voices\", \"highlight1Body\": \"The story is rooted in people and initiatives close to Haarlem life.\", \"highlight1Image\": \"/assets/media/buurderij main.jpg\", \"highlight2Title\": \"Community rhythm\", \"highlight2Body\": \"The session connects storytelling with social and neighborhood impact.\", \"highlight2Image\": \"/uploads/event-hero-20260321162951-4de41bf66f1a.jpg\", \"highlight3Title\": \"Shared reflection\", \"highlight3Body\": \"It invites the audience to think about what local community really means.\", \"highlight3Image\": \"/uploads/event-hero-20260321162951-4de41bf66f1a.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (236, 104, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Historic setting\", \"highlight1Body\": \"The location adds context and atmosphere to the storytelling experience.\", \"highlight1Image\": \"/uploads/event-hero-20260320191142-692134344c3c.jpg\", \"highlight2Title\": \"Family focus\", \"highlight2Body\": \"The pace and tone are suitable for younger listeners and parents.\", \"highlight2Image\": \"/uploads/event-hero-20260320191142-692134344c3c.jpg\", \"highlight3Title\": \"Accessible format\", \"highlight3Body\": \"The pay-as-you-like model keeps the event open to a wide audience.\", \"highlight3Image\": \"/uploads/event-hero-20260320191142-692134344c3c.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
-(237, 105, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Winner showcase\", \"highlight1Body\": \"The strongest competition entries are brought together in one curated program.\", \"highlight1Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\", \"highlight2Title\": \"Festival best of\", \"highlight2Body\": \"This is one of the clearest ways to sample multiple storytelling voices in one visit.\", \"highlight2Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\", \"highlight3Title\": \"City stories\", \"highlight3Body\": \"The session keeps Haarlem itself at the center of the program.\", \"highlight3Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
+(237, 105, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Winner showcase\", \"highlight1Body\": \"The strongest competition entries are brought together in one curated program.\", \"highlight1Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\", \"highlight2Title\": \"Festival best of\", \"highlight2Body\": \"This is one of the clearest ways to sample multiple storytelling voices in one visit.\", \"highlight2Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\", \"highlight3Title\": \"City stories\", \"highlight3Body\": \"The session keeps Haarlem itself at the center of the program.\", \"highlight3Image\": \"/uploads/event-hero-20260321162434-b783ff511222.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
+(238, 106, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Impact focus\", \"highlight1Body\": \"The session looks at action, people, and outcomes rather than spectacle.\", \"highlight1Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\", \"highlight2Title\": \"Dutch-language evening\", \"highlight2Body\": \"The storytelling is rooted in a local Dutch-speaking audience.\", \"highlight2Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\", \"highlight3Title\": \"Community setting\", \"highlight3Body\": \"The venue supports a closer and more reflective atmosphere.\", \"highlight3Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\"}', NULL, 3, 1, NULL, NULL, NULL, NULL);
 INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`, `image_url`, `sort_order`, `is_visible`, `button_text`, `button_url`, `subtitle`, `label_text`) VALUES
-(238, 106, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Impact focus\", \"highlight1Body\": \"The session looks at action, people, and outcomes rather than spectacle.\", \"highlight1Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\", \"highlight2Title\": \"Dutch-language evening\", \"highlight2Body\": \"The storytelling is rooted in a local Dutch-speaking audience.\", \"highlight2Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\", \"highlight3Title\": \"Community setting\", \"highlight3Body\": \"The venue supports a closer and more reflective atmosphere.\", \"highlight3Image\": \"/uploads/event-hero-20260321160034-ddf91c23c864.webp\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (239, 107, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Live recording\", \"highlight1Body\": \"The audience experiences the podcast format as it happens.\", \"highlight1Image\": \"/uploads/event-hero-20260321155633-d33d59713c64.jpg\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"This event helps keep the Story program welcoming for international visitors too.\", \"highlight2Image\": \"/uploads/event-hero-20260321155633-d33d59713c64.jpg\", \"highlight3Title\": \"Thinking in public\", \"highlight3Body\": \"The live setting gives the conversation more momentum and immediacy.\", \"highlight3Image\": \"/uploads/event-hero-20260321155633-d33d59713c64.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (240, 108, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"/assets/media/Mr Anansi Holding mic.png\", \"highlight2Title\": \"Family rhythm\", \"highlight2Body\": \"The pace works well for mixed-age audiences across the weekend.\", \"highlight2Image\": \"/assets/media/mr anansi tailer.jpeg\", \"highlight3Title\": \"Accessible format\", \"highlight3Body\": \"A short, clear session that fits well into a family festival day.\", \"highlight3Image\": \"/uploads/event-hero-20260321160243-9d37d7db2989.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
 (241, 109, 'story_highlights', NULL, '{\"highlightsTitle\": \"Story Highlights\", \"highlight1Title\": \"Anansi energy\", \"highlight1Body\": \"The trickster character keeps the storytelling playful, clever, and lively.\", \"highlight1Image\": \"/assets/media/Mr Anansi Holding mic.png\", \"highlight2Title\": \"English session\", \"highlight2Body\": \"The event adds a clear English family option to the Story program.\", \"highlight2Image\": \"/assets/media/mr anansi tailer.jpeg\", \"highlight3Title\": \"Weekend family show\", \"highlight3Body\": \"Its running time and tone make it easy to pair with other family events.\", \"highlight3Image\": \"/uploads/event-hero-20260321160346-d4e94f3631a3.jpg\"}', NULL, 3, 1, NULL, NULL, NULL, NULL),
@@ -1128,11 +1118,11 @@ INSERT INTO `page_sections` (`id`, `page_id`, `section_type`, `title`, `content`
 (345, 144, 'artist_platforms', NULL, NULL, NULL, 6, 1, NULL, NULL, NULL, NULL),
 (346, 4, 'reservation', 'Ready to Reserve?', 'Reservation required. A ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬10 fee per person applies and will be deducted from the final bill.', NULL, 90, 1, 'Reserve your Table', '', 'Reservation Information', 'Fill out the form below to reserve your table'),
 (347, 5, 'reservation', 'Ready to Reserve?', 'Reservation required. A ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬10 fee per person applies and will be deducted from the final bill.', NULL, 90, 1, 'Reserve your Table', '', 'Reservation Information', 'Fill out the form below to reserve your table'),
-(348, 1, 'explore', 'Ready to experience Haarlem like never before?', '<p>Step into a four-day celebration of music, food, and culture across Haarlem. Discover unique events, local flavors, and unforgettable stories from morning to night.<br>Every corner of the city has something special waiting for you, explore all the locations where the festival comes to life.</p>', NULL, 30, 1, 'Explore the locations', '#home-locations', NULL, 'Explore'),
-(349, 1, 'explore_tile_a', 'History', 'Haarlem blends history, creativity, and vibrant city life.', '/assets/history/Hero_Image_History_Landing_Pages.jpg', 31, 1, NULL, NULL, NULL, NULL),
-(350, 1, 'explore_tile_b', NULL, 'A warm, energetic city full of stories, taste, and inspiration.', NULL, 32, 1, NULL, NULL, NULL, NULL),
-(351, 1, 'explore_tile_c', NULL, 'A charming city where culture, music, and food meet.', NULL, 33, 1, NULL, NULL, NULL, NULL),
-(352, 1, 'explore_tile_d', 'Yummy', 'Haarlem offers historic beauty with a modern, lively spirit.', '/assets/homepage/yummy-card.jpg', 34, 1, NULL, NULL, NULL, NULL),
+(348, 1, 'explore', 'Ready to experience Haarlem from every angle?', '<p>Move from historic landmarks and spoken-word rooms to jazz stages, dance floors, and restaurant tables. Every part of the city gives the festival a different mood.</p>', NULL, 30, 1, 'Check locations', '#home-locations', NULL, 'Explore'),
+(349, 1, 'explore_tile_a', 'History', 'Hidden courtyards, monuments, and stories in stone.', '/assets/history/Hero_Image_History_Landing_Pages.jpg', 31, 1, NULL, NULL, NULL, NULL),
+(350, 1, 'explore_tile_b', 'Stories', 'Family shows, podcasts, and performances that pull you in.', '/assets/homepage/stories-tile.jpg', 32, 1, NULL, NULL, NULL, NULL),
+(351, 1, 'explore_tile_c', 'Jazz', 'Late sets, intimate stages, and warm city nights.', '/assets/homepage/jazz-card.jpg', 33, 1, NULL, NULL, NULL, NULL),
+(352, 1, 'explore_tile_d', 'Yummy', 'Festival menus and local flavors worth planning around.', '/assets/homepage/yummy-card.jpg', 34, 1, NULL, NULL, NULL, NULL),
 (353, 1, 'locations', 'Check locations', '{\"body\":\"<p>Filter the venues by event type and see where the festival comes to life across Haarlem.</p>\",\"filterHeading\":\"Filter by event type\",\"filterHelp\":\"Browse the venues connected to each part of the festival.\",\"allLabel\":\"All\",\"mapImage\":\"/assets/homepage/locations-map.png\"}', NULL, 90, 1, NULL, NULL, NULL, NULL),
 (354, 145, 'history_hero_banner', 'THE HISTORY OF HAARLEM', '{\"hero_text_top\":\"THE\",\"hero_text_middle\":\"History\",\"hero_text_bottom\":\"OF HAARLEM\",\"sphere_image\":\"Hero_Image_History_Landing_Pages.jpg\",\"sphere_caption\":\"Muses, St. Bavo Church\"}', 'Hero_Section_History_Landing_Page.jpg', 1, 1, NULL, NULL, NULL, NULL),
 (355, 145, 'history_about', 'A City Of Resilience & Creation', '{\"card_image\":\"A_legacy_in_stone_History_Landing_Page.jpg\",\"card_bullet_text\":\"Where History Lives\",\"card_heading\":\"A legacy in stone\",\"about_body\":\"Haarlem is one of the Netherlands\\u0027 oldest cities, shaped by centuries of trade, art, and innovation. From its early settlement along the River Spaarne to its rise as a medieval trading hub, the city grew into a center of craftsmanship and culture. Granted city rights in 1245 during the Dutch Golden age, Haarlem is a city today that defines creativity, resilience and architecture.\"}', NULL, 2, 1, NULL, NULL, NULL, 'About'),
@@ -1177,8 +1167,7 @@ CREATE TABLE `payments` (
 
 INSERT INTO `payments` (`id`, `order_id`, `payment_method`, `amount`, `status`, `created_at`) VALUES
 (1, 1, 'stripe_checkout', 325.00, 'pending', '2026-03-22 22:17:40'),
-(2, 1, 'stripe_checkout', 325.00, 'pending', '2026-03-22 22:17:49'),
-(3, 2, 'stripe_checkout', 155.00, 'pending', '2026-03-29 19:24:38');
+(2, 1, 'stripe_checkout', 325.00, 'pending', '2026-03-22 22:17:49');
 
 -- --------------------------------------------------------
 
@@ -1290,7 +1279,7 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (72, 44, 19, NULL, NULL, '2026-07-25', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Saturday multi-DJ event', '2026-03-11 18:15:09'),
 (73, 45, 19, NULL, NULL, '2026-07-26', '14:00:00', '23:00:00', 'ENG', 2000, 2000, 'Sunday multi-DJ event', '2026-03-11 18:15:10'),
 (74, 46, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
-(75, 46, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'English', 12, 8, 'Walking tour', '2026-03-25 01:54:24'),
+(75, 46, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'English', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (76, 46, 20, NULL, NULL, '2026-07-23', '16:00:00', '18:30:00', 'English', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (77, 46, 20, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (78, 46, 20, NULL, NULL, '2026-07-23', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
@@ -1313,14 +1302,7 @@ INSERT INTO `sessions` (`id`, `event_id`, `location_id`, `hall_id`, `chef_id`, `
 (95, 46, 20, NULL, NULL, '2026-07-26', '10:00:00', '12:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (96, 46, 20, NULL, NULL, '2026-07-26', '13:00:00', '15:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
 (97, 46, 20, NULL, NULL, '2026-07-26', '16:00:00', '18:30:00', 'Dutch', 12, 12, 'Walking tour', '2026-03-25 01:54:24'),
-(99, 46, 21, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Grote Markt', '2026-03-29 16:07:53'),
-(100, 46, 22, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — De Hallen', '2026-03-29 16:07:53'),
-(101, 46, 23, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Proveniershof', '2026-03-29 16:07:53'),
-(102, 46, 24, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Jopenkerk', '2026-03-29 16:07:53'),
-(103, 46, 25, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Waalse Kerk', '2026-03-29 16:07:53'),
-(104, 46, 26, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Molen de Adriaan', '2026-03-29 16:07:53'),
-(105, 46, 27, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Amsterdamse Poort', '2026-03-29 16:07:53'),
-(106, 46, 28, NULL, NULL, '2026-07-23', '10:00:00', '12:30:00', 'English', 12, 12, 'Walking tour stop — Oldest Courtyard', '2026-03-29 16:07:53');
+(98, 49, 24, NULL, NULL, '2026-03-25', '10:00:00', '16:00:00', 'English', 4, 4, NULL, '2026-03-25 19:22:03');
 
 -- --------------------------------------------------------
 
@@ -1952,13 +1934,13 @@ ALTER TABLE `locations`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `pages`
@@ -1976,13 +1958,13 @@ ALTER TABLE `page_sections`
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=107;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 --
 -- AUTO_INCREMENT for table `tickets`

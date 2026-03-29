@@ -57,7 +57,8 @@ final class AuthController extends Controller
     // This method renders the registration form view with a fresh captcha challenge.
     public function registerForm(array $vars = []): void
     {
-    $this->view('auth/register', ['model' => AuthViewModel::register([])]);
+        $captcha = $this->authService->createRegistrationCaptcha();
+        $this->view('auth/register', ['model' => AuthViewModel::register([], $captcha)]);
     }
 
     // This method processes registration, validates captcha, and sends the verification email.
@@ -70,7 +71,8 @@ final class AuthController extends Controller
             $this->ok('/login', 'Account created. Please check your email to verify before logging in.');
         } catch (UserFacingException $exception) {
             $this->error($exception->getMessage());
-         $this->view('auth/register', ['model' => AuthViewModel::register($input->toOldInput())]);
+            $captcha = $this->authService->createRegistrationCaptcha();
+            $this->view('auth/register', ['model' => AuthViewModel::register($input->toOldInput(), $captcha)]);
         }
     }
 

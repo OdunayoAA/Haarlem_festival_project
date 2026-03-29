@@ -9,9 +9,8 @@ require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 
 $old = $model->old;
+$captchaReady = $model->captchaSiteKey !== '';
 ?>
-
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <main class="container py-4 flex-grow-1">
       <div class="auth-wrap">
@@ -81,7 +80,13 @@ $old = $model->old;
                               </div>
 
                               <div>
-                                    <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($model->recaptchaSiteKey ?? '', ENT_QUOTES, 'UTF-8') ?>"></div>
+                                    <label class="form-label">Captcha</label>
+                                    <?php if ($captchaReady): ?>
+                                    <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($model->captchaSiteKey) ?>"></div>
+                                    <div class="form-text mt-2">Complete the Google reCAPTCHA before creating your account.</div>
+                                    <?php else: ?>
+                                    <div class="alert alert-warning mb-0">Registration is temporarily unavailable because reCAPTCHA is not configured.</div>
+                                    <?php endif; ?>
                               </div>
 
                               <button class="btn btn-primary" type="submit" <?= $captchaReady ? '' : 'disabled' ?>>Create account</button>
