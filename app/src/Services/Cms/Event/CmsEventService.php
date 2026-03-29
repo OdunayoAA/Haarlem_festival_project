@@ -33,6 +33,8 @@ use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Repositories\TicketType\TicketTypeRepository;
+use App\Services\Artist\ArtistService;
+use App\Services\Artist\IArtistService;
 use App\Services\Cms\Page\CmsPageEditorService;
 use App\Services\Cms\Page\ICmsPageEditorService;
 use App\Services\Event\EventService;
@@ -60,6 +62,7 @@ final class CmsEventService implements ICmsEventService
         private ?ITicketRepository $ticketRepository = null,
         private ?IFestivalPassRepository $festivalPassRepository = null,
         private ?ITicketTypeRepository $ticketTypeRepository = null,
+        private ?IArtistService $artistService = null,
         private ?IImageService $imageService = null,
         private ?ICmsPageEditorService $cmsPageEditorService = null,
         ?CmsEventMapper $eventMapper = null,
@@ -79,6 +82,7 @@ final class CmsEventService implements ICmsEventService
         $this->ticketRepository = $this->ticketRepository ?? new TicketRepository();
         $this->festivalPassRepository = $this->festivalPassRepository ?? new FestivalPassRepository();
         $this->ticketTypeRepository = $this->ticketTypeRepository ?? new TicketTypeRepository();
+        $this->artistService = $this->artistService ?? new ArtistService();
         $this->imageService = $this->imageService ?? new ImageService();
         $this->cmsPageEditorService = $this->cmsPageEditorService ?? new CmsPageEditorService();
         $this->mediaSchemaMapper = $mediaSchemaMapper ?? new CmsEventMediaSchemaMapper();
@@ -90,6 +94,7 @@ final class CmsEventService implements ICmsEventService
             $this->locationRepository,
             $this->hallRepository,
             $this->ticketTypeRepository,
+            $this->artistService,
             $this->mediaSchemaMapper,
         );
         $this->validationMapper = $validationMapper ?? new CmsEventValidationMapper(
@@ -98,6 +103,7 @@ final class CmsEventService implements ICmsEventService
             $this->locationRepository,
             $this->hallRepository,
             $this->ticketTypeRepository,
+            $this->artistService,
             $this->mediaMapper,
         );
         $this->pageMapper = $pageMapper ?? new CmsEventPageMapper($this->pageRepository, $this->pageSectionRepository);
@@ -106,6 +112,7 @@ final class CmsEventService implements ICmsEventService
             $this->ticketRepository,
             $this->festivalPassRepository,
             $this->ticketTypeRepository,
+            $this->artistService,
         );
     }
 
@@ -445,3 +452,5 @@ final class CmsEventService implements ICmsEventService
         return $state->id;
     }
 }
+
+

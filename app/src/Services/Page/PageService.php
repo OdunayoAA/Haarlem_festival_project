@@ -588,7 +588,7 @@ final class PageService implements IPageService
                         'artists' => $artists[$eventId] ?? [],
                         'minPrice' => $prices[$eventId] ?? null,
                         'priceLabel' => (($prices[$eventId] ?? null) !== null && (float) $prices[$eventId] > 0)
-                            ? '€' . number_format((float) $prices[$eventId], 2)
+                            ? 'â‚¬' . number_format((float) $prices[$eventId], 2)
                             : 'FREE',
                         'detailUrl' => '/jazz/' . urlencode((string) $event->slug),
                         'programUrl' => $this->eventCartHref($eventId),
@@ -602,7 +602,7 @@ final class PageService implements IPageService
     private function buildDanceArtists(): array
     {
         return [
-            'artists' => (new ArtistService())->findByType('DJ'),
+            'artists' => (new ArtistService())->findForDanceCms(),
         ];
     }
 
@@ -677,7 +677,7 @@ final class PageService implements IPageService
                 'endTimeLabel' => substr((string) $session->endTime, 0, 5),
                 'language' => $session->language,
                 'minPrice' => $prices[$session->eventId] ?? null,
-                'priceLabel' => $price <= 0 ? 'FREE' : '€' . number_format($price, 2),
+                'priceLabel' => $price <= 0 ? 'FREE' : 'â‚¬' . number_format($price, 2),
                 'locationLabel' => $locationLabel,
                 'location' => $location ? (object) ['name' => $location->name] : null,
                 'hall' => $hall ? (object) ['name' => $hall->name] : null,
@@ -990,7 +990,7 @@ final class PageService implements IPageService
             $isFamily = str_contains(strtolower($ticketType), 'family');
             $cards[$ticketTypeId] = [
                 'title' => $ticketType,
-                'priceLabel' => '�' . number_format((float) $ticketPrice->price, 2),
+                'priceLabel' => '€' . number_format((float) $ticketPrice->price, 2),
                 'note' => $isFamily ? 'Up to 4 people' : 'Per person',
                 'spotLabel' => $isFamily ? '4 spots per ticket' : '1 spot per ticket',
             ];
@@ -1163,6 +1163,7 @@ final class PageService implements IPageService
     }
 
 }
+
 
 
 

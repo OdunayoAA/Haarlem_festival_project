@@ -2,6 +2,7 @@
 
 namespace App\Models\Cms;
 
+use App\Models\Artist;
 use App\Models\EventType;
 use App\Models\Hall;
 use App\Models\Location;
@@ -15,6 +16,7 @@ final class CmsEventFormOptions
      * @param Location[] $locations
      * @param Hall[] $halls
      * @param TicketType[] $ticketTypes
+     * @param Artist[] $danceArtists
      */
     public function __construct(
         public readonly array $eventTypes,
@@ -22,5 +24,6 @@ final class CmsEventFormOptions
         public readonly array $locations,
         public readonly array $halls,
         public readonly array $ticketTypes,
+        public readonly array $danceArtists,
     ) {}
 }

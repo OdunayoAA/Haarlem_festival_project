@@ -2,10 +2,12 @@
 
 namespace App\Mappers\CmsMapper;
 
-use App\Models\Artist;
-use App\Models\Cms\CmsArtistFormInput;
-use App\Models\Cms\CmsUploadedFile;
 use App\Exceptions\CmsArtistException;
+use App\Models\Artist;
+use App\Models\Cms\CmsArtistAlbumFormInput;
+use App\Models\Cms\CmsArtistFormInput;
+use App\Models\Cms\CmsEventMediaSlotInput;
+use App\Models\Cms\CmsUploadedFile;
 
 final class CmsArtistUploadMapper
 {
@@ -46,19 +48,62 @@ final class CmsArtistUploadMapper
     // Resolves the stored image path after applying any uploaded artist image.
     public function resolveImagePath(CmsArtistFormInput $input, ?Artist $existingArtist): string
     {
-        $imagePath = $existingArtist?->imageUrl ?? $input->imageUrl;
+        return $this->resolveAssetPath(
+            currentValue: $existingArtist?->imageUrl ?? $input->imageUrl,
+            upload: $input->imageUpload,
+            prefix: 'artist-image',
+            label: 'artist image',
+        );
+    }
 
-        if ($input->imageUpload->hasUpload()) {
-            $imagePath = $this->storeUploadedImage($input->imageUpload, 'artist-image');
+    // Resolves the stored album cover path after applying any uploaded album image.
+    public function resolveAlbumCoverPath(CmsArtistAlbumFormInput $album, int $index): string
+    {
+        return $this->resolveAssetPath(
+            currentValue: $album->coverImage,
+            upload: $album->coverImageUpload,
+            prefix: 'artist-album-' . $index,
+            label: 'album cover',
+        );
+    }
+
+    /**
+     * @param CmsEventMediaSlotInput[] $mediaSlots
+     * @return array<string, string>
+     */
+    // Resolves the stored dance detail media paths after applying any uploaded files.
+    public function resolveMediaSlotPaths(array $mediaSlots): array
+    {
+        $paths = [];
+
+        foreach ($mediaSlots as $slot) {
+            $paths[$slot->imageType] = $this->resolveAssetPath(
+                currentValue: $slot->currentValue,
+                upload: $slot->upload,
+                prefix: 'artist-media-' . $slot->imageType,
+                label: 'detail media',
+            );
         }
 
-        return trim((string) $imagePath);
+        return $paths;
+    }
+
+    // Resolves one stored public path by reusing the current value unless a new upload is present.
+    private function resolveAssetPath(string $currentValue, CmsUploadedFile $upload, string $prefix, string $label): string
+    {
+        $assetPath = trim($currentValue);
+
+        if ($upload->hasUpload()) {
+            $assetPath = $this->storeUploadedImage($upload, $prefix, $label);
+        }
+
+        return $assetPath;
     }
 
     // Stores one uploaded artist image and returns the public path used by the frontend.
-    public function storeUploadedImage(CmsUploadedFile $file, string $prefix): string
+    public function storeUploadedImage(CmsUploadedFile $file, string $prefix, string $label = 'artist image'): string
     {
-        $validationMessage = $this->validateImageUpload($file, 'artist image');
+        $validationMessage = $this->validateImageUpload($file, $label);
 
         if ($validationMessage !== '') {
             throw new CmsArtistException($validationMessage);

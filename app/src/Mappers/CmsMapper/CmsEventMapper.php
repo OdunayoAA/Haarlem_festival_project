@@ -2,6 +2,7 @@
 
 namespace App\Mappers\CmsMapper;
 
+use App\Enum\ArtistType;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
 use App\Models\Cms\CmsEventPassFormInput;
@@ -16,6 +17,7 @@ use App\Repositories\Location\ILocationRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
+use App\Services\Artist\IArtistService;
 use App\Services\Cms\Text\CmsTextSanitizer;
 
 final class CmsEventMapper
@@ -27,6 +29,7 @@ final class CmsEventMapper
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private ITicketTypeRepository $ticketTypeRepository,
+        private IArtistService $artistService,
         private CmsEventMediaSchemaMapper $mediaSchemaMapper = new CmsEventMediaSchemaMapper(),
     ) {}
 
@@ -68,6 +71,7 @@ final class CmsEventMapper
             locations: $this->locationRepository->findAll(),
             halls: $this->hallRepository->findAll(),
             ticketTypes: $this->ticketTypeRepository->findAll(),
+            danceArtists: $this->artistService->findForDanceCms(),
         );
     }
 
@@ -110,3 +114,4 @@ final class CmsEventMapper
         );
     }
 }
+

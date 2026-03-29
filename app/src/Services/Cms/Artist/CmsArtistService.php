@@ -8,10 +8,16 @@ use App\Mappers\CmsMapper\CmsArtistPageMapper;
 use App\Mappers\CmsMapper\CmsArtistUploadMapper;
 use App\Mappers\CmsMapper\CmsArtistValidationMapper;
 use App\Models\Artist;
+use App\Models\ArtistAlbum;
 use App\Models\Cms\CmsArtistEditorState;
 use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
+use App\Models\Dance\ArtistMedia;
+use App\Models\Dance\ArtistStat;
+use App\Repositories\Artist\ArtistMediaRepository;
+use App\Repositories\Artist\ArtistRepository;
+use App\Repositories\Artist\IArtistRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
@@ -34,6 +40,8 @@ final class CmsArtistService implements ICmsArtistService
 
     public function __construct(
         private ?IArtistService $artistService = null,
+        private ?IArtistRepository $artistRepository = null,
+        private ?ArtistMediaRepository $artistMediaRepository = null,
         private ?IEventService $eventService = null,
         private ?ISessionRepository $sessionRepository = null,
         private ?IPageRepository $pageRepository = null,
@@ -45,6 +53,8 @@ final class CmsArtistService implements ICmsArtistService
         ?CmsArtistValidationMapper $validationMapper = null,
     ) {
         $this->artistService = $this->artistService ?? new ArtistService();
+        $this->artistRepository = $this->artistRepository ?? new ArtistRepository();
+        $this->artistMediaRepository = $this->artistMediaRepository ?? new ArtistMediaRepository();
         $this->eventService = $this->eventService ?? new EventService();
         $this->sessionRepository = $this->sessionRepository ?? new SessionRepository();
         $this->pageRepository = $this->pageRepository ?? new PageRepository();
@@ -77,7 +87,12 @@ final class CmsArtistService implements ICmsArtistService
     // Loads the clean create-state used by the Dance artist CMS form.
     public function getCreateEditorState(): CmsArtistEditorState
     {
-        return $this->editorState(null, CmsArtistFormInput::empty(), CmsArtistFormErrors::empty(), $this->templateDetailBlocks());
+        return $this->editorState(
+            null,
+            CmsArtistFormInput::empty($this->artistMapper->getDanceArtistMediaSlotDefinitions()),
+            CmsArtistFormErrors::empty(),
+            $this->templateDetailBlocks(),
+        );
     }
 
     // Loads the clean edit-state used by the Dance artist CMS form.
@@ -91,13 +106,23 @@ final class CmsArtistService implements ICmsArtistService
     // Builds the submitted create-state used by the Dance artist CMS form.
     public function getSubmittedCreateEditorState(array $request, array $files): CmsArtistEditorState
     {
-        return $this->submittedState(null, CmsArtistFormInput::fromRequest($request, $files), $request, $files);
+        return $this->submittedState(
+            null,
+            CmsArtistFormInput::fromRequest($request, $files, $this->artistMapper->getDanceArtistMediaSlotDefinitions()),
+            $request,
+            $files,
+        );
     }
 
     // Builds the submitted edit-state used by the Dance artist CMS form.
     public function getSubmittedEditEditorState(int $artistId, array $request, array $files): CmsArtistEditorState
     {
-        return $this->submittedState($artistId, CmsArtistFormInput::fromRequest($request, $files), $request, $files);
+        return $this->submittedState(
+            $artistId,
+            CmsArtistFormInput::fromRequest($request, $files, $this->artistMapper->getDanceArtistMediaSlotDefinitions()),
+            $request,
+            $files,
+        );
     }
 
     // Creates one Dance artist from the typed CMS editor state.
@@ -106,7 +131,7 @@ final class CmsArtistService implements ICmsArtistService
         $this->ensureSavable($state);
         $artistId = $this->storeArtist($state->input, null);
         $artist = $this->requireArtist($artistId, 'The artist was created but could not be loaded afterwards.');
-        $this->syncArtistDetails($artist, [], $state->input->sessionIds, $createdBy, $state->detailBlocks);
+        $this->syncArtistDetails($artist, $createdBy, $state->detailBlocks, $state->input);
 
         return $artistId;
     }
@@ -116,11 +141,10 @@ final class CmsArtistService implements ICmsArtistService
     {
         $artistId = $this->requireStateId($state);
         $existingArtist = $this->requireArtist($artistId, 'Artist not found.');
-        $existingSessionIds = $this->artistService->findSessionIdsByArtistId($artistId);
         $this->ensureSavable($state);
         $result = $this->storeArtist($state->input, $existingArtist) > 0;
         $artist = $this->requireArtist($artistId, 'Artist not found.');
-        $this->syncArtistDetails($artist, $existingSessionIds, $state->input->sessionIds, 0, $state->detailBlocks);
+        $this->syncArtistDetails($artist, 0, $state->detailBlocks, $state->input);
 
         return $result;
     }
@@ -178,20 +202,120 @@ final class CmsArtistService implements ICmsArtistService
         return $existingArtist === null ? $this->artistService->create($artist) : ($this->artistService->update($artist) ? (int) $artist->id : 0);
     }
 
-    /**
-     * @param int[] $existingSessionIds
-     * @param int[] $submittedSessionIds
-     */
-    // Syncs the saved artist sessions and linked Dance detail page in one place.
-    private function syncArtistDetails(Artist $artist, array $existingSessionIds, array $submittedSessionIds, int $createdBy, array $detailBlocks): void
+    // Syncs the saved artist detail page and public detail content in one place.
+    private function syncArtistDetails(Artist $artist, int $createdBy, array $detailBlocks, CmsArtistFormInput $input): void
     {
         $artistId = (int) ($artist->id ?? 0);
-        $this->artistMapper->syncSessionLinks($artistId, $existingSessionIds, $submittedSessionIds);
         $this->artistPageMapper->ensureDetailPageForArtist($artist, $createdBy);
 
         if ($detailBlocks !== []) {
             $this->cmsPageEditorService->syncPageBlocks($this->requireDetailPage($artist), $detailBlocks);
         }
+
+        $this->syncArtistContent($artistId, $input);
+    }
+
+    // Syncs the stored artist albums, fixed detail media, and career stats shown on the public page.
+    private function syncArtistContent(int $artistId, CmsArtistFormInput $input): void
+    {
+        $this->artistRepository->replaceAlbumsForArtist($artistId, $this->mapAlbums($input));
+        $this->artistMediaRepository->replaceForArtist($artistId, $this->mapMedia($input));
+        $this->artistRepository->replaceStatsForArtist($artistId, $this->mapStats($input));
+    }
+
+    /**
+     * @return ArtistAlbum[]
+     */
+    // Maps the submitted album cards into the stored artist album rows.
+    private function mapAlbums(CmsArtistFormInput $input): array
+    {
+        $albums = [];
+
+        foreach ($input->albums as $index => $album) {
+            if (!$album->hasContent()) {
+                continue;
+            }
+
+            $coverImage = $this->uploadMapper->resolveAlbumCoverPath($album, $index + 1);
+            $sortOrder = is_numeric($album->sortOrder) ? (int) $album->sortOrder : ($index + 1);
+
+            $albums[] = new ArtistAlbum(
+                id: 0,
+                artistId: $input->id ?? 0,
+                title: $album->title,
+                releaseDate: $album->releaseDate !== '' ? $album->releaseDate : null,
+                description: $album->description !== '' ? $album->description : null,
+                coverImage: $coverImage !== '' ? $coverImage : null,
+                listenUrl: $album->listenUrl !== '' ? $album->listenUrl : null,
+                sortOrder: $sortOrder,
+                buttonText: $album->buttonText !== '' ? $album->buttonText : null,
+                artistName: null,
+            );
+        }
+
+        return $albums;
+    }
+
+    /**
+     * @return ArtistMedia[]
+     */
+    // Maps the submitted fixed dance detail media slots back into the stored artist media rows.
+    private function mapMedia(CmsArtistFormInput $input): array
+    {
+        $slotPaths = $this->uploadMapper->resolveMediaSlotPaths($input->mediaSlots);
+        $definitionsByType = [];
+        $media = [];
+
+        foreach ($this->artistMapper->getDanceArtistMediaSlotDefinitions() as $definition) {
+            $definitionsByType[$definition->imageType] = $definition;
+        }
+
+        foreach ($slotPaths as $imageType => $path) {
+            $storedPath = trim($path);
+
+            if ($storedPath === '') {
+                continue;
+            }
+
+            [$mediaType, $sortOrder] = $this->mediaTypeAndOrder($imageType);
+            $definition = $definitionsByType[$imageType] ?? null;
+
+            $media[] = new ArtistMedia(
+                id: 0,
+                artistId: $input->id ?? 0,
+                fileName: $storedPath,
+                mediaType: $mediaType,
+                altText: $definition?->label,
+                sortOrder: $sortOrder,
+            );
+        }
+
+        return $media;
+    }
+
+    /**
+     * @return ArtistStat[]
+     */
+    // Filters the submitted stat cards down to the public stats that actually contain content.
+    private function mapStats(CmsArtistFormInput $input): array
+    {
+        return array_values(array_filter(
+            $input->stats,
+            static fn(ArtistStat $stat): bool => trim($stat->statValue) !== '' || trim($stat->statLabel) !== '',
+        ));
+    }
+
+    /**
+     * @return array{0:string,1:int}
+     */
+    // Resolves one fixed editor slot back to the stored artist media type and sort order.
+    private function mediaTypeAndOrder(string $imageType): array
+    {
+        if (preg_match('/^(top_song|top_album|gallery)_(\d+)$/', $imageType, $matches) === 1) {
+            return [$matches[1], (int) $matches[2]];
+        }
+
+        return [$imageType, 1];
     }
 
     // Guards the CMS artist save flow so invalid editor states never reach storage.

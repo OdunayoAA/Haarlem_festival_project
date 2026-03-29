@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
             <h1 class="mb-1">Dance Artists</h1>
-            <p class="text-muted mb-0">Manage Dance artist detail pages and attach each artist to the real shared festival sessions.</p>
+            <p class="text-muted mb-0">Manage dance artist detail pages and public artist-card content. Event schedules and prices stay in the event CMS flow.</p>
         </div>
 
         <div class="d-flex gap-2">
@@ -98,3 +98,4 @@ require_once __DIR__ . '/../../shared/alerts.php';
 </div>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>
+

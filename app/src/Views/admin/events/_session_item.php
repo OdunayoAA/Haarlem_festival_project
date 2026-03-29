@@ -91,6 +91,35 @@ $fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'session';
                 <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_remarks">Remarks</label>
                 <textarea id="session_<?= htmlspecialchars($fieldId) ?>_remarks" name="sessions[<?= htmlspecialchars($fieldIndex) ?>][remarks]" rows="3" class="form-control"><?= htmlspecialchars($session->remarks) ?></textarea>
             </div>
+
+            <?php if ($viewModel->showDanceArtistPicker): ?>
+            <div class="col-12">
+                <label class="form-label d-block">Dance Artists</label>
+                <div class="border rounded p-3 <?= $session->danceArtistsError !== '' ? 'border-danger' : '' ?>">
+                    <div class="row g-2">
+                        <?php foreach ($session->danceArtistOptions as $artistOption): ?>
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <label class="form-check mb-0">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][artist_ids][]"
+                                    value="<?= htmlspecialchars($artistOption->value) ?>"
+                                    <?= $artistOption->selected ? 'checked' : '' ?>
+                                >
+                                <span class="form-check-label"><?= htmlspecialchars($artistOption->label) ?></span>
+                            </label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <?php if ($session->danceArtistsError !== ''): ?>
+                <div class="text-danger small mt-2"><?= htmlspecialchars($session->danceArtistsError) ?></div>
+                <?php else: ?>
+                <div class="form-text">Select the artists that should appear on this dance session and feed the public dance program.</div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </div>
 
         <div class="mt-4">

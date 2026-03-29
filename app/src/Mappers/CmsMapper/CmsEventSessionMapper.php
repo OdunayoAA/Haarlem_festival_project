@@ -2,6 +2,7 @@
 
 namespace App\Mappers\CmsMapper;
 
+use App\Exceptions\CmsEventException;
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
@@ -13,7 +14,7 @@ use App\Repositories\FestivalPass\IFestivalPassRepository;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
-use App\Exceptions\CmsEventException;
+use App\Services\Artist\IArtistService;
 
 final class CmsEventSessionMapper
 {
@@ -22,6 +23,7 @@ final class CmsEventSessionMapper
         private ITicketRepository $ticketRepository,
         private IFestivalPassRepository $festivalPassRepository,
         private ITicketTypeRepository $ticketTypeRepository,
+        private IArtistService $artistService,
     ) {}
 
     /**
@@ -47,7 +49,12 @@ final class CmsEventSessionMapper
                 );
             }
 
-            $items[] = CmsEventSessionFormInput::fromSession($session, $ticketPricesByTypeId, $ticketTypes);
+            $items[] = CmsEventSessionFormInput::fromSession(
+                $session,
+                $ticketPricesByTypeId,
+                $ticketTypes,
+                $this->artistService->findArtistIdsBySessionId($session->id),
+            );
         }
 
         return $items;
@@ -90,6 +97,7 @@ final class CmsEventSessionMapper
         foreach ($existingSessionsById as $existingSessionId => $existingSession) {
             if (!in_array($existingSessionId, $requestedIds, true)) {
                 $this->ticketRepository->deleteBySessionId($existingSessionId);
+                $this->artistService->replaceSessionArtists($existingSessionId, []);
                 $this->sessionRepository->delete($existingSessionId);
             }
         }
@@ -110,6 +118,7 @@ final class CmsEventSessionMapper
                 $this->sessionRepository->update($sessionModel);
             }
 
+            $this->artistService->replaceSessionArtists($sessionId, $sessionInput->artistIds);
             $this->syncTicketPrices($sessionId, $sessionInput);
         }
     }
@@ -256,6 +265,3 @@ final class CmsEventSessionMapper
         return strlen($value) === 5 ? $value . ':00' : $value;
     }
 }
-
-
-

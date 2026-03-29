@@ -8,48 +8,58 @@
     </h2>
 
     <div class="dance-artist-schedule__list">
+        <?php if ($schedule === []): ?>
+            <article class="dance-artist-schedule__card">
+                <div class="dance-artist-schedule__content">
+                    <div class="dance-artist-schedule__left">
+                        <p class="dance-artist-schedule__meta">No event schedule has been added for this artist yet.</p>
+                    </div>
+                </div>
+            </article>
+        <?php endif; ?>
+
         <?php foreach ($schedule as $item): ?>
-            <?php $cardImageUrl = $item['card_image'] ?? ($item['hero_image'] ?? '/assets/dance/events/default.jpg'); ?>
+            <?php $cardImageUrl = $item->heroImage !== '' ? $item->heroImage : '/assets/dance/events/default.jpg'; ?>
             <article class="dance-artist-schedule__card">
                 <img
                     src="<?= htmlspecialchars($cardImageUrl) ?>"
-                    alt="<?= htmlspecialchars($item['event_title'] ?? 'Event') ?>"
+                    alt="<?= htmlspecialchars($item->eventTitle !== '' ? $item->eventTitle : 'Event') ?>"
                     class="dance-artist-schedule__image"
                 >
 
                 <div class="dance-artist-schedule__content">
                     <div class="dance-artist-schedule__left">
                         <p class="dance-artist-schedule__meta">
-                            — <?= htmlspecialchars(date('D, d M Y', strtotime($item['session_date']))) ?>
-                            • <?= htmlspecialchars(substr($item['start_time'], 0, 5)) ?>
-                            - <?= htmlspecialchars(substr($item['end_time'], 0, 5)) ?>
+                            <?= htmlspecialchars(date('D, d M Y', strtotime($item->sessionDate))) ?>
+                            | <?= htmlspecialchars(substr($item->startTime, 0, 5)) ?>
+                            - <?= htmlspecialchars(substr($item->endTime, 0, 5)) ?>
                         </p>
 
                         <h3 class="dance-artist-schedule__title">
-                            <?= htmlspecialchars($item['event_title']) ?>
+                            <?= htmlspecialchars($item->eventTitle) ?>
                         </h3>
 
-                        <?php if (!empty($item['location_address'])): ?>
+                        <?php if ($item->locationAddress !== ''): ?>
                             <p class="dance-artist-schedule__address">
-                                <?= htmlspecialchars($item['location_address']) ?>
+                                <?= htmlspecialchars($item->locationAddress) ?>
                             </p>
                         <?php endif; ?>
 
                         <p class="dance-artist-schedule__location">
                             <span class="icon-pin"></span>
-                            <?= htmlspecialchars($item['location_name'] ?? 'Venue') ?>
+                            <?= htmlspecialchars($item->locationName !== '' ? $item->locationName : 'Venue') ?>
                         </p>
                     </div>
 
                     <div class="dance-artist-schedule__right">
-                        <?php if (!empty($item['min_price'])): ?>
+                        <?php if ($item->minPrice !== null): ?>
                             <p class="dance-artist-schedule__price">
                                 <span class="icon-ticket"></span>
-                                €<?= number_format((float)$item['min_price'], 2, ',', '.') ?>
+                                EUR <?= number_format($item->minPrice, 2, ',', '.') ?>
                             </p>
                         <?php endif; ?>
 
-                        <a href="/cart?event=<?= urlencode((string) ($item['event_id'] ?? '')) ?>" class="dance-artist-schedule__button">
+                        <a href="/cart?event=<?= urlencode((string) $item->eventId) ?>" class="dance-artist-schedule__button">
                             Add to cart
                         </a>
                     </div>

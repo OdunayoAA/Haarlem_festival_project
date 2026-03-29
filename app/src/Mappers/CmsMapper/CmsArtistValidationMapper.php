@@ -33,10 +33,17 @@ final class CmsArtistValidationMapper
             }
         }
 
+        $allowedTypes = [
+            ArtistType::DJ->value,
+            ArtistType::Artist->value,
+            ArtistType::Band->value,
+            ArtistType::Collective->value,
+        ];
+
         if ($input->type === '') {
             $typeError = 'Please choose the artist type.';
-        } elseif (ArtistType::tryFrom($input->type) === null) {
-            $typeError = 'Please choose a valid artist type.';
+        } elseif (!in_array($input->type, $allowedTypes, true)) {
+            $typeError = 'Please choose a dance-related artist type.';
         }
 
         return new CmsArtistFormErrors(

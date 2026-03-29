@@ -2,9 +2,12 @@
 
 namespace App\ViewModels\Admin\Events;
 
+use App\ViewModels\Admin\AdminSelectOptionViewModel;
+
 final class EventSessionViewModel
 {
     /**
+     * @param AdminSelectOptionViewModel[] $danceArtistOptions
      * @param EventTicketPriceViewModel[] $ticketPrices
      */
     public function __construct(
@@ -18,6 +21,7 @@ final class EventSessionViewModel
         public readonly string $totalSeats,
         public readonly string $availableSeats,
         public readonly string $remarks,
+        public readonly array $danceArtistOptions,
         public readonly string $locationError,
         public readonly string $hallError,
         public readonly string $sessionDateError,
@@ -26,6 +30,7 @@ final class EventSessionViewModel
         public readonly string $totalSeatsError,
         public readonly string $availableSeatsError,
         public readonly string $remarksError,
+        public readonly string $danceArtistsError,
         public readonly string $ticketPricesError,
         public readonly array $ticketPrices,
     ) {}
