@@ -1,16 +1,16 @@
 <?php
 
-/** @var \App\ViewModels\Story\StoryDetailPageViewModel $viewModel */
+/** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */
 
-$galleryOne = $viewModel->galleryImages[0] ?? null;
-$galleryTwo = $viewModel->galleryImages[1] ?? null;
-$galleryThree = $viewModel->galleryImages[2] ?? null;
+$galleryOne = $section->storyGalleryImages[0] ?? null;
+$galleryTwo = $section->storyGalleryImages[1] ?? null;
+$galleryThree = $section->storyGalleryImages[2] ?? null;
 ?>
 
-<?php if ($viewModel->galleryTitle !== '' || $galleryOne !== null || $galleryTwo !== null || $galleryThree !== null): ?>
+<?php if (($section->title ?? '') !== '' || $galleryOne !== null || $galleryTwo !== null || $galleryThree !== null): ?>
 <section class="story-detail-gallery container">
-    <?php if ($viewModel->galleryTitle !== ''): ?>
-    <h2><?= htmlspecialchars($viewModel->galleryTitle, ENT_QUOTES, 'UTF-8') ?></h2>
+    <?php if (($section->title ?? '') !== ''): ?>
+    <h2><?= htmlspecialchars((string) $section->title, ENT_QUOTES, 'UTF-8') ?></h2>
     <?php endif; ?>
 
     <div class="story-detail-gallery__grid">

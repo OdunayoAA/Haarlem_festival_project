@@ -5,27 +5,24 @@ namespace App\Controllers;
 use App\Exceptions\PageNotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
-use App\Services\Story\IStoryService;
 use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
-use App\ViewModels\Story\StoryDetailPageViewModel;
 use InvalidArgumentException;
 
 final class EventController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(self::defaultPageService(), self::defaultStoryService());
+        return new self(self::defaultPageService());
     }
 
     public function __construct(
         private ?IPageService $pageService = null,
-        private ?IStoryService $storyService = null,
     ) {
         $this->pageService = $pageService ?? self::defaultPageService();
-        $this->storyService = $storyService ?? self::defaultStoryService();
     }
 
+    // Get: renders one public event detail page through the shared page service and unified page viewmodel.
     public function show(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -35,17 +32,6 @@ final class EventController extends Controller
         }
 
         try {
-            if ($this->isStoryRequest()) {
-                $data = $this->storyService->getDetailPageDataBySlug($slug);
-                $viewModel = StoryDetailPageViewModel::fromData($data);
-
-                $this->view('Page/detail', [
-                    'viewModel' => $viewModel,
-                ]);
-
-                return;
-            }
-
             $this->view('Page/detail', [
                 'viewModel' => PublicPageViewModel::forDetail($this->pageService->getPage($slug)),
             ]);
@@ -54,31 +40,12 @@ final class EventController extends Controller
         }
     }
 
-    // Detects whether the current public detail request belongs to the Story route set.
-    private function isStoryRequest(): bool
-    {
-        $uri = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '';
-
-        return str_starts_with($uri, '/stories/');
-    }
-
     // Builds the default shared page service used by the public detail controller.
     private static function defaultPageService(): IPageService
     {
         $serviceClass = 'App\\Services\\Page\\PageService';
 
         /** @var IPageService $service */
-        $service = new $serviceClass();
-
-        return $service;
-    }
-
-    // Builds the default Story service used by the public Story detail pages.
-    private static function defaultStoryService(): IStoryService
-    {
-        $serviceClass = 'App\\Services\\Story\\StoryService';
-
-        /** @var IStoryService $service */
         $service = new $serviceClass();
 
         return $service;

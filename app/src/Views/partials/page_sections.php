@@ -7,17 +7,19 @@
  * Expects:
  *   $page
  *   $viewFolder
+ *   $viewModel
  */
 
-if (empty($page) || empty($page->sections)) {
+if (empty($viewModel->sections)) {
     return;
 }
 
+$sections = $viewModel->sections;
 $renderedYummyHiwGroup = false;
 $renderedHomeExploreGroup = false;
 $renderedHomeNightlifeGroup = false;
 
-foreach ($page->sections as $section):
+foreach ($sections as $section):
     $type = $section->sectionType;
 
     // This keeps the Yummy how-it-works cards grouped into one shared block.
@@ -27,7 +29,7 @@ foreach ($page->sections as $section):
         }
 
         $steps = array_values(array_filter(
-            $page->sections,
+            $sections,
             static fn($candidate) => ($candidate->sectionType ?? '') === 'how_it_works'
         ));
         $groupView = __DIR__ . '/../pageSections/yummy/how_it_works_group.php';
