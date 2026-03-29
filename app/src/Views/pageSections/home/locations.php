@@ -1,5 +1,7 @@
 <?php
 /** @var \App\Models\PageSection $section */
+/** @var string[] $filters */
+/** @var \App\Models\Page\HomeLocationCard[] $locations */
 
 require_once __DIR__ . '/_helpers.php';
 
@@ -61,14 +63,14 @@ $bodyHtml = homeSectionText($payload, 'body');
                     <div class="row g-3" data-home-location-grid>
                         <?php foreach ($locations as $location): ?>
                         <?php
-                            $tags = is_array($location['tags'] ?? null) ? $location['tags'] : [];
+                            $tags = $location->tags;
                             $tagValue = implode(' ', array_map(static fn(string $tag): string => homeLocationTagSlug($tag), $tags));
                         ?>
                         <div class="col-md-6" data-location-tags="<?= htmlspecialchars($tagValue, ENT_QUOTES, 'UTF-8') ?>">
                             <div class="hf-map-card p-3 h-100">
-                                <strong><?= htmlspecialchars((string) ($location['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong>
-                                <?php if (($location['address'] ?? '') !== ''): ?>
-                                <div class="hf-locations-copy mt-2"><?= htmlspecialchars((string) $location['address'], ENT_QUOTES, 'UTF-8') ?></div>
+                                <strong><?= htmlspecialchars($location->name, ENT_QUOTES, 'UTF-8') ?></strong>
+                                <?php if ($location->address !== ''): ?>
+                                <div class="hf-locations-copy mt-2"><?= htmlspecialchars($location->address, ENT_QUOTES, 'UTF-8') ?></div>
                                 <?php endif; ?>
                                 <?php if ($tags !== []): ?>
                                 <div class="hf-location-tags mt-3">

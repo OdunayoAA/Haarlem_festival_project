@@ -5,7 +5,7 @@ namespace App\Services\Page;
 use App\Exceptions\PageNotFoundException;
 use App\Mappers\Page\PageSectionDataMapper;
 use App\Models\Page;
-use App\Models\Story\StorySchedulePageData;
+use App\Models\Page\StorySchedulePageData;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;

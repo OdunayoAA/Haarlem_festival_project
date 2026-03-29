@@ -1,5 +1,7 @@
 <?php
 /** @var \App\Models\PageSection $section */
+/** @var \App\Models\Image[] $images */
+
 $images = $section->images ?? [];
 $titleText = $section->title ?? 'Gallery';
 $emptyText = $section->content ?? 'Gallery coming soon.';
@@ -19,14 +21,10 @@ $emptyText = $section->content ?? 'Gallery coming soon.';
         <?php else: ?>
         <div class="gallery-container">
             <?php foreach ($images as $img): ?>
-            <?php
-            $file = is_object($img) ? ($img->fileName ?? '') : ($img['file_name'] ?? '');
-            $type = is_object($img) ? ($img->imageType ?? '') : ($img['image_type'] ?? '');
-            ?>
             <div class="gallery-card">
-                <img src="<?= htmlspecialchars((string) $file); ?>" alt="<?= htmlspecialchars($type); ?>">
-                <?php if (!empty($type)): ?>
-                <span class="gallery-label"><?= htmlspecialchars($type); ?></span>
+                <img src="<?= htmlspecialchars($img->fileName); ?>" alt="<?= htmlspecialchars($img->imageType); ?>">
+                <?php if ($img->imageType !== ''): ?>
+                <span class="gallery-label"><?= htmlspecialchars($img->imageType); ?></span>
                 <?php endif; ?>
             </div>
             <?php endforeach; ?>

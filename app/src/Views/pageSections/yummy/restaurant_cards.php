@@ -7,7 +7,7 @@
  */
 
 $restaurants = $section->restaurants ?? [];
-$filters = $section->filters ?? [];
+$filters = $section->filters ?? null;
 ?>
 <section class="container my-5">
     <div class="row g-4">
@@ -28,7 +28,6 @@ $filters = $section->filters ?? [];
             <?php else: ?>
                 <div class="row g-4">
                     <?php foreach ($restaurants as $r): ?>
-                        <?php $r = (array)$r; ?>
                         <?php include __DIR__ . '/restaurant_card.php'; ?>
                     <?php endforeach; ?>
                 </div>

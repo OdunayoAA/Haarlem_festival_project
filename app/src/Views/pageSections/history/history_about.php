@@ -1,17 +1,6 @@
 <?php
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$resolveMediaPath = static function (?string $path): string {
-    $value = trim((string) $path);
-    if ($value === '') {
-        return '';
-    }
-    if (preg_match('#^(?:/|https?://|//|data:)#i', $value) === 1) {
-        return $value;
-    }
-    return '/assets/history/' . ltrim($value, '/');
-};
-
-$cardImage = $resolveMediaPath($data['card_image'] ?? '');
+$cardImage = trim((string) ($data['card_image'] ?? ''));
 $cardBullet = htmlspecialchars($data['card_bullet_text'] ?? '');
 $cardHeading = htmlspecialchars($data['card_heading'] ?? '');
 $aboutBody = htmlspecialchars($data['about_body'] ?? '');

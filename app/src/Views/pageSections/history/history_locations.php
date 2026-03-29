@@ -1,7 +1,7 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */
 
-$locations = $section->data['locations'] ?? [];
+$locations = $section->locations ?? [];
 $payload = json_decode($section->content ?? '{}', true) ?: [];
 $viewButtonLabel = trim((string) ($payload['viewButtonLabel'] ?? 'View Venue'));
 $defaultLat = 52.3814;
@@ -16,15 +16,15 @@ $defaultLng = 4.6368;
         <div class="history-locations__cards">
             <?php foreach ($locations as $location): ?>
             <?php
-            $imageUrl = trim((string) ($location['imageUrl'] ?? ''));
-            $title = htmlspecialchars((string) ($location['title'] ?? ''));
-            $subtitle = htmlspecialchars((string) ($location['subtitle'] ?? ''));
-            $address = htmlspecialchars((string) ($location['address'] ?? ''));
-            $slug = htmlspecialchars((string) ($location['slug'] ?? ''));
-            $lat = (float) ($location['lat'] ?? 0);
-            $lng = (float) ($location['lng'] ?? 0);
-            $zoom = (int) ($location['zoom'] ?? 17);
-            $hasMap = (bool) ($location['hasMap'] ?? false);
+            $imageUrl = trim((string) ($location->imageUrl ?? ''));
+            $title = htmlspecialchars((string) ($location->title ?? ''));
+            $subtitle = htmlspecialchars((string) ($location->subtitle ?? ''));
+            $address = htmlspecialchars((string) ($location->address ?? ''));
+            $slug = htmlspecialchars((string) ($location->slug ?? ''));
+            $lat = (float) ($location->lat ?? 0);
+            $lng = (float) ($location->lng ?? 0);
+            $zoom = (int) ($location->zoom ?? 17);
+            $hasMap = (bool) ($location->hasMap ?? false);
             ?>
             <article class="history-location-card">
                 <?php if ($imageUrl !== ''): ?>
@@ -46,7 +46,7 @@ $defaultLng = 4.6368;
 
                     <div class="history-location-card__buttons">
                         <?php if ($hasMap): ?>
-                        <button class="history-location-card__map-btn" type="button" aria-label="Show <?= $title ?> on map" onclick="historyMapFocus(<?= $lat ?>, <?= $lng ?>, <?= $zoom ?>, '<?= addslashes((string) ($location['title'] ?? '')) ?>')">
+                        <button class="history-location-card__map-btn" type="button" aria-label="Show <?= $title ?> on map" onclick="historyMapFocus(<?= $lat ?>, <?= $lng ?>, <?= $zoom ?>, '<?= addslashes((string) ($location->title ?? '')) ?>')">
                             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
                         </button>
                         <?php endif; ?>

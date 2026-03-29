@@ -5,25 +5,15 @@
  *   id, title, slug, description, card_image (Image|null), hero_image (Image|null),
  *   sessions (array), min_price (float|null), session_count (int), cuisines (array), location (string)
  */
-$cardImg = $r['card_image'] ?? null;
-$heroImg = $r['hero_image'] ?? null;
+$cardImg = $r->card_image ?? '';
+$heroImg = $r->hero_image ?? '';
 $chosenImg = $cardImg ?: $heroImg;
-$rawImg = trim((string) (is_object($chosenImg) ? ($chosenImg->fileName ?? '') : $chosenImg));
-$imgSrc = '/assets/yummy/placeholder.png';
-
-if ($rawImg !== '') {
-    if (preg_match('#^(?:/|https?://|//|data:)#i', $rawImg)) {
-        $imgSrc = $rawImg;
-    } else {
-        $imgSrc = '/assets/yummy/' . ltrim($rawImg, '/');
-    }
-}
-
-$imgAlt  = htmlspecialchars($r['title'] ?? '');
-$minPrice = $r['min_price'] ?? ($r['regular_range']['min'] ?? null);
-$cuisines = $r['cuisines'] ?? [];
-$location = $r['location'] ?? '';
-$descriptionText = $r['description'] ?? '';
+$imgSrc = trim((string) $chosenImg);
+$imgAlt  = htmlspecialchars($r->title ?? '');
+$minPrice = $r->min_price ?? null;
+$cuisines = $r->cuisines ?? [];
+$location = $r->location ?? '';
+$descriptionText = $r->description ?? '';
 $cuisineAttr = implode(',', array_map('trim', $cuisines));
 $priceAttr = $minPrice !== null ? (float)$minPrice : '';
 ?>
@@ -44,7 +34,7 @@ $priceAttr = $minPrice !== null ? (float)$minPrice : '';
             </div>
 
             <div class="card-body d-flex flex-column">
-                  <h5 class="fw-semibold mb-1"><?= htmlspecialchars($r['title'] ?? '') ?></h5>
+                  <h5 class="fw-semibold mb-1"><?= htmlspecialchars($r->title ?? '') ?></h5>
                   <p class="text-muted small mb-3"><?= htmlspecialchars($descriptionText) ?></p>
 
                   <?php if ($location): ?>
@@ -63,7 +53,7 @@ $priceAttr = $minPrice !== null ? (float)$minPrice : '';
                   </div>
 
                   <div class="mt-auto d-flex justify-content-end">
-                        <a class="btn btn-brand btn-sm" href="/yummy/<?= htmlspecialchars($r['slug'] ?? '') ?>">
+                        <a class="btn btn-brand btn-sm" href="/yummy/<?= htmlspecialchars($r->slug ?? '') ?>">
                               View details
                         </a>
                   </div>

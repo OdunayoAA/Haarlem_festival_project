@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
 
 if (!function_exists('homeSectionPayload')) {
     // This decodes one structured homepage section payload.
@@ -28,16 +27,26 @@ if (!function_exists('homeSectionText')) {
 }
 
 if (!function_exists('homeSectionImagePath')) {
-    // This resolves one homepage image path into a public URL.
+    // This returns one homepage image path when the DB already stores a renderable public URL.
     function homeSectionImagePath(?string $path): string
     {
-        static $uploadMapper = null;
+        $value = trim((string) $path);
 
-        if ($uploadMapper === null) {
-            $uploadMapper = new CmsSectionUploadMapper();
+        if ($value === '') {
+            return '';
         }
 
-        return $uploadMapper->resolvePublicImagePath((string) $path);
+        if (
+            str_starts_with($value, '/')
+            || str_starts_with($value, 'http://')
+            || str_starts_with($value, 'https://')
+            || str_starts_with($value, '//')
+            || str_starts_with($value, 'data:')
+        ) {
+            return $value;
+        }
+
+        return '';
     }
 }
 

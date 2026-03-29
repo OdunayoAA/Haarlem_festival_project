@@ -19,13 +19,14 @@
         <?php endif; ?>
 
         <?php foreach ($schedule as $item): ?>
-            <?php $cardImageUrl = $item->heroImage !== '' ? $item->heroImage : '/assets/dance/events/default.jpg'; ?>
             <article class="dance-artist-schedule__card">
+                <?php if ($item->heroImage !== ''): ?>
                 <img
-                    src="<?= htmlspecialchars($cardImageUrl) ?>"
+                    src="<?= htmlspecialchars($item->heroImage) ?>"
                     alt="<?= htmlspecialchars($item->eventTitle !== '' ? $item->eventTitle : 'Event') ?>"
                     class="dance-artist-schedule__image"
                 >
+                <?php endif; ?>
 
                 <div class="dance-artist-schedule__content">
                     <div class="dance-artist-schedule__left">

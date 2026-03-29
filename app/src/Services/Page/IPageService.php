@@ -3,7 +3,7 @@
 namespace App\Services\Page;
 
 use App\Models\Page;
-use App\Models\Story\StorySchedulePageData;
+use App\Models\Page\StorySchedulePageData;
 
 interface IPageService
 {

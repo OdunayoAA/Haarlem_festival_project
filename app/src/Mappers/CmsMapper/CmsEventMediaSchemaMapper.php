@@ -75,23 +75,7 @@ final class CmsEventMediaSchemaMapper
             return $value;
         }
 
-        $eventType = $eventTypeId !== null ? EventType::fromId($eventTypeId) : null;
-
-        return match ($eventType) {
-            EventType::Jazz => $this->resolveJazzPreviewPath($imageType, $value),
-            EventType::Yummy => '/assets/yummy/' . ltrim($value, '/'),
-            default => '/uploads/' . ltrim($value, '/'),
-        };
-    }
-
-    // Resolves one stored Jazz image filename into the public preview path.
-    private function resolveJazzPreviewPath(string $imageType, string $value): string
-    {
-        $basePath = str_starts_with($imageType, 'gallery_')
-            ? '/assets/jazz/events/gallery/'
-            : '/assets/jazz/events/';
-
-        return $basePath . ltrim($value, '/');
+        return '/uploads/' . ltrim($value, '/');
     }
 
     // Tells the CMS whether one stored media path is already renderable as-is.

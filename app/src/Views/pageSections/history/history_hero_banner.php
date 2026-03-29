@@ -1,24 +1,10 @@
 <?php
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$resolveMediaPath = static function (?string $path, string $fallback = ''): string {
-    $value = trim((string) $path);
-    if ($value === '') {
-        $value = trim($fallback);
-    }
-    if ($value === '') {
-        return '';
-    }
-    if (preg_match('#^(?:/|https?://|//|data:)#i', $value) === 1) {
-        return $value;
-    }
-    return '/assets/history/' . ltrim($value, '/');
-};
-
 $heroTextTop = htmlspecialchars($data['hero_text_top'] ?? 'THE');
 $heroTextMiddle = htmlspecialchars($data['hero_text_middle'] ?? 'History');
 $heroTextBottom = htmlspecialchars($data['hero_text_bottom'] ?? 'OF HAARLEM');
-$bgImage = $resolveMediaPath($section->imageUrl, 'Hero_Section_History_Landing_Page.jpg');
-$sphereImage = $resolveMediaPath($data['sphere_image'] ?? '', 'Hero_Image_History_Landing_Pages.jpg');
+$bgImage = trim((string) ($section->imageUrl ?? ''));
+$sphereImage = trim((string) ($data['sphere_image'] ?? ''));
 $sphereCaption = htmlspecialchars($data['sphere_caption'] ?? '');
 $btnText = htmlspecialchars($section->buttonText ?? 'Explore Historic Venues');
 $btnUrl = htmlspecialchars($section->buttonUrl ?? '#locations');

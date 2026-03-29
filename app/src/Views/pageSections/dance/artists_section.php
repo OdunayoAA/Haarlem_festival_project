@@ -1,5 +1,5 @@
-<?php /** @var \App\Models\PageSection $section */ ?>
-<?php $artists = $section->data['artists'] ?? []; ?>
+<?php /** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */ ?>
+<?php $artists = $section->artists ?? []; ?>
 
 <section class="dance-artists">
     <div class="dance-artists__inner">

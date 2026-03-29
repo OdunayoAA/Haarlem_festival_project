@@ -522,11 +522,7 @@ final class EventFormViewModel
             return $value;
         }
 
-        return match ($eventTypeId) {
-            1 => '/assets/jazz/passes/' . ltrim($value, '/'),
-            3 => '/assets/dance/passes/' . ltrim($value, '/'),
-            default => '/uploads/' . ltrim($value, '/'),
-        };
+        return '/uploads/' . ltrim($value, '/');
     }
 
     /**

@@ -1,6 +1,6 @@
-<?php /** @var \App\Models\PageSection $section */ ?>
+<?php /** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */ ?>
 <?php
-$cards = $section->data['cards'] ?? [];
+$cards = $section->data?->cards ?? [];
 $payload = json_decode($section->content ?? '{}', true) ?: [];
 $allFilterLabel = trim((string) ($payload['allFilterLabel'] ?? 'All Days'));
 $fridayFilterLabel = trim((string) ($payload['fridayFilterLabel'] ?? 'Friday'));
@@ -28,52 +28,52 @@ $popupTitle = trim((string) ($payload['popupTitle'] ?? 'Select DJ'));
 
         <div class="dance-program__grid">
             <?php foreach ($cards as $card): ?>
-            <?php $cardImageUrl = $card['card_image'] ?? ($card['hero_image'] ?? '/assets/dance/events/default.jpg'); ?>
-            <article class="dance-event-card" data-day="<?= htmlspecialchars($card['day']) ?>">
+            <?php $cardImageUrl = $card->card_image !== '' ? $card->card_image : $card->hero_image; ?>
+            <article class="dance-event-card" data-day="<?= htmlspecialchars($card->day) ?>">
                 <div class="dance-event-card__image-wrap">
                     <img
                         src="<?= htmlspecialchars($cardImageUrl) ?>"
-                        alt="<?= htmlspecialchars($card['title']) ?>"
+                        alt="<?= htmlspecialchars($card->title) ?>"
                         class="dance-event-card__image"
                     >
 
                     <div class="dance-event-card__overlay"></div>
 
                     <div class="dance-event-card__content">
-                        <h3 class="dance-event-card__title"><?= htmlspecialchars($card['title']) ?></h3>
+                        <h3 class="dance-event-card__title"><?= htmlspecialchars($card->title) ?></h3>
 
                         <p class="dance-event-card__meta">
-                            <?= htmlspecialchars(date('l, d M Y', strtotime($card['session_date']))) ?>
+                            <?= htmlspecialchars(date('l, d M Y', strtotime($card->session_date))) ?>
                             <span>
-                                <?= htmlspecialchars(substr($card['start_time'], 0, 5)) ?>
+                                <?= htmlspecialchars(substr($card->start_time, 0, 5)) ?>
                                 -
-                                <?= htmlspecialchars(substr($card['end_time'], 0, 5)) ?>
+                                <?= htmlspecialchars(substr($card->end_time, 0, 5)) ?>
                             </span>
                         </p>
 
-                        <p class="dance-event-card__venue">Location: <?= htmlspecialchars($card['location_name']) ?></p>
+                        <p class="dance-event-card__venue">Location: <?= htmlspecialchars($card->location_name) ?></p>
                     </div>
                 </div>
 
                 <div class="dance-event-card__actions">
-                    <?php if ($card['is_multi_artist']): ?>
+                    <?php if ($card->is_multi_artist): ?>
                     <button
                         type="button"
                         class="dance-event-card__button dance-event-card__button--secondary js-open-dj-popup"
-                        data-artists="<?= htmlspecialchars($card['artists_popup_json'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-artists="<?= htmlspecialchars($card->artists_popup_json, ENT_QUOTES, 'UTF-8') ?>"
                     >
                         <?= htmlspecialchars($viewArtistLabel) ?>
                     </button>
                     <?php else: ?>
                     <a
-                        href="/dance/artist/<?= htmlspecialchars($card['artists'][0]['slug'] ?? '') ?>"
+                        href="/dance/artist/<?= htmlspecialchars($card->artists[0]->slug ?? '') ?>"
                         class="dance-event-card__button dance-event-card__button--secondary"
                     >
                         <?= htmlspecialchars($viewArtistLabel) ?>
                     </a>
                     <?php endif; ?>
 
-                    <a href="/cart?event=<?= urlencode((string) ($card['id'] ?? '')) ?>" class="dance-event-card__button">
+                    <a href="/cart?event=<?= urlencode((string) $card->id) ?>" class="dance-event-card__button">
                         <?= htmlspecialchars($addToCartLabel) ?>
                     </a>
                 </div>

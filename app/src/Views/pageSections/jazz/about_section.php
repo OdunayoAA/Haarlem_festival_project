@@ -3,7 +3,7 @@
 
 $titleText = $section->title ?? 'The Jazz Experience';
 $content = $section->content ?? '';
-$imageUrl = $section->imageUrl ?? '/assets/jazz/jazz_about.png';
+$imageUrl = $section->imageUrl ?? '';
 $labelText = $section->labelText ?? '';
 $subtitle = $section->subtitle ?? '';
 $aboutLabel = $section->buttonText ?? 'About';

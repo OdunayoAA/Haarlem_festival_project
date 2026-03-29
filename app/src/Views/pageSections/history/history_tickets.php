@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */
 
 $data = $section->data;
 $heading = htmlspecialchars($section->title ?? 'Tickets & Pricing');
@@ -12,8 +12,8 @@ $timeHeader = htmlspecialchars((string) ($payload['timeHeader'] ?? 'Time'));
 $languageHeader = htmlspecialchars((string) ($payload['languageHeader'] ?? 'Language'));
 $seatsHeader = htmlspecialchars((string) ($payload['seatsHeader'] ?? 'Seats'));
 $maxSpotsLabel = htmlspecialchars((string) ($payload['maxSpotsLabel'] ?? 'Maximum %d spots per session'));
-$ticketCards = $data['ticketCards'] ?? [];
-$sessions = $data['sessions'] ?? [];
+$ticketCards = $data?->ticketCards ?? [];
+$sessions = $data?->sessions ?? [];
 ?>
 
 <section class="history-tickets" id="tickets">
@@ -27,14 +27,14 @@ $sessions = $data['sessions'] ?? [];
         <?php foreach ($ticketCards as $ticket): ?>
         <article class="history-ticket-card">
             <div class="history-ticket-card__header">
-                <h3 class="history-ticket-card__title"><?= htmlspecialchars((string) ($ticket['title'] ?? 'Ticket')) ?></h3>
-                <p class="history-ticket-card__subtitle"><?= htmlspecialchars((string) ($ticket['note'] ?? '')) ?></p>
+                <h3 class="history-ticket-card__title"><?= htmlspecialchars((string) ($ticket->title ?? 'Ticket')) ?></h3>
+                <p class="history-ticket-card__subtitle"><?= htmlspecialchars((string) ($ticket->note ?? '')) ?></p>
             </div>
 
-            <div class="history-ticket-card__price"><?= htmlspecialchars((string) ($ticket['priceLabel'] ?? '')) ?></div>
+            <div class="history-ticket-card__price"><?= htmlspecialchars((string) ($ticket->priceLabel ?? '')) ?></div>
 
             <ul class="history-ticket-card__perks">
-                <li class="history-ticket-card__perk"><?= htmlspecialchars((string) ($ticket['spotLabel'] ?? '')) ?></li>
+                <li class="history-ticket-card__perk"><?= htmlspecialchars((string) ($ticket->spotLabel ?? '')) ?></li>
                 <?php if ($maxSpots > 0): ?>
                 <li class="history-ticket-card__perk"><?= htmlspecialchars(sprintf($maxSpotsLabel, $maxSpots)) ?></li>
                 <?php endif; ?>
@@ -59,11 +59,11 @@ $sessions = $data['sessions'] ?? [];
             <tbody>
                 <?php foreach ($sessions as $session): ?>
                 <tr>
-                    <td><?= htmlspecialchars((string) ($session['dayLabel'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string) ($session['dateLabel'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string) ($session['timeLabel'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string) ($session['language'] ?? '')) ?></td>
-                    <td><?= htmlspecialchars((string) (($session['availableSeats'] ?? 0) . ' / ' . ($session['totalSeats'] ?? 0))) ?></td>
+                    <td><?= htmlspecialchars((string) ($session->dayLabel ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) ($session->dateLabel ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) ($session->timeLabel ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) ($session->language ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) (($session->availableSeats ?? 0) . ' / ' . ($session->totalSeats ?? 0))) ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

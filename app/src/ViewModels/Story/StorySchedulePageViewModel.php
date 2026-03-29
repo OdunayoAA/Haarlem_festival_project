@@ -2,9 +2,9 @@
 
 namespace App\ViewModels\Story;
 
-use App\Models\Story\StoryLandingCardsContent;
-use App\Models\Story\StoryLandingInfoContent;
-use App\Models\Story\StorySchedulePageData;
+use App\Models\Page\StoryLandingCardsContent;
+use App\Models\Page\StoryLandingInfoContent;
+use App\Models\Page\StorySchedulePageData;
 
 final class StorySchedulePageViewModel
 {
@@ -44,12 +44,12 @@ final class StorySchedulePageViewModel
             noticeBody: $infoContent->budgetBody,
             noticeFootnote: '',
             groups: array_map(
-                static fn(\App\Models\Story\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
+                static fn(\App\Models\Page\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
                     dayKey: $group->dayKey,
                     dayLabel: $group->dayLabel,
                     anchorId: $group->anchorId,
                     rows: array_map(
-                        static fn(\App\Models\Story\StoryScheduleEntry $entry): StoryScheduleRowViewModel => new StoryScheduleRowViewModel(
+                        static fn(\App\Models\Page\StoryScheduleEntry $entry): StoryScheduleRowViewModel => new StoryScheduleRowViewModel(
                             eventTitle: $entry->eventTitle,
                             eventSummary: $entry->eventSummary,
                             dayShortLabel: $entry->dayShortLabel,

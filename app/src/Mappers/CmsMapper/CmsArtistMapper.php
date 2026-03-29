@@ -200,7 +200,7 @@ final class CmsArtistMapper
             return $value;
         }
 
-        return '/assets/jazz/albums/' . ltrim($value, '/');
+        return '/uploads/' . ltrim($value, '/');
     }
 }
 

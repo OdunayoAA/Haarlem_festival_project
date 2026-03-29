@@ -2,21 +2,7 @@
 /** @var \App\Models\PageSection $section */
 
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$resolveMediaPath = static function (?string $value): string {
-    $path = trim((string) $value);
-
-    if ($path === '') {
-        return '';
-    }
-
-    if (str_starts_with($path, '/') || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-        return $path;
-    }
-
-    return '/assets/history/' . ltrim($path, '/');
-};
-
-$imageUrl = $resolveMediaPath($data['image'] ?? '');
+$imageUrl = trim((string) ($data['image'] ?? ''));
 $caption = htmlspecialchars($data['image_caption'] ?? '');
 $body = $data['body'] ?? '';
 $title = htmlspecialchars($section->title ?? '');
