@@ -4,11 +4,10 @@
  * Expects:
  *   $section — PageSection with title/content
  *   $section->restaurants — array of restaurant card data (from PageService::buildRestaurantCards)
- *   (fallback) $data['restaurants'] if older code paths still pass it
  */
 
-$restaurants = $section->restaurants ?? ($data['restaurants'] ?? []);
-$filters     = $section->filters ?? ($data['filters'] ?? []);
+$restaurants = $section->restaurants ?? [];
+$filters = $section->filters ?? null;
 ?>
 <section class="container my-5">
     <div class="row g-4">
@@ -29,7 +28,6 @@ $filters     = $section->filters ?? ($data['filters'] ?? []);
             <?php else: ?>
                 <div class="row g-4">
                     <?php foreach ($restaurants as $r): ?>
-                        <?php $r = (array)$r; ?>
                         <?php include __DIR__ . '/restaurant_card.php'; ?>
                     <?php endforeach; ?>
                 </div>

@@ -3,7 +3,7 @@
 namespace App\Services\Cms\SectionForm;
 
 use App\Models\Cms\CmsUploadedFile;
-use RuntimeException;
+use App\Exceptions\CmsPageException;
 
 final class CmsSectionUploadMapper
 {
@@ -34,28 +34,13 @@ final class CmsSectionUploadMapper
     public function resolvePublicMediaPath(string $path): string
     {
         $trimmed = trim($path);
+
         if ($trimmed === '') {
             return '';
         }
+
         if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
             return $trimmed;
-        }
-
-        $publicRoot = dirname(__DIR__, 4) . '/public';
-        $candidates = [
-            '/uploads/' . ltrim($trimmed, '/'),
-            '/assets/media/' . ltrim($trimmed, '/'),
-            '/assets/story/' . ltrim($trimmed, '/'),
-            '/assets/jazz/' . ltrim($trimmed, '/'),
-            '/assets/yummy/' . ltrim($trimmed, '/'),
-            '/assets/dance/' . ltrim($trimmed, '/'),
-            '/assets/history/' . ltrim($trimmed, '/'),
-        ];
-
-        foreach ($candidates as $candidate) {
-            if (is_file($publicRoot . $candidate)) {
-                return $candidate;
-            }
         }
 
         return '/uploads/' . ltrim($trimmed, '/');
@@ -87,17 +72,17 @@ final class CmsSectionUploadMapper
     public function storeUploadedImage(CmsUploadedFile $file): string
     {
         if ($file->errorCode !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Image upload failed. Please try again.');
+            throw new CmsPageException('Image upload failed. Please try again.');
         }
         if ($file->size <= 0 || $file->size > 5 * 1024 * 1024) {
-            throw new RuntimeException('Images must be smaller than 5 MB.');
+            throw new CmsPageException('Images must be smaller than 5 MB.');
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = (string) $finfo->file($file->temporaryPath);
         $extension = self::IMAGE_MIME_TO_EXTENSION[$mimeType] ?? null;
         if ($extension === null) {
-            throw new RuntimeException('Only JPG, PNG, WEBP, GIF, and SVG images are allowed.');
+            throw new CmsPageException('Only JPG, PNG, WEBP, GIF, and SVG images are allowed.');
         }
 
         return $this->storeUploadedFile($file, $extension, 'The uploaded image could not be saved.');
@@ -107,17 +92,17 @@ final class CmsSectionUploadMapper
     public function storeUploadedVideo(CmsUploadedFile $file): string
     {
         if ($file->errorCode !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Video upload failed. Please try again.');
+            throw new CmsPageException('Video upload failed. Please try again.');
         }
         if ($file->size <= 0 || $file->size > 25 * 1024 * 1024) {
-            throw new RuntimeException('Videos must be smaller than 25 MB.');
+            throw new CmsPageException('Videos must be smaller than 25 MB.');
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = (string) $finfo->file($file->temporaryPath);
         $extension = self::VIDEO_MIME_TO_EXTENSION[$mimeType] ?? null;
         if ($extension === null) {
-            throw new RuntimeException('Only MP4, WEBM, OGV, and MOV videos are allowed.');
+            throw new CmsPageException('Only MP4, WEBM, OGV, and MOV videos are allowed.');
         }
 
         return $this->storeUploadedFile($file, $extension, 'The uploaded video could not be saved.');
@@ -128,13 +113,13 @@ final class CmsSectionUploadMapper
     {
         $uploadDirectory = dirname(__DIR__, 4) . '/public/uploads';
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
-            throw new RuntimeException('Unable to create the upload directory.');
+            throw new CmsPageException('Unable to create the upload directory.');
         }
 
         $fileName = 'cms-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
         $targetPath = $uploadDirectory . '/' . $fileName;
         if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new RuntimeException($saveErrorMessage);
+            throw new CmsPageException($saveErrorMessage);
         }
 
         return '/uploads/' . $fileName;

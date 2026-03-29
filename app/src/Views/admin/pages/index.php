@@ -23,7 +23,7 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Page Library</p>
                     <h1>Shared pages</h1>
                     <p class="cms-dashboard-intro">
-                        Manage homepage and landing pages here. Individual event records now live in the shared event CMS.
+                        Manage homepage and landing-page content here. Event detail records stay in the event CMS, while Dance detail pages stay in the artist CMS.
                     </p>
                 </div>
 
@@ -124,12 +124,14 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     </div>
 
                     <div class="cms-page-card__actions">
-                        <a href="/admin/pages/<?= (int) $page->id ?>/sections" class="btn btn-dark">Edit Sections</a>
+                        <a href="/admin/pages/<?= (int) $page->id ?>/edit" class="btn btn-dark">Edit Page</a>
+                        <?php if ($page->isDeletable): ?>
                         <form method="post" action="/admin/pages/<?= (int) $page->id ?>/delete" class="m-0"
                             onsubmit="return confirm('Delete this page?');">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                             <button type="submit" class="btn btn-outline-danger">Delete</button>
                         </form>
+                        <?php endif; ?>
                     </div>
                 </article>
                 <?php endforeach; ?>

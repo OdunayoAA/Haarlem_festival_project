@@ -11,7 +11,7 @@
       <?php foreach ($steps as $section): ?>
       <div class="text-center yummy-hiw-card">
         <div class="d-inline-flex align-items-center justify-content-center mb-3 yummy-hiw-icon">
-          <img src="/assets/yummy/<?= htmlspecialchars($section->imageUrl ?? '') ?>"
+          <img src="<?= htmlspecialchars($section->imageUrl ?? '') ?>"
                alt="<?= htmlspecialchars($section->title ?? 'Step') ?>"
                class="yummy-hiw-icon-img">
         </div>

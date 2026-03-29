@@ -2,6 +2,8 @@
 
 namespace App\Services\Dance;
 
+use App\Exceptions\PageNotFoundException;
+use App\Models\Dance\DanceArtistDetailPageData;
 use App\Services\Artist\ArtistService;
 use App\Services\Page\PageService;
 
@@ -16,27 +18,22 @@ final class DanceService implements IDanceService
         $this->pageService = new PageService();
     }
 
-    public function getArtistDetailPage(string $slug): array
+    // Loads the typed Dance artist detail page data used by the public artist controller.
+    public function getArtistDetailPage(string $slug): DanceArtistDetailPageData
     {
         $artist = $this->artistService->findBySlug($slug);
 
         if (!$artist) {
-            throw new \RuntimeException("Artist not found: {$slug}");
+            throw new PageNotFoundException("Artist not found: {$slug}");
         }
 
-        $page = $this->pageService->getPage($slug);
-        $albums = $this->artistService->findAlbumsByArtistId($artist->id);
-        $media = $this->artistService->findMediaByArtistId($artist->id);
-        $schedule = $this->artistService->findScheduleByArtistId($artist->id);
-        $stats = $this->artistService->findStatsByArtistId($artist->id);
-
-        return [
-            'artist' => $artist,
-            'page' => $page,
-            'albums' => $albums,
-            'media' => $media,
-            'schedule' => $schedule,
-            'stats' => $stats,
-        ];
+        return new DanceArtistDetailPageData(
+            artist: $artist,
+            page: $this->pageService->getPage($slug),
+            albums: $this->artistService->findAlbumsByArtistId((int) $artist->id),
+            media: $this->artistService->findMediaByArtistId((int) $artist->id),
+            schedule: $this->artistService->findScheduleByArtistId((int) $artist->id),
+            stats: $this->artistService->findStatsByArtistId((int) $artist->id),
+        );
     }
 }

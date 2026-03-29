@@ -4,7 +4,7 @@
 
 require_once __DIR__ . '/_helpers.php';
 
-$tiles = homeVisibleSectionsByType($page->sections, ['explore_tile_a', 'explore_tile_b', 'explore_tile_c', 'explore_tile_d']);
+$tiles = homeVisibleSectionsByType($sections, ['explore_tile_a', 'explore_tile_b', 'explore_tile_c', 'explore_tile_d']);
 ?>
 <section class="py-4">
     <div class="hf-maroon">

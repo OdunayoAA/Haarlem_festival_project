@@ -2,10 +2,15 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\Event[] $events */
 
-
+$payload = json_decode($section->content ?? '{}', true) ?: [];
 $events = $section->events ?? [];
-$emptyText = $section->content ?? 'Jazz events will appear here once they are added in the CMS.';
+$emptyText = trim((string) ($payload['body'] ?? $section->content ?? 'Jazz events will appear here once they are added in the CMS.'));
 $buttonText = $section->buttonText ?? 'Add to program';
+$allFilterLabel = trim((string) ($payload['allFilterLabel'] ?? 'ALL EVENTS'));
+$thursdayFilterLabel = trim((string) ($payload['thursdayFilterLabel'] ?? 'THURSDAY'));
+$fridayFilterLabel = trim((string) ($payload['fridayFilterLabel'] ?? 'FRIDAY'));
+$saturdayFilterLabel = trim((string) ($payload['saturdayFilterLabel'] ?? 'SATURDAY'));
+$sundayFilterLabel = trim((string) ($payload['sundayFilterLabel'] ?? 'SUNDAY'));
 ?>
 
 <section id="events" class="jazz-events-section">
@@ -13,19 +18,19 @@ $buttonText = $section->buttonText ?? 'Add to program';
 
             <div class="events-nav" id="eventsFilter">
                   <button class="pill pill--active" type="button" data-filter="all">
-                        <span>ALL EVENTS</span>
+                        <span><?= htmlspecialchars($allFilterLabel) ?></span>
                   </button>
                   <button class="pill" type="button" data-filter="thu">
-                        <span>THURSDAY</span>
+                        <span><?= htmlspecialchars($thursdayFilterLabel) ?></span>
                   </button>
                   <button class="pill" type="button" data-filter="fri">
-                        <span>FRIDAY</span>
+                        <span><?= htmlspecialchars($fridayFilterLabel) ?></span>
                   </button>
                   <button class="pill" type="button" data-filter="sat">
-                        <span>SATURDAY</span>
+                        <span><?= htmlspecialchars($saturdayFilterLabel) ?></span>
                   </button>
                   <button class="pill" type="button" data-filter="sun">
-                        <span>SUNDAY</span>
+                        <span><?= htmlspecialchars($sundayFilterLabel) ?></span>
                   </button>
 
                   <span class="events-filter__highlight" aria-hidden="true"></span>
@@ -37,14 +42,14 @@ $buttonText = $section->buttonText ?? 'Add to program';
                   <?php else: ?>
                   <?php foreach ($events as $event): ?>
                   <?php
-                              $imageUrl = $event->cardImageUrl ?? '';
-                              $sessions = $event->sessionRows ?? [];
-                              $detailHref = $event->detailUrl ?? '/jazz/' . urlencode((string) ($event->slug ?? ''));
-                              $programHref = $event->programUrl ?? '/cart?event=' . urlencode((string) ($event->id ?? ''));
-                              $sessionDaysAttr = $event->sessionDaysAttr ?? '';
-                              $descriptionText = $event->descriptionPlain
-                                    ?? \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
-                    ?>
+                      $imageUrl = $event->cardImageUrl ?? '';
+                      $sessions = $event->sessionRows ?? [];
+                      $detailHref = $event->detailUrl ?? '/jazz/' . urlencode((string) ($event->slug ?? ''));
+                      $programHref = $event->programUrl ?? '/cart?event=' . urlencode((string) ($event->id ?? ''));
+                      $sessionDaysAttr = $event->sessionDaysAttr ?? '';
+                      $descriptionText = $event->descriptionPlain
+                            ?? \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
+                  ?>
 
                   <article class="jazz-event-card jazz-event-card--clickable"
                         data-day="<?= htmlspecialchars($sessionDaysAttr) ?>"

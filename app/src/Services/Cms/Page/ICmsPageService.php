@@ -16,6 +16,9 @@ interface ICmsPageService
     // Loads one CMS page and its sections for the admin edit flow.
     public function getPageById(int $id): ?Page;
 
+    // Loads one homepage or landing page and blocks event detail pages from this CMS flow.
+    public function requireStandalonePage(int $id): Page;
+
     /**
      * @return PageSection[]
      */
@@ -40,6 +43,6 @@ interface ICmsPageService
     // Deletes one shared page section row.
     public function deleteSection(int $id): bool;
 
-    // Deletes one shared CMS page row directly.
-    public function deletePage(int $id): bool;
+    // Deletes one standalone CMS page row directly.
+    public function deleteStandalonePage(int $id): bool;
 }

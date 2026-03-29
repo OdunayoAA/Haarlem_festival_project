@@ -6,6 +6,7 @@ use App\Framework\BaseRepository;
 use App\Models\Artist;
 use App\Models\ArtistAlbum;
 use App\Models\Dance\ArtistStat;
+use App\Models\Dance\DanceArtistScheduleItem;
 
 class ArtistRepository extends BaseRepository implements IArtistRepository
 {
@@ -106,7 +107,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
 
         return $row ? $this->mapRowToArtist($row) : null;
     }
-    
+
     /**
      * @param int[] $eventIds
      * @return array<int, Artist[]>
@@ -141,25 +142,25 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         return $grouped;
     }
 
-    public function findStatsByArtistId(int $artistId): array{
+    public function findStatsByArtistId(int $artistId): array
+    {
         $rows = $this->fetchAll(
             'SELECT id, artist_id, stat_key, stat_value, stat_label, sort_order
-            FROM artist_stats
-            WHERE artist_id = ?
-            ORDER BY sort_order ASC, id ASC',
+             FROM artist_stats
+             WHERE artist_id = ?
+             ORDER BY sort_order ASC, id ASC',
             [$artistId]
         );
 
         return array_map(
             fn(array $row): ArtistStat => ArtistStat::fromRow($row),
-            $rows 
+            $rows
         );
     }
-    
+
     /**
      * @return ArtistAlbum[]
      */
-
     public function findAlbumsByArtistId(int $artistId): array
     {
         $rows = $this->fetchAll(
@@ -179,7 +180,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
 
     public function findScheduleByArtistId(int $artistId): array
     {
-        return $this->fetchAll(
+        $rows = $this->fetchAll(
             'SELECT
                 s.id AS session_id,
                 s.event_id,
@@ -211,6 +212,11 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
                 l.address
              ORDER BY s.session_date ASC, s.start_time ASC',
             [$artistId]
+        );
+
+        return array_map(
+            static fn(array $row): DanceArtistScheduleItem => DanceArtistScheduleItem::fromRow($row),
+            $rows,
         );
     }
 
@@ -309,6 +315,28 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     }
 
     /**
+     * @return Artist[]
+     */
+    // Loads the artists managed by the Dance artist CMS template.
+    public function findForDanceCms(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT ' . self::ARTIST_SELECT_FIELDS . '
+             FROM artists a
+             JOIN pages p ON p.slug = a.slug
+             JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
+             WHERE pd.code = ? AND p.event_type_id = ?
+             ORDER BY a.name ASC',
+            ['detail-dance-artist', 3]
+        );
+
+        return array_map(
+            fn(array $row): Artist => $this->mapRowToArtist($row),
+            $rows
+        );
+    }
+
+    /**
      * @return int[]
      */
     // Loads the session ids currently linked to one artist.
@@ -329,16 +357,36 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     }
 
     /**
+     * @return int[]
+     */
+    // Loads the artist ids currently linked to one session.
+    public function findArtistIdsBySessionId(int $sessionId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT artist_id
+             FROM session_artists
+             WHERE session_id = ?
+             ORDER BY artist_id ASC',
+            [$sessionId]
+        );
+
+        return array_map(
+            static fn(array $row): int => (int) ($row['artist_id'] ?? 0),
+            $rows
+        );
+    }
+
+    /**
      * @return string[]
      */
     // Loads the distinct artist types used in the shared DB.
     public function findDistinctTypes(): array
     {
         $rows = $this->fetchAll(
-            'SELECT DISTINCT type
+            "SELECT DISTINCT type
              FROM artists
-             WHERE type IS NOT NULL AND TRIM(type) <> \'\'
-             ORDER BY type ASC'
+             WHERE type IS NOT NULL AND TRIM(type) <> ''
+             ORDER BY type ASC"
         );
 
         return array_map(
@@ -346,4 +394,76 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
             $rows
         );
     }
+
+    /**
+     * @param int[] $artistIds
+     */
+    // Replaces the stored session artist links for one session.
+    public function replaceSessionArtists(int $sessionId, array $artistIds): void
+    {
+        $this->exec('DELETE FROM session_artists WHERE session_id = ?', [$sessionId]);
+
+        foreach (array_values(array_unique($artistIds)) as $artistId) {
+            if ($artistId <= 0) {
+                continue;
+            }
+
+            $this->exec(
+                'INSERT INTO session_artists (session_id, artist_id) VALUES (?, ?)',
+                [$sessionId, $artistId]
+            );
+        }
+    }
+
+    /**
+     * @param ArtistAlbum[] $albums
+     */
+    // Replaces the stored album rows for one artist with the submitted editor content.
+    public function replaceAlbumsForArtist(int $artistId, array $albums): void
+    {
+        $this->exec('DELETE FROM artist_albums WHERE artist_id = ?', [$artistId]);
+
+        foreach ($albums as $album) {
+            $this->exec(
+                'INSERT INTO artist_albums (artist_id, title, release_date, description, cover_image, listen_url, sort_order, button_text)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $artistId,
+                    $album->title,
+                    $album->releaseDate !== '' ? $album->releaseDate : null,
+                    $album->description !== '' ? $album->description : null,
+                    $album->coverImage !== '' ? $album->coverImage : null,
+                    $album->listenUrl !== '' ? $album->listenUrl : null,
+                    $album->sortOrder,
+                    $album->buttonText !== '' ? $album->buttonText : null,
+                ]
+            );
+        }
+    }
+
+    /**
+     * @param ArtistStat[] $stats
+     */
+    // Replaces the stored stat rows for one artist with the submitted editor content.
+    public function replaceStatsForArtist(int $artistId, array $stats): void
+    {
+        $this->exec('DELETE FROM artist_stats WHERE artist_id = ?', [$artistId]);
+
+        foreach ($stats as $stat) {
+            $this->exec(
+                'INSERT INTO artist_stats (artist_id, stat_key, stat_value, stat_label, sort_order)
+                 VALUES (?, ?, ?, ?, ?)',
+                [
+                    $artistId,
+                    $stat->statKey,
+                    $stat->statValue,
+                    $stat->statLabel,
+                    $stat->sortOrder,
+                ]
+            );
+        }
+    }
 }
+
+
+

@@ -21,7 +21,7 @@ final class LocationsAdminController extends Controller
     // Loads the admin location library.
     public function index(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         try {
             $viewModel = LocationIndexViewModel::fromLocations($this->cmsLocationService->getLocations());
@@ -41,14 +41,14 @@ final class LocationsAdminController extends Controller
     // Loads the create-location screen.
     public function create(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $this->renderCreateForm($this->cmsLocationService->buildEmptyLocationFormInput(), CmsLocationFormErrors::empty());
     }
 
     // Stores one new location.
     public function store(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $input = $this->cmsLocationService->buildLocationFormInputFromRequest($_POST);
 
         try {
@@ -71,7 +71,7 @@ final class LocationsAdminController extends Controller
     // Loads one location into the edit form.
     public function edit(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {
@@ -91,7 +91,7 @@ final class LocationsAdminController extends Controller
     // Updates one existing location.
     public function update(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
         $input = $this->cmsLocationService->buildLocationFormInputFromRequest($_POST);
 
@@ -115,7 +115,7 @@ final class LocationsAdminController extends Controller
     // Deletes one existing location.
     public function delete(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {

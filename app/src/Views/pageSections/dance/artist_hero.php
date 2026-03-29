@@ -1,4 +1,6 @@
 <?php
+/** @var \App\Models\PageSection $section */
+
 $heroImage = null;
 $topSongs = [];
 $topAlbums = [];
@@ -18,7 +20,7 @@ foreach ($media as $item) {
 }
 ?>
 
-<a href="/dance" class="dance-artist-page__back">← Back to main</a>
+<a href="/dance" class="dance-artist-page__back">&larr; Back to Dance</a>
 
 <section class="dance-artist-hero">
     <div class="dance-artist-hero__side dance-artist-hero__side--left">
@@ -28,22 +30,24 @@ foreach ($media as $item) {
 
         <div class="dance-artist-hero__covers dance-artist-hero__covers--left">
             <?php foreach (array_slice($topSongs, 0, 3) as $index => $item): ?>
-                <img
-                    src="<?= htmlspecialchars($item->fileName) ?>"
-                    alt="<?= htmlspecialchars($item->altText ?? 'Top song') ?>"
-                    class="dance-artist-hero__cover dance-artist-hero__cover--<?= $index + 1 ?>"
-                >
+            <img
+                src="<?= htmlspecialchars($item->fileName) ?>"
+                alt="<?= htmlspecialchars($item->altText ?? 'Top song') ?>"
+                class="dance-artist-hero__cover dance-artist-hero__cover--<?= $index + 1 ?>"
+            >
             <?php endforeach; ?>
         </div>
     </div>
 
     <div class="dance-artist-hero__center">
         <div class="dance-artist-hero__image-wrap">
+            <?php if ($heroImage?->fileName !== null && $heroImage->fileName !== ''): ?>
             <img
-                src="<?= htmlspecialchars($heroImage?->fileName ?? '/assets/dance/artist-details/default-hero.png') ?>"
+                src="<?= htmlspecialchars($heroImage->fileName) ?>"
                 alt="<?= htmlspecialchars($section->title ?? $artist->name) ?>"
                 class="dance-artist-hero__image"
             >
+            <?php endif; ?>
 
             <div class="dance-artist-hero__caption">
                 <h1 class="dance-artist-hero__name">
@@ -52,7 +56,7 @@ foreach ($media as $item) {
 
                 <a href="<?= htmlspecialchars($section->buttonUrl ?? '#event-schedule') ?>" class="dance-artist-hero__button">
                     <?= htmlspecialchars($section->buttonText ?? 'SEE EVENT SCHEDULE') ?>
-                    <span class="dance-artist-hero__button-icon">✣</span>
+                    <span class="dance-artist-hero__button-icon">&rarr;</span>
                 </a>
             </div>
         </div>
@@ -65,11 +69,11 @@ foreach ($media as $item) {
 
         <div class="dance-artist-hero__covers dance-artist-hero__covers--right">
             <?php foreach (array_slice($topAlbums, 0, 3) as $index => $item): ?>
-                <img
-                    src="<?= htmlspecialchars($item->fileName) ?>"
-                    alt="<?= htmlspecialchars($item->altText ?? 'Top album') ?>"
-                    class="dance-artist-hero__cover dance-artist-hero__cover--<?= $index + 1 ?>"
-                >
+            <img
+                src="<?= htmlspecialchars($item->fileName) ?>"
+                alt="<?= htmlspecialchars($item->altText ?? 'Top album') ?>"
+                class="dance-artist-hero__cover dance-artist-hero__cover--<?= $index + 1 ?>"
+            >
             <?php endforeach; ?>
         </div>
     </div>

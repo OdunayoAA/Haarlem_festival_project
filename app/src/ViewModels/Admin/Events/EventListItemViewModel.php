@@ -16,7 +16,6 @@ final class EventListItemViewModel
         public readonly string $detailPageLabel,
         public readonly int $sectionsCount,
         public readonly string $editUrl,
-        public readonly string $sectionsUrl,
         public readonly string $deleteAction,
     ) {}
 
@@ -37,9 +36,6 @@ final class EventListItemViewModel
                 : 'Detail page will be created automatically',
             sectionsCount: $managedEvent->sectionsCount,
             editUrl: '/admin/events/' . (int) ($event->id ?? 0) . '/edit',
-            sectionsUrl: $managedEvent->pageId !== null
-                ? '/admin/pages/' . (int) $managedEvent->pageId . '/sections'
-                : '',
             deleteAction: '/admin/events/' . (int) ($event->id ?? 0) . '/delete',
         );
     }

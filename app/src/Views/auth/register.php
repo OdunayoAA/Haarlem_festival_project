@@ -20,6 +20,9 @@ $old = $model->old;
 
                         <h1 class="h3 auth-title">Sign up</h1>
                         <p class="auth-subtitle mb-4">Create an account to book and manage tickets.</p>
+                        <?php if ($captchaReady): ?>
+                        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                        <?php endif; ?>
 
                         <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
@@ -81,7 +84,7 @@ $old = $model->old;
                                     <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($model->recaptchaSiteKey ?? '', ENT_QUOTES, 'UTF-8') ?>"></div>
                               </div>
 
-                              <button class="btn btn-primary" type="submit">Create account</button>
+                              <button class="btn btn-primary" type="submit" <?= $captchaReady ? '' : 'disabled' ?>>Create account</button>
 
                               <div class="auth-links">
                                     <a class="auth-link" href="/login">Already have an account? Login</a>

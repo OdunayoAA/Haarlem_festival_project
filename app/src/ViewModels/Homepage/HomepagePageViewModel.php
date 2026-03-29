@@ -12,6 +12,7 @@ final class HomepagePageViewModel
         public readonly string $css = '/css/homepage/index.css',
         public readonly string $mainClass = 'homepage',
         public readonly string $viewFolder = 'home',
+        public readonly array $sections = [],
     ) {}
 
     // This wraps the shared homepage page data in the homepage viewmodel required by the view layer.
@@ -20,6 +21,7 @@ final class HomepagePageViewModel
         return new self(
             page: $page,
             title: trim((string) ($page->title ?? '')) !== '' ? (string) $page->title : 'Haarlem Festival',
+            sections: $page->sections,
         );
     }
 }

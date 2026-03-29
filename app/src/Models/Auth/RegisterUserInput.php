@@ -12,8 +12,7 @@ final class RegisterUserInput
         public readonly string $confirmPassword,
         public readonly string $phone,
         public readonly string $address,
-        public readonly string $captchaToken,
-        public readonly string $captchaAnswer,
+        public readonly string $captchaResponse,
     ) {}
 
     /**
@@ -31,8 +30,7 @@ final class RegisterUserInput
             confirmPassword: (string) ($post['confirm'] ?? ''),
             phone: (string) ($post['phone'] ?? ''),
             address: (string) ($post['address'] ?? ''),
-            captchaToken: (string) ($post['captcha_token'] ?? ''),
-            captchaAnswer: (string) ($post['captcha_answer'] ?? ''),
+            captchaResponse: (string) ($post['g-recaptcha-response'] ?? ''),
         );
     }
 

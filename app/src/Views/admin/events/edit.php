@@ -24,7 +24,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
         <?php require __DIR__ . '/form.php'; ?>
 
         <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="submit" class="btn btn-primary"><?= $viewModel->id === null ? 'Create Event' : 'Save Changes' ?></button>
             <a href="/admin/events" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>
@@ -38,4 +38,5 @@ require_once __DIR__ . '/../../shared/alerts.php';
 </div>
 
 <script src="/js/cms-text-editor.js"></script>
+<script src="/js/admin-event-form.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

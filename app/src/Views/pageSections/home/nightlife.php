@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/_helpers.php';
 
-$jazzSection = homeFindFirstSection($page->sections, 'jazz_card');
-$danceSection = homeFindFirstSection($page->sections, 'dance_card');
+$jazzSection = homeFindFirstSection($sections, 'jazz_card');
+$danceSection = homeFindFirstSection($sections, 'dance_card');
 
 if ($jazzSection === null && $danceSection === null) {
     return;

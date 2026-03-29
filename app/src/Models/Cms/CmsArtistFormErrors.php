@@ -31,10 +31,20 @@ final class CmsArtistFormErrors
 
         return 'The artist could not be saved.';
     }
-
     // Builds an empty typed error bag for the CMS artist form.
     public static function empty(): self
     {
         return new self();
+    }
+
+    // Returns the same artist error bag with a new top-level form message.
+    public function withFormError(string $message): self
+    {
+        return new self(
+            form: $message,
+            name: $this->name,
+            type: $this->type,
+            image: $this->image,
+        );
     }
 }

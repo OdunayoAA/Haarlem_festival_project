@@ -9,7 +9,6 @@ class PageSection
     public string $sectionType;
     public ?string $imageUrl;
     public ?int $sortOrder;
-    public ?bool $isVisible;
     public ?string $buttonText;
     public ?string $buttonUrl;
     public ?string $labelText;
@@ -56,7 +55,6 @@ class PageSection
         $this->sectionType = $this->section_type;
         $this->imageUrl = $this->image_url;
         $this->sortOrder = $this->sort_order;
-        $this->isVisible = $this->is_visible;
         $this->buttonText = $this->button_text;
         $this->buttonUrl = $this->button_url;
         $this->labelText = $this->label_text;
@@ -92,6 +90,16 @@ class PageSection
         foreach ($propertyMap as $key => $property) {
             if (array_key_exists($key, $enrichedData)) {
                 $this->$property = $enrichedData[$key];
+            }
+        }
+    }
+
+    // This maps one typed section data model onto the page section instance.
+    public function enrichWithDataModel(object $dataModel): void
+    {
+        foreach (get_object_vars($dataModel) as $property => $value) {
+            if (property_exists($this, $property)) {
+                $this->$property = $value;
             }
         }
     }

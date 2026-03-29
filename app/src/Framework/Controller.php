@@ -1,6 +1,7 @@
 <?php
 namespace App\Framework;
 
+use App\Enum\UserRole;
 use App\Services\Order\OrderService;
 
 abstract class Controller
@@ -35,18 +36,28 @@ abstract class Controller
         }
     }
 
-    //Reads current user role from session and checks if it matches any of the allowed roles passed as arguments. If not logged in or role is not allowed, it sends a 403 response and renders an error view.
-    protected function requireRole(string ...$roles): void
+    // Reads the current session role and blocks access when it does not match the allowed CMS roles.
+    protected function requireRole(UserRole ...$roles): void
     {
         $this->requireLogin();
-        $role = $_SESSION['user']['role'] ?? null;
 
-        if (!$role || !in_array($role, $roles, true)) {
-            http_response_code(403);
-            $ViewBag = ['error' => 'Forbidden'];
-            require __DIR__ . '/../Views/shared/error.php';
-            exit;
+        if ($this->hasAnyRole($roles)) {
+            return;
         }
+
+        $this->forbidden();
+    }
+
+    // Protects one controller action so only administrators can continue into the CMS flow.
+    protected function requireAdmin(): void
+    {
+        $this->requireRole(UserRole::Admin);
+    }
+
+    // Protects one controller action so only administrators and employees can continue into staff tools.
+    protected function requireAdminOrEmployee(): void
+    {
+        $this->requireRole(UserRole::Admin, UserRole::Employee);
     }
 
     protected function json($data, int $status = 200): void
@@ -86,11 +97,44 @@ abstract class Controller
         $this->json(['error' => $message], 404);
     }
 
+    // Reads the logged-in user id from the current session for shared controller flows.
+    protected function sessionUserId(): int
+    {
+        return (int) ($_SESSION['user']['id'] ?? 0);
+    }
+
+    // Resolves the current session role into the shared enum used across controllers.
+    protected function sessionUserRole(): ?UserRole
+    {
+        return UserRole::tryFrom((string) ($_SESSION['user']['role'] ?? ''));
+    }
+
     // Adds shared view data such as the live cart count for the navbar.
     private function withSharedViewData(array $data): array
     {
         $data['cartCount'] = $data['cartCount'] ?? $this->currentCartCount();
         return $data;
+    }
+
+    // Checks whether the current session role matches any of the allowed enum roles.
+    private function hasAnyRole(array $roles): bool
+    {
+        $currentRole = $this->sessionUserRole();
+
+        if ($currentRole === null) {
+            return false;
+        }
+
+        return in_array($currentRole, $roles, true);
+    }
+
+    // Renders the shared forbidden page for blocked controller actions.
+    private function forbidden(): void
+    {
+        http_response_code(403);
+        $ViewBag = ['error' => 'Forbidden'];
+        require __DIR__ . '/../Views/Shared/error.php';
+        exit;
     }
 
     // Loads the current logged-in user's cart count from the shared order service.
@@ -109,7 +153,7 @@ abstract class Controller
         }
     }
 
-    // Lazily resolves the shared order service used by controller-wide helpers.
+    // resolves the shared order service used by controller-wide helpers.
     private function orderService(): OrderService
     {
         if ($this->orderService === null) {

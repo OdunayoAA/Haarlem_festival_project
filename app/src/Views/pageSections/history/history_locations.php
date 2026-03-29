@@ -141,4 +141,3 @@ $vm = HistoryLocationsViewModel::fromSection($section);
     positionMap();
 })();
 </script>
-

@@ -54,7 +54,8 @@ class ArtistService implements IArtistService
         return (new ArtistMediaRepository())->findByArtistId($artistId);
     }
 
-    public function findStatsByArtistId(int $artistId): array{
+    public function findStatsByArtistId(int $artistId): array
+    {
         return $this->repo()->findStatsByArtistId($artistId);
     }
 
@@ -97,10 +98,18 @@ class ArtistService implements IArtistService
         return $this->repo()->detachFromSession($sessionId, $artistId);
     }
 
-    //return artist by typr
+    // Loads artists filtered by the stored artist type.
     public function findByType(string $type): array
     {
         return $this->repo()->findByType($type);
+    }
+
+    /**
+     * @return Artist[]
+     */
+    public function findForDanceCms(): array
+    {
+        return $this->repo()->findForDanceCms();
     }
 
     /**
@@ -112,10 +121,27 @@ class ArtistService implements IArtistService
     }
 
     /**
+     * @return int[]
+     */
+    public function findArtistIdsBySessionId(int $sessionId): array
+    {
+        return $this->repo()->findArtistIdsBySessionId($sessionId);
+    }
+
+    /**
      * @return string[]
      */
     public function findDistinctTypes(): array
     {
         return $this->repo()->findDistinctTypes();
     }
+
+    /**
+     * @param int[] $artistIds
+     */
+    public function replaceSessionArtists(int $sessionId, array $artistIds): void
+    {
+        $this->repo()->replaceSessionArtists($sessionId, $artistIds);
+    }
 }
+

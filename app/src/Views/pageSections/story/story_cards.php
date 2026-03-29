@@ -1,34 +1,37 @@
 <?php
 
-/** @var \App\ViewModels\Story\StoryLandingPageViewModel $viewModel */
+/** @var \App\ViewModels\Page\PublicPageSectionViewModel $section */
 
+$content = $section->contentModel;
+$cards = $section->storyCards;
+$filters = $section->storyFilters;
 $hasBottomCta =
-    $viewModel->bottomCtaEyebrow !== ''
-    || $viewModel->bottomCtaTitle !== ''
-    || $viewModel->bottomCtaBody !== ''
-    || ($viewModel->bottomCtaButtonLabel !== '' && $viewModel->bottomCtaButtonHref !== '');
+    ($content?->bottomCtaEyebrow ?? '') !== ''
+    || ($content?->bottomCtaTitle ?? '') !== ''
+    || ($content?->bottomCtaBody ?? '') !== ''
+    || (($content?->bottomCtaButtonLabel ?? '') !== '' && ($content?->bottomCtaButtonHref ?? '') !== '');
 
-$filtersAriaLabel = trim($viewModel->filtersLabel);
+$filtersAriaLabel = trim((string) ($content?->filtersLabel ?? ''));
 ?>
 
 <section id="story-highlights" class="story-highlights container">
-    <?php if ($viewModel->cardsIntroTitle !== ''): ?>
-    <h2><?= htmlspecialchars($viewModel->cardsIntroTitle, ENT_QUOTES, 'UTF-8') ?></h2>
+    <?php if (($section->title ?? '') !== ''): ?>
+    <h2><?= htmlspecialchars((string) $section->title, ENT_QUOTES, 'UTF-8') ?></h2>
     <?php endif; ?>
 
-    <?php if ($viewModel->cardsIntroBody !== ''): ?>
+    <?php if (($content?->introBody ?? '') !== ''): ?>
     <div class="story-highlights__intro">
-        <?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->cardsIntroBody) ?>
+        <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->introBody) ?>
     </div>
     <?php endif; ?>
 
-    <?php if ($viewModel->filters !== []): ?>
+    <?php if ($filters !== []): ?>
     <div class="story-filters"<?= $filtersAriaLabel !== '' ? ' aria-label="' . htmlspecialchars($filtersAriaLabel, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
-        <?php if ($viewModel->filtersLabel !== ''): ?>
-        <span><?= htmlspecialchars($viewModel->filtersLabel, ENT_QUOTES, 'UTF-8') ?></span>
+        <?php if (($content?->filtersLabel ?? '') !== ''): ?>
+        <span><?= htmlspecialchars($content->filtersLabel, ENT_QUOTES, 'UTF-8') ?></span>
         <?php endif; ?>
 
-        <?php foreach ($viewModel->filters as $index => $filter): ?>
+        <?php foreach ($filters as $index => $filter): ?>
         <button type="button"
             data-story-filter="<?= htmlspecialchars($filter->key, ENT_QUOTES, 'UTF-8') ?>"
             class="<?= $index === 0 ? 'active' : '' ?>">
@@ -39,7 +42,7 @@ $filtersAriaLabel = trim($viewModel->filtersLabel);
     <?php endif; ?>
 
     <div class="story-cards" data-story-cards>
-        <?php foreach ($viewModel->cards as $card): ?>
+        <?php foreach ($cards as $card): ?>
         <article class="story-card"
             data-story-day="<?= htmlspecialchars(strtolower(implode(',', $card->dayFilters)), ENT_QUOTES, 'UTF-8') ?>"
             data-story-language="<?= htmlspecialchars(strtolower(implode(',', $card->languageFilters)), ENT_QUOTES, 'UTF-8') ?>"
@@ -66,8 +69,8 @@ $filtersAriaLabel = trim($viewModel->filtersLabel);
                 <div class="story-card__details">
                     <?php if ($card->time !== ''): ?>
                     <p class="story-card__detail">
-                        <?php if ($viewModel->cardTimeLabel !== ''): ?>
-                        <span class="story-card__detail-label"><?= htmlspecialchars($viewModel->cardTimeLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php if (($content?->timeLabel ?? '') !== ''): ?>
+                        <span class="story-card__detail-label"><?= htmlspecialchars($content->timeLabel, ENT_QUOTES, 'UTF-8') ?></span>
                         <?php endif; ?>
                         <span><?= htmlspecialchars($card->time, ENT_QUOTES, 'UTF-8') ?></span>
                     </p>
@@ -75,8 +78,8 @@ $filtersAriaLabel = trim($viewModel->filtersLabel);
 
                     <?php if ($card->location !== ''): ?>
                     <p class="story-card__detail">
-                        <?php if ($viewModel->cardLocationLabel !== ''): ?>
-                        <span class="story-card__detail-label"><?= htmlspecialchars($viewModel->cardLocationLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php if (($content?->locationLabel ?? '') !== ''): ?>
+                        <span class="story-card__detail-label"><?= htmlspecialchars($content->locationLabel, ENT_QUOTES, 'UTF-8') ?></span>
                         <?php endif; ?>
                         <span><?= htmlspecialchars($card->location, ENT_QUOTES, 'UTF-8') ?></span>
                     </p>
@@ -96,24 +99,24 @@ $filtersAriaLabel = trim($viewModel->filtersLabel);
     <?php if ($hasBottomCta): ?>
     <article class="story-bottom-cta">
         <div class="story-bottom-cta__copy">
-            <?php if ($viewModel->bottomCtaEyebrow !== ''): ?>
-            <p class="story-bottom-cta__eyebrow"><?= htmlspecialchars($viewModel->bottomCtaEyebrow, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php if (($content?->bottomCtaEyebrow ?? '') !== ''): ?>
+            <p class="story-bottom-cta__eyebrow"><?= htmlspecialchars($content->bottomCtaEyebrow, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
-            <?php if ($viewModel->bottomCtaTitle !== ''): ?>
-            <strong><?= htmlspecialchars($viewModel->bottomCtaTitle, ENT_QUOTES, 'UTF-8') ?></strong>
+            <?php if (($content?->bottomCtaTitle ?? '') !== ''): ?>
+            <strong><?= htmlspecialchars($content->bottomCtaTitle, ENT_QUOTES, 'UTF-8') ?></strong>
             <?php endif; ?>
 
-            <?php if ($viewModel->bottomCtaBody !== ''): ?>
+            <?php if (($content?->bottomCtaBody ?? '') !== ''): ?>
             <div class="story-bottom-cta__body">
-                <?= \App\Services\Cms\Text\CmsTextSanitizer::render($viewModel->bottomCtaBody) ?>
+                <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->bottomCtaBody) ?>
             </div>
             <?php endif; ?>
         </div>
 
-        <?php if ($viewModel->bottomCtaButtonLabel !== '' && $viewModel->bottomCtaButtonHref !== ''): ?>
-        <a href="<?= htmlspecialchars($viewModel->bottomCtaButtonHref, ENT_QUOTES, 'UTF-8') ?>">
-            <?= htmlspecialchars($viewModel->bottomCtaButtonLabel, ENT_QUOTES, 'UTF-8') ?>
+        <?php if (($content?->bottomCtaButtonLabel ?? '') !== '' && ($content?->bottomCtaButtonHref ?? '') !== ''): ?>
+        <a href="<?= htmlspecialchars($content->bottomCtaButtonHref, ENT_QUOTES, 'UTF-8') ?>">
+            <?= htmlspecialchars($content->bottomCtaButtonLabel, ENT_QUOTES, 'UTF-8') ?>
         </a>
         <?php endif; ?>
     </article>

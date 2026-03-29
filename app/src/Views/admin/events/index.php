@@ -20,14 +20,15 @@ require_once __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Event CMS</p>
                     <h1>Manage festival events</h1>
                     <p class="cms-dashboard-intro">
-                        Create, edit, upload media, and delete events through one shared CMS flow, then continue into sections for the linked detail page.
+                        Create, edit, upload media, and delete the shared event records for Jazz, Yummy, Story, History, and Dance. Dance artist detail pages are still managed in the Dance artist library.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
                     <a href="/admin/cms" class="btn btn-outline-light btn-lg">Back to Dashboard</a>
                     <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
-                    <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
+                    <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Dance Artists</a>
+                    <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Landing Pages</a>
                 </div>
             </div>
 
@@ -94,9 +95,6 @@ require_once __DIR__ . '/../../partials/navbar.php';
 
                 <div class="cms-page-card__actions">
                     <a href="<?= htmlspecialchars($item->editUrl) ?>" class="btn btn-dark">Edit Event</a>
-                    <?php if ($item->sectionsUrl !== ''): ?>
-                    <a href="<?= htmlspecialchars($item->sectionsUrl) ?>" class="btn btn-outline-dark">Edit Sections</a>
-                    <?php endif; ?>
                 </div>
 
                 <form method="post" action="<?= htmlspecialchars($item->deleteAction) ?>" class="mt-3" onsubmit="return confirm('Delete this event and its linked CMS data?');">

@@ -35,7 +35,6 @@ interface IArtistRepository
     /**
      * @return ArtistAlbum[]
      */
-
     public function findAlbumsByArtistId(int $artistId): array;
 
     public function findScheduleByArtistId(int $artistId): array;
@@ -57,14 +56,45 @@ interface IArtistRepository
     public function findByType(string $type): array;
 
     /**
+     * @return Artist[]
+     */
+    // Loads the artists managed by the Dance artist CMS.
+    public function findForDanceCms(): array;
+
+    /**
      * @return int[]
      */
     // Loads the session ids currently linked to one artist.
     public function findSessionIdsByArtistId(int $artistId): array;
 
     /**
+     * @return int[]
+     */
+    // Loads the artist ids currently linked to one session.
+    public function findArtistIdsBySessionId(int $sessionId): array;
+
+    /**
      * @return string[]
      */
     // Loads the distinct artist types used in the shared DB.
     public function findDistinctTypes(): array;
+
+    /**
+     * @param int[] $artistIds
+     */
+    // Replaces the stored artist links for one session with the submitted CMS selection.
+    public function replaceSessionArtists(int $sessionId, array $artistIds): void;
+
+    /**
+     * @param ArtistAlbum[] $albums
+     */
+    // Replaces the stored album rows for one artist with the submitted editor content.
+    public function replaceAlbumsForArtist(int $artistId, array $albums): void;
+
+    /**
+     * @param ArtistStat[] $stats
+     */
+    // Replaces the stored stat rows for one artist with the submitted editor content.
+    public function replaceStatsForArtist(int $artistId, array $stats): void;
 }
+

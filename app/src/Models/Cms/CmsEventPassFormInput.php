@@ -18,7 +18,7 @@ final class CmsEventPassFormInput
         public readonly string $buttonText = '',
         public readonly string $buttonUrl = '',
         public readonly string $sortOrder = '0',
-        public readonly bool $isVisible = true,
+        public readonly CmsUploadedFile $imageUpload = new CmsUploadedFile(),
     ) {}
 
     // Builds one empty CMS festival-pass row for the shared event-type editor.
@@ -42,7 +42,6 @@ final class CmsEventPassFormInput
             buttonText: trim((string) ($festivalPass->buttonText ?? '')),
             buttonUrl: trim((string) ($festivalPass->buttonUrl ?? '')),
             sortOrder: (string) $festivalPass->sortOrder,
-            isVisible: $festivalPass->isVisible,
         );
     }
 
@@ -50,7 +49,7 @@ final class CmsEventPassFormInput
      * @param array<string, mixed> $request
      */
     // Builds one CMS festival-pass row from the posted nested event form payload.
-    public static function fromRequest(array $request): self
+    public static function fromRequest(array $request, ?CmsUploadedFile $imageUpload = null): self
     {
         return new self(
             id: self::parseNullableInt($request['id'] ?? null),
@@ -60,11 +59,30 @@ final class CmsEventPassFormInput
             price: trim((string) ($request['price'] ?? '')),
             badgeText: trim((string) ($request['badge_text'] ?? '')),
             disclaimer: trim((string) ($request['disclaimer'] ?? '')),
-            imageUrl: trim((string) ($request['image_url'] ?? '')),
+            imageUrl: trim((string) ($request['current_image_url'] ?? $request['image_url'] ?? '')),
             buttonText: trim((string) ($request['button_text'] ?? '')),
             buttonUrl: trim((string) ($request['button_url'] ?? '')),
             sortOrder: trim((string) ($request['sort_order'] ?? '0')),
-            isVisible: isset($request['is_visible']),
+            imageUpload: $imageUpload ?? new CmsUploadedFile(),
+        );
+    }
+
+    // Builds one updated pass input after the media mapper resolves the stored image path.
+    public function withImageUrl(string $imageUrl): self
+    {
+        return new self(
+            id: $this->id,
+            title: $this->title,
+            subtitle: $this->subtitle,
+            description: $this->description,
+            price: $this->price,
+            badgeText: $this->badgeText,
+            disclaimer: $this->disclaimer,
+            imageUrl: $imageUrl,
+            buttonText: $this->buttonText,
+            buttonUrl: $this->buttonUrl,
+            sortOrder: $this->sortOrder,
+            imageUpload: $this->imageUpload,
         );
     }
 

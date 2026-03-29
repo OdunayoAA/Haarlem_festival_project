@@ -4,7 +4,6 @@ namespace App\Services\Order;
 
 use App\Models\Order;
 use App\Models\Order\CheckoutOrder;
-use App\Models\Order\OrderPlacementResult;
 use App\Models\Order\OrderTicketReference;
 use App\Models\Order\UserOrderDetail;
 use App\Models\OrderItem;
@@ -77,22 +76,6 @@ final class CheckoutService implements ICheckoutService
         );
     }
 
-    /**
-     * Places the active cart as a pending-payment order and starts the 24-hour payment window.
-     * Uses no mapper dependencies.
-     */
-    public function placeOrderForLaterPayment(int $userId): OrderPlacementResult
-    {
-        $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
-        $user = $this->requireUser($userId);
-        $placedOrder = $this->orderPaymentCoordinator->placeActiveCart($userId, 'pay_later');
-
-        return new OrderPlacementResult(
-            orderId: $placedOrder->id ?? 0,
-            emailSent: $this->sendPendingOrderEmail($user, $placedOrder),
-        );
-    }
 
     /**
      * Loads one user-owned order detail with payment information, generated tickets, and the payment deadline.
@@ -221,27 +204,6 @@ final class CheckoutService implements ICheckoutService
         return $orderItems;
     }
 
-    /**
-     * Sends the pending-payment order email without rolling back the stored order when SMTP fails.
-     * Uses no mapper dependencies.
-     */
-    private function sendPendingOrderEmail(User $user, Order $order): bool
-    {
-        try {
-            $this->mailService->sendPendingOrderConfirmation(
-                toEmail: $user->email,
-                name: $user->name,
-                orderId: (string) ($order->id ?? 0),
-                totalAmount: $this->formatMoney($order->totalAmount),
-                paymentDueAt: $this->paymentDueAt($order, $this->paymentRepository->findLatestByOrderId($order->id ?? 0)) ?? '',
-                manageLink: '/orders/' . ($order->id ?? 0),
-            );
-
-            return true;
-        } catch (\Throwable) {
-            return false;
-        }
-    }
 
     /**
      * Tells the UI whether the order can still be paid inside the 24-hour window.
@@ -298,14 +260,6 @@ final class CheckoutService implements ICheckoutService
         return array_sum(array_map(static fn(OrderItem $orderItem): int => $orderItem->quantity, $orderItems));
     }
 
-    /**
-     * Formats one money value for email and order summaries.
-     * Uses no mapper dependencies.
-     */
-    private function formatMoney(float $amount): string
-    {
-        return 'EUR ' . number_format($amount, 2);
-    }
 
     /**
      * Ensures that the user is logged in before checkout access.
@@ -318,3 +272,6 @@ final class CheckoutService implements ICheckoutService
         }
     }
 }
+
+
+

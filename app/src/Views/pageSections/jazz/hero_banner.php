@@ -4,7 +4,7 @@
 $kickerText = $section->subtitle ?? 'WELCOME TO';
 $titleText  = $section->title ?? 'HAARLEM JAZZ';
 $tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
-$imageUrl   = $section->imageUrl ?? '/assets/jazz/header_image.png';
+$imageUrl   = $section->imageUrl ?? '';
 $buttonText = $section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS";
 $buttonUrl  = $section->buttonUrl ?? '#events';
 ?>

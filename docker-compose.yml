@@ -17,6 +17,7 @@ services:
       dockerfile: PHP.Dockerfile
     volumes:
       - ./app:/app
+      - ./php/uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
     env_file:
       - ./email.env
     networks:

@@ -21,7 +21,7 @@ final class CuisinesAdminController extends Controller
     // Loads the admin cuisine library.
     public function index(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
 
         try {
             $viewModel = CuisineIndexViewModel::fromCuisines($this->cmsCuisineService->getCuisines());
@@ -41,14 +41,14 @@ final class CuisinesAdminController extends Controller
     // Loads the create-cuisine screen.
     public function create(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $this->renderCreateForm($this->cmsCuisineService->buildEmptyCuisineFormInput(), CmsCuisineFormErrors::empty());
     }
 
     // Stores one new cuisine.
     public function store(): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $input = $this->cmsCuisineService->buildCuisineFormInputFromRequest($_POST);
 
         try {
@@ -71,7 +71,7 @@ final class CuisinesAdminController extends Controller
     // Loads one cuisine into the edit form.
     public function edit(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {
@@ -91,7 +91,7 @@ final class CuisinesAdminController extends Controller
     // Updates one existing cuisine.
     public function update(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
         $input = $this->cmsCuisineService->buildCuisineFormInputFromRequest($_POST);
 
@@ -115,7 +115,7 @@ final class CuisinesAdminController extends Controller
     // Deletes one existing cuisine.
     public function delete(array $vars = []): void
     {
-        $this->requireRole('admin');
+        $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
 
         try {
