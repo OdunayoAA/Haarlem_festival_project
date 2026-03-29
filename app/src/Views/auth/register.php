@@ -11,6 +11,8 @@ require __DIR__ . '/../partials/navbar.php';
 $old = $model->old;
 ?>
 
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
 <main class="container py-4 flex-grow-1">
       <div class="auth-wrap">
             <div class="card auth-card">
@@ -75,12 +77,8 @@ $old = $model->old;
                                           minlength="8" autocomplete="new-password">
                               </div>
 
-                              <input type="hidden" name="captcha_token" value="<?= htmlspecialchars($model->captchaToken) ?>">
                               <div>
-                                    <label class="form-label" for="captcha_answer">Captcha</label>
-                                    <div class="form-text mb-2"><?= htmlspecialchars($model->captchaQuestion) ?></div>
-                                    <input class="form-control" id="captcha_answer" name="captcha_answer" required
-                                          inputmode="numeric" autocomplete="off">
+                                    <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($model->recaptchaSiteKey ?? '', ENT_QUOTES, 'UTF-8') ?>"></div>
                               </div>
 
                               <button class="btn btn-primary" type="submit">Create account</button>

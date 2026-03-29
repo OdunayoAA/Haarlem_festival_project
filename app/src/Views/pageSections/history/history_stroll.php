@@ -1,12 +1,14 @@
 <?php
-$data = json_decode($section->content ?? '{}', true) ?: [];
-$heading  = htmlspecialchars($section->title ?? 'A Stroll through History');
-$subtitle = htmlspecialchars($data['subtitle'] ?? '');
+/** @var \App\Models\PageSection $section */
+
+use App\ViewModels\History\HistoryStrollViewModel;
+
+$vm = HistoryStrollViewModel::fromSection($section);
 ?>
 
 <section class="history-stroll" id="stroll">
-    <h2 class="history-stroll__heading"><?= $heading ?></h2>
-    <?php if ($subtitle): ?>
-        <p class="history-stroll__subtitle"><?= $subtitle ?></p>
+    <h2 class="history-stroll__heading"><?= htmlspecialchars($vm->heading, ENT_QUOTES, 'UTF-8') ?></h2>
+    <?php if ($vm->subtitle !== ''): ?>
+        <p class="history-stroll__subtitle"><?= htmlspecialchars($vm->subtitle, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
 </section>

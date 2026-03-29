@@ -74,7 +74,7 @@ final class AuthService implements IAuthService
     }
 
     //Register user: create user (unverified), send verify email.
-     //If email or username exists => throw clear error.
+    //If email or username exists => throw clear error.
     public function registerUser(RegisterUserInput $input): void
     {
         $this->validateRegistrationCaptcha($input->captchaToken, $input->captchaAnswer);
@@ -291,23 +291,26 @@ final class AuthService implements IAuthService
     // Validates the submitted registration captcha answer and consumes the challenge token.
     private function validateRegistrationCaptcha(string $token, string $answer): void
     {
-        $normalizedToken = trim($token);
-        $normalizedAnswer = trim($answer);
+        $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
 
-        if ($normalizedToken === '' || $normalizedAnswer === '') {
-            throw new \Exception('Captcha answer is required');
+        if (trim($recaptchaResponse) === '') {
+            throw new \Exception('Please complete the reCAPTCHA verification.');
         }
 
-        $this->clearExpiredRegistrationCaptchas();
-        $challenge = $_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY][$normalizedToken] ?? null;
-        unset($_SESSION[self::REGISTRATION_CAPTCHA_SESSION_KEY][$normalizedToken]);
+        $config = require __DIR__ . '/../../../config/recaptcha.php';
+        $secretKey = $config['secret_key'] ?? '';
 
-        if (!is_array($challenge)) {
-            throw new \Exception('Captcha expired. Please try again.');
-        }
+        $verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+        $response = file_get_contents($verifyUrl . '?' . http_build_query([
+            'secret'   => $secretKey,
+            'response' => $recaptchaResponse,
+            'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        ]));
 
-        if (!hash_equals((string) ($challenge['answer_hash'] ?? ''), hash('sha256', $normalizedAnswer))) {
-            throw new \Exception('Captcha answer is incorrect');
+        $result = json_decode($response, true);
+
+        if (empty($result['success'])) {
+            throw new \Exception('reCAPTCHA verification failed. Please try again.');
         }
     }
 

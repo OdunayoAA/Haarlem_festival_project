@@ -1,11 +1,9 @@
 <?php
-$data = json_decode($section->content ?? '{}', true) ?: [];
+/** @var \App\Models\PageSection $section */
 
-$body  = $data['body'] ?? '';
-$lat   = (float) ($data['lat'] ?? 52.3814);
-$lng   = (float) ($data['lng'] ?? 4.6368);
-$zoom  = (int) ($data['zoom'] ?? 19);
-$title = htmlspecialchars($section->title ?? '');
+use App\ViewModels\History\HistoryDetailLocationViewModel;
+
+$vm = HistoryDetailLocationViewModel::fromSection($section);
 ?>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -13,16 +11,12 @@ $title = htmlspecialchars($section->title ?? '');
 
 <section class="history-detail-section">
     <div class="history-detail-section__inner">
-
         <div class="history-detail-section__text">
-            <h2 class="history-detail-section__title"><?= nl2br($title) ?></h2>
+            <h2 class="history-detail-section__title"><?= nl2br(htmlspecialchars($vm->title, ENT_QUOTES, 'UTF-8')) ?></h2>
             <div class="history-detail-section__body history-detail-section__body--bordered">
-                <?php foreach (explode("\n", $body) as $line):
-                    $line = trim($line);
-                    if ($line !== ''):
-                ?>
-                    <p><?= htmlspecialchars($line) ?></p>
-                <?php endif; endforeach; ?>
+                <?php foreach ($vm->bodyLines() as $line): ?>
+                    <p><?= htmlspecialchars($line, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endforeach; ?>
             </div>
         </div>
 
@@ -36,14 +30,14 @@ $title = htmlspecialchars($section->title ?? '');
 
 <script>
 (function() {
-    const map = L.map('historyDetailMap').setView([<?= $lat ?>, <?= $lng ?>], <?= $zoom ?>);
+    const map = L.map('historyDetailMap').setView([<?= $vm->lat ?>, <?= $vm->lng ?>], <?= $vm->zoom ?>);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
         maxZoom: 19,
     }).addTo(map);
-    L.marker([<?= $lat ?>, <?= $lng ?>])
+    L.marker([<?= $vm->lat ?>, <?= $vm->lng ?>])
         .addTo(map)
-        .bindPopup('<?= addslashes($title) ?>')
+        .bindPopup('<?= addslashes($vm->title) ?>')
         .openPopup();
 })();
 </script>

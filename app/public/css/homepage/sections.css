@@ -15,7 +15,6 @@
   font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
-  text-transform: uppercase;
   color: #111;
 }
 
@@ -153,8 +152,8 @@
 
 .hf-mini-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, 124px);
+  grid-template-columns: 1.4fr 0.6fr;
+  grid-template-rows: repeat(2, 220px);
   gap: 14px;
 }
 
@@ -213,17 +212,6 @@
   color: rgba(255, 255, 255, 0.88);
 }
 
-.hf-mini.plain {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 14px;
-  font-weight: 800;
-  font-size: 0.95rem;
-  line-height: 1.18;
-  color: #fff;
-}
-
 .hf-mini.plain::after {
   display: none;
 }
@@ -231,6 +219,8 @@
 .hf-mini.plain .txt span {
   color: rgba(255, 255, 255, 0.76);
 }
+
+
 
 
 /* ==========================================================================
@@ -300,6 +290,7 @@
   color: #fff;
   border-radius: 10px;
   padding: 16px;
+  padding-bottom: 32px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
@@ -332,6 +323,13 @@
   color: var(--hf-gold);
 }
 
+.hf-night-card--jazz {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: space-between;
+}
+
 .hf-night-jazz-copy p,
 .hf-night-late-copy p {
   margin: 0;
@@ -346,10 +344,10 @@
    Left nightlife card with heading above and blurred image band below.
    ========================================================================== */
 .hf-night-card--jazz {
-  min-height: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 16px;
 }
 
 .hf-night-jazz-head {
@@ -604,15 +602,20 @@
   padding: 0;
 }
 
+.hf-locations-header {
+    border-left: 5px solid #b23a3a;
+    padding-left: 12px;
+    margin-bottom: 16px;
+}
+
 .hf-locations-title {
   margin: 0;
-  padding-left: 12px;
-  border-left: 5px solid #b23a3a;
   font-size: clamp(2.15rem, 3.8vw, 3.55rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   font-weight: 900;
   color: #c23b3a;
+  white-space: nowrap;
 }
 
 .hf-locations-sub {
@@ -620,6 +623,16 @@
   color: #5f6670;
   font-size: 0.92rem;
   line-height: 1.5;
+}
+
+.hf-locations .pad {
+  border-left: 5px solid #b23a3a;
+  padding-left: 12px;
+}
+
+.hf-locations-title {
+  border-left: none;
+  padding-left: 0;
 }
 
 .hf-filter-head {
@@ -635,26 +648,6 @@
   color: #9aa0a8;
   font-size: 0.78rem;
   line-height: 1.45;
-}
-
-.hf-filter-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 360px;
-}
-
-.hf-filter-btn {
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 10px;
-  background: #fff;
-  color: #6f7680;
-  font-size: 0.76rem;
-  line-height: 1.15;
-  font-weight: 700;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .hf-filter-btn.is-active {
@@ -702,17 +695,20 @@
     margin-top: 54px;
   }
 
-  .hf-night-grid {
-    grid-auto-rows: 320px;
-  }
-
-  .hf-night-card {
-    height: 320px;
-  }
 
   .hf-map {
     height: 300px;
   }
+}
+
+@media (min-width: 992px) {
+    .hf-night-grid {
+        grid-auto-rows: auto;
+    }
+
+    .hf-night-card {
+        max-height: 400px;
+    }
 }
 
 
@@ -754,10 +750,6 @@
   .hf-maroon {
     padding: 22px 18px;
     border-radius: 20px;
-  }
-
-  .hf-mini-grid {
-    grid-template-rows: repeat(2, minmax(118px, auto));
   }
 
   .hf-mini {
@@ -857,11 +849,10 @@
     padding: 18px 14px;
     border-radius: 18px;
   }
-
-  .hf-mini-grid {
-    gap: 10px;
-    grid-template-rows: repeat(2, 108px);
-  }
+.hf-mini-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(180px, auto));
+}
 
   .hf-mini {
     border-radius: 10px;
@@ -954,7 +945,7 @@
 .hf-home-split__copy h3 {
   margin: 10px 0 0;
   font-weight: 900;
-  font-size: clamp(2.25rem, 4vw, 3.8rem);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   color: #111;
@@ -984,6 +975,517 @@
   color: var(--hf-maroon);
   font-size: 0.72rem;
   font-weight: 800;
+}
+
+.hf-pillbtn__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #FFAD33;
+    flex-shrink: 0;
+}
+
+.hf-pillbtn__arrow svg {
+    width: 14px;
+    height: 14px;
+}
+
+.hf-maroon .hf-pillbtn {
+    background: #FE9200;
+    box-shadow: 0 6px 14px rgba(254, 146, 0, 0.26);
+}
+
+.hf-maroon .hf-pillbtn:hover {
+    background: #e58400;
+    box-shadow: 0 10px 18px rgba(254, 146, 0, 0.3);
+}
+
+.hf-mini.plain:nth-child(3) {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.hf-mini-grid .hf-mini:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.hf-mini-grid .hf-mini:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.hf-mini-grid .hf-mini:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.hf-mini-grid .hf-mini:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.hf-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(2, 220px);
+    gap: 14px;
+}
+
+.hf-mini.plain {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center;
+    padding: 24px !important;
+    border-radius: 14px;
+}
+
+.hf-mini.plain .txt,
+.hf-mini.plain .txt span {
+    font-size: 1.4rem !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: #fff !important;
+    text-align: center;
+}
+
+.hf-mini-grid .hf-mini.plain:nth-child(3) {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.hf-mini-grid .hf-mini.plain:nth-child(2) {
+    border-radius: 0;
+}
+
+.hf-mini:not(.plain) .txt span {
+    font-size: 0.92rem !important;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.hf-home-split__media {
+    position: relative;
+    border-radius: var(--hf-radius-md);
+    overflow: hidden;
+    height: 100%;
+}
+
+.hf-home-split__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hf-home-split__caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 14px 20px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.hf-pillbtn--history {
+    background: #FE9200;
+    align-self: flex-start;
+    box-shadow: 0 6px 14px rgba(254, 146, 0, 0.26);
+}
+
+.hf-pillbtn--history:hover {
+    background: #e58400;
+    box-shadow: 0 10px 18px rgba(254, 146, 0, 0.3);
+}
+
+.hf-accent-maroon {
+    color: var(--hf-maroon);
+}
+
+/* Combined jazz + dance night section */
+.hf-night-wrapper {
+    background: var(--hf-maroon);
+    padding: 24px;
+}
+
+.hf-night-wrapper .hf-night-card {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+}
+
+.hf-night-wrapper--left {
+    margin-bottom: 0 !important;
+    border-radius: var(--hf-radius-lg) var(--hf-radius-lg) 0 0;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.hf-night-wrapper--right {
+    margin-top: 0 !important;
+    border-radius: 0 0 var(--hf-radius-lg) var(--hf-radius-lg);
+    padding-top: 24px;
+}
+
+.hf-night-jazz-body,
+.hf-night-jazz-body p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.hf-night-late-copy p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.hf-night-wrapper .hf-pillbtn--history {
+    align-self: flex-end;
+    margin-top: 14px;
+}
+
+.hf-night-jazz-body,
+.hf-night-jazz-body p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.hf-night-card .hf-pillbtn--history {
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+.hf-night-jazz-media {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: auto;
+    min-height: 160px;
+    max-height: 180px;
+}
+
+.hf-night-jazz-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    object-fit: cover;
+    display: block;
+    filter: blur(1.5px) brightness(0.7);
+}
+
+.hf-night-jazz-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+    gap: 12px;
+}
+
+.hf-night-jazz-overlay p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.hf-night-jazz-overlay .hf-pillbtn--history {
+    align-self: flex-end;
+}
+
+/* Dance card — image at top with title overlay, text below */
+.hf-night-card--late {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hf-night-late-media {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 120px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.hf-night-late-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 120px;
+    object-fit: cover;
+    display: block;
+}
+
+.hf-night-late-media-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+    background: linear-gradient(transparent 30%, rgba(0, 0, 0, 0.5));
+}
+
+.hf-night-late-media-overlay .hf-night-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+.hf-night-late-media-overlay h4 {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+
+.hf-night-late-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.hf-night-late-body p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.hf-night-late-body .hf-pillbtn--history {
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+.hf-night-late-media-overlay h4 {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    line-height: 1.05;
+    max-width: 100%;
+    word-wrap: break-word;
+}
+
+/* =====================================================================
+   Homepage Locations — Filter cards + Leaflet map
+   Add this to the BOTTOM of sections.css
+   ===================================================================== */
+
+/* Show All button */
+.hf-filter-show-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: #FE9200;
+    color: #1b1b1b;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 12px rgba(254, 146, 0, 0.26);
+    white-space: nowrap;
+    align-self: start;
+}
+
+.hf-filter-show-all:hover {
+    opacity: 0.9;
+    background: #e58400;
+}
+
+.hf-filter-show-all__dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 40%, rgba(255,255,255,0.3) 70%, transparent 100%);
+    flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+/* Filter card grid */
+.hf-filter-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+/* Individual filter card */
+.hf-filter-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.hf-filter-card:hover {
+    border-color: rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.hf-filter-card:has(input:checked) {
+    border-color: var(--hf-maroon);
+    box-shadow: 0 4px 14px rgba(111, 29, 27, 0.15);
+}
+
+/* Hidden checkbox */
+.hf-filter-card__checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Checkbox indicator — top right */
+.hf-filter-card__check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid #ccc;
+    background: #fff;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.hf-filter-card:has(input:checked) .hf-filter-card__check {
+    background: var(--hf-maroon);
+    border-color: var(--hf-maroon);
+}
+
+.hf-filter-card:has(input:checked) .hf-filter-card__check::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Card icon */
+.hf-filter-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.hf-filter-card__icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* Card label */
+.hf-filter-card__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #333;
+    line-height: 1.2;
+}
+
+/* Map container */
+.hf-home-map-wrap {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--hf-shadow-soft);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    margin-left: 24px;
+    flex: 1;
+    max-width: calc(100% - 24px);
+}
+
+.hf-home-map-wrap #homeLocationsMap {
+    width: 100%;
+    height: 380px;
+}
+/* Custom marker — remove default Leaflet styles */
+.hf-map-marker {
+    background: none !important;
+    border: none !important;
+}
+
+#home-locations .row {
+    align-items: stretch;
+}
+
+#home-locations .col-lg-8 {
+    display: flex;
+}
+
+#home-locations .col-lg-4 {
+    position: relative;
+    z-index: 2;
+}
+
+.hf-locations .pad {
+    border: none;
+    box-shadow: none;
+}
+
+.hf-map-tooltip {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hf-map-count {
+    display: none;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .hf-filter-card-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .hf-home-map-wrap #homeLocationsMap {
+        height: 350px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hf-filter-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hf-home-map-wrap #homeLocationsMap {
+        height: 280px;
+    }
+
+    .hf-filter-card {
+        padding: 12px 6px;
+    }
 }
 
 @media (max-width: 991.98px) {
