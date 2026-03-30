@@ -53,6 +53,9 @@ final class SimpleStripePaymentService
         return $this->createCheckoutSession($userId, $order, $baseUrl);
     }
 
+    /**
+     * One shared builder used by both new and retry flows.
+     */
     private function createCheckoutSession(int $userId, Order $order, string $baseUrl): string
     {
         $secretKey = trim((string) getenv('STRIPE_SECRET_KEY'));
@@ -60,30 +63,7 @@ final class SimpleStripePaymentService
             throw new RuntimeException('Stripe is not configured. Set STRIPE_SECRET_KEY.');
         }
 
-        // Ensure Stripe SDK is loaded even if caller didn't include Composer autoload.
-        if (!class_exists(Stripe::class)) {
-            $paths = [
-                '/app/vendor/autoload.php',                       // common container path
-                '/vendor/autoload.php',                           // host root fallback
-                __DIR__ . '/../../../../vendor/autoload.php',     // repo root from app/src/Services/Order
-                __DIR__ . '/../../../vendor/autoload.php',        // app/src/vendor (unlikely but cheap)
-                dirname(__DIR__, 3) . '/vendor/autoload.php',     // fallback
-                dirname(__DIR__, 4) . '/vendor/autoload.php',     // fallback
-            ];
-
-            foreach ($paths as $path) {
-                if (is_file($path)) {
-                    require_once $path;
-                    if (class_exists(Stripe::class)) {
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!class_exists(Stripe::class)) {
-            throw new RuntimeException('Stripe SDK not available. Composer autoload not found.');
-        }
+        $this->ensureStripeSdkLoaded();
 
         $user = $this->requireUser($userId);
         $lines = $this->orderLineReader->map($this->orderItemRepository->findByOrderId($order->id ?? 0));
@@ -92,20 +72,7 @@ final class SimpleStripePaymentService
             throw new RuntimeException('Your cart is empty.');
         }
 
-        $lineItems = [];
-        foreach ($lines as $line) {
-            $lineItems[] = [
-                'quantity' => max(1, $line->quantity),
-                'price_data' => [
-                    'currency' => 'eur',
-                    'unit_amount' => (int) round($line->unitPrice * 100),
-                    'product_data' => [
-                        'name' => $line->lineTitle . ' – ' . $line->eventTitle,
-                        'description' => $line->lineSubtitle,
-                    ],
-                ],
-            ];
-        }
+        $lineItems = $this->buildLineItems($lines);
 
         Stripe::setApiKey($secretKey);
 
@@ -134,5 +101,58 @@ final class SimpleStripePaymentService
             throw new RuntimeException('User not found.');
         }
         return $user;
+    }
+
+    /**
+     * Loads Stripe SDK via common autoload paths.
+     */
+    private function ensureStripeSdkLoaded(): void
+    {
+        if (class_exists(Stripe::class)) {
+            return;
+        }
+
+        $paths = [
+            '/app/vendor/autoload.php',                   // inside container
+            '/vendor/autoload.php',                       // host root
+            dirname(__DIR__, 3) . '/vendor/autoload.php', // repo root
+            dirname(__DIR__, 2) . '/vendor/autoload.php', // app/src/vendor
+        ];
+
+        foreach ($paths as $path) {
+            if (is_file($path)) {
+                require_once $path;
+                if (class_exists(Stripe::class)) {
+                    return;
+                }
+            }
+        }
+
+        throw new RuntimeException('Stripe SDK not available. Composer autoload not found.');
+    }
+
+    /**
+     * Map order lines to Stripe Checkout line_items payload.
+     *
+     * @param array<int,\App\Services\Order\OrderLine> $lines
+     * @return array<int,array<string,mixed>>
+     */
+    private function buildLineItems(array $lines): array
+    {
+        $items = [];
+        foreach ($lines as $line) {
+            $items[] = [
+                'quantity' => max(1, $line->quantity),
+                'price_data' => [
+                    'currency' => 'eur',
+                    'unit_amount' => (int) round($line->unitPrice * 100),
+                    'product_data' => [
+                        'name' => $line->lineTitle . ' – ' . $line->eventTitle,
+                        'description' => $line->lineSubtitle,
+                    ],
+                ],
+            ];
+        }
+        return $items;
     }
 }
