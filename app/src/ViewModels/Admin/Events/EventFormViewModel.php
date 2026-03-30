@@ -50,6 +50,7 @@ final class EventFormViewModel
         public readonly string $promoVideoThumbnailHelp,
         public readonly bool $showEventTypeSelector,
         public readonly bool $showPassManager,
+        public readonly bool $showDanceArtistPicker,
         public readonly string $sharedPassNotice,
         public readonly string $formError,
         public readonly string $eventTypeError,
@@ -102,6 +103,7 @@ final class EventFormViewModel
     ): self {
         $showPassManager = $id !== null;
         $selectedEventType = self::selectedEventType($input->eventTypeId);
+        $showDanceArtistPicker = $selectedEventType === EventTypeEnum::Dance;
 
         return new self(
             id: $id,
@@ -123,6 +125,7 @@ final class EventFormViewModel
             promoVideoThumbnailHelp: 'This thumbnail appears before the Jazz promo video starts playing.',
             showEventTypeSelector: $id === null,
             showPassManager: $showPassManager,
+            showDanceArtistPicker: $showDanceArtistPicker,
             sharedPassNotice: $showPassManager
                 ? 'Festival passes are shared across every event that belongs to this event type.'
                 : 'Festival passes become editable after the event is created because they are shared by event type.',
@@ -137,8 +140,8 @@ final class EventFormViewModel
             eventTypeTemplates: self::buildTemplateViewModels($options->templates),
             locationOptions: self::buildLocationOptions($options->locations),
             hallOptions: self::buildHallOptions($options->halls, $options->locations),
-            sessions: self::buildSessionViewModels($input, $options, $errors),
-            emptySession: self::buildEmptySessionViewModel($options),
+            sessions: self::buildSessionViewModels($input, $options, $errors, $showDanceArtistPicker),
+            emptySession: self::buildEmptySessionViewModel($options, $showDanceArtistPicker),
             passes: self::buildPassViewModels($input, $showPassManager, $errors),
             emptyPass: self::buildEmptyPassViewModel(),
             mediaGroups: self::buildMediaGroups($input, $options->templates, $errors),
@@ -160,6 +163,7 @@ final class EventFormViewModel
             EventTypeEnum::Stories => 'This description appears on Story landing cards and in the Story schedule.',
             EventTypeEnum::Yummy => 'This description supports the restaurant card summary and the public event overview.',
             EventTypeEnum::History => 'This description feeds the History landing cards and overview copy.',
+            EventTypeEnum::Dance => 'This description supports the dance program card. Dance artist detail content stays in the Dance artist CMS.',
             default => 'This description supports the public event cards and detail page summary.',
         };
     }
@@ -317,7 +321,7 @@ final class EventFormViewModel
      * @return EventSessionViewModel[]
      */
     // Builds the nested CMS session rows used by the shared event form.
-    private static function buildSessionViewModels(CmsEventFormInput $input, $options, CmsEventFormErrors $errors): array
+    private static function buildSessionViewModels(CmsEventFormInput $input, $options, CmsEventFormErrors $errors, bool $showDanceArtistPicker): array
     {
         $sourceSessions = $input->sessions;
 
@@ -339,6 +343,7 @@ final class EventFormViewModel
                 totalSeats: $session->totalSeats,
                 availableSeats: $session->availableSeats,
                 remarks: $session->remarks,
+                danceArtistOptions: $showDanceArtistPicker ? self::buildDanceArtistOptions($options->danceArtists, $session->artistIds) : [],
                 locationError: $errors->sessionError($sessionIndex . '.location_id'),
                 hallError: $errors->sessionError($sessionIndex . '.hall_id'),
                 sessionDateError: $errors->sessionError($sessionIndex . '.session_date'),
@@ -347,6 +352,7 @@ final class EventFormViewModel
                 totalSeatsError: $errors->sessionError($sessionIndex . '.total_seats'),
                 availableSeatsError: $errors->sessionError($sessionIndex . '.available_seats'),
                 remarksError: $errors->sessionError($sessionIndex . '.remarks'),
+                danceArtistsError: $errors->sessionError($sessionIndex . '.artist_ids'),
                 ticketPricesError: $errors->sessionError($sessionIndex . '.ticket_prices'),
                 ticketPrices: self::buildTicketPriceViewModels($sessionIndex, $session->ticketPrices, $errors),
             );
@@ -356,7 +362,7 @@ final class EventFormViewModel
     }
 
     // Builds the empty session card template used by the event CMS add-session action.
-    private static function buildEmptySessionViewModel($options): EventSessionViewModel
+    private static function buildEmptySessionViewModel($options, bool $showDanceArtistPicker): EventSessionViewModel
     {
         $session = CmsEventSessionFormInput::empty($options->ticketTypes);
 
@@ -371,6 +377,7 @@ final class EventFormViewModel
             totalSeats: '',
             availableSeats: '',
             remarks: '',
+            danceArtistOptions: $showDanceArtistPicker ? self::buildDanceArtistOptions($options->danceArtists, []) : [],
             locationError: '',
             hallError: '',
             sessionDateError: '',
@@ -379,9 +386,34 @@ final class EventFormViewModel
             totalSeatsError: '',
             availableSeatsError: '',
             remarksError: '',
+            danceArtistsError: '',
             ticketPricesError: '',
             ticketPrices: self::buildTicketPriceViewModels(-1, $session->ticketPrices, CmsEventFormErrors::empty()),
         );
+    }
+
+    /**
+     * @return AdminSelectOptionViewModel[]
+     */
+    // Builds the selectable dance-artist list shown inside each dance session row.
+    private static function buildDanceArtistOptions(array $danceArtists, array $selectedArtistIds): array
+    {
+        $options = [];
+
+        foreach ($danceArtists as $danceArtist) {
+            $artistId = (int) ($danceArtist->id ?? 0);
+            if ($artistId <= 0) {
+                continue;
+            }
+
+            $options[] = new AdminSelectOptionViewModel(
+                value: (string) $artistId,
+                label: trim((string) ($danceArtist->name ?? 'Dance artist')),
+                selected: in_array($artistId, $selectedArtistIds, true),
+            );
+        }
+
+        return $options;
     }
 
     /**
@@ -490,11 +522,7 @@ final class EventFormViewModel
             return $value;
         }
 
-        return match ($eventTypeId) {
-            1 => '/assets/jazz/passes/' . ltrim($value, '/'),
-            3 => '/assets/dance/passes/' . ltrim($value, '/'),
-            default => '/uploads/' . ltrim($value, '/'),
-        };
+        return '/uploads/' . ltrim($value, '/');
     }
 
     /**

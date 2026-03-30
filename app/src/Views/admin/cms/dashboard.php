@@ -26,7 +26,6 @@ require __DIR__ . '/../../partials/navbar.php';
                 <div class="cms-dashboard-actions">
                     <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
                     <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
-                    <a href="/admin/artists/create" class="btn btn-outline-light btn-lg">Create Dance Artist</a>
                     <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Dance Artists</a>
                     <a href="<?= htmlspecialchars($viewModel->createRestaurantUrl) ?>" class="btn btn-outline-light btn-lg">Create Restaurant</a>
                     <a href="<?= htmlspecialchars($viewModel->restaurantsUrl) ?>" class="btn btn-outline-light btn-lg">Manage Restaurants</a>

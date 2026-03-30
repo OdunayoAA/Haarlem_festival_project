@@ -1,7 +1,7 @@
 <?php
 // Sidebar filters for Yummy restaurants
-$cuisines = $filters['cuisines'] ?? [];
-$prices   = $filters['prices']   ?? [];
+$cuisines = $filters?->cuisines ?? [];
+$prices   = $filters?->prices ?? [];
 ?>
 <div class="filter-card p-4 shadow-sm bg-white">
     <h5 class="fw-bold mb-4"><i class="fa-solid fa-sliders me-2"></i> Filters</h5>

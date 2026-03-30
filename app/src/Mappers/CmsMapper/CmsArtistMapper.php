@@ -4,10 +4,12 @@ namespace App\Mappers\CmsMapper;
 
 use App\Enum\ArtistType;
 use App\Models\Artist;
+use App\Models\Cms\CmsArtistAlbumFormInput;
 use App\Models\Cms\CmsArtistFormInput;
 use App\Models\Cms\CmsArtistFormOptions;
-use App\Models\Cms\CmsArtistSessionOption;
 use App\Models\Cms\CmsManagedArtist;
+use App\Models\Cms\CmsEventMediaSlotDefinition;
+use App\Models\Cms\CmsEventMediaSlotInput;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\Session\ISessionRepository;
@@ -22,6 +24,7 @@ final class CmsArtistMapper
         private ISessionRepository $sessionRepository,
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private CmsEventMediaSchemaMapper $mediaSchemaMapper = new CmsEventMediaSchemaMapper(),
     ) {}
 
     // Maps the shared artist records into the admin listing model used by the CMS.
@@ -29,7 +32,7 @@ final class CmsArtistMapper
     {
         $managedArtists = [];
 
-        foreach ($this->artistService->findAll() as $artist) {
+        foreach ($this->artistService->findForDanceCms() as $artist) {
             $sessionIds = $artist->id !== null ? $this->artistService->findSessionIdsByArtistId($artist->id) : [];
             $page = $artist->slug !== null && $artist->slug !== ''
                 ? $this->pageRepository->findBySlug($artist->slug)
@@ -47,21 +50,28 @@ final class CmsArtistMapper
         return $managedArtists;
     }
 
-    // Maps the real artist/session data into the form options used by the CMS artist form.
+    // Maps the real artist metadata into the form options used by the CMS artist form.
     public function mapFormOptions(): CmsArtistFormOptions
     {
         return new CmsArtistFormOptions(
             artistTypes: ArtistType::values(),
-            sessionOptions: $this->buildSessionOptions(),
         );
     }
 
     // Maps one stored artist into the typed CMS artist form input.
     public function mapFormInput(Artist $artist): CmsArtistFormInput
     {
-        $sessionIds = $artist->id !== null ? $this->artistService->findSessionIdsByArtistId($artist->id) : [];
+        $artistId = (int) ($artist->id ?? 0);
+        $albums = $artistId > 0 ? $this->artistService->findAlbumsByArtistId($artistId) : [];
+        $media = $artistId > 0 ? $this->artistService->findMediaByArtistId($artistId) : [];
+        $stats = $artistId > 0 ? $this->artistService->findStatsByArtistId($artistId) : [];
 
-        return CmsArtistFormInput::fromArtist($artist, $sessionIds);
+        return CmsArtistFormInput::fromArtist(
+            artist: $artist,
+            albums: $this->mapAlbumInputs($albums),
+            mediaSlots: $this->mapMediaSlots($media),
+            stats: $stats,
+        );
     }
 
     // Maps the typed CMS artist input into the stored artist model.
@@ -77,54 +87,13 @@ final class CmsArtistMapper
         );
     }
 
-    // Syncs the shared session links for one artist after a CMS save.
-    public function syncSessionLinks(int $artistId, array $existingSessionIds, array $requestedSessionIds): void
+    /**
+     * @return CmsEventMediaSlotDefinition[]
+     */
+    // Loads the fixed dance artist media definitions used by the public detail template.
+    public function getDanceArtistMediaSlotDefinitions(): array
     {
-        foreach (array_diff($existingSessionIds, $requestedSessionIds) as $sessionId) {
-            $this->artistService->detachFromSession((int) $sessionId, $artistId);
-        }
-
-        foreach (array_diff($requestedSessionIds, $existingSessionIds) as $sessionId) {
-            $this->artistService->attachToSession((int) $sessionId, $artistId);
-        }
-    }
-
-    // Builds the real session choices used to attach artists in the CMS.
-    private function buildSessionOptions(): array
-    {
-        $events = $this->eventService->findAll();
-        $eventIds = array_values(array_map(
-            static fn($event): int => (int) ($event->id ?? 0),
-            array_filter($events, static fn($event): bool => ($event->id ?? 0) > 0),
-        ));
-        $sessions = $this->sessionRepository->findByEventIds($eventIds);
-        $eventsById = [];
-
-        foreach ($events as $event) {
-            if ($event->id !== null) {
-                $eventsById[$event->id] = $event;
-            }
-        }
-
-        $options = [];
-
-        foreach ($sessions as $session) {
-            $event = $eventsById[$session->eventId] ?? null;
-            if ($event === null) {
-                continue;
-            }
-
-            $options[] = new CmsArtistSessionOption(
-                sessionId: $session->id,
-                eventTypeName: trim((string) ($event->eventTypeName ?? 'Event')),
-                eventTitle: $event->title,
-                sessionLabel: $session->sessionDate . ' | ' . substr($session->startTime, 0, 5) . '-' . substr($session->endTime, 0, 5),
-            );
-        }
-
-        usort($options, static fn(CmsArtistSessionOption $left, CmsArtistSessionOption $right): int => [$left->eventTypeName, $left->eventTitle, $left->sessionLabel] <=> [$right->eventTypeName, $right->eventTitle, $right->sessionLabel]);
-
-        return $options;
+        return $this->mediaSchemaMapper->mapForDanceArtistDetail();
     }
 
     // Resolves the event type labels linked to one artist through its sessions.
@@ -159,4 +128,79 @@ final class CmsArtistMapper
 
         return $labels;
     }
+
+    // Maps the stored artist albums into the typed CMS album cards used by the shared artist editor.
+    private function mapAlbumInputs(array $albums): array
+    {
+        $mapped = [];
+
+        foreach ($albums as $album) {
+            $mapped[] = CmsArtistAlbumFormInput::fromAlbum($album, $this->resolveAlbumPreviewPath((string) ($album->coverImage ?? '')));
+        }
+
+        while (count($mapped) < 3) {
+            $mapped[] = CmsArtistAlbumFormInput::empty(count($mapped) + 1);
+        }
+
+        return array_slice($mapped, 0, 3);
+    }
+
+    // Maps the stored dance artist media rows into the fixed editor slot order used by the CMS.
+    private function mapMediaSlots(array $media): array
+    {
+        $grouped = [];
+
+        foreach ($media as $item) {
+            $grouped[$item->mediaType][] = $item;
+        }
+
+        foreach ($grouped as $mediaType => $items) {
+            usort($items, static fn($left, $right): int => ($left->sortOrder ?? 0) <=> ($right->sortOrder ?? 0));
+            $grouped[$mediaType] = $items;
+        }
+
+        $slots = [];
+
+        foreach ($this->getDanceArtistMediaSlotDefinitions() as $definition) {
+            $slots[] = new CmsEventMediaSlotInput(
+                imageType: $definition->imageType,
+                currentValue: $this->resolveStoredMediaValue($grouped, $definition->imageType),
+            );
+        }
+
+        return $slots;
+    }
+
+    // Resolves one editor slot value from the stored artist media rows and their public order.
+    private function resolveStoredMediaValue(array $groupedMedia, string $imageType): string
+    {
+        if (preg_match('/^(top_song|top_album|gallery)_(\d+)$/', $imageType, $matches) === 1) {
+            $baseType = $matches[1];
+            $index = (int) $matches[2] - 1;
+            $item = $groupedMedia[$baseType][$index] ?? null;
+
+            return trim((string) ($item->fileName ?? ''));
+        }
+
+        $item = $groupedMedia[$imageType][0] ?? null;
+
+        return trim((string) ($item->fileName ?? ''));
+    }
+
+    // Resolves one stored album cover into a renderable CMS preview path.
+    private function resolveAlbumPreviewPath(string $path): string
+    {
+        $value = trim($path);
+
+        if ($value === '') {
+            return '';
+        }
+
+        if (str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        return '/uploads/' . ltrim($value, '/');
+    }
 }
+

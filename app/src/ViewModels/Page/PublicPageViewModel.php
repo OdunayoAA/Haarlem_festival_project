@@ -13,6 +13,7 @@ final class PublicPageViewModel
         public readonly string|array $css,
         public readonly string $mainClass,
         public readonly string $viewFolder,
+        public readonly array $sections,
     ) {}
 
     // Maps one DB-backed public page into the landing-page viewmodel expected by the shared renderer.
@@ -38,6 +39,10 @@ final class PublicPageViewModel
             css: self::resolveCss($viewFolder, $isDetailPage),
             mainClass: self::resolveMainClass($viewFolder, $isDetailPage),
             viewFolder: $viewFolder,
+            sections: array_map(
+                fn($section): PublicPageSectionViewModel => PublicPageSectionViewModel::fromSection($page, $section, $viewFolder),
+                $page->sections
+            ),
         );
     }
 

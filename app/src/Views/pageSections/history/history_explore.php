@@ -1,26 +1,15 @@
 <?php
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$resolveMediaPath = static function (?string $path): string {
-    $value = trim((string) $path);
-    if ($value === '') {
-        return '';
-    }
-    if (preg_match('#^(?:/|https?://|//|data:)#i', $value) === 1) {
-        return $value;
-    }
-    return '/assets/history/' . ltrim($value, '/');
-};
-
 $heading = htmlspecialchars($section->title ?? '');
 $label = htmlspecialchars($section->labelText ?? 'Explore');
 $bodyText = $data['body_text'] ?? '';
 $btnText = htmlspecialchars($section->buttonText ?? 'Book your Tickets');
 $btnUrl = htmlspecialchars($section->buttonUrl ?? '#tickets');
-$grid00Img = $resolveMediaPath($data['grid_0_0_image'] ?? '');
+$grid00Img = trim((string) ($data['grid_0_0_image'] ?? ''));
 $grid00Text = htmlspecialchars($data['grid_0_0_text'] ?? '');
 $grid01Text = htmlspecialchars($data['grid_0_1_text'] ?? '');
 $grid10Text = htmlspecialchars($data['grid_1_0_text'] ?? '');
-$grid11Img = $resolveMediaPath($data['grid_1_1_image'] ?? '');
+$grid11Img = trim((string) ($data['grid_1_1_image'] ?? ''));
 $grid11Text = htmlspecialchars($data['grid_1_1_text'] ?? '');
 ?>
 

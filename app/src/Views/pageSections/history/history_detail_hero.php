@@ -1,19 +1,8 @@
 <?php
 $data = json_decode($section->content ?? '{}', true) ?: [];
-$resolveMediaPath = static function (?string $path): string {
-    $value = trim((string) $path);
-    if ($value === '') {
-        return '';
-    }
-    if (preg_match('#^(?:/|https?://|//|data:)#i', $value) === 1) {
-        return $value;
-    }
-    return '/assets/history/' . ltrim($value, '/');
-};
-
 $line1 = htmlspecialchars($data['title_line1'] ?? '');
 $line2 = htmlspecialchars($data['title_line2'] ?? '');
-$bgImg = $resolveMediaPath($section->imageUrl ?? '');
+$bgImg = trim((string) ($section->imageUrl ?? ''));
 $eventId = (int) ($page->eventId ?? $section->event?->id ?? 0);
 $btnText = htmlspecialchars($section->buttonText ?? 'Book a Tour');
 $btnUrl = htmlspecialchars($section->buttonUrl ?? ($eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) : '/history/#tickets'));

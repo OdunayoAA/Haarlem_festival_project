@@ -8,6 +8,7 @@ use App\Models\TicketType;
 final class CmsEventSessionFormInput
 {
     /**
+     * @param int[] $artistIds
      * @param CmsEventTicketPriceFormInput[] $ticketPrices
      */
     public function __construct(
@@ -21,6 +22,7 @@ final class CmsEventSessionFormInput
         public readonly string $totalSeats = '',
         public readonly string $availableSeats = '',
         public readonly string $remarks = '',
+        public readonly array $artistIds = [],
         public readonly array $ticketPrices = [],
     ) {}
 
@@ -41,9 +43,10 @@ final class CmsEventSessionFormInput
     /**
      * @param array<int, CmsEventTicketPriceFormInput> $ticketPricesByTypeId
      * @param TicketType[] $ticketTypes
+     * @param int[] $artistIds
      */
     // Builds one CMS session row from the stored session and its typed ticket prices.
-    public static function fromSession(Session $session, array $ticketPricesByTypeId, array $ticketTypes): self
+    public static function fromSession(Session $session, array $ticketPricesByTypeId, array $ticketTypes, array $artistIds = []): self
     {
         $ticketPrices = [];
 
@@ -63,6 +66,7 @@ final class CmsEventSessionFormInput
             totalSeats: (string) $session->totalSeats,
             availableSeats: (string) $session->availableSeats,
             remarks: trim((string) ($session->remarks ?? '')),
+            artistIds: self::parseIntList($artistIds),
             ticketPrices: $ticketPrices,
         );
     }
@@ -107,6 +111,7 @@ final class CmsEventSessionFormInput
             totalSeats: trim((string) ($request['total_seats'] ?? '')),
             availableSeats: trim((string) ($request['available_seats'] ?? '')),
             remarks: trim((string) ($request['remarks'] ?? '')),
+            artistIds: self::parseIntList($request['artist_ids'] ?? []),
             ticketPrices: $ticketPrices,
         );
     }
@@ -123,6 +128,7 @@ final class CmsEventSessionFormInput
             && $this->totalSeats === ''
             && $this->availableSeats === ''
             && $this->remarks === ''
+            && $this->artistIds === []
             && $this->ticketPricesAreEmpty();
     }
 
@@ -148,5 +154,27 @@ final class CmsEventSessionFormInput
         }
 
         return (int) $stringValue;
+    }
+
+    /**
+     * @return int[]
+     */
+    // Parses one posted artist-id list for the dance session editor.
+    private static function parseIntList(mixed $values): array
+    {
+        if (!is_array($values)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($values as $value) {
+            $stringValue = trim((string) $value);
+            if ($stringValue !== '' && ctype_digit($stringValue)) {
+                $ids[] = (int) $stringValue;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 }

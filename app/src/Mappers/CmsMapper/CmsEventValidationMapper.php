@@ -2,6 +2,8 @@
 
 namespace App\Mappers\CmsMapper;
 
+use App\Enum\ArtistType;
+use App\Enum\EventType;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventMediaSlotInput;
@@ -12,6 +14,7 @@ use App\Repositories\EventType\IEventTypeRepository;
 use App\Repositories\Hall\IHallRepository;
 use App\Repositories\Location\ILocationRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
+use App\Services\Artist\IArtistService;
 use App\Services\Event\IEventService;
 
 final class CmsEventValidationMapper
@@ -22,6 +25,7 @@ final class CmsEventValidationMapper
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private ITicketTypeRepository $ticketTypeRepository,
+        private IArtistService $artistService,
         private CmsEventMediaMapper $mediaMapper,
     ) {}
 
@@ -57,7 +61,7 @@ final class CmsEventValidationMapper
             heroImage: $heroImageError,
             promoVideoUrl: $promoVideoError,
             promoVideoThumbnail: $promoThumbnailError,
-            sessions: $this->validateSessions($input->sessions),
+            sessions: $this->validateSessions($input->sessions, $input->eventTypeId),
             passes: $this->validatePasses($input->passes),
             mediaSlots: $this->validateMediaSlots($input->mediaSlots),
         );
@@ -68,12 +72,14 @@ final class CmsEventValidationMapper
      * @return array<string, string>
      */
     // Validates the nested CMS session rows and ticket prices for one event form submit.
-    private function validateSessions(array $sessions): array
+    private function validateSessions(array $sessions, ?int $eventTypeId): array
     {
         $errors = [];
         $validLocationIds = $this->validLocationIds();
         $validHallIds = $this->validHallIds();
         $validTicketTypeIds = $this->validTicketTypeIds();
+        $validDanceArtistIds = $this->validDanceArtistIds();
+        $requiresDanceArtists = $eventTypeId === EventType::Dance->id();
 
         foreach ($sessions as $sessionIndex => $session) {
             if ($session->isEmpty()) {
@@ -126,6 +132,17 @@ final class CmsEventValidationMapper
                     } elseif ($totalSeats !== null && $availableSeats > $totalSeats) {
                         $errors[$prefix . '.available_seats'] = 'Available seats cannot be greater than the total seat limit.';
                     }
+                }
+            }
+
+            if ($requiresDanceArtists && $session->artistIds === []) {
+                $errors[$prefix . '.artist_ids'] = 'Please select at least one dance artist for this session.';
+            }
+
+            foreach ($session->artistIds as $artistId) {
+                if (!in_array($artistId, $validDanceArtistIds, true)) {
+                    $errors[$prefix . '.artist_ids'] = 'One of the selected dance artists could not be found.';
+                    break;
                 }
             }
 
@@ -281,6 +298,18 @@ final class CmsEventValidationMapper
         return array_values(array_filter(array_map(
             static fn($ticketType): ?int => $ticketType->id,
             $this->ticketTypeRepository->findAll(),
+        )));
+    }
+
+    /**
+     * @return int[]
+     */
+    // Builds the dance-artist lookup used by the dance session validator.
+    private function validDanceArtistIds(): array
+    {
+        return array_values(array_filter(array_map(
+            static fn($artist): ?int => $artist->id,
+            $this->artistService->findForDanceCms(),
         )));
     }
 

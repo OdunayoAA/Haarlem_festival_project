@@ -1,4 +1,7 @@
 <?php
+/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Session[] $sessions */
+
 $payload = json_decode($section->content ?? '{}', true) ?: [];
 $sessions = $section->sessions ?? [];
 $image = $section->image ?? null;
@@ -35,9 +38,7 @@ $sessionPrefix = trim((string) ($payload['sessionPrefix'] ?? 'Session'));
                 <ul class="list-unstyled mb-0">
                     <?php foreach ($sessions as $idx => $s): ?>
                     <?php
-                        $start = $s instanceof \App\Models\Session ? $s->startTime : ($s['start_time'] ?? '');
-                        $end = $s instanceof \App\Models\Session ? $s->endTime : ($s['end_time'] ?? '');
-                        $label = $sessionPrefix . ' ' . ($idx + 1) . ' : ' . date('H:i', strtotime($start)) . ' - ' . date('H:i', strtotime($end));
+                        $label = $sessionPrefix . ' ' . ($idx + 1) . ' : ' . date('H:i', strtotime($s->startTime)) . ' - ' . date('H:i', strtotime($s->endTime));
                     ?>
                     <li class="py-2 border-bottom">
                         <span class="fw-semibold"><?= htmlspecialchars($label); ?></span>

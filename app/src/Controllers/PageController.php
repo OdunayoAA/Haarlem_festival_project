@@ -5,11 +5,9 @@ namespace App\Controllers;
 use App\Exceptions\PageNotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
-use App\Services\Story\IStoryService;
 use App\ViewModels\Homepage\HomepagePageViewModel;
 use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
-use App\ViewModels\Story\StoryLandingPageViewModel;
 use App\ViewModels\Story\StorySchedulePageViewModel;
 use InvalidArgumentException;
 
@@ -17,17 +15,16 @@ final class PageController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(self::defaultPageService(), self::defaultStoryService());
+        return new self(self::defaultPageService());
     }
 
     public function __construct(
         private ?IPageService $pageService = null,
-        private ?IStoryService $storyService = null,
     ) {
         $this->pageService = $pageService ?? self::defaultPageService();
-        $this->storyService = $storyService ?? self::defaultStoryService();
     }
 
+    // Get: renders the public homepage through the shared page service.
     public function home(array $vars = []): void
     {
         try {
@@ -41,6 +38,7 @@ final class PageController extends Controller
         }
     }
 
+    // Get: renders one public landing page through the shared page service and unified page viewmodel.
     public function overview(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -50,17 +48,6 @@ final class PageController extends Controller
         }
 
         try {
-            if ($slug === 'stories') {
-                $data = $this->storyService->getLandingPageData();
-                $viewModel = StoryLandingPageViewModel::fromData($data);
-
-                $this->view('Page/landing', [
-                    'viewModel' => $viewModel,
-                ]);
-
-                return;
-            }
-
             $this->view('Page/landing', [
                 'viewModel' => PublicPageViewModel::forLanding($this->pageService->getPage($slug)),
             ]);
@@ -69,10 +56,11 @@ final class PageController extends Controller
         }
     }
 
+    // Get: renders the Story schedule through the shared page service.
     public function schedule(array $vars = []): void
     {
         try {
-            $viewModel = StorySchedulePageViewModel::fromData($this->storyService->getSchedulePageData());
+            $viewModel = StorySchedulePageViewModel::fromData($this->pageService->getStorySchedulePageData());
 
             $this->view('story/schedule', [
                 'viewModel' => $viewModel,
@@ -82,6 +70,7 @@ final class PageController extends Controller
         }
     }
 
+    // Get: renders one public detail page through the shared page service and unified page viewmodel.
     public function detail(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -110,17 +99,6 @@ final class PageController extends Controller
         return $service;
     }
 
-    // Builds the default Story service used by the public Story pages.
-    private static function defaultStoryService(): IStoryService
-    {
-        $serviceClass = 'App\\Services\\Story\\StoryService';
-
-        /** @var IStoryService $service */
-        $service = new $serviceClass();
-
-        return $service;
-    }
-
     // Renders the shared public error page for page and schedule failures.
     private function renderError(PageNotFoundException $exception, string $notFoundTitle, string $errorTitle): void
     {
@@ -138,6 +116,7 @@ final class PageController extends Controller
         ]);
     }
 
+    // Get: renders the shared public under-construction page.
     public function underConstruction(array $vars = []): void
     {
         $this->view('Shared/under-construction');

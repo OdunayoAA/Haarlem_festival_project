@@ -41,11 +41,13 @@ foreach ($media as $item) {
 
     <div class="dance-artist-hero__center">
         <div class="dance-artist-hero__image-wrap">
+            <?php if ($heroImage?->fileName !== null && $heroImage->fileName !== ''): ?>
             <img
-                src="<?= htmlspecialchars($heroImage?->fileName ?? '/assets/dance/artist-details/default-hero.png') ?>"
+                src="<?= htmlspecialchars($heroImage->fileName) ?>"
                 alt="<?= htmlspecialchars($section->title ?? $artist->name) ?>"
                 class="dance-artist-hero__image"
             >
+            <?php endif; ?>
 
             <div class="dance-artist-hero__caption">
                 <h1 class="dance-artist-hero__name">

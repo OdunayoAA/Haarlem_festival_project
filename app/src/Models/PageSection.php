@@ -94,6 +94,16 @@ class PageSection
         }
     }
 
+    // This maps one typed section data model onto the page section instance.
+    public function enrichWithDataModel(object $dataModel): void
+    {
+        foreach (get_object_vars($dataModel) as $property => $value) {
+            if (property_exists($this, $property)) {
+                $this->$property = $value;
+            }
+        }
+    }
+
     public static function fromRow(array $row): self
     {
         return new self(

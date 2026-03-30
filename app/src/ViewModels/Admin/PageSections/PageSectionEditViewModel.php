@@ -140,17 +140,6 @@ final class PageSectionEditViewModel
     private static function resolvePublicMediaPath(string $path): string
     {
         $trimmed = trim($path);
-        $publicRoot = dirname(__DIR__, 4) . '/public';
-        $candidates = [
-            '/uploads/' . ltrim($trimmed, '/'),
-            '/assets/homepage/' . ltrim($trimmed, '/'),
-            '/assets/media/' . ltrim($trimmed, '/'),
-            '/assets/story/' . ltrim($trimmed, '/'),
-            '/assets/jazz/' . ltrim($trimmed, '/'),
-            '/assets/yummy/' . ltrim($trimmed, '/'),
-            '/assets/dance/' . ltrim($trimmed, '/'),
-            '/assets/history/' . ltrim($trimmed, '/'),
-        ];
 
         if ($trimmed === '') {
             return '';
@@ -158,12 +147,6 @@ final class PageSectionEditViewModel
 
         if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
             return $trimmed;
-        }
-
-        foreach ($candidates as $candidate) {
-            if (is_file($publicRoot . $candidate)) {
-                return $candidate;
-            }
         }
 
         return '/uploads/' . ltrim($trimmed, '/');
