@@ -254,7 +254,7 @@ final class CmsEventSessionMapper
             disclaimer: $festivalPassInput->disclaimer !== '' ? $festivalPassInput->disclaimer : null,
             imageUrl: $festivalPassInput->imageUrl !== '' ? $festivalPassInput->imageUrl : null,
             buttonText: $festivalPassInput->buttonText !== '' ? $festivalPassInput->buttonText : null,
-            buttonUrl: $festivalPassInput->buttonUrl !== '' ? $festivalPassInput->buttonUrl : null,
+            buttonUrl: null,
             sortOrder: (int) $festivalPassInput->sortOrder,
         );
     }

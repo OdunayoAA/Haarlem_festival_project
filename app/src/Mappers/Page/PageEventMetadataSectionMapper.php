@@ -17,9 +17,13 @@ use App\Services\Ticket\TicketService;
 
 final class PageEventMetadataSectionMapper
 {
-    public function __construct(private ?PageAssetPathMapper $assetPathMapper = null)
+    public function __construct(
+        private ?PageAssetPathMapper $assetPathMapper = null,
+        private ?PageSectionLinkMapper $linkMapper = null,
+    )
     {
         $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
+        $this->linkMapper = $linkMapper ?? new PageSectionLinkMapper();
     }
 
     // This builds the typed event-meta data for the shared public event detail page.
@@ -60,6 +64,7 @@ final class PageEventMetadataSectionMapper
 
         foreach ($passes as $pass) {
             $pass->imageUrl = $this->assetPathMapper->normalizeStoredImagePath($pass->imageUrl ?? '');
+            $pass->buttonUrl = $this->linkMapper->mapFestivalPassButtonUrl($eventId, $pass->buttonUrl);
         }
 
         return new FestivalPassesSectionData(

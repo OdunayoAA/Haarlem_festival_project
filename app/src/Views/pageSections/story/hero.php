@@ -49,8 +49,8 @@ $event = $section->event;
                 </div>
             </div>
 
-            <?php if (($content?->reserveLabel ?? '') !== ''): ?>
-            <a class="story-detail-button" href="<?= htmlspecialchars((string) ($content->reserveHref !== '' ? $content->reserveHref : '/cart?event=' . urlencode((string) ($event?->id ?? 0))), ENT_QUOTES, 'UTF-8') ?>">
+            <?php if (($content?->reserveLabel ?? '') !== '' && ($content?->reserveHref ?? '') !== ''): ?>
+            <a class="story-detail-button" href="<?= htmlspecialchars($content->reserveHref, ENT_QUOTES, 'UTF-8') ?>">
                 <?= htmlspecialchars($content->reserveLabel, ENT_QUOTES, 'UTF-8') ?>
             </a>
             <?php endif; ?>

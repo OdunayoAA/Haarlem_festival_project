@@ -10,7 +10,7 @@ $cuisines = $hero->cuisines ?? '';
 $imagePath = (string) ($hero->heroImage ?? $section->detail_hero ?? '');
 $eyebrow = $section->labelText ?? 'Taste Haarlem at';
 $buttonText = $section->buttonText ?? 'View Sessions';
-$buttonUrl = $section->buttonUrl ?? '#sessions';
+$buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 ?>
 <header class="hero-section py-5 position-relative">
     <div class="container">
@@ -28,7 +28,9 @@ $buttonUrl = $section->buttonUrl ?? '#sessions';
                     <?php if ($cuisines !== ''): ?> &middot; <?= htmlspecialchars($cuisines) ?><?php endif; ?>
                 </p>
                 <?php endif; ?>
+                <?php if ($buttonUrl !== ''): ?>
                 <a href="<?= htmlspecialchars($buttonUrl) ?>" class="btn btn-brand btn-lg shadow hero_btn"><?= htmlspecialchars($buttonText) ?></a>
+                <?php endif; ?>
             </div>
             <div class="col-md-6 text-center">
                 <?php if ($imagePath !== ''): ?>

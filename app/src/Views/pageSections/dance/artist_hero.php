@@ -54,10 +54,12 @@ foreach ($media as $item) {
                     <?= htmlspecialchars($artist->name ?? '') ?>
                 </h1>
 
-                <a href="<?= htmlspecialchars($section->buttonUrl ?? '#event-schedule') ?>" class="dance-artist-hero__button">
+                <?php if (($section->buttonUrl ?? '') !== ''): ?>
+                <a href="<?= htmlspecialchars($section->buttonUrl) ?>" class="dance-artist-hero__button">
                     <?= htmlspecialchars($section->buttonText ?? 'SEE EVENT SCHEDULE') ?>
                     <span class="dance-artist-hero__button-icon">&rarr;</span>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

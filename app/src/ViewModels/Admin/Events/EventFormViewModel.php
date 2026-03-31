@@ -472,12 +472,11 @@ final class EventFormViewModel
                 imageUrl: $festivalPass->imageUrl,
                 imagePreviewUrl: self::resolvePassPreviewPath($eventTypeId, $festivalPass->imageUrl),
                 buttonText: $festivalPass->buttonText,
-                buttonUrl: $festivalPass->buttonUrl,
+
                 sortOrder: $festivalPass->sortOrder,
                 titleError: $errors->passError($passIndex . '.title'),
                 priceError: $errors->passError($passIndex . '.price'),
                 imageError: $errors->passError($passIndex . '.image_upload'),
-                buttonUrlError: $errors->passError($passIndex . '.button_url'),
                 sortOrderError: $errors->passError($passIndex . '.sort_order'),
             );
         }
@@ -499,12 +498,10 @@ final class EventFormViewModel
             imageUrl: '',
             imagePreviewUrl: '',
             buttonText: '',
-            buttonUrl: '',
             sortOrder: '0',
             titleError: '',
             priceError: '',
             imageError: '',
-            buttonUrlError: '',
             sortOrderError: '',
         );
     }

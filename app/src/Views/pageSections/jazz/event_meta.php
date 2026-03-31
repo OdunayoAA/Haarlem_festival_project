@@ -6,10 +6,7 @@ $payload = json_decode($section->content ?? '{}', true) ?: [];
 $sessions = $section->sessions ?? [];
 $emptyText = trim((string) ($payload['body'] ?? $section->content ?? 'No session information available yet.'));
 $buttonText = $section->buttonText ?? 'BUY TICKETS';
-$eventId = (int) ($section->event->id ?? 0);
-$buttonUrl = $section->buttonUrl !== null && trim($section->buttonUrl) !== ''
-    ? $section->buttonUrl
-    : ($eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) : '/cart');
+$buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 $startsLabel = trim((string) ($payload['startsLabel'] ?? 'Starts:'));
 $endsLabel = trim((string) ($payload['endsLabel'] ?? 'Ends:'));
 $priceLabel = trim((string) ($payload['priceLabel'] ?? 'Price:'));
@@ -47,9 +44,11 @@ $locationLabel = trim((string) ($payload['locationLabel'] ?? 'Location:'));
             </div>
 
             <div class="jazz-event-meta__cta">
+                <?php if ($buttonUrl !== ''): ?>
                 <a class="button button-primary" href="<?= htmlspecialchars($buttonUrl) ?>">
                     <?= htmlspecialchars($buttonText) ?>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
         <?php endif; ?>

@@ -191,9 +191,7 @@ final class CmsEventValidationMapper
                 $errors[$prefix . '.sort_order'] = 'Sort order must be a whole number.';
             }
 
-            if ($festivalPass->buttonUrl !== '' && !$this->isValidUrlLikeValue($festivalPass->buttonUrl)) {
-                $errors[$prefix . '.button_url'] = 'Please enter a valid pass button URL.';
-            }
+
         }
 
         return $errors;
@@ -337,10 +335,5 @@ final class CmsEventValidationMapper
         return preg_match('/^-?\d+$/', $value) === 1;
     }
 
-    // Checks whether the provided URL-like CMS value is either absolute or app-relative.
-    private function isValidUrlLikeValue(string $value): bool
-    {
-        return preg_match('/^(https?:|mailto:|tel:|\/|#)/i', $value) === 1;
-    }
 }
 

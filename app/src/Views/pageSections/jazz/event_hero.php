@@ -7,7 +7,7 @@ $titleText = $event?->title ?? $page->title ?? 'Jazz Event';
 $content = $event?->description ?? '';
 $imageUrl = trim((string) ($section->imageUrl ?? $section->image_url ?? $section->detail_hero ?? ''));
 $buttonText = $section->buttonText ?? 'Back to main';
-$buttonUrl = $section->buttonUrl ?? '/jazz';
+$buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 $videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');
 $extension = strtolower(pathinfo($videoUrl, PATHINFO_EXTENSION));
 $mimeType = match ($extension) {
@@ -28,9 +28,11 @@ $mimeType = match ($extension) {
     <div class="jazz-detail-hero__overlay"></div>
 
     <div class="jazz-detail-hero__content-box">
+        <?php if ($buttonUrl !== ''): ?>
         <a class="jazz-detail-hero__back" href="<?= htmlspecialchars($buttonUrl) ?>">
             <?= htmlspecialchars($buttonText) ?>
         </a>
+        <?php endif; ?>
 
         <div class="jazz-detail-hero__bottom">
             <div class="jazz-detail-hero__content">

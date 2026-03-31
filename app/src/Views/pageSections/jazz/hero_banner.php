@@ -6,7 +6,7 @@ $titleText  = $section->title ?? 'HAARLEM JAZZ';
 $tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
 $imageUrl   = $section->imageUrl ?? '';
 $buttonText = $section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS";
-$buttonUrl  = $section->buttonUrl ?? '#events';
+$buttonUrl  = $section->buttonUrl ?? '';
 ?>
 
 <section class="hero">
@@ -22,9 +22,11 @@ $buttonUrl  = $section->buttonUrl ?? '#events';
                   <p class="hero-kicker"><?= htmlspecialchars($kickerText) ?></p>
                   <h1 class="hero-title"><?= htmlspecialchars($titleText) ?></h1>
 
+                  <?php if ($buttonUrl !== ''): ?>
                   <a class="button button-primary" href="<?= htmlspecialchars($buttonUrl) ?>">
                         <?= htmlspecialchars($buttonText) ?>
                   </a>
+                  <?php endif; ?>
             </div>
 
             <div class="hero-right">

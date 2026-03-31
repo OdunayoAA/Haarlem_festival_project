@@ -2,6 +2,7 @@
 
 namespace App\ViewModels\Page;
 
+use App\Mappers\Page\PageSectionLinkMapper;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Page\StoryDetailGalleryContent;
@@ -108,7 +109,9 @@ final class PublicPageSectionViewModel
     // This maps one public page section into the shared section viewmodel used by all public event pages.
     public static function fromSection(Page $page, PageSection $section, string $viewFolder): self
     {
-        $contentModel = self::resolveContentModel($viewFolder, $section);
+        $linkMapper = new PageSectionLinkMapper();
+        $section->buttonUrl = $linkMapper->mapSectionButtonUrl($page, $section);
+        $contentModel = $linkMapper->mapStoryContentModel($page, $section, self::resolveContentModel($viewFolder, $section));
 
         return new self(
             page: $page,

@@ -16,7 +16,6 @@ final class CmsEventPassFormInput
         public readonly string $disclaimer = '',
         public readonly string $imageUrl = '',
         public readonly string $buttonText = '',
-        public readonly string $buttonUrl = '',
         public readonly string $sortOrder = '0',
         public readonly CmsUploadedFile $imageUpload = new CmsUploadedFile(),
     ) {}
@@ -40,7 +39,6 @@ final class CmsEventPassFormInput
             disclaimer: trim((string) ($festivalPass->disclaimer ?? '')),
             imageUrl: trim((string) ($festivalPass->imageUrl ?? '')),
             buttonText: trim((string) ($festivalPass->buttonText ?? '')),
-            buttonUrl: trim((string) ($festivalPass->buttonUrl ?? '')),
             sortOrder: (string) $festivalPass->sortOrder,
         );
     }
@@ -61,7 +59,6 @@ final class CmsEventPassFormInput
             disclaimer: trim((string) ($request['disclaimer'] ?? '')),
             imageUrl: trim((string) ($request['current_image_url'] ?? $request['image_url'] ?? '')),
             buttonText: trim((string) ($request['button_text'] ?? '')),
-            buttonUrl: trim((string) ($request['button_url'] ?? '')),
             sortOrder: trim((string) ($request['sort_order'] ?? '0')),
             imageUpload: $imageUpload ?? new CmsUploadedFile(),
         );
@@ -80,7 +77,6 @@ final class CmsEventPassFormInput
             disclaimer: $this->disclaimer,
             imageUrl: $imageUrl,
             buttonText: $this->buttonText,
-            buttonUrl: $this->buttonUrl,
             sortOrder: $this->sortOrder,
             imageUpload: $this->imageUpload,
         );
@@ -96,8 +92,7 @@ final class CmsEventPassFormInput
             && $this->badgeText === ''
             && $this->disclaimer === ''
             && $this->imageUrl === ''
-            && $this->buttonText === ''
-            && $this->buttonUrl === '';
+            && $this->buttonText === '';
     }
 
     // Parses one nullable integer id from the nested CMS event form.

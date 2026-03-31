@@ -7,7 +7,7 @@ $bgImage = trim((string) ($section->imageUrl ?? ''));
 $sphereImage = trim((string) ($data['sphere_image'] ?? ''));
 $sphereCaption = htmlspecialchars($data['sphere_caption'] ?? '');
 $btnText = htmlspecialchars($section->buttonText ?? 'Explore Historic Venues');
-$btnUrl = htmlspecialchars($section->buttonUrl ?? '#locations');
+$btnUrl = trim((string) ($section->buttonUrl ?? ''));
 ?>
 
 <section class="history-hero">
@@ -23,12 +23,14 @@ $btnUrl = htmlspecialchars($section->buttonUrl ?? '#locations');
                 <span class="history-hero__title-bottom"><?= $heroTextBottom ?></span>
             </div>
 
-            <a href="<?= $btnUrl ?>" class="history-btn">
+            <?php if ($btnUrl !== ''): ?>
+            <a href="<?= htmlspecialchars($btnUrl) ?>" class="history-btn">
                 <?= $btnText ?>
                 <span class="history-btn__arrow">
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </span>
             </a>
+            <?php endif; ?>
         </div>
 
         <div class="history-hero__right">

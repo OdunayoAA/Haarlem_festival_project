@@ -15,12 +15,10 @@ final class EventPassViewModel
         public readonly string $imageUrl,
         public readonly string $imagePreviewUrl,
         public readonly string $buttonText,
-        public readonly string $buttonUrl,
         public readonly string $sortOrder,
         public readonly string $titleError,
         public readonly string $priceError,
         public readonly string $imageError,
-        public readonly string $buttonUrlError,
         public readonly string $sortOrderError,
     ) {}
 }

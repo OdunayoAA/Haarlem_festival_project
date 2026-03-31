@@ -2,6 +2,7 @@
 
 namespace App\Mappers\Page;
 
+use App\Models\ArtistAlbum;
 use App\Models\Image;
 use App\Models\Page\AlbumCollectionSectionData;
 use App\Models\Page\JazzArtistOverviewCard;
@@ -42,11 +43,9 @@ final class PageJazzSectionMapper
     {
         $albums = (new ArtistService())->findAlbumsByEventId($eventId);
 
-        foreach ($albums as $album) {
-            $album->coverImage = $this->assetPathMapper->normalizeStoredImagePath($album->coverImage ?? '');
-        }
-
-        return new AlbumCollectionSectionData($albums);
+        return new AlbumCollectionSectionData(
+            array_map(fn(ArtistAlbum $album): ArtistAlbum => $this->normalizedAlbum($album), $albums),
+        );
     }
 
     // This maps one Jazz event into the typed overview card used by the shared Jazz landing section.
@@ -114,6 +113,23 @@ final class PageJazzSectionMapper
             imageType: $image->imageType,
             altText: $image->altText,
             sortOrder: $image->sortOrder,
+        );
+    }
+
+    // This clones one stored Jazz album while keeping only the normalized public cover path needed by the frontend.
+    private function normalizedAlbum(ArtistAlbum $album): ArtistAlbum
+    {
+        return new ArtistAlbum(
+            id: $album->id,
+            artistId: $album->artistId,
+            title: $album->title,
+            releaseDate: $album->releaseDate,
+            description: $album->description,
+            coverImage: $this->assetPathMapper->normalizeStoredImagePath((string) ($album->coverImage ?? '')),
+            listenUrl: $album->listenUrl,
+            sortOrder: $album->sortOrder,
+            buttonText: $album->buttonText,
+            artistName: $album->artistName,
         );
     }
 }

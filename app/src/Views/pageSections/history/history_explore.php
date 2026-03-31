@@ -4,7 +4,7 @@ $heading = htmlspecialchars($section->title ?? '');
 $label = htmlspecialchars($section->labelText ?? 'Explore');
 $bodyText = $data['body_text'] ?? '';
 $btnText = htmlspecialchars($section->buttonText ?? 'Book your Tickets');
-$btnUrl = htmlspecialchars($section->buttonUrl ?? '#tickets');
+$btnUrl = trim((string) ($section->buttonUrl ?? ''));
 $grid00Img = trim((string) ($data['grid_0_0_image'] ?? ''));
 $grid00Text = htmlspecialchars($data['grid_0_0_text'] ?? '');
 $grid01Text = htmlspecialchars($data['grid_0_1_text'] ?? '');
@@ -26,12 +26,14 @@ $grid11Text = htmlspecialchars($data['grid_1_1_text'] ?? '');
             <p class="history-explore__body"><?= nl2br(htmlspecialchars(trim($paragraph))) ?></p>
             <?php endforeach; ?>
 
-            <a href="<?= $btnUrl ?>" class="history-btn">
+            <?php if ($btnUrl !== ''): ?>
+            <a href="<?= htmlspecialchars($btnUrl) ?>" class="history-btn">
                 <?= $btnText ?>
                 <span class="history-btn__arrow">
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </span>
             </a>
+            <?php endif; ?>
         </div>
 
         <div class="history-explore__right">

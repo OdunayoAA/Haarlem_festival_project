@@ -84,14 +84,6 @@ $fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'pass';
                 <label class="form-label" for="pass_<?= htmlspecialchars($fieldId) ?>_button_text">Button Text</label>
                 <input id="pass_<?= htmlspecialchars($fieldId) ?>_button_text" type="text" name="passes[<?= htmlspecialchars($fieldIndex) ?>][button_text]" value="<?= htmlspecialchars($festivalPass->buttonText) ?>" class="form-control">
             </div>
-
-            <div class="col-12 col-lg-6">
-                <label class="form-label" for="pass_<?= htmlspecialchars($fieldId) ?>_button_url">Button URL</label>
-                <input id="pass_<?= htmlspecialchars($fieldId) ?>_button_url" type="text" name="passes[<?= htmlspecialchars($fieldIndex) ?>][button_url]" value="<?= htmlspecialchars($festivalPass->buttonUrl) ?>" class="form-control <?= $festivalPass->buttonUrlError !== '' ? 'is-invalid' : '' ?>">
-                <?php if ($festivalPass->buttonUrlError !== ''): ?>
-                <div class="invalid-feedback"><?= htmlspecialchars($festivalPass->buttonUrlError) ?></div>
-                <?php endif; ?>
-            </div>
         </div>
     </div>
 </div>
