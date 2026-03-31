@@ -50,7 +50,7 @@ $dates = array_values(array_unique($dates));
 
             <div class="modal-body">
                 <form id="reservationForm" method="post" action="/reservation">
-                    <input type="hidden" name="_token" value="<?= htmlspecialchars(\App\Framework\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(\App\Framework\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="event_id" value="<?= htmlspecialchars($event->id ?? ''); ?>">
 
                     <h5 class="section-title">Reservation Date and Time</h5>
@@ -127,7 +127,7 @@ $dates = array_values(array_unique($dates));
                     </div>
 
                     <div class="notice-box">
-                        <strong>Please note:</strong> A €10 fee per person applies and will be deducted from the final bill.
+                        <strong>Please note:</strong> A ï¿½10 fee per person applies and will be deducted from the final bill.
                     </div>
 
                     <div class="modal-footer">

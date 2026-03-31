@@ -63,7 +63,7 @@ final class OrderService implements IOrderService
 
     /**
      * Returns the live cart quantity for the logged-in user.
-     * Uses no mapper dependencies.
+     * Uses no mapper dependencies. 
      */
     public function countCartItems(int $userId): int
     {
@@ -137,6 +137,12 @@ final class OrderService implements IOrderService
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
 
             $this->assertSessionCapacity($session, $newQuantity);
+            $delta = $newQuantity - ($existing?->quantity ?? 0);
+            if ($delta > 0) {
+                $this->reserveSessionSeats($session, $delta);
+            } elseif ($delta < 0) {
+                $this->releaseSessionSeats($session->id ?? 0, abs($delta));
+            }
             $this->storeTicketLine($order, $ticketPrice, $existing, $newQuantity);
             $this->refreshOrderTotal($order->id ?? 0);
         });
@@ -175,15 +181,30 @@ final class OrderService implements IOrderService
         $orderItem = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $orderItem, $quantity): void {
+            $session = null;
+            $ticketPrice = null;
+
+            if ($orderItem->sessionId !== null) {
+                $session = $this->requireSession($orderItem->sessionId);
+            } elseif ($orderItem->ticketPriceId !== null) {
+                $ticketPrice = $this->requireTicketPrice($orderItem->ticketPriceId);
+                $session = $this->requireSession($ticketPrice->sessionId);
+            }
+
             if ($quantity <= 0) {
+                if ($session !== null) {
+                    $this->releaseSessionSeats($session->id ?? 0, $orderItem->quantity);
+                }
                 $this->orderItemRepository->delete($orderItem->id ?? 0);
                 $this->refreshOrderTotal($order->id ?? 0);
                 return;
             }
 
-            if ($orderItem->ticketPriceId !== null) {
-                $ticketPrice = $this->requireTicketPrice($orderItem->ticketPriceId);
-                $this->assertSessionCapacity($this->requireSession($ticketPrice->sessionId), $quantity);
+            if ($session !== null) {
+                // Reset then reserve to the new quantity.
+                $this->releaseSessionSeats($session->id ?? 0, $orderItem->quantity);
+                $this->assertSessionCapacity($session, $quantity);
+                $this->reserveSessionSeats($session, $quantity);
             }
 
             $this->orderItemRepository->update(new OrderItem(
@@ -210,6 +231,9 @@ final class OrderService implements IOrderService
         $orderItem = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $orderItem): void {
+            if ($orderItem->sessionId !== null) {
+                $this->releaseSessionSeats($orderItem->sessionId, $orderItem->quantity);
+            }
             $this->orderItemRepository->delete($orderItem->id ?? 0);
             $this->refreshOrderTotal($order->id ?? 0);
         });
@@ -265,6 +289,8 @@ final class OrderService implements IOrderService
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate): void {
             $order = $this->ensureActiveCart($userId);
+            $quantity = max(1, $adults + $children);
+            $this->reserveSessionSeats($session, $quantity);
 
             // One reservation line per add; no merging so each attempt stays distinct.
             $this->storeReservationLine(
@@ -361,6 +387,7 @@ final class OrderService implements IOrderService
                 festivalPassId: null,
                 quantity: $quantity,
                 unitPrice: $ticketPrice->finalPrice(),
+                sessionId: $ticketPrice->sessionId,
             ));
             return;
         }
@@ -370,6 +397,7 @@ final class OrderService implements IOrderService
             ticketPriceId: $ticketPrice->id,
             quantity: $quantity,
             unitPrice: $ticketPrice->finalPrice(),
+            sessionId: $ticketPrice->sessionId,
         ));
     }
 
@@ -396,6 +424,33 @@ final class OrderService implements IOrderService
             children: $children,
             dietary: $dietary !== '' ? $dietary : null,
         ));
+    }
+
+    private function reserveSessionSeats(Session $session, int $quantity): void
+    {
+        $cap = max(1, (int) floor($session->totalSeats * 0.9));
+        $allowedQuantity = min($session->availableSeats, $cap);
+
+        if ($quantity > $allowedQuantity) {
+            throw new RuntimeException('One of the selected sessions no longer has enough available seats.');
+        }
+
+        $this->sessionRepository->updateAvailableSeats(
+            $session->id ?? 0,
+            $session->availableSeats - $quantity
+        );
+    }
+
+    private function releaseSessionSeats(int $sessionId, int $quantity): void
+    {
+        $session = $this->sessionRepository->findById($sessionId);
+
+        if (!$session instanceof Session) {
+            return;
+        }
+
+        $restored = min($session->totalSeats, $session->availableSeats + max(0, $quantity));
+        $this->sessionRepository->updateAvailableSeats($sessionId, $restored);
     }
 
     /**
@@ -598,4 +653,3 @@ final class OrderService implements IOrderService
         }
     }
 }
-

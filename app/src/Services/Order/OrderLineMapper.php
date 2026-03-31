@@ -84,6 +84,8 @@ final class OrderLineMapper
             lineTotal: $orderItem->unitPrice * $orderItem->quantity,
             sessionId: $session->id,
             ticketPriceId: $ticketPrice->id,
+            availableSeats: $session->availableSeats,
+            totalSeats: $session->totalSeats,
         );
     }
 
@@ -116,6 +118,8 @@ final class OrderLineMapper
             unitPrice: $orderItem->unitPrice,
             lineTotal: $orderItem->unitPrice * $orderItem->quantity,
             festivalPassId: $festivalPass->id,
+            availableSeats: null,
+            totalSeats: null,
         );
     }
 
