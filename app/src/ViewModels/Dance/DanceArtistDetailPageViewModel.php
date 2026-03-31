@@ -8,6 +8,7 @@ final class DanceArtistDetailPageViewModel
 {
     public function __construct(
         public readonly DanceArtistDetailPageData $data,
+        public readonly array $sections,
         public readonly string $title,
         public readonly string $css = '/css/dance/artist-detail.css',
         public readonly string $mainClass = 'dance-detail',
@@ -21,6 +22,7 @@ final class DanceArtistDetailPageViewModel
 
         return new self(
             data: $data,
+            sections: $data->page->sections,
             title: $title !== '' ? $title . ' - Dance - Haarlem Festival' : 'Dance - Haarlem Festival',
         );
     }

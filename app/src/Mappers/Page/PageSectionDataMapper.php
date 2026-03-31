@@ -80,6 +80,10 @@ final class PageSectionDataMapper
             return $this->homeSectionMapper->map($type);
         }
 
+        if ($this->isDanceArtistPage($page) && $this->usesEventDetailData($type)) {
+            return null;
+        }
+
         return match ($type) {
             SectionType::HeroBanner,
             SectionType::AboutSection,
@@ -140,5 +144,28 @@ final class PageSectionDataMapper
             SectionType::HistoryTickets => $this->historySectionMapper->buildTickets(),
             default => null,
         };
+    }
+
+    // This method checks whether the current page is a Dance artist detail page.
+    private function isDanceArtistPage(Page $page): bool
+    {
+        return trim((string) $page->pageDefinitionCode) === 'detail-dance-artist';
+    }
+
+    // This method blocks event-detail section mappers from running on Dance artist detail pages.
+    private function usesEventDetailData(SectionType $type): bool
+    {
+        return in_array($type, [
+            SectionType::Hero,
+            SectionType::EventHero,
+            SectionType::AboutUs,
+            SectionType::Gallery,
+            SectionType::SessionsTiming,
+            SectionType::Pricing,
+            SectionType::Reservation,
+            SectionType::EventMeta,
+            SectionType::EventDescription,
+            SectionType::AlbumsHighlights,
+        ], true);
     }
 }

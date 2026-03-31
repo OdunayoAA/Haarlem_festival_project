@@ -97,4 +97,3 @@ interface IArtistRepository
     // Replaces the stored stat rows for one artist with the submitted editor content.
     public function replaceStatsForArtist(int $artistId, array $stats): void;
 }
-

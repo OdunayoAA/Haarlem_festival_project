@@ -44,14 +44,14 @@ foreach ($media as $item) {
             <?php if ($heroImage?->fileName !== null && $heroImage->fileName !== ''): ?>
             <img
                 src="<?= htmlspecialchars($heroImage->fileName) ?>"
-                alt="<?= htmlspecialchars($section->title ?? $artist->name) ?>"
+                alt="<?= htmlspecialchars($artist->name ?? 'Artist') ?>"
                 class="dance-artist-hero__image"
             >
             <?php endif; ?>
 
             <div class="dance-artist-hero__caption">
                 <h1 class="dance-artist-hero__name">
-                    <?= htmlspecialchars($section->title ?? $artist->name) ?>
+                    <?= htmlspecialchars($artist->name ?? '') ?>
                 </h1>
 
                 <a href="<?= htmlspecialchars($section->buttonUrl ?? '#event-schedule') ?>" class="dance-artist-hero__button">

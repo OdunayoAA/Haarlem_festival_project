@@ -5,7 +5,7 @@ namespace App\Repositories\Artist;
 use App\Framework\BaseRepository;
 use App\Models\Dance\ArtistMedia;
 
-final class ArtistMediaRepository extends BaseRepository
+final class ArtistMediaRepository extends BaseRepository implements IArtistMediaRepository
 {
     // Loads every stored media row for one artist detail page.
     public function findByArtistId(int $artistId): array

@@ -26,7 +26,8 @@ final class EventsAdminController extends Controller
         $managedEvents = $this->cmsEventService->getManagedEvents();
         $eventTypes = $this->cmsEventService->getEventFormOptions()->eventTypes;
         $viewModel = EventIndexViewModel::fromManagedEvents($managedEvents, $eventTypes, $selectedEventTypeId);
-        $this->view('admin/events/index', ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
+        $this->view('admin/events/index', 
+        ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
     }
 
     // Loads the shared create-event screen.

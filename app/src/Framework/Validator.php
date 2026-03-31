@@ -98,14 +98,7 @@ final class Validator
             throw new RequiredFieldsMissingException();
         }
 
-        return new ValidatedRegistrationInput(
-            $name,
-            self::username($input->username),
-            self::email($input->email),
-            $password,
-            $phone,
-            $address,
-        );
+        return new ValidatedRegistrationInput( $name, self::username($input->username), self::email($input->email),  $password, $phone,  $address,);
     }
 
     // This method validates and normalizes the reset password input.

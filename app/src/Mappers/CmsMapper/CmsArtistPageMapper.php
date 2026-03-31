@@ -13,6 +13,14 @@ use App\Repositories\PageSection\IPageSectionRepository;
 final class CmsArtistPageMapper
 {
     private const PAGE_DEFINITION_CODE = 'detail-dance-artist';
+    private const ALLOWED_SECTION_TYPES = [
+        'artist_hero',
+        'artist_tracks',
+        'artist_career',
+        'artist_schedule',
+        'artist_gallery',
+        'artist_platforms',
+    ];
 
     public function __construct(
         private IPageRepository $pageRepository,
@@ -53,8 +61,8 @@ final class CmsArtistPageMapper
             sections: $page->sections,
         ));
 
-        if ($page->id !== null && $this->pageSectionRepository->findByPageId($page->id) === []) {
-            $this->seedDefaultSections($page->id, $pageDefinitionId);
+        if ($page->id !== null) {
+            $this->repairDetailPageSections($page->id, $pageDefinitionId);
         }
     }
 
@@ -86,13 +94,7 @@ final class CmsArtistPageMapper
     // Seeds a new Dance artist page with the real current section template from the live DB.
     private function seedDefaultSections(int $pageId, int $pageDefinitionId): void
     {
-        $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
-
-        if ($templatePage?->id === null) {
-            throw new CmsPageException('The Dance artist page template is missing its content blocks.');
-        }
-
-        foreach ($this->pageSectionRepository->findByPageId($templatePage->id) as $templateSection) {
+        foreach ($this->buildSeedSections($pageDefinitionId) as $index => $templateSection) {
             $this->pageSectionRepository->create(new PageSection(
                 id: null,
                 page_id: $pageId,
@@ -100,7 +102,7 @@ final class CmsArtistPageMapper
                 title: $templateSection->title,
                 content: null,
                 image_url: null,
-                sort_order: $templateSection->sort_order,
+                sort_order: $templateSection->sort_order > 0 ? $templateSection->sort_order : $index + 1,
                 is_visible: $templateSection->is_visible,
                 button_text: $templateSection->button_text,
                 button_url: $templateSection->button_url,
@@ -109,5 +111,101 @@ final class CmsArtistPageMapper
                 data: [],
             ));
         }
+    }
+
+    // This method removes invalid artist-page sections and restores any missing required sections.
+    private function repairDetailPageSections(int $pageId, int $pageDefinitionId): void
+    {
+        $sections = $this->pageSectionRepository->findByPageId($pageId);
+        $existingTypes = [];
+
+        foreach ($sections as $section) {
+            if (!in_array($section->section_type, self::ALLOWED_SECTION_TYPES, true)) {
+                if ($section->id !== null) {
+                    $this->pageSectionRepository->delete($section->id);
+                }
+                continue;
+            }
+
+            $existingTypes[] = $section->section_type;
+        }
+
+        if ($this->hasAllAllowedSectionTypes($existingTypes)) {
+            return;
+        }
+
+        foreach ($this->buildSeedSections($pageDefinitionId) as $index => $templateSection) {
+            if (in_array($templateSection->section_type, $existingTypes, true)) {
+                continue;
+            }
+
+            $this->pageSectionRepository->create(new PageSection(
+                id: null,
+                page_id: $pageId,
+                section_type: $templateSection->section_type,
+                title: $templateSection->title,
+                content: null,
+                image_url: null,
+                sort_order: $templateSection->sort_order > 0 ? $templateSection->sort_order : $index + 1,
+                is_visible: $templateSection->is_visible,
+                button_text: $templateSection->button_text,
+                button_url: $templateSection->button_url,
+                subtitle: $templateSection->subtitle,
+                label_text: $templateSection->label_text,
+                data: [],
+            ));
+        }
+    }
+
+    /**
+     * @return PageSection[]
+     */
+    // This method builds the allowed Dance artist template sections from the live template when possible.
+    private function buildSeedSections(int $pageDefinitionId): array
+    {
+        $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
+
+        if ($templatePage?->id !== null) {
+            $templateSections = array_values(array_filter(
+                $this->pageSectionRepository->findByPageId($templatePage->id),
+                fn(PageSection $section): bool => in_array($section->section_type, self::ALLOWED_SECTION_TYPES, true),
+            ));
+
+            if ($templateSections !== []) {
+                return $templateSections;
+            }
+        }
+
+        return array_map(
+            fn(string $sectionType, int $index): PageSection => new PageSection(
+                id: null,
+                page_id: 0,
+                section_type: $sectionType,
+                title: null,
+                content: null,
+                image_url: null,
+                sort_order: $index + 1,
+                is_visible: true,
+                button_text: null,
+                button_url: null,
+                subtitle: null,
+                label_text: null,
+                data: [],
+            ),
+            self::ALLOWED_SECTION_TYPES,
+            array_keys(self::ALLOWED_SECTION_TYPES),
+        );
+    }
+
+    // This method checks whether the artist page already contains every required section type.
+    private function hasAllAllowedSectionTypes(array $existingTypes): bool
+    {
+        foreach (self::ALLOWED_SECTION_TYPES as $sectionType) {
+            if (!in_array($sectionType, $existingTypes, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
