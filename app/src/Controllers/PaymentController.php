@@ -5,18 +5,23 @@ namespace App\Controllers;
 use App\Framework\Controller;
 use App\Services\Order\IOnlinePaymentService;
 use App\Services\Order\OnlinePaymentService;
+use App\Services\Order\SimpleStripePaymentService;
 use RuntimeException;
 
 final class PaymentController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(OnlinePaymentService::createDefault());
+        return new self(OnlinePaymentService::createDefault(), SimpleStripePaymentService::createDefault());
     }
 
-    public function __construct(private ?IOnlinePaymentService $onlinePaymentService = null)
+    public function __construct(
+        private ?IOnlinePaymentService $onlinePaymentService = null,
+        private ?SimpleStripePaymentService $simplePaymentService = null,
+    )
     {
         $this->onlinePaymentService = $this->onlinePaymentService ?? OnlinePaymentService::createDefault();
+        $this->simplePaymentService = $this->simplePaymentService ?? SimpleStripePaymentService::createDefault();
     }
 
     // ---------------------------------------------------------------------
@@ -33,8 +38,9 @@ final class PaymentController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $redirect = $this->onlinePaymentService->startPaymentFromCart($userId);
-            $this->redirectToStripeOrOrder($redirect->orderId, $redirect->checkoutUrl, $redirect->started);
+            $url = $this->simplePaymentService->startFromCart($userId, $this->baseUrl());
+            header('Location: ' . $url, true, 303);
+            exit;
         } catch (RuntimeException $exception) {
             $this->fail('/checkout', $exception->getMessage());
         }
@@ -51,8 +57,9 @@ final class PaymentController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $redirect = $this->onlinePaymentService->startPaymentForOrder($userId, $orderId);
-            $this->redirectToStripeOrOrder($redirect->orderId, $redirect->checkoutUrl, $redirect->started);
+            $url = $this->simplePaymentService->startRetry($userId, $orderId, $this->baseUrl());
+            header('Location: ' . $url, true, 303);
+            exit;
         } catch (RuntimeException $exception) {
             $this->fail('/orders/' . $orderId, $exception->getMessage());
         }
@@ -65,19 +72,6 @@ final class PaymentController extends Controller
     /**
      * Starts a real Stripe Checkout payment from the active cart.
      */
-    public function payFromCart(array $vars = []): void
-    {
-        $this->start($vars);
-    }
-
-    /**
-     * Starts another real Stripe Checkout payment attempt for a pending order.
-     */
-    public function payForOrder(array $vars = []): void
-    {
-        $this->retry($vars);
-    }
-
     /**
      * Handles the Stripe success return and completes the order after verifying the Checkout Session.
      */
@@ -154,18 +148,18 @@ final class PaymentController extends Controller
     }
 
     /**
-     * Redirects to Stripe when the session started or back to the order page when session creation failed.
+     * Resolves base URL for return links when Stripe builds success/cancel URLs.
      */
-    private function redirectToStripeOrOrder(int $orderId, string $checkoutUrl, bool $started): void
+    private function baseUrl(): string
     {
-        if ($started && $checkoutUrl !== '') {
-            header('Location: ' . $checkoutUrl, true, 303);
-            exit;
+        $requestHost = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+
+        if ($requestHost !== '') {
+            $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            return ($https ? 'https' : 'http') . '://' . $requestHost;
         }
 
-        $this->fail(
-            '/orders/' . $orderId,
-            'Payment could not be started. You can retry from your order page.'
-        );
+        $envUrl = trim((string) getenv('APP_URL'));
+        return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8083';
     }
 }

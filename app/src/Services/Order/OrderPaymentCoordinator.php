@@ -48,22 +48,16 @@ final class OrderPaymentCoordinator
     public function placeActiveCart(int $userId, string $paymentMethod): Order
     {
         $order = $this->requireActiveCart($userId);
-        $orderId = $order->id ?? 0;
+        $orderItems = $this->requireOrderItems($order->id ?? 0);
 
-        $this->transaction(function () use ($orderId, $paymentMethod): void {
-            $freshOrder = $this->requireOrder($orderId);
-            $orderItems = $this->requireOrderItems($orderId);
-            $this->reserveSeats($orderItems);
-            $this->orderRepository->touchCreatedAt($orderId);
-            $this->paymentRepository->create(new Payment(
-                orderId: $orderId,
-                paymentMethod: $paymentMethod,
-                amount: $freshOrder->totalAmount,
-                status: 'pending',
-            ));
-        });
+        $this->paymentRepository->create(new Payment(
+            orderId: $order->id ?? 0,
+            paymentMethod: $paymentMethod,
+            amount: $order->totalAmount,
+            status: 'pending',
+        ));
 
-        return $this->requireOrder($orderId);
+        return $this->requireOrder($order->id ?? 0);
     }
 
     /**
@@ -243,6 +237,11 @@ final class OrderPaymentCoordinator
         $quantities = [];
 
         foreach ($orderItems as $orderItem) {
+            // Reservation fee lines already reserve seats when added to the cart.
+            if ($orderItem->reservationDate !== null) {
+                continue;
+            }
+
             if ($orderItem->ticketPriceId === null) {
                 continue;
             }
