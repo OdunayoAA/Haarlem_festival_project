@@ -24,6 +24,7 @@ final class CmsEventSessionMapper
         private IFestivalPassRepository $festivalPassRepository,
         private ITicketTypeRepository $ticketTypeRepository,
         private IArtistService $artistService,
+        private \App\Repositories\Order\IOrderItemRepository $orderItemRepository,
     ) {}
 
     /**
@@ -219,25 +220,127 @@ final class CmsEventSessionMapper
         );
     }
 
-    // Replaces the stored ticket prices for one session with the currently submitted CMS pricing rows.
+    // Replaces the stored ticket prices for one session while preserving the existing sold row ids.
     private function syncTicketPrices(int $sessionId, CmsEventSessionFormInput $sessionInput): void
     {
+        $existingPricesByTypeId = $this->existingPricesByTypeId($sessionId);
+        $requestedPricesByTypeId = $this->requestedPricesByTypeId($sessionInput);
+        $this->deleteRemovedTicketPrices($existingPricesByTypeId, $requestedPricesByTypeId);
+        $this->storeRequestedTicketPrices($sessionId, $existingPricesByTypeId, $requestedPricesByTypeId);
+    }
+
+    // Deletes one removed session only when none of its ticket prices have already been sold.
+    private function deleteRemovedSession(int $sessionId): void
+    {
+        $ticketPriceIds = array_map(
+            static fn(TicketPrice $ticketPrice): int => $ticketPrice->id,
+            $this->existingPricesByTypeId($sessionId),
+        );
+
+        if ($this->hasSoldTicketPrices($ticketPriceIds)) {
+            throw new CmsEventException('You cannot remove a session that already has sold tickets.');
+        }
+
         $this->ticketRepository->deleteBySessionId($sessionId);
+        $this->artistService->replaceSessionArtists($sessionId, []);
+        $this->sessionRepository->delete($sessionId);
+    }
+
+    /**
+     * @return array<int, TicketPrice>
+     */
+    // Loads the stored ticket prices for one session keyed by ticket type so sold ids can be preserved.
+    private function existingPricesByTypeId(int $sessionId): array
+    {
+        $pricesByTypeId = [];
+
+        foreach ($this->ticketRepository->findPricingBySessionIds([$sessionId])[$sessionId] ?? [] as $ticketPrice) {
+            $pricesByTypeId[$ticketPrice->ticketTypeId] = $ticketPrice;
+        }
+
+        return $pricesByTypeId;
+    }
+
+    /**
+     * @return array<int, CmsEventTicketPriceFormInput>
+     */
+    // Loads the submitted non-empty ticket-price rows keyed by ticket type.
+    private function requestedPricesByTypeId(CmsEventSessionFormInput $sessionInput): array
+    {
+        $pricesByTypeId = [];
 
         foreach ($sessionInput->ticketPrices as $ticketPriceInput) {
             if ($ticketPriceInput->isEmpty() || $ticketPriceInput->ticketTypeId === null) {
                 continue;
             }
 
-            $this->ticketRepository->createPrice(new TicketPrice(
-                id: 0,
-                sessionId: $sessionId,
-                ticketTypeId: $ticketPriceInput->ticketTypeId,
-                price: (float) $ticketPriceInput->price,
-                discount: $ticketPriceInput->discount !== '' ? (float) $ticketPriceInput->discount : 0.0,
-                ticketType: $ticketPriceInput->ticketTypeName !== '' ? $ticketPriceInput->ticketTypeName : null,
-            ));
+            $pricesByTypeId[$ticketPriceInput->ticketTypeId] = $ticketPriceInput;
         }
+
+        return $pricesByTypeId;
+    }
+
+    /**
+     * @param array<int, TicketPrice> $existingPricesByTypeId
+     * @param array<int, CmsEventTicketPriceFormInput> $requestedPricesByTypeId
+     */
+    // Deletes the stored ticket-price rows that were removed from the CMS when they have not been sold.
+    private function deleteRemovedTicketPrices(array $existingPricesByTypeId, array $requestedPricesByTypeId): void
+    {
+        $removedPrices = array_filter(
+            $existingPricesByTypeId,
+            static fn(TicketPrice $ticketPrice): bool => !isset($requestedPricesByTypeId[$ticketPrice->ticketTypeId]),
+        );
+        $removedIds = array_map(static fn(TicketPrice $ticketPrice): int => $ticketPrice->id, $removedPrices);
+
+        if ($this->hasSoldTicketPrices($removedIds)) {
+            throw new CmsEventException('You cannot remove a ticket price that already has sold tickets.');
+        }
+
+        foreach ($removedIds as $ticketPriceId) {
+            $this->ticketRepository->deletePrice($ticketPriceId);
+        }
+    }
+
+    /**
+     * @param array<int, TicketPrice> $existingPricesByTypeId
+     * @param array<int, CmsEventTicketPriceFormInput> $requestedPricesByTypeId
+     */
+    // Stores the submitted ticket-price rows while preserving the existing sold row ids.
+    private function storeRequestedTicketPrices(int $sessionId, array $existingPricesByTypeId, array $requestedPricesByTypeId): void
+    {
+        foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) {
+            $this->storeRequestedTicketPrice($sessionId, $ticketTypeId, $ticketPriceInput, $existingPricesByTypeId[$ticketTypeId] ?? null);
+        }
+    }
+
+    // Stores one submitted ticket-price row by updating the existing row or creating a new one.
+    private function storeRequestedTicketPrice(int $sessionId, int $ticketTypeId, CmsEventTicketPriceFormInput $ticketPriceInput, ?TicketPrice $existingPrice): void
+    {
+        $ticketPrice = new TicketPrice(
+            id: $existingPrice?->id ?? 0,
+            sessionId: $sessionId,
+            ticketTypeId: $ticketTypeId,
+            price: (float) $ticketPriceInput->price,
+            discount: $ticketPriceInput->discount !== '' ? (float) $ticketPriceInput->discount : 0.0,
+            ticketType: $ticketPriceInput->ticketTypeName !== '' ? $ticketPriceInput->ticketTypeName : null,
+        );
+
+        if ($existingPrice !== null) {
+            $this->ticketRepository->updatePrice($ticketPrice);
+            return;
+        }
+
+        $this->ticketRepository->createPrice($ticketPrice);
+    }
+
+    /**
+     * @param int[] $ticketPriceIds
+     */
+    // Tells the CMS whether one of the selected ticket prices already has sold order lines.
+    private function hasSoldTicketPrices(array $ticketPriceIds): bool
+    {
+        return $this->orderItemRepository->existsForTicketPriceIds($ticketPriceIds);
     }
 
     // Maps one typed CMS festival-pass row into the stored shared pass model.
@@ -254,7 +357,6 @@ final class CmsEventSessionMapper
             disclaimer: $festivalPassInput->disclaimer !== '' ? $festivalPassInput->disclaimer : null,
             imageUrl: $festivalPassInput->imageUrl !== '' ? $festivalPassInput->imageUrl : null,
             buttonText: $festivalPassInput->buttonText !== '' ? $festivalPassInput->buttonText : null,
-            buttonUrl: null,
             sortOrder: (int) $festivalPassInput->sortOrder,
         );
     }
@@ -265,3 +367,4 @@ final class CmsEventSessionMapper
         return strlen($value) === 5 ? $value . ':00' : $value;
     }
 }
+

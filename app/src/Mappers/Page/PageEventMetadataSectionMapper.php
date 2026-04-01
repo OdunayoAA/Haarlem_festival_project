@@ -64,7 +64,6 @@ final class PageEventMetadataSectionMapper
 
         foreach ($passes as $pass) {
             $pass->imageUrl = $this->assetPathMapper->normalizeStoredImagePath($pass->imageUrl ?? '');
-            $pass->buttonUrl = $this->linkMapper->mapFestivalPassButtonUrl($eventId, $pass->buttonUrl);
         }
 
         return new FestivalPassesSectionData(

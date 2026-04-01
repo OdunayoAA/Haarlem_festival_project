@@ -451,7 +451,6 @@ CREATE TABLE `festival_passes` (
   `disclaimer` text DEFAULT NULL,
   `image_url` varchar(255) DEFAULT NULL,
   `button_text` varchar(255) DEFAULT NULL,
-  `button_url` varchar(255) DEFAULT NULL,
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `is_visible` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -460,15 +459,15 @@ CREATE TABLE `festival_passes` (
 -- Dumping data for table `festival_passes`
 --
 
-INSERT INTO `festival_passes` (`id`, `event_type_id`, `title`, `subtitle`, `description`, `price`, `badge_text`, `disclaimer`, `image_url`, `button_text`, `button_url`, `sort_order`, `is_visible`) VALUES
-(1, 1, 'All-Access Pass', NULL, 'Access to the full Haarlem Jazz experience across participating venues.', 80.00, 'Best Value', 'Capacity limits apply. Arrive early for headliners.', 'pass-all.png', 'BUY A PASS', '/tickets/jazz-passes/all-access', 1, 1),
-(2, 1, 'All-Access Pass', 'Thursday', 'One-day Thursday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-thursday.png', 'BUY A PASS', '/tickets/jazz-passes/thursday', 2, 1),
-(3, 1, 'All-Access Pass', 'Friday', 'One-day Friday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-friday.png', 'BUY A PASS', '/tickets/jazz-passes/friday', 3, 1),
-(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', '/tickets/jazz-passes/saturday', 4, 1),
-(13, 3, 'All-Access pass', 'Friday, Saturday and Sunday', 'Access to the full Haarlem Dance experience across the whole festival weekend.', 250.00, 'Best Value', '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', '/tickets/dance-passes/all-access', 1, 1),
-(14, 3, 'All-Access pass', 'Friday', 'One-day Friday access for selected Haarlem Dance events.', 125.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', '/tickets/dance-passes/friday', 2, 1),
-(15, 3, 'All-Access pass', 'Saturday', 'One-day Saturday access for selected Haarlem Dance events.', 150.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', '/tickets/dance-passes/saturday', 3, 1),
-(16, 3, 'All-Access pass', 'Sunday', 'One-day Sunday access for selected Haarlem Dance events.', 150.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', '/tickets/dance-passes/sunday', 4, 1);
+INSERT INTO `festival_passes` (`id`, `event_type_id`, `title`, `subtitle`, `description`, `price`, `badge_text`, `disclaimer`, `image_url`, `button_text`, `sort_order`, `is_visible`) VALUES
+(1, 1, 'All-Access Pass', NULL, 'Access to the full Haarlem Jazz experience across participating venues.', 80.00, 'Best Value', 'Capacity limits apply. Arrive early for headliners.', 'pass-all.png', 'BUY A PASS', 1, 1),
+(2, 1, 'All-Access Pass', 'Thursday', 'One-day Thursday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-thursday.png', 'BUY A PASS', 2, 1),
+(3, 1, 'All-Access Pass', 'Friday', 'One-day Friday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-friday.png', 'BUY A PASS', 3, 1),
+(4, 1, 'All-Access Pass', 'Saturday', 'One-day Saturday access for selected Haarlem Jazz events.', 35.00, NULL, 'Capacity limits apply.', 'pass-saturday.png', 'BUY A PASS', 4, 1),
+(13, 3, 'All-Access pass', 'Friday, Saturday and Sunday', 'Access to the full Haarlem Dance experience across the whole festival weekend.', 250.00, 'Best Value', '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', 1, 1),
+(14, 3, 'All-Access pass', 'Friday', 'One-day Friday access for selected Haarlem Dance events.', 125.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', 2, 1),
+(15, 3, 'All-Access pass', 'Saturday', 'One-day Saturday access for selected Haarlem Dance events.', 150.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', 3, 1),
+(16, 3, 'All-Access pass', 'Sunday', 'One-day Sunday access for selected Haarlem Dance events.', 150.00, NULL, '**Capacity limits apply. Arrive early for headliners.**', NULL, 'BUY A PASS', 4, 1);
 
 -- --------------------------------------------------------
 

@@ -42,6 +42,25 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->mapRowToPage($row) : null;
     }
 
+    // Loads one Dance artist detail page by its public slug.
+    public function findDanceArtistDetailBySlug(string $slug): ?Page
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             WHERE p.slug = ?
+               AND p.event_id IS NULL
+               AND COALESCE(pd.code, \'\') = ?
+             LIMIT 1',
+            [$slug, 'detail-dance-artist']
+        );
+
+        return $row ? $this->mapRowToPage($row) : null;
+    }
+
     // Loads one page by its database id.
     public function findById(int $id): ?Page
     {

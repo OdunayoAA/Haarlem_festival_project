@@ -69,7 +69,12 @@ final class CmsArtistService implements ICmsArtistService
             $this->pageSectionRepository,
         );
         $this->artistPageMapper = $artistPageMapper ?? new CmsArtistPageMapper($this->pageRepository, $this->pageSectionRepository);
-        $this->validationMapper = $validationMapper ?? new CmsArtistValidationMapper($this->artistService, $this->uploadMapper);
+        $this->validationMapper = $validationMapper ?? new CmsArtistValidationMapper(
+            $this->artistService,
+            $this->eventService,
+            $this->pageRepository,
+            $this->uploadMapper,
+        );
     }
 
     // Loads every managed artist with the artist mapper so the CMS can render the artist library.

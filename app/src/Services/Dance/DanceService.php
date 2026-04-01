@@ -29,7 +29,7 @@ final class DanceService implements IDanceService
 
         return new DanceArtistDetailPageData(
             artist: $artist,
-            page: $this->pageService->getPage($slug),
+            page: $this->pageService->getDanceArtistDetailPage($slug),
             albums: $this->artistService->findAlbumsByArtistId((int) $artist->id),
             media: $this->artistService->findMediaByArtistId((int) $artist->id),
             schedule: $this->artistService->findScheduleByArtistId((int) $artist->id),

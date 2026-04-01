@@ -23,6 +23,11 @@ interface IOrderItemRepository
 
     public function findByOrderAndFestivalPassId(int $orderId, int $festivalPassId): ?OrderItem;
 
+    /**
+     * @param int[] $ticketPriceIds
+     */
+    public function existsForTicketPriceIds(array $ticketPriceIds): bool;
+
     public function create(OrderItem $orderItem): int;
 
     public function update(OrderItem $orderItem): bool;

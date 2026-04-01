@@ -13,6 +13,7 @@ use App\Models\Cms\CmsEventTicketPriceFormInput;
 use App\Repositories\EventType\IEventTypeRepository;
 use App\Repositories\Hall\IHallRepository;
 use App\Repositories\Location\ILocationRepository;
+use App\Repositories\Page\IPageRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Services\Artist\IArtistService;
 use App\Services\Event\IEventService;
@@ -26,6 +27,7 @@ final class CmsEventValidationMapper
         private IHallRepository $hallRepository,
         private ITicketTypeRepository $ticketTypeRepository,
         private IArtistService $artistService,
+        private IPageRepository $pageRepository,
         private CmsEventMediaMapper $mediaMapper,
     ) {}
 
@@ -49,9 +51,19 @@ final class CmsEventValidationMapper
         } elseif ($input->derivedSlug() === '') {
             $titleError = 'The event title must contain letters or numbers so the slug can be generated.';
         } else {
-            $existingEvent = $this->eventService->findBySlug($input->derivedSlug());
+            $slug = $input->derivedSlug();
+            $existingEvent = $this->eventService->findBySlug($slug);
+
             if ($existingEvent !== null && $existingEvent->id !== $eventId) {
                 $titleError = 'An event with this title already exists. Please choose a different title.';
+            } elseif ($this->artistService->findBySlug($slug) !== null) {
+                $titleError = 'This event title generates a slug already used by an artist. Please choose a different title.';
+            } else {
+                $existingPage = $this->pageRepository->findBySlug($slug);
+
+                if ($existingPage !== null && $existingPage->event_id !== $eventId) {
+                    $titleError = 'This event title generates a slug already used by another page. Please choose a different title.';
+                }
             }
         }
 

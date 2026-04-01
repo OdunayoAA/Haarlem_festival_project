@@ -33,7 +33,7 @@ final class EventController extends Controller
 
         try {
             $this->view('Page/detail', [
-                'viewModel' => PublicPageViewModel::forDetail($this->pageService->getPage($slug)),
+                'viewModel' => PublicPageViewModel::forDetail($this->pageService->getEventDetailPage($slug)),
             ]);
         } catch (PageNotFoundException $exception) {
             $this->renderError($exception);

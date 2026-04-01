@@ -17,12 +17,6 @@ final class PageSectionLinkMapper
         return $this->preferredUrl($section->buttonUrl, $this->internalSectionButtonUrl($page, $section));
     }
 
-    // This resolves one festival-pass CTA URL and keeps external CMS links untouched.
-    public function mapFestivalPassButtonUrl(int $eventId, ?string $buttonUrl): string
-    {
-        return $this->preferredUrl($buttonUrl, $this->eventCartUrl($eventId)) ?? $this->eventCartUrl($eventId);
-    }
-
     // This resolves the internal Story content links that should come from live page data.
     public function mapStoryContentModel(Page $page, PageSection $section, mixed $contentModel): mixed
     {

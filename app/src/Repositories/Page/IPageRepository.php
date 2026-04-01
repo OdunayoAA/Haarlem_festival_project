@@ -9,6 +9,9 @@ interface IPageRepository
     // Loads the shared page by its public slug.
     public function findBySlug(string $slug): ?Page;
 
+    // Loads one Dance artist detail page by its public slug.
+    public function findDanceArtistDetailBySlug(string $slug): ?Page;
+
     // Loads one page by its database id.
     public function findById(int $id): ?Page;
 

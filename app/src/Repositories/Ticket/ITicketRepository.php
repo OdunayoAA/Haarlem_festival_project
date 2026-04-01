@@ -43,5 +43,7 @@ interface ITicketRepository
 
     public function updatePrice(TicketPrice $ticketPrice): bool;
 
+    public function deletePrice(int $id): bool;
+
     public function deleteBySessionId(int $sessionId): bool;
 }

@@ -129,6 +129,27 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     }
 
     /**
+     * @param int[] $ticketPriceIds
+     */
+    // Tells the CMS whether any sold order line still points at one of the selected ticket prices.
+    public function existsForTicketPriceIds(array $ticketPriceIds): bool
+    {
+        if ($ticketPriceIds === []) {
+            return false;
+        }
+
+        $row = $this->fetch(
+            'SELECT 1
+             FROM order_items
+             WHERE ticket_price_id IN (' . $this->buildPlaceholders($ticketPriceIds) . ')
+             LIMIT 1',
+            $ticketPriceIds,
+        );
+
+        return $row !== null;
+    }
+
+    /**
      * Creates one order-item row.
      */
     public function create(OrderItem $orderItem): int

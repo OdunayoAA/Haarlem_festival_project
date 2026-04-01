@@ -235,6 +235,15 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         );
     }
 
+    // Deletes one ticket-price row when the CMS removes an unsold price from a session.
+    public function deletePrice(int $id): bool
+    {
+        return $this->exec(
+            'DELETE FROM ticket_prices WHERE id = ?',
+            [$id]
+        );
+    }
+
     public function deleteBySessionId(int $sessionId): bool
     {
         return $this->exec(

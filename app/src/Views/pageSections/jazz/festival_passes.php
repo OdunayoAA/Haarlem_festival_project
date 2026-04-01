@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\FestivalPass[] $passes */
 
@@ -32,11 +32,11 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
             $imageUrl = trim((string) ($pass->imageUrl ?? ''));
             $title = $pass->title ?: 'Pass';
             $subtitle = $pass->subtitle;
-            $price = '�' . number_format($pass->price, 2);
+            $price = '€' . number_format($pass->price, 2);
             $badge = $pass->badgeText;
             $disclaimer = $pass->disclaimer;
             $buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $buttonUrl = $pass->buttonUrl ?? $defaultPassUrl;
+            $buttonUrl = $defaultPassUrl;
             ?>
             <article class="pass-card">
                 <?php if ($imageUrl !== ''): ?>
@@ -75,3 +75,4 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
         </div>
     </div>
 </section>
+

@@ -18,7 +18,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         disclaimer,
         image_url,
         button_text,
-        button_url,
         sort_order
     ';
 
@@ -97,10 +96,9 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 disclaimer,
                 image_url,
                 button_text,
-                button_url,
                 sort_order,
                 is_visible
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [
                 $festivalPass->eventTypeId,
                 $festivalPass->title,
@@ -111,7 +109,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 $festivalPass->disclaimer,
                 $festivalPass->imageUrl,
                 $festivalPass->buttonText,
-                $festivalPass->buttonUrl,
                 $festivalPass->sortOrder,
             ]
         );
@@ -133,7 +130,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                  disclaimer = ?,
                  image_url = ?,
                  button_text = ?,
-                 button_url = ?,
                  sort_order = ?,
                  is_visible = 1
              WHERE id = ?',
@@ -147,7 +143,6 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
                 $festivalPass->disclaimer,
                 $festivalPass->imageUrl,
                 $festivalPass->buttonText,
-                $festivalPass->buttonUrl,
                 $festivalPass->sortOrder,
                 $festivalPass->id,
             ]

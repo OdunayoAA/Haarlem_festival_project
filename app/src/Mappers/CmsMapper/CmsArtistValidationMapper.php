@@ -6,12 +6,16 @@ use App\Enum\ArtistType;
 use App\Models\Artist;
 use App\Models\Cms\CmsArtistFormErrors;
 use App\Models\Cms\CmsArtistFormInput;
+use App\Repositories\Page\IPageRepository;
 use App\Services\Artist\IArtistService;
+use App\Services\Event\IEventService;
 
 final class CmsArtistValidationMapper
 {
     public function __construct(
         private IArtistService $artistService,
+        private IEventService $eventService,
+        private IPageRepository $pageRepository,
         private CmsArtistUploadMapper $uploadMapper,
     ) {}
 
@@ -27,9 +31,22 @@ final class CmsArtistValidationMapper
         } elseif ($input->derivedSlug() === '') {
             $nameError = 'The artist name must contain letters or numbers so the slug can be generated.';
         } else {
-            $existingArtist = $this->artistService->findBySlug($input->derivedSlug());
+            $slug = $input->derivedSlug();
+            $existingArtist = $this->artistService->findBySlug($slug);
+
             if ($existingArtist !== null && $existingArtist->id !== $artistId) {
                 $nameError = 'An artist with this name already exists. Please choose a different name.';
+            } elseif ($this->eventService->findBySlug($slug) !== null) {
+                $nameError = 'This artist name generates a slug already used by an event. Please choose a different name.';
+            } else {
+                $existingPage = $this->pageRepository->findBySlug($slug);
+
+                if (
+                    $existingPage !== null
+                    && ($existingArtist === null || $existingArtist->id !== $artistId || $existingPage->pageDefinitionCode !== 'detail-dance-artist')
+                ) {
+                    $nameError = 'This artist name generates a slug already used by another page. Please choose a different name.';
+                }
             }
         }
 

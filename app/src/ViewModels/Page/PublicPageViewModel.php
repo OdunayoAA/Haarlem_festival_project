@@ -98,11 +98,11 @@ final class PublicPageViewModel
     {
         if ($isDetailPage) {
             return match ($viewFolder) {
-                'jazz' => 'jazz-detail',
-                'yummy' => 'yummy-detail',
-                'story' => 'story-detail',
-                'dance' => 'dance-detail',
-                'history' => 'history-detail',
+                'jazz' => 'jazz jazz-detail',
+                'yummy' => 'yummy yummy-detail',
+                'story' => 'story story-detail',
+                'dance' => 'dance dance-detail',
+                'history' => 'history history-detail',
                 default => 'flex-grow-1',
             };
         }

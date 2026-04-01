@@ -5,7 +5,7 @@
 $event = $section->event ?? null;
 $titleText = $event?->title ?? $page->title ?? 'Jazz Event';
 $content = $event?->description ?? '';
-$imageUrl = trim((string) ($section->imageUrl ?? $section->image_url ?? $section->detail_hero ?? ''));
+$imageUrl = trim((string) ($section->detail_hero ?? ''));
 $buttonText = $section->buttonText ?? 'Back to main';
 $buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 $videoUrl = $section->videoUrl ?? ($event?->promo_video_url ?? '');

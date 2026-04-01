@@ -104,6 +104,7 @@ final class CmsEventService implements ICmsEventService
             $this->hallRepository,
             $this->ticketTypeRepository,
             $this->artistService,
+            $this->pageRepository,
             $this->mediaMapper,
         );
         $this->pageMapper = $pageMapper ?? new CmsEventPageMapper($this->pageRepository, $this->pageSectionRepository);
@@ -113,6 +114,7 @@ final class CmsEventService implements ICmsEventService
             $this->festivalPassRepository,
             $this->ticketTypeRepository,
             $this->artistService,
+            new \App\Repositories\Order\OrderItemRepository(),
         );
     }
 
@@ -452,5 +454,6 @@ final class CmsEventService implements ICmsEventService
         return $state->id;
     }
 }
+
 
 

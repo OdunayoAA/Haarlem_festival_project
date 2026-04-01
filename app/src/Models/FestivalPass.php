@@ -14,7 +14,6 @@ class FestivalPass
     public ?string $disclaimer;
     public ?string $imageUrl;
     public ?string $buttonText;
-    public ?string $buttonUrl;
     public int $sortOrder;
 
     public function __construct(
@@ -28,7 +27,6 @@ class FestivalPass
         ?string $disclaimer,
         ?string $imageUrl,
         ?string $buttonText,
-        ?string $buttonUrl,
         int $sortOrder,
     ) {
         $this->id = $id;
@@ -41,7 +39,6 @@ class FestivalPass
         $this->disclaimer = $disclaimer;
         $this->imageUrl = $imageUrl;
         $this->buttonText = $buttonText;
-        $this->buttonUrl = $buttonUrl;
         $this->sortOrder = $sortOrder;
     }
 
@@ -58,7 +55,6 @@ class FestivalPass
             $row['disclaimer'] ?? null,
             $row['image_url'] ?? null,
             $row['button_text'] ?? null,
-            $row['button_url'] ?? null,
             (int) ($row['sort_order'] ?? 0),
         );
     }
