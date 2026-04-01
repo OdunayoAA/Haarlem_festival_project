@@ -4,7 +4,7 @@ namespace App\Models\Cms;
 
 use App\Models\ArtistAlbum;
 
-final class CmsArtistAlbumFormInput
+final class ArtistAlbumFormData
 {
     public function __construct(
         public readonly string $title = '',
@@ -17,13 +17,13 @@ final class CmsArtistAlbumFormInput
         public readonly CmsUploadedFile $coverImageUpload = new CmsUploadedFile(),
     ) {}
 
-    // Builds one empty artist album card for the CMS editor.
+    // Builds one empty album card for the artist editor.
     public static function empty(int $sortOrder = 0): self
     {
         return new self(sortOrder: $sortOrder > 0 ? (string) $sortOrder : '');
     }
 
-    // Builds one typed album card from the submitted artist form request.
+    // Builds one album card from the submitted request.
     public static function fromRequest(array $request, CmsUploadedFile $coverImageUpload, int $fallbackSortOrder): self
     {
         return new self(
@@ -38,7 +38,7 @@ final class CmsArtistAlbumFormInput
         );
     }
 
-    // Builds one typed album card from the stored artist album model.
+    // Builds one album card from the stored album.
     public static function fromAlbum(ArtistAlbum $album, string $coverImage): self
     {
         return new self(
@@ -52,7 +52,7 @@ final class CmsArtistAlbumFormInput
         );
     }
 
-    // Detects whether this album card contains any actual public content.
+    // Detects whether this album card contains real content.
     public function hasContent(): bool
     {
         return $this->title !== ''

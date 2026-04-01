@@ -12,13 +12,15 @@ use App\Repositories\PageSection\PageSectionRepository;
 
 final class CmsPageService implements ICmsPageService
 {
-    public function __construct(
-        private ?IPageRepository $pageRepository = null,
-        private ?IPageSectionRepository $pageSectionRepository = null,
-    ) {
-        $this->pageRepository = $this->pageRepository ?? new PageRepository();
-        $this->pageSectionRepository = $this->pageSectionRepository ?? new PageSectionRepository();
+    public static function createDefault(): self
+    {
+        return new self(new PageRepository(), new PageSectionRepository());
     }
+
+    public function __construct(
+        private IPageRepository $pageRepository,
+        private IPageSectionRepository $pageSectionRepository,
+    ) {}
 
     // Loads every CMS page with its sections for the admin page library.
     public function getPages(): array

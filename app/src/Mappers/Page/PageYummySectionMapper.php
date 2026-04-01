@@ -2,32 +2,28 @@
 
 namespace App\Mappers\Page;
 
+use App\Models\Event;
 use App\Models\Page\YummyRestaurantCard;
 use App\Models\Page\YummyRestaurantCardsSectionData;
 use App\Models\Page\YummyRestaurantFilters;
-use App\Repositories\Location\LocationRepository;
-use App\Services\Event\EventService;
-use App\Services\Image\ImageService;
-use App\Services\Session\SessionService;
-use App\Services\Ticket\TicketService;
 
 final class PageYummySectionMapper
 {
-    public function __construct(private ?PageAssetPathMapper $assetPathMapper = null)
-    {
-        $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
-    }
+    public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // This builds the typed Yummy restaurant cards and uses PageAssetPathMapper for the stored restaurant media.
-    public function buildRestaurantCards(): YummyRestaurantCardsSectionData
-    {
-        $events = (new EventService())->findByType('Yummy');
-        $eventIds = array_values(array_filter(array_map(fn($event) => $event->id, $events)));
-        $images = (new ImageService())->findByEventIdsAndTypes($eventIds, ['card_image', 'hero_section_bg']);
-        $sessions = (new SessionService())->findGroupedByEventIds($eventIds, 3);
-        $prices = (new TicketService())->findRegularPriceRangeByEventIds($eventIds);
-        $locations = $this->findLocationsByEvent($sessions);
-        $restaurants = array_map(fn($event): YummyRestaurantCard => $this->mapRestaurant($event, $images, $sessions, $prices, $locations), $events);
+    // Builds the Yummy restaurant cards.
+    public function buildRestaurantCards(
+        array $events,
+        array $heroes,
+        array $locations,
+        array $sessions,
+        array $prices,
+        array $images,
+    ): YummyRestaurantCardsSectionData {
+        $restaurants = array_map(
+            fn(Event $event): YummyRestaurantCard => $this->mapRestaurant($event, $heroes, $locations, $sessions, $prices, $images),
+            $events,
+        );
 
         return new YummyRestaurantCardsSectionData(
             restaurants: $restaurants,
@@ -38,10 +34,10 @@ final class PageYummySectionMapper
         );
     }
 
-    // This maps one Yummy event into the typed restaurant card used by the shared Yummy landing page.
-    private function mapRestaurant($event, array $images, array $sessions, array $prices, array $locations): YummyRestaurantCard
+    // Maps one Yummy event into its restaurant card.
+    private function mapRestaurant(Event $event, array $heroes, array $locations, array $sessions, array $prices, array $images): YummyRestaurantCard
     {
-        $hero = (new EventService())->getHero($event->id);
+        $hero = $heroes[$event->id] ?? null;
         $location = $locations[$event->id] ?? null;
         $range = $prices[$event->id] ?? ['min' => null, 'max' => null];
         $cardImage = trim((string) ($event->hero_image ?? ''));
@@ -66,35 +62,21 @@ final class PageYummySectionMapper
         );
     }
 
-    // This resolves the first live venue per Yummy event so the cards and map can share one location source.
-    private function findLocationsByEvent(array $sessions): array
-    {
-        $eventLocations = [];
-        $locationIds = [];
-
-        foreach ($sessions as $eventId => $eventSessions) {
-            $firstSession = $eventSessions[0] ?? null;
-
-            if (($firstSession?->locationId ?? 0) > 0) {
-                $eventLocations[$eventId] = (int) $firstSession->locationId;
-                $locationIds[] = (int) $firstSession->locationId;
-            }
-        }
-
-        $locations = (new LocationRepository())->findByIds(array_values(array_unique($locationIds)));
-
-        return array_map(fn(int $locationId) => $locations[$locationId] ?? null, $eventLocations);
-    }
-
-    // This collects the unique cuisine filters shown above the typed Yummy restaurant cards.
+    // Collects the cuisine filters shown above the Yummy cards.
     private function allCuisines(array $restaurants): array
     {
-        return array_values(array_unique(array_merge(...array_map(fn(YummyRestaurantCard $card) => $card->cuisines, $restaurants)) ?: []));
+        return array_values(array_unique(array_merge(...array_map(
+            fn(YummyRestaurantCard $card) => $card->cuisines,
+            $restaurants,
+        )) ?: []));
     }
 
-    // This collects the unique price filters shown above the typed Yummy restaurant cards.
+    // Collects the price filters shown above the Yummy cards.
     private function allPrices(array $restaurants): array
     {
-        return array_values(array_filter(array_unique(array_map(fn(YummyRestaurantCard $card) => $card->min_price, $restaurants))));
+        return array_values(array_filter(array_unique(array_map(
+            fn(YummyRestaurantCard $card) => $card->min_price,
+            $restaurants,
+        ))));
     }
 }

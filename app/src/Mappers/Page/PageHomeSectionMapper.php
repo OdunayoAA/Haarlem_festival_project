@@ -2,84 +2,36 @@
 
 namespace App\Mappers\Page;
 
-use App\Enum\SectionType;
 use App\Models\Page\HomeLocationCard;
 use App\Models\Page\HomeLocationsSectionData;
 use App\Models\Page\HomeStatsSectionData;
-use App\Repositories\Location\LocationRepository;
-use App\Repositories\Session\SessionRepository;
-use App\Services\Event\EventService;
 
 final class PageHomeSectionMapper
 {
-    // This builds the typed homepage section data from the shared live event and session records.
-    public function map(SectionType $type): ?object
+    // Builds the homepage stats section.
+    public function buildStats(array $events, array $sessions): HomeStatsSectionData
     {
-        $context = $this->buildContext();
-
-        return match ($type) {
-            SectionType::AboutSection => new HomeStatsSectionData(
-                dayCount: $context['dayCount'],
-                eventTypeCount: $context['eventTypeCount'],
-                venueCount: $context['venueCount'],
-            ),
-            SectionType::Locations => new HomeLocationsSectionData(
-                filters: $context['filters'],
-                locations: $context['locations'],
-            ),
-            default => null,
-        };
+        return new HomeStatsSectionData(
+            dayCount: $this->dayCount($sessions),
+            eventTypeCount: count($this->eventTypeNames($events)),
+            venueCount: count($this->usedLocationIds($events, $sessions)),
+        );
     }
 
-    // This collects the homepage counters and location cards from the shared event and session data.
-    private function buildContext(): array
+    // Builds the homepage location section.
+    public function buildLocations(array $events, array $sessions, array $locations): HomeLocationsSectionData
     {
-        $events = (new EventService())->findAll();
-        $eventMap = [];
-        $eventTypeNames = [];
-
-        foreach ($events as $event) {
-            if (($event->id ?? 0) <= 0) {
-                continue;
-            }
-
-            $eventMap[$event->id] = $event;
-            $eventTypeName = $this->eventTypeLabel($event->eventTypeName ?? null);
-
-            if ($eventTypeName !== '') {
-                $eventTypeNames[$eventTypeName] = $eventTypeName;
-            }
-        }
-
-        $sessions = (new SessionRepository())->findByEventIds(array_keys($eventMap));
-        $locations = (new LocationRepository())->findAll();
-        $days = [];
-        $usedLocationIds = [];
-        $locationEventTypes = [];
-
-        foreach ($sessions as $session) {
-            $days[$session->sessionDate] = true;
-            $eventTypeName = $this->eventTypeLabel($eventMap[$session->eventId]->eventTypeName ?? null);
-
-            if ($eventTypeName === '' || ($session->locationId ?? 0) <= 0) {
-                continue;
-            }
-
-            $usedLocationIds[$session->locationId] = true;
-            $locationEventTypes[$session->locationId][$eventTypeName] = $eventTypeName;
-        }
-
+        $eventTypes = $this->eventTypeNames($events);
+        $locationEventTypes = $this->locationEventTypes($events, $sessions);
+        $usedLocationIds = $this->usedLocationIds($events, $sessions);
         $usedLocations = array_values(array_filter(
             $locations,
             static fn($location): bool => isset($usedLocationIds[$location->id ?? 0]),
         ));
 
-        return [
-            'dayCount' => count($days),
-            'eventTypeCount' => count($eventTypeNames),
-            'venueCount' => count($usedLocations),
-            'filters' => $this->orderedFilters(array_values($eventTypeNames)),
-            'locations' => array_map(
+        return new HomeLocationsSectionData(
+            filters: $this->orderedFilters(array_values($eventTypes)),
+            locations: array_map(
                 fn($location): HomeLocationCard => new HomeLocationCard(
                     id: (int) $location->id,
                     name: trim((string) $location->name),
@@ -88,10 +40,90 @@ final class PageHomeSectionMapper
                 ),
                 $usedLocations,
             ),
-        ];
+        );
     }
 
-    // This keeps the homepage event filters in the shared display order.
+    // Collects the event type labels used on the homepage.
+    private function eventTypeNames(array $events): array
+    {
+        $eventTypeNames = [];
+
+        foreach ($events as $event) {
+            $eventTypeName = $this->eventTypeLabel($event->eventTypeName ?? null);
+
+            if ($eventTypeName !== '') {
+                $eventTypeNames[$eventTypeName] = $eventTypeName;
+            }
+        }
+
+        return $eventTypeNames;
+    }
+
+    // Collects the homepage location tags keyed by location id.
+    private function locationEventTypes(array $events, array $sessions): array
+    {
+        $eventMap = $this->eventMap($events);
+        $locationEventTypes = [];
+
+        foreach ($sessions as $session) {
+            $eventTypeName = $this->eventTypeLabel($eventMap[$session->eventId]->eventTypeName ?? null);
+
+            if ($eventTypeName === '' || ($session->locationId ?? 0) <= 0) {
+                continue;
+            }
+
+            $locationEventTypes[$session->locationId][$eventTypeName] = $eventTypeName;
+        }
+
+        return $locationEventTypes;
+    }
+
+    // Collects the location ids used by the live homepage sessions.
+    private function usedLocationIds(array $events, array $sessions): array
+    {
+        $eventMap = $this->eventMap($events);
+        $usedLocationIds = [];
+
+        foreach ($sessions as $session) {
+            $eventTypeName = $this->eventTypeLabel($eventMap[$session->eventId]->eventTypeName ?? null);
+
+            if ($eventTypeName === '' || ($session->locationId ?? 0) <= 0) {
+                continue;
+            }
+
+            $usedLocationIds[$session->locationId] = true;
+        }
+
+        return $usedLocationIds;
+    }
+
+    // Collects the live homepage day count.
+    private function dayCount(array $sessions): int
+    {
+        $days = [];
+
+        foreach ($sessions as $session) {
+            $days[$session->sessionDate] = true;
+        }
+
+        return count($days);
+    }
+
+    // Keys the homepage events by id.
+    private function eventMap(array $events): array
+    {
+        $eventMap = [];
+
+        foreach ($events as $event) {
+            if (($event->id ?? 0) > 0) {
+                $eventMap[(int) $event->id] = $event;
+            }
+        }
+
+        return $eventMap;
+    }
+
+    // Keeps the homepage event filters in the shared display order.
     private function orderedFilters(array $filters): array
     {
         $preferredOrder = ['Jazz', 'Dance', 'Yummy', 'Stories', 'History'];
@@ -112,7 +144,7 @@ final class PageHomeSectionMapper
         return $ordered;
     }
 
-    // This normalizes one homepage event-type name into the shared public label.
+    // Normalizes the homepage event type label.
     private function eventTypeLabel(?string $value): string
     {
         return match (strtolower(trim((string) $value))) {

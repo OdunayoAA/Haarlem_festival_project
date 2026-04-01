@@ -6,46 +6,143 @@ use App\Enum\SectionType;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Page\StorySchedulePageData;
-use App\Repositories\Page\IPageRepository;
+use App\Repositories\FestivalPass\FestivalPassRepository;
+use App\Repositories\Hall\HallRepository;
+use App\Repositories\Location\LocationRepository;
 use App\Repositories\Page\PageRepository;
-use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Repositories\Session\SessionRepository;
+use App\Services\Artist\ArtistService;
+use App\Services\Event\EventService;
+use App\Services\Image\ImageService;
+use App\Services\Page\DanceSectionDataService;
+use App\Services\Page\EventCardSectionDataService;
+use App\Services\Page\EventDetailSectionDataService;
+use App\Services\Page\EventMetadataSectionDataService;
+use App\Services\Page\HomeSectionDataService;
+use App\Services\Page\HistorySectionDataService;
+use App\Services\Page\IDanceSectionDataService;
+use App\Services\Page\IEventCardSectionDataService;
+use App\Services\Page\IEventDetailSectionDataService;
+use App\Services\Page\IEventMetadataSectionDataService;
+use App\Services\Page\IHistorySectionDataService;
+use App\Services\Page\IHomeSectionDataService;
+use App\Services\Page\IJazzSectionDataService;
+use App\Services\Page\IStorySectionDataService;
+use App\Services\Page\IYummySectionDataService;
+use App\Services\Page\JazzSectionDataService;
+use App\Services\Page\StorySectionDataService;
+use App\Services\Page\YummySectionDataService;
+use App\Services\Session\SessionService;
+use App\Services\Ticket\TicketService;
 
 final class PageSectionDataMapper
 {
-    public function __construct(
-        private ?IPageRepository $pageRepository = null,
-        private ?IPageSectionRepository $pageSectionRepository = null,
-        private ?PageAssetPathMapper $assetPathMapper = null,
-        private ?PageHomeSectionMapper $homeSectionMapper = null,
-        private ?PageEventDetailSectionMapper $eventDetailSectionMapper = null,
-        private ?PageEventMetadataSectionMapper $eventMetadataSectionMapper = null,
-        private ?PageYummySectionMapper $yummySectionMapper = null,
-        private ?PageJazzSectionMapper $jazzSectionMapper = null,
-        private ?PageDanceSectionMapper $danceSectionMapper = null,
-        private ?PageEventCardSectionMapper $eventCardSectionMapper = null,
-        private ?PageHistorySectionMapper $historySectionMapper = null,
-        private ?PageEventSectionMapper $eventSectionMapper = null,
-    ) {
-        $this->pageRepository = $pageRepository ?? new PageRepository();
-        $this->pageSectionRepository = $pageSectionRepository ?? new PageSectionRepository();
-        $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
-        $this->homeSectionMapper = $homeSectionMapper ?? new PageHomeSectionMapper();
-        $this->eventDetailSectionMapper = $eventDetailSectionMapper ?? new PageEventDetailSectionMapper($this->assetPathMapper);
-        $this->eventMetadataSectionMapper = $eventMetadataSectionMapper ?? new PageEventMetadataSectionMapper($this->assetPathMapper);
-        $this->yummySectionMapper = $yummySectionMapper ?? new PageYummySectionMapper($this->assetPathMapper);
-        $this->jazzSectionMapper = $jazzSectionMapper ?? new PageJazzSectionMapper($this->assetPathMapper);
-        $this->danceSectionMapper = $danceSectionMapper ?? new PageDanceSectionMapper($this->assetPathMapper);
-        $this->eventCardSectionMapper = $eventCardSectionMapper ?? new PageEventCardSectionMapper();
-        $this->historySectionMapper = $historySectionMapper ?? new PageHistorySectionMapper(
-            pageRepository: $this->pageRepository,
-            pageSectionRepository: $this->pageSectionRepository,
-            assetPathMapper: $this->assetPathMapper,
+    public static function createDefault(): self
+    {
+        $eventService = EventService::createDefault();
+        $artistService = ArtistService::createDefault();
+        $imageService = new ImageService();
+        $sessionService = SessionService::createDefault();
+        $ticketService = TicketService::createDefault();
+        $pageRepository = new PageRepository();
+        $pageSectionRepository = new PageSectionRepository();
+        $sessionRepository = new SessionRepository();
+        $locationRepository = new LocationRepository();
+        $hallRepository = new HallRepository();
+        $festivalPassRepository = new FestivalPassRepository();
+        $assetPathMapper = new PageAssetPathMapper();
+
+        return new self(
+            assetPathMapper: $assetPathMapper,
+            homeSectionDataService: new HomeSectionDataService(
+                $eventService,
+                $sessionRepository,
+                $locationRepository,
+                new PageHomeSectionMapper(),
+            ),
+            eventDetailSectionDataService: new EventDetailSectionDataService(
+                $eventService,
+                $imageService,
+                $sessionService,
+                $ticketService,
+                new PageEventDetailSectionMapper($assetPathMapper),
+            ),
+            eventMetadataSectionDataService: new EventMetadataSectionDataService(
+                $sessionRepository,
+                $hallRepository,
+                $locationRepository,
+                $festivalPassRepository,
+                $eventService,
+                $artistService,
+                $ticketService,
+                new PageEventMetadataSectionMapper($assetPathMapper),
+            ),
+            yummySectionDataService: new YummySectionDataService(
+                $eventService,
+                $imageService,
+                $sessionService,
+                $ticketService,
+                $locationRepository,
+                new PageYummySectionMapper($assetPathMapper),
+            ),
+            jazzSectionDataService: new JazzSectionDataService(
+                $eventService,
+                $sessionService,
+                $imageService,
+                $artistService,
+                $ticketService,
+                new PageJazzSectionMapper($assetPathMapper),
+            ),
+            danceSectionDataService: new DanceSectionDataService(
+                $artistService,
+                $eventService,
+                $sessionService,
+                $locationRepository,
+                new PageDanceSectionMapper($assetPathMapper),
+            ),
+            eventCardSectionDataService: new EventCardSectionDataService(
+                $eventService,
+                $sessionService,
+                $imageService,
+                $ticketService,
+                new PageEventCardSectionMapper(),
+            ),
+            historySectionDataService: new HistorySectionDataService(
+                $pageRepository,
+                $pageSectionRepository,
+                $assetPathMapper,
+                $eventService,
+                $sessionService,
+                $ticketService,
+                $locationRepository,
+            ),
+            storySectionDataService: self::createStorySectionDataService(
+                $pageRepository,
+                $sessionRepository,
+                $locationRepository,
+                $eventService,
+                $ticketService,
+                $imageService,
+                $assetPathMapper,
+            ),
         );
-        $this->eventSectionMapper = $eventSectionMapper ?? new PageEventSectionMapper();
     }
 
-    // This enriches one shared DB page section and uses the focused mapper classes for runtime data.
+    public function __construct(
+        private PageAssetPathMapper $assetPathMapper,
+        private IHomeSectionDataService $homeSectionDataService,
+        private IEventDetailSectionDataService $eventDetailSectionDataService,
+        private IEventMetadataSectionDataService $eventMetadataSectionDataService,
+        private IYummySectionDataService $yummySectionDataService,
+        private IJazzSectionDataService $jazzSectionDataService,
+        private IDanceSectionDataService $danceSectionDataService,
+        private IEventCardSectionDataService $eventCardSectionDataService,
+        private IHistorySectionDataService $historySectionDataService,
+        private IStorySectionDataService $storySectionDataService,
+    ) {}
+
+    // Enriches one stored page section with its runtime view data.
     public function map(Page $page, PageSection $section): PageSection
     {
         $sectionType = SectionType::tryFrom($section->sectionType);
@@ -64,23 +161,23 @@ final class PageSectionDataMapper
         return $section;
     }
 
-    // This builds the Story schedule page data and uses PageEventSectionMapper for the grouped Story schedule rows.
+    // Builds the Story schedule page data.
     public function buildStorySchedulePageData(Page $page): StorySchedulePageData
     {
         return new StorySchedulePageData(
             page: $page,
-            groups: $this->eventSectionMapper->buildScheduleGroups(),
+            groups: $this->storySectionDataService->buildScheduleGroups(),
         );
     }
 
-    // This resolves the runtime section data for one public page section by delegating to the focused mapper classes.
+    // Resolves the runtime view data for one page section.
     private function resolveSectionData(Page $page, SectionType $type): mixed
     {
-        if (strtolower(trim((string) $page->slug)) === 'home') {
-            return $this->homeSectionMapper->map($type);
+        if ($this->isHomePage($page)) {
+            return $this->homeSectionDataService->build($type);
         }
 
-        if ($this->isDanceArtistPage($page) && $this->usesEventDetailData($type)) {
+        if ($this->shouldSkipEventDetailData($page, $type)) {
             return null;
         }
 
@@ -127,32 +224,44 @@ final class PageSectionDataMapper
             SectionType::Gallery,
             SectionType::SessionsTiming,
             SectionType::Pricing,
-            SectionType::Reservation => $this->eventDetailSectionMapper->map($type, (int) $page->eventId, $page->eventType),
-            SectionType::EventMeta => $this->eventMetadataSectionMapper->buildEventMeta((int) $page->eventId),
-            SectionType::EventDescription => $this->eventMetadataSectionMapper->buildEventDescription((int) $page->eventId),
-            SectionType::FestivalPasses => $this->eventMetadataSectionMapper->buildFestivalPasses((int) $page->eventId, $page->eventType),
-            SectionType::RestaurantCards => $this->yummySectionMapper->buildRestaurantCards(),
-            SectionType::ArtistOverview => $this->jazzSectionMapper->buildArtistOverview($page->eventType),
-            SectionType::ArtistsSection => $this->danceSectionMapper->buildArtists(),
-            SectionType::AlbumsHighlights => $this->jazzSectionMapper->buildAlbumHighlights((int) $page->eventId),
-            SectionType::ProgramSection => $this->danceSectionMapper->buildProgram(),
-            SectionType::StoryCards => $this->eventSectionMapper->buildLandingCards(),
-            SectionType::StoryMediaSchedule => $this->eventSectionMapper->buildDetailSectionData((int) $page->eventId),
-            SectionType::DanceCard => $this->eventCardSectionMapper->build('Dance'),
-            SectionType::HistoryCards => $this->eventCardSectionMapper->build('History'),
-            SectionType::HistoryLocations => $this->historySectionMapper->buildLocations(),
-            SectionType::HistoryTickets => $this->historySectionMapper->buildTickets(),
+            SectionType::Reservation => $this->eventDetailSectionDataService->build($type, (int) $page->eventId),
+            SectionType::EventMeta => $this->eventMetadataSectionDataService->buildEventMeta((int) $page->eventId),
+            SectionType::EventDescription => $this->eventMetadataSectionDataService->buildEventDescription((int) $page->eventId),
+            SectionType::FestivalPasses => $this->eventMetadataSectionDataService->buildFestivalPasses((int) $page->eventId, $page->eventType),
+            SectionType::RestaurantCards => $this->yummySectionDataService->buildRestaurantCards(),
+            SectionType::ArtistOverview => $this->jazzSectionDataService->buildArtistOverview($page->eventType),
+            SectionType::ArtistsSection => $this->danceSectionDataService->buildArtists(),
+            SectionType::AlbumsHighlights => $this->jazzSectionDataService->buildAlbumHighlights((int) $page->eventId),
+            SectionType::ProgramSection => $this->danceSectionDataService->buildProgram(),
+            SectionType::StoryCards => $this->storySectionDataService->buildLandingCards(),
+            SectionType::StoryMediaSchedule => $this->storySectionDataService->buildDetailSectionData((int) $page->eventId),
+            SectionType::DanceCard => $this->eventCardSectionDataService->build('Dance'),
+            SectionType::HistoryCards => $this->eventCardSectionDataService->build('History'),
+            SectionType::HistoryLocations => $this->historySectionDataService->buildLocations(),
+            SectionType::HistoryTickets => $this->historySectionDataService->buildTickets(),
             default => null,
         };
     }
 
-    // This method checks whether the current page is a Dance artist detail page.
+    // Checks whether the current page is a Dance artist detail page.
     private function isDanceArtistPage(Page $page): bool
     {
         return trim((string) $page->pageDefinitionCode) === 'detail-dance-artist';
     }
 
-    // This method blocks event-detail section mappers from running on Dance artist detail pages.
+    // Checks whether the current page is the shared homepage.
+    private function isHomePage(Page $page): bool
+    {
+        return strtolower(trim((string) $page->slug)) === 'home';
+    }
+
+    // Blocks event-detail runtime data on Dance artist pages.
+    private function shouldSkipEventDetailData(Page $page, SectionType $type): bool
+    {
+        return $this->isDanceArtistPage($page) && $this->usesEventDetailData($type);
+    }
+
+    // Checks whether the section uses event-detail data.
     private function usesEventDetailData(SectionType $type): bool
     {
         return in_array($type, [
@@ -167,5 +276,30 @@ final class PageSectionDataMapper
             SectionType::EventDescription,
             SectionType::AlbumsHighlights,
         ], true);
+    }
+
+    // Loads the Story section data service.
+    private static function createStorySectionDataService(
+        PageRepository $pageRepository,
+        SessionRepository $sessionRepository,
+        LocationRepository $locationRepository,
+        EventService $eventService,
+        TicketService $ticketService,
+        ImageService $imageService,
+        PageAssetPathMapper $assetPathMapper,
+    ): IStorySectionDataService {
+        $presentationMapper = new PageStoryPresentationMapper($assetPathMapper);
+
+        return new StorySectionDataService(
+            $pageRepository,
+            $sessionRepository,
+            $locationRepository,
+            $eventService,
+            $ticketService,
+            $imageService,
+            $assetPathMapper,
+            new PageStoryLandingSectionMapper($presentationMapper),
+            new PageStoryScheduleSectionMapper($presentationMapper),
+        );
     }
 }

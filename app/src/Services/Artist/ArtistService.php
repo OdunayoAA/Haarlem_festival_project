@@ -3,27 +3,35 @@
 namespace App\Services\Artist;
 
 use App\Models\Artist;
+use App\Models\ArtistDetails;
+use App\Repositories\Artist\IArtistMediaRepository;
+use App\Repositories\Artist\IArtistRepository;
 use App\Repositories\Artist\ArtistRepository;
 use App\Repositories\Artist\ArtistMediaRepository;
 
-class ArtistService implements IArtistService
+final class ArtistService implements IArtistService
 {
-    private function repo(): ArtistRepository
+    public static function createDefault(): self
     {
-        return new ArtistRepository();
+        return new self(new ArtistRepository(), new ArtistMediaRepository());
     }
+
+    public function __construct(
+        private IArtistRepository $artistRepository,
+        private IArtistMediaRepository $artistMediaRepository,
+    ) {}
 
     /**
      * @return Artist[]
      */
     public function findAll(): array
     {
-        return $this->repo()->findAll();
+        return $this->artistRepository->findAll();
     }
 
     public function findById(int $id): ?Artist
     {
-        return $this->repo()->findById($id);
+        return $this->artistRepository->findById($id);
     }
 
     /**
@@ -31,32 +39,28 @@ class ArtistService implements IArtistService
      */
     public function findByEventId(int $eventId): array
     {
-        return $this->repo()->findByEventId($eventId);
+        return $this->artistRepository->findByEventId($eventId);
     }
 
     public function findBySlug(string $slug): ?Artist
     {
-        return $this->repo()->findBySlug($slug);
+        return $this->artistRepository->findBySlug($slug);
     }
 
-    public function findAlbumsByArtistId(int $artistId): array
+    // Loads one artist together with its albums, media, schedule, and stats.
+    public function getArtistDetailsById(int $artistId): ?ArtistDetails
     {
-        return $this->repo()->findAlbumsByArtistId($artistId);
+        $artist = $this->artistRepository->findById($artistId);
+
+        return $artist === null ? null : $this->artistDetails($artist);
     }
 
-    public function findScheduleByArtistId(int $artistId): array
+    // Loads one artist by slug together with its albums, media, schedule, and stats.
+    public function getArtistDetailsBySlug(string $slug): ?ArtistDetails
     {
-        return $this->repo()->findScheduleByArtistId($artistId);
-    }
+        $artist = $this->artistRepository->findBySlug($slug);
 
-    public function findMediaByArtistId(int $artistId): array
-    {
-        return (new ArtistMediaRepository())->findByArtistId($artistId);
-    }
-
-    public function findStatsByArtistId(int $artistId): array
-    {
-        return $this->repo()->findStatsByArtistId($artistId);
+        return $artist === null ? null : $this->artistDetails($artist);
     }
 
     /**
@@ -65,43 +69,43 @@ class ArtistService implements IArtistService
      */
     public function findByEventIdsGrouped(array $eventIds): array
     {
-        return $this->repo()->findByEventIdsGrouped($eventIds);
+        return $this->artistRepository->findByEventIdsGrouped($eventIds);
     }
 
     public function findAlbumsByEventId(int $eventId): array
     {
-        return $this->repo()->findAlbumsByEventId($eventId);
+        return $this->artistRepository->findAlbumsByEventId($eventId);
     }
 
     public function create(Artist $artist): int
     {
-        return $this->repo()->create($artist);
+        return $this->artistRepository->create($artist);
     }
 
     public function update(Artist $artist): bool
     {
-        return $this->repo()->update($artist);
+        return $this->artistRepository->update($artist);
     }
 
     public function delete(int $id): bool
     {
-        return $this->repo()->delete($id);
+        return $this->artistRepository->delete($id);
     }
 
     public function attachToSession(int $sessionId, int $artistId): bool
     {
-        return $this->repo()->attachToSession($sessionId, $artistId);
+        return $this->artistRepository->attachToSession($sessionId, $artistId);
     }
 
     public function detachFromSession(int $sessionId, int $artistId): bool
     {
-        return $this->repo()->detachFromSession($sessionId, $artistId);
+        return $this->artistRepository->detachFromSession($sessionId, $artistId);
     }
 
     // Loads artists filtered by the stored artist type.
     public function findByType(string $type): array
     {
-        return $this->repo()->findByType($type);
+        return $this->artistRepository->findByType($type);
     }
 
     /**
@@ -109,7 +113,7 @@ class ArtistService implements IArtistService
      */
     public function findForDanceCms(): array
     {
-        return $this->repo()->findForDanceCms();
+        return $this->artistRepository->findForDanceCms();
     }
 
     /**
@@ -117,7 +121,7 @@ class ArtistService implements IArtistService
      */
     public function findSessionIdsByArtistId(int $artistId): array
     {
-        return $this->repo()->findSessionIdsByArtistId($artistId);
+        return $this->artistRepository->findSessionIdsByArtistId($artistId);
     }
 
     /**
@@ -125,7 +129,7 @@ class ArtistService implements IArtistService
      */
     public function findArtistIdsBySessionId(int $sessionId): array
     {
-        return $this->repo()->findArtistIdsBySessionId($sessionId);
+        return $this->artistRepository->findArtistIdsBySessionId($sessionId);
     }
 
     /**
@@ -133,7 +137,7 @@ class ArtistService implements IArtistService
      */
     public function findDistinctTypes(): array
     {
-        return $this->repo()->findDistinctTypes();
+        return $this->artistRepository->findDistinctTypes();
     }
 
     /**
@@ -141,7 +145,21 @@ class ArtistService implements IArtistService
      */
     public function replaceSessionArtists(int $sessionId, array $artistIds): void
     {
-        $this->repo()->replaceSessionArtists($sessionId, $artistIds);
+        $this->artistRepository->replaceSessionArtists($sessionId, $artistIds);
+    }
+
+    // Builds the typed artist details used by the public and CMS flows.
+    private function artistDetails(Artist $artist): ArtistDetails
+    {
+        $artistId = (int) ($artist->id ?? 0);
+
+        return new ArtistDetails(
+            artist: $artist,
+            albums: $artistId > 0 ? $this->artistRepository->findAlbumsByArtistId($artistId) : [],
+            media: $artistId > 0 ? $this->artistMediaRepository->findByArtistId($artistId) : [],
+            schedule: $artistId > 0 ? $this->artistRepository->findScheduleByArtistId($artistId) : [],
+            stats: $artistId > 0 ? $this->artistRepository->findStatsByArtistId($artistId) : [],
+        );
     }
 }
 

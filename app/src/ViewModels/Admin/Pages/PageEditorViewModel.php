@@ -27,7 +27,7 @@ final class PageEditorViewModel
     ) {}
 
     // Builds the aggregated page editor from one typed page editor state.
-    public static function fromEditorState(CmsPageEditorState $state): self
+    public static function fromFormState(CmsPageEditorState $state): self
     {
         return new self(
             id: (int) ($state->page->id ?? 0),

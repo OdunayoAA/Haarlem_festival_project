@@ -10,11 +10,11 @@ use App\Models\Payment;
 use App\Models\Ticket;
 use App\Models\User\User;
 
-final class OrderPdfAttachmentBuilder
+final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
 {
     public function __construct(
-        private SimplePdfDocumentBuilder $pdfDocumentBuilder = new SimplePdfDocumentBuilder(),
-        private TicketQrCodeBuilder $ticketQrCodeBuilder = new TicketQrCodeBuilder(),
+        private ISimplePdfDocumentBuilder $pdfDocumentBuilder = new SimplePdfDocumentBuilder(),
+        private ITicketQrCodeBuilder $ticketQrCodeBuilder = new TicketQrCodeBuilder(),
     ) {}
 
     /**

@@ -10,13 +10,15 @@ use App\ViewModels\Admin\Orders\TicketScannerPageViewModel;
 
 final class TicketScannerAdminController extends Controller
 {
-    public function __construct(private ?IOrderFulfillmentService $orderFulfillmentService = null)
+    public static function createDefault(): self
     {
-        $this->orderFulfillmentService = $this->orderFulfillmentService ?? OrderFulfillmentService::createDefault();
+        return new self(OrderFulfillmentService::createDefault());
     }
 
-    //Loads the empty admin ticket scanner page//
-    public function index(array $vars = []): void
+    public function __construct(private IOrderFulfillmentService $orderFulfillmentService) {}
+
+    // GET: Loads the empty admin ticket scanner page.
+    public function showTicketScanner(array $vars = []): void
     {
         $this->requireAdminOrEmployee();
         $this->view('admin/orders/scanner', [
@@ -25,8 +27,8 @@ final class TicketScannerAdminController extends Controller
         ]);
     }
 
-    //Processes one scanned or pasted ticket code through the shared ticket scanner flow//
-    public function scan(array $vars = []): void
+    // POST: Processes one scanned or pasted ticket code through the shared ticket scanner flow.
+    public function scanTicket(array $vars = []): void
     {
         $this->requireAdminOrEmployee();
         $employeeUserId = $this->sessionUserId();

@@ -104,65 +104,65 @@ try {
         // -----------------------------------------------------------------
         // Admin: Events CMS
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/events', ['App\Controllers\Admin\EventsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/events/create', ['App\Controllers\Admin\EventsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/events/store', ['App\Controllers\Admin\EventsAdminController', 'store']);
-        $r->addRoute('GET', '/admin/events/{id:\d+}/edit', ['App\Controllers\Admin\EventsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/events/{id:\d+}/update', ['App\Controllers\Admin\EventsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/events/{id:\d+}/delete', ['App\Controllers\Admin\EventsAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/events', ['App\Controllers\Admin\EventsAdminController', 'showEvents']);
+        $r->addRoute('GET', '/admin/events/create', ['App\Controllers\Admin\EventsAdminController', 'showCreateEventForm']);
+        $r->addRoute('POST', '/admin/events/store', ['App\Controllers\Admin\EventsAdminController', 'storeEvent']);
+        $r->addRoute('GET', '/admin/events/{id:\d+}/edit', ['App\Controllers\Admin\EventsAdminController', 'editEvent']);
+        $r->addRoute('POST', '/admin/events/{id:\d+}/update', ['App\Controllers\Admin\EventsAdminController', 'updateEvent']);
+        $r->addRoute('POST', '/admin/events/{id:\d+}/delete', ['App\Controllers\Admin\EventsAdminController', 'deleteEvent']);
 
         // -----------------------------------------------------------------
         // Admin: Artists CMS
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/artists', ['App\Controllers\Admin\ArtistsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/artists/create', ['App\Controllers\Admin\ArtistsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/artists/store', ['App\Controllers\Admin\ArtistsAdminController', 'store']);
-        $r->addRoute('GET', '/admin/artists/{id:\d+}/edit', ['App\Controllers\Admin\ArtistsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/artists/{id:\d+}/update', ['App\Controllers\Admin\ArtistsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/artists/{id:\d+}/delete', ['App\Controllers\Admin\ArtistsAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/artists', ['App\Controllers\Admin\ArtistsAdminController', 'showArtists']);
+        $r->addRoute('GET', '/admin/artists/create', ['App\Controllers\Admin\ArtistsAdminController', 'showCreateArtistForm']);
+        $r->addRoute('POST', '/admin/artists/store', ['App\Controllers\Admin\ArtistsAdminController', 'storeArtist']);
+        $r->addRoute('GET', '/admin/artists/{id:\d+}/edit', ['App\Controllers\Admin\ArtistsAdminController', 'editArtist']);
+        $r->addRoute('POST', '/admin/artists/{id:\d+}/update', ['App\Controllers\Admin\ArtistsAdminController', 'updateArtist']);
+        $r->addRoute('POST', '/admin/artists/{id:\d+}/delete', ['App\Controllers\Admin\ArtistsAdminController', 'deleteArtist']);
 
         // -----------------------------------------------------------------
         // Admin: Supporting entities CMS
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/locations', ['App\Controllers\Admin\LocationsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/locations/create', ['App\Controllers\Admin\LocationsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/locations/store', ['App\Controllers\Admin\LocationsAdminController', 'store']);
-        $r->addRoute('GET', '/admin/locations/{id:\d+}/edit', ['App\Controllers\Admin\LocationsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/locations/{id:\d+}/update', ['App\Controllers\Admin\LocationsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/locations/{id:\d+}/delete', ['App\Controllers\Admin\LocationsAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/locations', ['App\Controllers\Admin\LocationsAdminController', 'showLocations']);
+        $r->addRoute('GET', '/admin/locations/create', ['App\Controllers\Admin\LocationsAdminController', 'showCreateLocationForm']);
+        $r->addRoute('POST', '/admin/locations/store', ['App\Controllers\Admin\LocationsAdminController', 'storeLocation']);
+        $r->addRoute('GET', '/admin/locations/{id:\d+}/edit', ['App\Controllers\Admin\LocationsAdminController', 'editLocation']);
+        $r->addRoute('POST', '/admin/locations/{id:\d+}/update', ['App\Controllers\Admin\LocationsAdminController', 'updateLocation']);
+        $r->addRoute('POST', '/admin/locations/{id:\d+}/delete', ['App\Controllers\Admin\LocationsAdminController', 'deleteLocation']);
 
-        $r->addRoute('GET', '/admin/halls', ['App\Controllers\Admin\HallsAdminController', 'index']);
-        $r->addRoute('GET', '/admin/halls/create', ['App\Controllers\Admin\HallsAdminController', 'create']);
-        $r->addRoute('POST', '/admin/halls/store', ['App\Controllers\Admin\HallsAdminController', 'store']);
-        $r->addRoute('GET', '/admin/halls/{id:\d+}/edit', ['App\Controllers\Admin\HallsAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/halls/{id:\d+}/update', ['App\Controllers\Admin\HallsAdminController', 'update']);
-        $r->addRoute('POST', '/admin/halls/{id:\d+}/delete', ['App\Controllers\Admin\HallsAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/halls', ['App\Controllers\Admin\HallsAdminController', 'showHalls']);
+        $r->addRoute('GET', '/admin/halls/create', ['App\Controllers\Admin\HallsAdminController', 'showCreateHallForm']);
+        $r->addRoute('POST', '/admin/halls/store', ['App\Controllers\Admin\HallsAdminController', 'storeHall']);
+        $r->addRoute('GET', '/admin/halls/{id:\d+}/edit', ['App\Controllers\Admin\HallsAdminController', 'editHall']);
+        $r->addRoute('POST', '/admin/halls/{id:\d+}/update', ['App\Controllers\Admin\HallsAdminController', 'updateHall']);
+        $r->addRoute('POST', '/admin/halls/{id:\d+}/delete', ['App\Controllers\Admin\HallsAdminController', 'deleteHall']);
 
-        $r->addRoute('GET', '/admin/cuisines', ['App\Controllers\Admin\CuisinesAdminController', 'index']);
-        $r->addRoute('GET', '/admin/cuisines/create', ['App\Controllers\Admin\CuisinesAdminController', 'create']);
-        $r->addRoute('POST', '/admin/cuisines/store', ['App\Controllers\Admin\CuisinesAdminController', 'store']);
-        $r->addRoute('GET', '/admin/cuisines/{id:\d+}/edit', ['App\Controllers\Admin\CuisinesAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/update', ['App\Controllers\Admin\CuisinesAdminController', 'update']);
-        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/delete', ['App\Controllers\Admin\CuisinesAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/cuisines', ['App\Controllers\Admin\CuisinesAdminController', 'showCuisines']);
+        $r->addRoute('GET', '/admin/cuisines/create', ['App\Controllers\Admin\CuisinesAdminController', 'showCreateCuisineForm']);
+        $r->addRoute('POST', '/admin/cuisines/store', ['App\Controllers\Admin\CuisinesAdminController', 'storeCuisine']);
+        $r->addRoute('GET', '/admin/cuisines/{id:\d+}/edit', ['App\Controllers\Admin\CuisinesAdminController', 'editCuisine']);
+        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/update', ['App\Controllers\Admin\CuisinesAdminController', 'updateCuisine']);
+        $r->addRoute('POST', '/admin/cuisines/{id:\d+}/delete', ['App\Controllers\Admin\CuisinesAdminController', 'deleteCuisine']);
 
         // -----------------------------------------------------------------
         // Admin: Orders
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'index']);
-        $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'export']);
-        $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'detail']);
-        $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markPaid']);
-        $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'index']);
-        $r->addRoute('POST', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'scan']);
+        $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'showOrders']);
+        $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'exportOrders']);
+        $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'showOrderDetails']);
+        $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markOrderAsPaid']);
+        $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'showTicketScanner']);
+        $r->addRoute('POST', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'scanTicket']);
 
         // -----------------------------------------------------------------
         // Admin: Pages CMS
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'index']);
-        $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'index']);
-        $r->addRoute('GET', '/admin/pages/{id:\d+}/edit', ['App\Controllers\Admin\PagesAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'update']);
-        $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'delete']);
+        $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'showDashboard']);
+        $r->addRoute('GET', '/admin/pages', ['App\Controllers\Admin\PagesAdminController', 'showPages']);
+        $r->addRoute('GET', '/admin/pages/{id:\d+}/edit', ['App\Controllers\Admin\PagesAdminController', 'editPage']);
+        $r->addRoute('POST', '/admin/pages/{id:\d+}/update', ['App\Controllers\Admin\PagesAdminController', 'updatePage']);
+        $r->addRoute('POST', '/admin/pages/{id:\d+}/delete', ['App\Controllers\Admin\PagesAdminController', 'deletePage']);
 
         // -----------------------------------------------------------------
         // Admin: Page Sections CMS
@@ -197,7 +197,9 @@ try {
                 $vars['slug'] = 'stories';
             }
 
-            $controller = new $class();
+            $controller = method_exists($class, 'createDefault')
+                ? $class::createDefault()
+                : new $class();
             $controller->$method($vars);
             exit;
     }

@@ -14,16 +14,21 @@ use RuntimeException;
 
 final class OrdersAdminController extends Controller
 {
-    public function __construct(
-        private ?IAdminOrderService $adminOrderService = null,
-        private ?IOrderFulfillmentService $orderFulfillmentService = null,
-    ) {
-        $this->adminOrderService = $this->adminOrderService ?? AdminOrderService::createDefault();
-        $this->orderFulfillmentService = $this->orderFulfillmentService ?? OrderFulfillmentService::createDefault();
+    public static function createDefault(): self
+    {
+        return new self(
+            AdminOrderService::createDefault(),
+            OrderFulfillmentService::createDefault(),
+        );
     }
 
-    //Loads the admin order library//
-    public function index(array $vars = []): void
+    public function __construct(
+        private IAdminOrderService $adminOrderService,
+        private IOrderFulfillmentService $orderFulfillmentService,
+    ) {}
+
+    // GET: Loads the admin order library.
+    public function showOrders(array $vars = []): void
     {
         $this->requireAdmin();
 
@@ -39,8 +44,8 @@ final class OrdersAdminController extends Controller
         }
     }
 
-    //Loads one order detail page for admin review and printing//
-    public function detail(array $vars = []): void
+    // GET: Loads one order detail page for admin review and printing.
+    public function showOrderDetails(array $vars = []): void
     {
         $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
@@ -55,8 +60,8 @@ final class OrdersAdminController extends Controller
         }
     }
 
-    //Marks one pending order as paid so the shared fulfillment flow can generate tickets//
-    public function markPaid(array $vars = []): void
+    // POST: Marks one pending order as paid so the shared fulfillment flow can generate tickets.
+    public function markOrderAsPaid(array $vars = []): void
     {
         $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
@@ -73,8 +78,8 @@ final class OrdersAdminController extends Controller
         }
     }
 
-    //Streams the admin order export in the selected format and column set//
-    public function export(array $vars = []): void
+    // GET: Streams the admin order export in the selected format and column set.
+    public function exportOrders(array $vars = []): void
     {
         $this->requireAdmin();
 

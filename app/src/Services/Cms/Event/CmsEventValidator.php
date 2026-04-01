@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Mappers\CmsMapper;
+namespace App\Services\Cms\Event;
 
-use App\Enum\ArtistType;
 use App\Enum\EventType;
+use App\Mappers\CmsMapper\CmsEventMediaMapper;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventMediaSlotInput;
@@ -18,7 +18,7 @@ use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Services\Artist\IArtistService;
 use App\Services\Event\IEventService;
 
-final class CmsEventValidationMapper
+final class CmsEventValidator implements ICmsEventValidator
 {
     public function __construct(
         private IEventService $eventService,
@@ -202,8 +202,6 @@ final class CmsEventValidationMapper
             if ($festivalPass->sortOrder !== '' && !$this->isIntegerString($festivalPass->sortOrder)) {
                 $errors[$prefix . '.sort_order'] = 'Sort order must be a whole number.';
             }
-
-
         }
 
         return $errors;
@@ -346,6 +344,4 @@ final class CmsEventValidationMapper
     {
         return preg_match('/^-?\d+$/', $value) === 1;
     }
-
 }
-

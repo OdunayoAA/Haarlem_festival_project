@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Exceptions\PageNotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
+use App\Services\Page\PageService;
 use App\ViewModels\Homepage\HomepagePageViewModel;
 use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
@@ -15,14 +16,10 @@ final class PageController extends Controller
 {
     public static function createDefault(): self
     {
-        return new self(self::defaultPageService());
+        return new self(PageService::createDefault());
     }
 
-    public function __construct(
-        private ?IPageService $pageService = null,
-    ) {
-        $this->pageService = $pageService ?? self::defaultPageService();
-    }
+    public function __construct(private IPageService $pageService) {}
 
     // Get: renders the public homepage through the shared page service.
     public function home(array $vars = []): void
@@ -86,17 +83,6 @@ final class PageController extends Controller
         } catch (PageNotFoundException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
-    }
-
-    // Builds the default shared page service used by the public controllers.
-    private static function defaultPageService(): IPageService
-    {
-        $serviceClass = 'App\\Services\\Page\\PageService';
-
-        /** @var IPageService $service */
-        $service = new $serviceClass();
-
-        return $service;
     }
 
     // Renders the shared public error page for page and schedule failures.

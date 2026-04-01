@@ -2,43 +2,35 @@
 
 namespace App\Mappers\Page;
 
+use App\Models\Event;
 use App\Models\Page\ArtistCollectionSectionData;
 use App\Models\Page\DanceProgramArtist;
 use App\Models\Page\DanceProgramCard;
 use App\Models\Page\DanceProgramSectionData;
-use App\Repositories\Location\LocationRepository;
-use App\Services\Artist\ArtistService;
-use App\Services\Event\EventService;
-use App\Services\Session\SessionService;
 
 final class PageDanceSectionMapper
 {
-    public function __construct(private ?PageAssetPathMapper $assetPathMapper = null)
+    public function __construct(private PageAssetPathMapper $assetPathMapper) {}
+
+    // Builds the Dance artist section.
+    public function buildArtists(array $artists): ArtistCollectionSectionData
     {
-        $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
+        return new ArtistCollectionSectionData($artists);
     }
 
-    // This builds the typed Dance artist collection used by the shared Dance landing page.
-    public function buildArtists(): ArtistCollectionSectionData
+    // Builds the Dance program cards.
+    public function buildProgram(array $events, array $sessions, array $artists, array $locations): DanceProgramSectionData
     {
-        return new ArtistCollectionSectionData((new ArtistService())->findForDanceCms());
-    }
-
-    // This builds the typed Dance program cards and uses PageAssetPathMapper for the stored Dance card images.
-    public function buildProgram(): DanceProgramSectionData
-    {
-        $events = (new EventService())->findByType('Dance');
-        $eventIds = array_values(array_filter(array_map(fn($event) => $event->id, $events)));
-        $sessions = (new SessionService())->findGroupedByEventIds($eventIds, 50);
-        $artists = (new ArtistService())->findByEventIdsGrouped($eventIds);
-        $locations = $this->findLocations($events, $sessions);
-        $cards = array_values(array_filter(array_map(fn($event) => $this->mapProgramCard($event, $sessions[$event->id] ?? [], $artists[$event->id] ?? [], $locations), $events)));
+        $cards = array_values(array_filter(array_map(
+            fn(Event $event) => $this->mapProgramCard($event, $sessions[$event->id] ?? [], $artists[$event->id] ?? [], $locations),
+            $events,
+        )));
 
         return new DanceProgramSectionData($cards);
     }
 
-    // This maps one Dance event into the typed program card used by the shared Dance landing page.
-    private function mapProgramCard($event, array $sessions, array $artists, array $locations): ?DanceProgramCard
+    // Maps one Dance event into its program card.
+    private function mapProgramCard(Event $event, array $sessions, array $artists, array $locations): ?DanceProgramCard
     {
         $firstSession = $sessions[0] ?? null;
 
@@ -70,21 +62,5 @@ final class PageDanceSectionMapper
             is_multi_artist: count($mappedArtists) > 1,
             artists_popup_json: json_encode($mappedArtists, JSON_UNESCAPED_SLASHES) ?: '[]',
         );
-    }
-
-    // This resolves the first live venue per Dance event so the program cards use the shared session source of truth.
-    private function findLocations(array $events, array $sessions): array
-    {
-        $locationIds = [];
-
-        foreach ($events as $event) {
-            $firstSession = ($sessions[$event->id] ?? [])[0] ?? null;
-
-            if (($firstSession?->locationId ?? 0) > 0) {
-                $locationIds[] = (int) $firstSession->locationId;
-            }
-        }
-
-        return (new LocationRepository())->findByIds(array_values(array_unique($locationIds)));
     }
 }

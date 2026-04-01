@@ -12,10 +12,12 @@ use RuntimeException;
 
 final class CartController extends Controller
 {
-    public function __construct(private ?IOrderService $orderService = null)
+    public static function createDefault(): self
     {
-        $this->orderService = $this->orderService ?? OrderService::createDefault();
+        return new self(OrderService::createDefault());
     }
+
+    public function __construct(private IOrderService $orderService) {}
 
     /**
      * Loads the shared cart page and the optional event selection catalog.

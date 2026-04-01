@@ -13,13 +13,15 @@ use RuntimeException;
 
 final class CuisinesAdminController extends Controller
 {
-    public function __construct(private ?ICmsCuisineService $cmsCuisineService = null)
+    public static function createDefault(): self
     {
-        $this->cmsCuisineService = $this->cmsCuisineService ?? new CmsCuisineService();
+        return new self(CmsCuisineService::createDefault());
     }
 
-    // Loads the admin cuisine library.
-    public function index(): void
+    public function __construct(private ICmsCuisineService $cmsCuisineService) {}
+
+    // GET: Loads the admin cuisine library.
+    public function showCuisines(): void
     {
         $this->requireAdmin();
 
@@ -38,15 +40,15 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // Loads the create-cuisine screen.
-    public function create(): void
+    // GET: Loads the create-cuisine screen.
+    public function showCreateCuisineForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsCuisineService->buildEmptyCuisineFormInput(), CmsCuisineFormErrors::empty());
     }
 
-    // Stores one new cuisine.
-    public function store(): void
+    // POST: Stores one new cuisine.
+    public function storeCuisine(): void
     {
         $this->requireAdmin();
         $input = $this->cmsCuisineService->buildCuisineFormInputFromRequest($_POST);
@@ -68,8 +70,8 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // Loads one cuisine into the edit form.
-    public function edit(array $vars = []): void
+    // GET: Loads one cuisine into the edit form.
+    public function editCuisine(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -88,8 +90,8 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // Updates one existing cuisine.
-    public function update(array $vars = []): void
+    // POST: Updates one existing cuisine.
+    public function updateCuisine(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -112,8 +114,8 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // Deletes one existing cuisine.
-    public function delete(array $vars = []): void
+    // POST: Deletes one existing cuisine.
+    public function deleteCuisine(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);

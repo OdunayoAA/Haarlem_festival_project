@@ -7,10 +7,7 @@ use App\Models\Page\StoryLandingCardData;
 
 final class PageStoryLandingSectionMapper
 {
-    public function __construct(private ?PageStoryPresentationMapper $presentationMapper = null)
-    {
-        $this->presentationMapper = $presentationMapper ?? new PageStoryPresentationMapper();
-    }
+    public function __construct(private PageStoryPresentationMapper $presentationMapper) {}
 
     // This maps the Story aggregates into the typed landing cards used by the shared story cards section.
     public function buildLandingCards(array $aggregates): array

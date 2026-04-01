@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Mappers\CmsMapper;
+namespace App\Services\Cms\Event;
 
 use App\Exceptions\CmsEventException;
+use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
+use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
 use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
@@ -11,12 +13,13 @@ use App\Models\Session;
 use App\Models\TicketPrice;
 use App\Models\TicketType;
 use App\Repositories\FestivalPass\IFestivalPassRepository;
+use App\Repositories\Order\IOrderItemRepository;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Services\Artist\IArtistService;
 
-final class CmsEventSessionMapper
+final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
 {
     public function __construct(
         private ISessionRepository $sessionRepository,
@@ -24,7 +27,9 @@ final class CmsEventSessionMapper
         private IFestivalPassRepository $festivalPassRepository,
         private ITicketTypeRepository $ticketTypeRepository,
         private IArtistService $artistService,
-        private \App\Repositories\Order\IOrderItemRepository $orderItemRepository,
+        private IOrderItemRepository $orderItemRepository,
+        private CmsEventSessionFormMapper $formMapper,
+        private CmsEventSessionModelMapper $modelMapper,
     ) {}
 
     /**
@@ -44,13 +49,13 @@ final class CmsEventSessionMapper
             $ticketPricesByTypeId = [];
 
             foreach ($pricingBySessionId[$session->id] ?? [] as $ticketPrice) {
-                $ticketPricesByTypeId[$ticketPrice->ticketTypeId] = CmsEventTicketPriceFormInput::fromTicketPrice(
+                $ticketPricesByTypeId[$ticketPrice->ticketTypeId] = $this->formMapper->mapTicketPrice(
                     $ticketPrice,
-                    $ticketTypeNamesById[$ticketPrice->ticketTypeId] ?? ''
+                    $ticketTypeNamesById[$ticketPrice->ticketTypeId] ?? '',
                 );
             }
 
-            $items[] = CmsEventSessionFormInput::fromSession(
+            $items[] = $this->formMapper->mapSession(
                 $session,
                 $ticketPricesByTypeId,
                 $ticketTypes,
@@ -68,7 +73,7 @@ final class CmsEventSessionMapper
     public function mapPassesForEventType(int $eventTypeId): array
     {
         return array_map(
-            static fn(FestivalPass $festivalPass): CmsEventPassFormInput => CmsEventPassFormInput::fromFestivalPass($festivalPass),
+            fn(FestivalPass $festivalPass): CmsEventPassFormInput => $this->formMapper->mapFestivalPass($festivalPass),
             $this->festivalPassRepository->findByEventTypeId($eventTypeId),
         );
     }
@@ -97,9 +102,7 @@ final class CmsEventSessionMapper
 
         foreach ($existingSessionsById as $existingSessionId => $existingSession) {
             if (!in_array($existingSessionId, $requestedIds, true)) {
-                $this->ticketRepository->deleteBySessionId($existingSessionId);
-                $this->artistService->replaceSessionArtists($existingSessionId, []);
-                $this->sessionRepository->delete($existingSessionId);
+                $this->deleteRemovedSession($existingSessionId);
             }
         }
 
@@ -110,7 +113,7 @@ final class CmsEventSessionMapper
                 throw new CmsEventException('A submitted session could not be matched to this event.');
             }
 
-            $sessionModel = $this->mapSession($sessionInput, $eventId, $existingSession);
+            $sessionModel = $this->modelMapper->mapSession($sessionInput, $eventId, $existingSession);
             $sessionId = $existingSession !== null
                 ? $existingSession->id
                 : $this->sessionRepository->create($sessionModel);
@@ -159,7 +162,7 @@ final class CmsEventSessionMapper
                 throw new CmsEventException('A submitted festival pass could not be matched to this event type.');
             }
 
-            $festivalPassModel = $this->mapFestivalPass($festivalPassInput, $eventTypeId, $existingPass);
+            $festivalPassModel = $this->modelMapper->mapFestivalPass($festivalPassInput, $eventTypeId, $existingPass);
 
             if ($existingPass !== null) {
                 $this->festivalPassRepository->update($festivalPassModel);
@@ -195,29 +198,6 @@ final class CmsEventSessionMapper
         }
 
         return $namesById;
-    }
-
-    // Maps one typed CMS session row into the stored shared session model.
-    private function mapSession(CmsEventSessionFormInput $sessionInput, int $eventId, ?Session $existingSession): Session
-    {
-        $totalSeats = (int) $sessionInput->totalSeats;
-        $availableSeats = $sessionInput->availableSeats !== '' ? (int) $sessionInput->availableSeats : $totalSeats;
-
-        return new Session(
-            id: $existingSession?->id ?? 0,
-            eventId: $eventId,
-            locationId: (int) $sessionInput->locationId,
-            hallId: $sessionInput->hallId !== '' ? (int) $sessionInput->hallId : null,
-            chefId: $existingSession?->chefId,
-            sessionDate: $sessionInput->sessionDate,
-            startTime: $this->normalizeTime($sessionInput->startTime),
-            endTime: $this->normalizeTime($sessionInput->endTime),
-            language: $sessionInput->language !== '' ? $sessionInput->language : null,
-            totalSeats: $totalSeats,
-            availableSeats: $availableSeats,
-            remarks: $sessionInput->remarks !== '' ? $sessionInput->remarks : null,
-            createdAt: $existingSession?->createdAt,
-        );
     }
 
     // Replaces the stored ticket prices for one session while preserving the existing sold row ids.
@@ -309,7 +289,8 @@ final class CmsEventSessionMapper
     // Stores the submitted ticket-price rows while preserving the existing sold row ids.
     private function storeRequestedTicketPrices(int $sessionId, array $existingPricesByTypeId, array $requestedPricesByTypeId): void
     {
-        foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) {
+        foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) 
+            {
             $this->storeRequestedTicketPrice($sessionId, $ticketTypeId, $ticketPriceInput, $existingPricesByTypeId[$ticketTypeId] ?? null);
         }
     }
@@ -317,14 +298,7 @@ final class CmsEventSessionMapper
     // Stores one submitted ticket-price row by updating the existing row or creating a new one.
     private function storeRequestedTicketPrice(int $sessionId, int $ticketTypeId, CmsEventTicketPriceFormInput $ticketPriceInput, ?TicketPrice $existingPrice): void
     {
-        $ticketPrice = new TicketPrice(
-            id: $existingPrice?->id ?? 0,
-            sessionId: $sessionId,
-            ticketTypeId: $ticketTypeId,
-            price: (float) $ticketPriceInput->price,
-            discount: $ticketPriceInput->discount !== '' ? (float) $ticketPriceInput->discount : 0.0,
-            ticketType: $ticketPriceInput->ticketTypeName !== '' ? $ticketPriceInput->ticketTypeName : null,
-        );
+        $ticketPrice = $this->modelMapper->mapTicketPrice($sessionId, $ticketTypeId, $ticketPriceInput, $existingPrice);
 
         if ($existingPrice !== null) {
             $this->ticketRepository->updatePrice($ticketPrice);
@@ -343,28 +317,4 @@ final class CmsEventSessionMapper
         return $this->orderItemRepository->existsForTicketPriceIds($ticketPriceIds);
     }
 
-    // Maps one typed CMS festival-pass row into the stored shared pass model.
-    private function mapFestivalPass(CmsEventPassFormInput $festivalPassInput, int $eventTypeId, ?FestivalPass $existingPass): FestivalPass
-    {
-        return new FestivalPass(
-            id: $existingPass?->id ?? 0,
-            eventTypeId: $eventTypeId,
-            title: $festivalPassInput->title,
-            subtitle: $festivalPassInput->subtitle !== '' ? $festivalPassInput->subtitle : null,
-            description: $festivalPassInput->description !== '' ? $festivalPassInput->description : null,
-            price: (float) $festivalPassInput->price,
-            badgeText: $festivalPassInput->badgeText !== '' ? $festivalPassInput->badgeText : null,
-            disclaimer: $festivalPassInput->disclaimer !== '' ? $festivalPassInput->disclaimer : null,
-            imageUrl: $festivalPassInput->imageUrl !== '' ? $festivalPassInput->imageUrl : null,
-            buttonText: $festivalPassInput->buttonText !== '' ? $festivalPassInput->buttonText : null,
-            sortOrder: (int) $festivalPassInput->sortOrder,
-        );
-    }
-
-    // Normalizes one time value into the DB format expected by the shared session table.
-    private function normalizeTime(string $value): string
-    {
-        return strlen($value) === 5 ? $value . ':00' : $value;
-    }
 }
-

@@ -4,12 +4,12 @@ namespace App\Mappers\CmsMapper;
 
 use App\Exceptions\CmsArtistException;
 use App\Models\Artist;
-use App\Models\Cms\CmsArtistAlbumFormInput;
-use App\Models\Cms\CmsArtistFormInput;
+use App\Models\Cms\ArtistAlbumFormData;
+use App\Models\Cms\ArtistFormData;
 use App\Models\Cms\CmsEventMediaSlotInput;
 use App\Models\Cms\CmsUploadedFile;
 
-final class CmsArtistUploadMapper
+final class ArtistUploadMapper
 {
     /** @var array<string, string> */
     private const IMAGE_MIME_TO_EXTENSION = [
@@ -20,7 +20,7 @@ final class CmsArtistUploadMapper
         'image/svg+xml' => 'svg',
     ];
 
-    // Validates one uploaded artist image selection against the shared CMS rules.
+    // Validates one uploaded artist image selection against the CMS rules.
     public function validateImageUpload(CmsUploadedFile $file, string $label): string
     {
         if (!$file->hasUpload()) {
@@ -46,18 +46,18 @@ final class CmsArtistUploadMapper
     }
 
     // Resolves the stored image path after applying any uploaded artist image.
-    public function resolveImagePath(CmsArtistFormInput $input, ?Artist $existingArtist): string
+    public function resolveImagePath(ArtistFormData $form, ?Artist $existingArtist): string
     {
         return $this->resolveAssetPath(
-            currentValue: $existingArtist?->imageUrl ?? $input->imageUrl,
-            upload: $input->imageUpload,
+            currentValue: $existingArtist?->imageUrl ?? $form->imageUrl,
+            upload: $form->imageUpload,
             prefix: 'artist-image',
             label: 'artist image',
         );
     }
 
     // Resolves the stored album cover path after applying any uploaded album image.
-    public function resolveAlbumCoverPath(CmsArtistAlbumFormInput $album, int $index): string
+    public function resolveAlbumCoverPath(ArtistAlbumFormData $album, int $index): string
     {
         return $this->resolveAssetPath(
             currentValue: $album->coverImage,
@@ -71,7 +71,7 @@ final class CmsArtistUploadMapper
      * @param CmsEventMediaSlotInput[] $mediaSlots
      * @return array<string, string>
      */
-    // Resolves the stored dance detail media paths after applying any uploaded files.
+    // Resolves the stored artist detail media paths after applying any uploaded files.
     public function resolveMediaSlotPaths(array $mediaSlots): array
     {
         $paths = [];
@@ -100,7 +100,7 @@ final class CmsArtistUploadMapper
         return $assetPath;
     }
 
-    // Stores one uploaded artist image and returns the public path used by the frontend.
+    // Stores one uploaded image and returns the public path used by the frontend.
     public function storeUploadedImage(CmsUploadedFile $file, string $prefix, string $label = 'artist image'): string
     {
         $validationMessage = $this->validateImageUpload($file, $label);
@@ -118,6 +118,7 @@ final class CmsArtistUploadMapper
         }
 
         $uploadDirectory = dirname(__DIR__, 3) . '/public/uploads';
+
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
             throw new CmsArtistException('Unable to create the upload directory.');
         }
@@ -132,7 +133,7 @@ final class CmsArtistUploadMapper
         return '/uploads/' . $fileName;
     }
 
-    // Formats a byte limit into the MB label shown in the upload validation error.
+    // Formats a byte limit into the MB label shown in upload validation errors.
     private function formatMegabytes(int $bytes): string
     {
         return number_format($bytes / (1024 * 1024), 0);

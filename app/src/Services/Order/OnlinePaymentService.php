@@ -37,11 +37,11 @@ final class OnlinePaymentService implements IOnlinePaymentService
         private IOrderRepository $orderRepository,
         private IOrderItemRepository $orderItemRepository,
         private IUserRepository $userRepository,
-        private StripeApiClient $stripeApiClient,
-        private StripeWebhookVerifier $stripeWebhookVerifier,
-        private OrderLineReader $orderLineReader,
-        private OrderDeadlineManager $orderDeadlineManager,
-        private OrderPaymentCoordinator $orderPaymentCoordinator,
+        private IStripeApiClient $stripeApiClient,
+        private IStripeWebhookVerifier $stripeWebhookVerifier,
+        private IOrderLineReader $orderLineReader,
+        private IOrderDeadlineManager $orderDeadlineManager,
+        private IOrderPaymentCoordinator $orderPaymentCoordinator,
         private IOrderFulfillmentService $orderFulfillmentService,
     ) {}
 

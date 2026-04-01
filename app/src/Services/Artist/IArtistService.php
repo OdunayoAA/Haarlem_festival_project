@@ -4,6 +4,7 @@ namespace App\Services\Artist;
 
 use App\Models\Artist;
 use App\Models\ArtistAlbum;
+use App\Models\ArtistDetails;
 
 interface IArtistService
 {
@@ -27,16 +28,9 @@ interface IArtistService
 
     public function findBySlug(string $slug): ?Artist;
 
-    public function findAlbumsByArtistId(int $artistId): array;
+    public function getArtistDetailsById(int $artistId): ?ArtistDetails;
 
-    /**
-     * @return \App\Models\Dance\DanceArtistScheduleItem[]
-     */
-    public function findScheduleByArtistId(int $artistId): array;
-
-    public function findMediaByArtistId(int $artistId): array;
-
-    public function findStatsByArtistId(int $artistId): array;
+    public function getArtistDetailsBySlug(string $slug): ?ArtistDetails;
 
     /**
      * @return ArtistAlbum[]

@@ -18,16 +18,16 @@ interface ICmsEventService
     public function getEventFormOptions(): CmsEventFormOptions;
 
     // Loads the clean create-state used by the event CMS form.
-    public function getCreateEditorState(?int $eventTypeId = null): CmsEventEditorState;
+    public function getCreateFormState(?int $eventTypeId = null): CmsEventEditorState;
 
     // Loads the clean edit-state used by the event CMS form.
-    public function getEditEditorState(int $eventId): CmsEventEditorState;
+    public function getEditFormState(int $eventId): CmsEventEditorState;
 
     // Builds the submitted create-state used by the event CMS form.
-    public function getSubmittedCreateEditorState(array $request, array $files): CmsEventEditorState;
+    public function getSubmittedCreateFormState(array $request, array $files): CmsEventEditorState;
 
     // Builds the submitted edit-state used by the event CMS form.
-    public function getSubmittedEditEditorState(int $eventId, array $request, array $files): CmsEventEditorState;
+    public function getSubmittedEditFormState(int $eventId, array $request, array $files): CmsEventEditorState;
 
     // Creates one event from the typed CMS editor state.
     public function createEvent(CmsEventEditorState $state, int $createdBy): int;

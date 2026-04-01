@@ -25,6 +25,7 @@ use App\Repositories\TicketRecord\ITicketRecordRepository;
 use App\Repositories\TicketRecord\TicketRecordRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
+use App\Services\Document\IOrderPdfAttachmentBuilder;
 use App\Services\Document\OrderPdfAttachmentBuilder;
 use App\Services\Mail\IMailService;
 use App\Services\Mail\MailService;
@@ -56,9 +57,9 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
         private IMailService $mailService,
-        private OrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
-        private OrderLineReader $orderLineReader,
-        private OrderDeadlineManager $orderDeadlineManager,
+        private IOrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
+        private IOrderLineReader $orderLineReader,
+        private IOrderDeadlineManager $orderDeadlineManager,
     ) {}
 
     /**

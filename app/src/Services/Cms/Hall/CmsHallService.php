@@ -15,13 +15,15 @@ use Throwable;
 
 final class CmsHallService implements ICmsHallService
 {
-    public function __construct(
-        private ?IHallRepository $hallRepository = null,
-        private ?ILocationRepository $locationRepository = null,
-    ) {
-        $this->hallRepository = $this->hallRepository ?? new HallRepository();
-        $this->locationRepository = $this->locationRepository ?? new LocationRepository();
+    public static function createDefault(): self
+    {
+        return new self(new HallRepository(), new LocationRepository());
     }
+
+    public function __construct(
+        private IHallRepository $hallRepository,
+        private ILocationRepository $locationRepository,
+    ) {}
 
     /**
      * @return Hall[]

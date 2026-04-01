@@ -15,16 +15,23 @@ use App\ViewModels\Admin\Pages\PageIndexViewModel;
 
 final class PagesAdminController extends Controller
 {
-    public function __construct(
-        private ?ICmsPageService $cmsPageService = null,
-        private ?ICmsPageEditorService $cmsPageEditorService = null,
-    ) {
-        $this->cmsPageService = $cmsPageService ?? new CmsPageService();
-        $this->cmsPageEditorService = $this->cmsPageEditorService ?? new CmsPageEditorService($this->cmsPageService);
+    public static function createDefault(): self
+    {
+        $cmsPageService = CmsPageService::createDefault();
+
+        return new self(
+            $cmsPageService,
+            CmsPageEditorService::createDefault($cmsPageService),
+        );
     }
 
-    // Loads the shared CMS page library for fixed and landing pages.
-    public function index(): void
+    public function __construct(
+        private ICmsPageService $cmsPageService,
+        private ICmsPageEditorService $cmsPageEditorService,
+    ) {}
+
+    // GET: Loads the shared CMS page library for fixed and landing pages.
+    public function showPages(): void
     {
         $this->requireAdmin();
         $selectedEventType = trim((string) ($_GET['event_type'] ?? ''));
@@ -33,8 +40,8 @@ final class PagesAdminController extends Controller
         $this->view('admin/pages/index', ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
     }
 
-    // Loads the aggregated page editor for one homepage or landing page.
-    public function edit(array $vars = []): void
+    // GET: Loads the aggregated page editor for one homepage or landing page.
+    public function editPage(array $vars = []): void
     {
         $this->requireAdmin();
 
@@ -46,8 +53,8 @@ final class PagesAdminController extends Controller
         }
     }
 
-    // Updates one homepage or landing page through the aggregated page editor.
-    public function update(array $vars = []): void
+    // POST: Updates one homepage or landing page through the aggregated page editor.
+    public function updatePage(array $vars = []): void
     {
         $this->requireAdmin();
         $pageId = (int) ($vars['id'] ?? 0);
@@ -59,8 +66,8 @@ final class PagesAdminController extends Controller
         );
     }
 
-    // Deletes one shared CMS page and sends admin back to the page library.
-    public function delete(array $vars = []): void
+    // POST: Deletes one shared CMS page and sends admin back to the page library.
+    public function deletePage(array $vars = []): void
     {
         $this->requireAdmin();
 
@@ -105,7 +112,7 @@ final class PagesAdminController extends Controller
     private function renderForm(CmsPageEditorState $state): void
     {
         $this->view('admin/pages/edit', [
-            'viewModel' => PageEditorViewModel::fromEditorState($state),
+            'viewModel' => PageEditorViewModel::fromFormState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
@@ -122,3 +129,4 @@ final class PagesAdminController extends Controller
         $this->renderForm($state->withFormError($message));
     }
 }
+

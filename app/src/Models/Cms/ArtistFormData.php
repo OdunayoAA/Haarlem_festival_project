@@ -5,10 +5,10 @@ namespace App\Models\Cms;
 use App\Models\Artist;
 use App\Models\Dance\ArtistStat;
 
-final class CmsArtistFormInput
+final class ArtistFormData
 {
     /**
-     * @param CmsArtistAlbumFormInput[] $albums
+     * @param ArtistAlbumFormData[] $albums
      * @param CmsEventMediaSlotInput[] $mediaSlots
      * @param ArtistStat[] $stats
      */
@@ -24,7 +24,7 @@ final class CmsArtistFormInput
         public readonly CmsUploadedFile $imageUpload = new CmsUploadedFile(),
     ) {}
 
-    // Creates an empty artist form input for the admin create screen.
+    // Creates an empty artist form for the create screen.
     public static function empty(array $mediaSlotDefinitions = []): self
     {
         return new self(
@@ -34,7 +34,7 @@ final class CmsArtistFormInput
         );
     }
 
-    // Builds typed artist form input from the admin request and uploaded files.
+    // Builds the artist form from the submitted request.
     public static function fromRequest(array $request, array $files = [], array $mediaSlotDefinitions = []): self
     {
         return new self(
@@ -51,11 +51,11 @@ final class CmsArtistFormInput
     }
 
     /**
-     * @param CmsArtistAlbumFormInput[] $albums
+     * @param ArtistAlbumFormData[] $albums
      * @param CmsEventMediaSlotInput[] $mediaSlots
      * @param ArtistStat[] $stats
      */
-    // Builds typed artist form input from the stored artist model when editing.
+    // Builds the artist form from the stored artist data.
     public static function fromArtist(Artist $artist, array $albums = [], array $mediaSlots = [], array $stats = []): self
     {
         return new self(
@@ -70,7 +70,7 @@ final class CmsArtistFormInput
         );
     }
 
-    // Builds the shared slug preview from the current artist name.
+    // Builds the slug preview from the artist name.
     public function derivedSlug(): string
     {
         $slug = strtolower($this->name);
@@ -80,15 +80,15 @@ final class CmsArtistFormInput
     }
 
     /**
-     * @return CmsArtistAlbumFormInput[]
+     * @return ArtistAlbumFormData[]
      */
-    // Builds the fixed album cards used by the dance and jazz artist detail editors.
+    // Builds the fixed album cards used by the artist editor.
     private static function emptyAlbums(): array
     {
         return [
-            CmsArtistAlbumFormInput::empty(1),
-            CmsArtistAlbumFormInput::empty(2),
-            CmsArtistAlbumFormInput::empty(3),
+            ArtistAlbumFormData::empty(1),
+            ArtistAlbumFormData::empty(2),
+            ArtistAlbumFormData::empty(3),
         ];
     }
 
@@ -96,7 +96,7 @@ final class CmsArtistFormInput
      * @param CmsEventMediaSlotDefinition[] $mediaSlotDefinitions
      * @return CmsEventMediaSlotInput[]
      */
-    // Builds the fixed dance detail media-slot inputs from the shared media definitions.
+    // Builds the fixed media-slot inputs from the shared media definitions.
     private static function emptyMediaSlots(array $mediaSlotDefinitions): array
     {
         $slots = [];
@@ -110,9 +110,9 @@ final class CmsArtistFormInput
 
     /**
      * @param mixed $albums
-     * @return CmsArtistAlbumFormInput[]
+     * @return ArtistAlbumFormData[]
      */
-    // Parses the posted album cards into the typed artist album editor rows.
+    // Parses the submitted album cards.
     private static function parseAlbums(mixed $albums, mixed $uploads): array
     {
         if (!is_array($albums)) {
@@ -126,7 +126,7 @@ final class CmsArtistFormInput
                 continue;
             }
 
-            $items[] = CmsArtistAlbumFormInput::fromRequest(
+            $items[] = ArtistAlbumFormData::fromRequest(
                 $albumRequest,
                 self::nestedAlbumUpload($uploads, (string) $albumIndex),
                 (int) $albumIndex + 1,
@@ -142,7 +142,7 @@ final class CmsArtistFormInput
      * @param CmsEventMediaSlotDefinition[] $mediaSlotDefinitions
      * @return CmsEventMediaSlotInput[]
      */
-    // Parses the posted dance detail media-slot uploads into typed slot inputs.
+    // Parses the submitted detail media uploads.
     private static function parseMediaSlots(mixed $currentValues, mixed $uploads, array $mediaSlotDefinitions): array
     {
         $storedValues = is_array($currentValues) ? $currentValues : [];
@@ -165,7 +165,7 @@ final class CmsArtistFormInput
      * @param mixed $stats
      * @return ArtistStat[]
      */
-    // Parses the posted stat cards into the typed artist stats used by the dance detail page.
+    // Parses the submitted stat cards.
     private static function parseStats(mixed $stats): array
     {
         if (!is_array($stats)) {
@@ -197,7 +197,7 @@ final class CmsArtistFormInput
     /**
      * @return ArtistStat[]
      */
-    // Builds the fixed statistic cards shown by the dance artist career section.
+    // Builds the fixed statistic cards shown by the artist page.
     private static function emptyStats(): array
     {
         return [
@@ -211,7 +211,7 @@ final class CmsArtistFormInput
      * @param ArtistStat[] $stats
      * @return ArtistStat[]
      */
-    // Normalizes the stat cards so the editor always renders the three expected dance stat rows.
+    // Normalizes the stat cards into the three expected editor rows.
     private static function normalizeStats(array $stats): array
     {
         $normalized = [];
@@ -240,7 +240,7 @@ final class CmsArtistFormInput
         return array_slice($normalized, 0, 3);
     }
 
-    // Parses a nullable integer identifier from the artist form request.
+    // Parses a nullable integer id from the form request.
     private static function parseNullableInt(mixed $value): ?int
     {
         $stringValue = trim((string) $value);
@@ -252,7 +252,7 @@ final class CmsArtistFormInput
         return (int) $stringValue;
     }
 
-    // Extracts one uploaded album cover from the nested artist album payload.
+    // Extracts one uploaded album cover from the nested album payload.
     private static function nestedAlbumUpload(mixed $uploads, string $index): CmsUploadedFile
     {
         if (!is_array($uploads)) {
@@ -268,7 +268,7 @@ final class CmsArtistFormInput
         ]);
     }
 
-    // Extracts one uploaded dance detail media file from the nested media-slot payload.
+    // Extracts one uploaded detail media file from the nested media payload.
     private static function nestedMediaUpload(mixed $uploads, string $imageType): CmsUploadedFile
     {
         if (!is_array($uploads)) {
@@ -284,4 +284,3 @@ final class CmsArtistFormInput
         ]);
     }
 }
-

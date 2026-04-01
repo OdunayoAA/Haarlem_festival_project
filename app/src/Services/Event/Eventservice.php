@@ -8,19 +8,21 @@ use App\Repositories\Event\EventRepository;
 
 class EventService implements IEventService
 {
-    private function repo(): IEventRepository
+    public static function createDefault(): self
     {
-        return new EventRepository();
+        return new self(new EventRepository());
     }
+
+    public function __construct(private IEventRepository $eventRepository) {}
 
     public function findById(int $id): ?Event
     {
-        return $this->repo()->findById($id);
+        return $this->eventRepository->findById($id);
     }
 
     public function findBySlug(string $slug): ?Event
     {
-        return $this->repo()->findBySlug($slug);
+        return $this->eventRepository->findBySlug($slug);
     }
 
     /**
@@ -28,12 +30,12 @@ class EventService implements IEventService
      */
     public function findByType(string $eventType): array
     {
-        return $this->repo()->findByType($eventType);
+        return $this->eventRepository->findByType($eventType);
     }
 
     public function getHero(int $eventId): ?\App\Models\Yummy\YummyHero
     {
-        return $this->repo()->getHero($eventId);
+        return $this->eventRepository->getHero($eventId);
     }
 
     /**
@@ -42,7 +44,7 @@ class EventService implements IEventService
      */
     public function findByIds(array $ids): array
     {
-        return $this->repo()->findByIds($ids);
+        return $this->eventRepository->findByIds($ids);
     }
 
     /**
@@ -50,21 +52,21 @@ class EventService implements IEventService
      */
     public function findAll(): array
     {
-        return $this->repo()->findAll();
+        return $this->eventRepository->findAll();
     }
 
     public function create(Event $event): int
     {
-        return $this->repo()->create($event);
+        return $this->eventRepository->create($event);
     }
 
     public function update(Event $event): bool
     {
-        return $this->repo()->update($event);
+        return $this->eventRepository->update($event);
     }
 
     public function delete(int $id): bool
     {
-        return $this->repo()->delete($id);
+        return $this->eventRepository->delete($id);
     }
 }

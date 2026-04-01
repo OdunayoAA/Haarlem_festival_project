@@ -7,10 +7,7 @@ use App\Models\Page\StoryScheduleEntry;
 
 final class PageStoryPresentationMapper
 {
-    public function __construct(private ?PageAssetPathMapper $assetPathMapper = null)
-    {
-        $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
-    }
+    public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
     // This formats the shared Story ticket prices into one public label used by the story page mappers.
     public function formatPriceRange(array $prices): string

@@ -4,7 +4,7 @@ namespace App\Models\Cms;
 
 use App\Models\Artist;
 
-final class CmsManagedArtist
+final class ManagedArtist
 {
     /**
      * @param string[] $eventTypeNames

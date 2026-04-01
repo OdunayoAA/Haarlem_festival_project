@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\Cms\CmsManagedArtist;
+use App\Models\Cms\ManagedArtist;
 
 final class ArtistListItemViewModel
 {
@@ -19,7 +19,7 @@ final class ArtistListItemViewModel
     ) {}
 
     // Builds one artist library row from the typed managed artist model.
-    public static function fromManagedArtist(CmsManagedArtist $managedArtist): self
+    public static function fromManagedArtist(ManagedArtist $managedArtist): self
     {
         $artist = $managedArtist->artist;
 
@@ -36,3 +36,4 @@ final class ArtistListItemViewModel
         );
     }
 }
+

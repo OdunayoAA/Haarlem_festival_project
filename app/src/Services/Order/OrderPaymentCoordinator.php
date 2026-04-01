@@ -20,7 +20,7 @@ use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 use RuntimeException;
 
-final class OrderPaymentCoordinator
+final class OrderPaymentCoordinator implements IOrderPaymentCoordinator
 {
     public static function createDefault(): self
     {

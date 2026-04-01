@@ -2,83 +2,64 @@
 
 namespace App\Mappers\Page;
 
+use App\Models\Event;
+use App\Models\FestivalPass;
 use App\Models\Page\EventDescriptionSectionData;
 use App\Models\Page\EventMetaNamedItem;
 use App\Models\Page\EventMetaSectionData;
 use App\Models\Page\EventMetaSession;
 use App\Models\Page\FestivalPassesSectionData;
-use App\Repositories\FestivalPass\FestivalPassRepository;
-use App\Repositories\Hall\HallRepository;
-use App\Repositories\Location\LocationRepository;
-use App\Repositories\Session\SessionRepository;
-use App\Services\Artist\ArtistService;
-use App\Services\Event\EventService;
-use App\Services\Ticket\TicketService;
 
 final class PageEventMetadataSectionMapper
 {
-    public function __construct(
-        private ?PageAssetPathMapper $assetPathMapper = null,
-        private ?PageSectionLinkMapper $linkMapper = null,
-    )
-    {
-        $this->assetPathMapper = $assetPathMapper ?? new PageAssetPathMapper();
-        $this->linkMapper = $linkMapper ?? new PageSectionLinkMapper();
-    }
+    public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // This builds the typed event-meta data for the shared public event detail page.
-    public function buildEventMeta(int $eventId): EventMetaSectionData
-    {
-        $sessions = (new SessionRepository())->findByEventId($eventId);
-        $prices = (new TicketService())->findMinPriceByEventIds([$eventId]);
-        $hallIds = array_values(array_filter(array_map(fn($session) => $session->hallId, $sessions)));
-        $halls = (new HallRepository())->findByIds($hallIds);
-
+    // Builds the event meta section.
+    public function buildEventMeta(
+        Event $event,
+        array $sessions,
+        array $halls,
+        array $locations,
+        ?float $minPrice,
+    ): EventMetaSectionData {
         return new EventMetaSectionData(
-            event: (new EventService())->findById($eventId),
-            sessions: array_map(fn($session): EventMetaSession => $this->mapEventMetaSession($session, $halls, $prices), $sessions),
-            min_price: $prices[$eventId] ?? null,
+            event: $event,
+            sessions: array_map(
+                fn($session): EventMetaSession => $this->mapEventMetaSession($session, $halls, $locations, $minPrice),
+                $sessions,
+            ),
+            min_price: $minPrice,
         );
     }
 
-    // This builds the typed event-description data for the shared public event detail page.
-    public function buildEventDescription(int $eventId): EventDescriptionSectionData
+    // Builds the event description section.
+    public function buildEventDescription(Event $event, array $artists): EventDescriptionSectionData
     {
         return new EventDescriptionSectionData(
-            event: (new EventService())->findById($eventId),
-            artists: (new ArtistService())->findByEventId($eventId),
+            event: $event,
+            artists: $artists,
         );
     }
 
-    // This builds the typed festival-pass data and uses PageAssetPathMapper for each stored pass image path.
-    public function buildFestivalPasses(int $eventId, ?string $eventType): FestivalPassesSectionData
+    // Builds the festival passes section.
+    public function buildFestivalPasses(?Event $event, array $passes): FestivalPassesSectionData
     {
-        $eventTypeId = [
-            'Jazz' => 1,
-            'Yummy' => 2,
-            'Dance' => 3,
-            'Stories' => 4,
-            'History' => 5,
-        ][$eventType] ?? null;
-        $passes = $eventTypeId !== null ? (new FestivalPassRepository())->findVisibleByEventTypeId($eventTypeId) : [];
-
-        foreach ($passes as $pass) {
-            $pass->imageUrl = $this->assetPathMapper->normalizeStoredImagePath($pass->imageUrl ?? '');
-        }
-
         return new FestivalPassesSectionData(
-            event: (new EventService())->findById($eventId),
-            passes: $passes,
+            event: $event,
+            passes: array_map(
+                fn(FestivalPass $pass): FestivalPass => $this->normalizedPass($pass),
+                $passes,
+            ),
         );
     }
 
-    // This maps one raw event session into the typed EventMetaSession used by the shared detail metadata view.
-    private function mapEventMetaSession($session, array $halls, array $prices): EventMetaSession
+    // Maps one event session into its metadata row.
+    private function mapEventMetaSession($session, array $halls, array $locations, ?float $minPrice): EventMetaSession
     {
-        $location = (new LocationRepository())->findById($session->locationId);
+        $location = $locations[$session->locationId] ?? null;
         $hall = $session->hallId !== null ? ($halls[$session->hallId] ?? null) : null;
         $date = new \DateTimeImmutable($session->sessionDate);
-        $price = (float) ($prices[$session->eventId] ?? 0);
+        $price = (float) ($minPrice ?? 0);
         $locationLabel = !empty($hall?->name) ? $hall->name : ($location?->name ?? '');
 
         return new EventMetaSession(
@@ -92,11 +73,29 @@ final class PageEventMetadataSectionMapper
             startTimeLabel: substr((string) $session->startTime, 0, 5),
             endTimeLabel: substr((string) $session->endTime, 0, 5),
             language: $session->language,
-            minPrice: $prices[$session->eventId] ?? null,
+            minPrice: $minPrice,
             priceLabel: $price <= 0 ? 'FREE' : 'EUR ' . number_format($price, 2),
             locationLabel: $locationLabel,
             location: $location !== null ? new EventMetaNamedItem((string) $location->name) : null,
             hall: $hall !== null ? new EventMetaNamedItem((string) $hall->name) : null,
+        );
+    }
+
+    // Keeps the public festival-pass image path ready for the frontend.
+    private function normalizedPass(FestivalPass $pass): FestivalPass
+    {
+        return new FestivalPass(
+            id: $pass->id,
+            eventTypeId: $pass->eventTypeId,
+            title: $pass->title,
+            subtitle: $pass->subtitle,
+            description: $pass->description,
+            price: $pass->price,
+            badgeText: $pass->badgeText,
+            disclaimer: $pass->disclaimer,
+            imageUrl: $this->assetPathMapper->normalizeStoredImagePath($pass->imageUrl ?? ''),
+            buttonText: $pass->buttonText,
+            sortOrder: $pass->sortOrder,
         );
     }
 }

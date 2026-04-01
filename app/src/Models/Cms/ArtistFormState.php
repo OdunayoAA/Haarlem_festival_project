@@ -2,20 +2,20 @@
 
 namespace App\Models\Cms;
 
-final class CmsArtistEditorState
+final class ArtistFormState
 {
     /**
      * @param CmsSectionFormState[] $detailBlocks
      */
     public function __construct(
         public readonly ?int $id,
-        public readonly CmsArtistFormInput $input,
-        public readonly CmsArtistFormOptions $options,
-        public readonly CmsArtistFormErrors $errors,
+        public readonly ArtistFormData $form,
+        public readonly ArtistFormOptions $options,
+        public readonly ArtistFormErrors $errors,
         public readonly array $detailBlocks,
     ) {}
 
-    // Tells the CMS controller whether the artist form can be saved.
+    // Tells the controller whether the artist editor can be saved.
     public function hasErrors(): bool
     {
         if ($this->errors->hasAny()) {
@@ -36,10 +36,12 @@ final class CmsArtistEditorState
     {
         return new self(
             id: $this->id,
-            input: $this->input,
+            form: $this->form,
             options: $this->options,
             errors: $this->errors->withFormError($message),
             detailBlocks: $this->detailBlocks,
         );
     }
 }
+
+

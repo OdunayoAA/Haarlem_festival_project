@@ -18,7 +18,7 @@ use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 
-final class OrderLineReader
+final class OrderLineReader implements IOrderLineReader
 {
     public static function createDefault(): self
     {

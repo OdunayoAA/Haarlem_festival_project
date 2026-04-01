@@ -4,7 +4,7 @@ namespace App\Services\Order;
 
 use RuntimeException;
 
-final class StripeWebhookVerifier
+final class StripeWebhookVerifier implements IStripeWebhookVerifier
 {
     private const DEFAULT_TOLERANCE_SECONDS = 300;
 

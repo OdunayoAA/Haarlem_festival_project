@@ -8,17 +8,19 @@ use App\Repositories\Ticket\TicketRepository;
 
 class TicketService implements ITicketService
 {
-    private function repo(): ITicketRepository
+    public static function createDefault(): self
     {
-        return new TicketRepository();
+        return new self(new TicketRepository());
     }
+
+    public function __construct(private ITicketRepository $ticketRepository) {}
 
     /**
      * @return TicketPrice[]
      */
     public function findPricingByEventId(int $eventId): array
     {
-        return $this->repo()->findPricingByEventId($eventId);
+        return $this->ticketRepository->findPricingByEventId($eventId);
     }
 
     /**
@@ -27,7 +29,7 @@ class TicketService implements ITicketService
      */
     public function findMinPriceByEventIds(array $eventIds): array
     {
-        return $this->repo()->findMinPriceByEventIds($eventIds);
+        return $this->ticketRepository->findMinPriceByEventIds($eventIds);
     }
 
     /**
@@ -36,21 +38,21 @@ class TicketService implements ITicketService
      */
     public function findRegularPriceRangeByEventIds(array $eventIds): array
     {
-        return $this->repo()->findRegularPriceRangeByEventIds($eventIds);
+        return $this->ticketRepository->findRegularPriceRangeByEventIds($eventIds);
     }
 
     public function createPrice(TicketPrice $ticketPrice): int
     {
-        return $this->repo()->createPrice($ticketPrice);
+        return $this->ticketRepository->createPrice($ticketPrice);
     }
 
     public function updatePrice(TicketPrice $ticketPrice): bool
     {
-        return $this->repo()->updatePrice($ticketPrice);
+        return $this->ticketRepository->updatePrice($ticketPrice);
     }
 
     public function deleteBySessionId(int $sessionId): bool
     {
-        return $this->repo()->deleteBySessionId($sessionId);
+        return $this->ticketRepository->deleteBySessionId($sessionId);
     }
 }

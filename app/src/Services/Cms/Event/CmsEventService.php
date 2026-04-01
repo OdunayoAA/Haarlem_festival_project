@@ -7,14 +7,13 @@ use App\Exceptions\CmsEventException;
 use App\Mappers\CmsMapper\CmsEventMapper;
 use App\Mappers\CmsMapper\CmsEventMediaMapper;
 use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
-use App\Mappers\CmsMapper\CmsEventPageMapper;
-use App\Mappers\CmsMapper\CmsEventSessionMapper;
-use App\Mappers\CmsMapper\CmsEventValidationMapper;
 use App\Models\Cms\CmsEventEditorState;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
 use App\Models\Event;
+use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
+use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
 use App\Repositories\EventType\EventTypeRepository;
 use App\Repositories\EventType\IEventTypeRepository;
 use App\Repositories\FestivalPass\FestivalPassRepository;
@@ -23,6 +22,7 @@ use App\Repositories\Hall\HallRepository;
 use App\Repositories\Hall\IHallRepository;
 use App\Repositories\Location\ILocationRepository;
 use App\Repositories\Location\LocationRepository;
+use App\Repositories\Order\OrderItemRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
@@ -47,75 +47,107 @@ final class CmsEventService implements ICmsEventService
     private CmsEventMapper $eventMapper;
     private CmsEventMediaMapper $mediaMapper;
     private CmsEventMediaSchemaMapper $mediaSchemaMapper;
-    private CmsEventValidationMapper $validationMapper;
-    private CmsEventPageMapper $pageMapper;
-    private CmsEventSessionMapper $sessionMapper;
+    private ICmsEventValidator $validator;
+    private ICmsEventPageSyncService $pageSyncService;
+    private ICmsEventSessionSyncService $sessionSyncService;
+
+    public static function createDefault(): self
+    {
+        $eventService = EventService::createDefault();
+        $eventTypeRepository = new EventTypeRepository();
+        $locationRepository = new LocationRepository();
+        $hallRepository = new HallRepository();
+        $pageRepository = new PageRepository();
+        $pageSectionRepository = new PageSectionRepository();
+        $sessionRepository = new SessionRepository();
+        $ticketRepository = new TicketRepository();
+        $festivalPassRepository = new FestivalPassRepository();
+        $ticketTypeRepository = new TicketTypeRepository();
+        $artistService = ArtistService::createDefault();
+        $imageService = new ImageService();
+        $orderItemRepository = new OrderItemRepository();
+        $cmsPageService = \App\Services\Cms\Page\CmsPageService::createDefault();
+        $cmsPageEditorService = CmsPageEditorService::createDefault($cmsPageService);
+        $mediaSchemaMapper = new CmsEventMediaSchemaMapper();
+        $mediaMapper = new CmsEventMediaMapper($imageService);
+
+        return new self(
+            eventService: $eventService,
+            eventTypeRepository: $eventTypeRepository,
+            locationRepository: $locationRepository,
+            hallRepository: $hallRepository,
+            pageRepository: $pageRepository,
+            pageSectionRepository: $pageSectionRepository,
+            sessionRepository: $sessionRepository,
+            ticketRepository: $ticketRepository,
+            festivalPassRepository: $festivalPassRepository,
+            ticketTypeRepository: $ticketTypeRepository,
+            artistService: $artistService,
+            imageService: $imageService,
+            cmsPageEditorService: $cmsPageEditorService,
+            eventMapper: new CmsEventMapper(
+                $pageRepository,
+                $pageSectionRepository,
+                $eventTypeRepository,
+                $locationRepository,
+                $hallRepository,
+                $ticketTypeRepository,
+                $artistService,
+                $mediaSchemaMapper,
+            ),
+            mediaMapper: $mediaMapper,
+            mediaSchemaMapper: $mediaSchemaMapper,
+            validator: new CmsEventValidator(
+                $eventService,
+                $eventTypeRepository,
+                $locationRepository,
+                $hallRepository,
+                $ticketTypeRepository,
+                $artistService,
+                $pageRepository,
+                $mediaMapper,
+            ),
+            pageSyncService: new CmsEventPageSyncService($pageRepository, $pageSectionRepository),
+            sessionSyncService: new CmsEventSessionSyncService(
+                $sessionRepository,
+                $ticketRepository,
+                $festivalPassRepository,
+                $ticketTypeRepository,
+                $artistService,
+                $orderItemRepository,
+                new CmsEventSessionFormMapper(),
+                new CmsEventSessionModelMapper(),
+            ),
+        );
+    }
 
     public function __construct(
-        private ?IEventService $eventService = null,
-        private ?IEventTypeRepository $eventTypeRepository = null,
-        private ?ILocationRepository $locationRepository = null,
-        private ?IHallRepository $hallRepository = null,
-        private ?IPageRepository $pageRepository = null,
-        private ?IPageSectionRepository $pageSectionRepository = null,
-        private ?ISessionRepository $sessionRepository = null,
-        private ?ITicketRepository $ticketRepository = null,
-        private ?IFestivalPassRepository $festivalPassRepository = null,
-        private ?ITicketTypeRepository $ticketTypeRepository = null,
-        private ?IArtistService $artistService = null,
-        private ?IImageService $imageService = null,
-        private ?ICmsPageEditorService $cmsPageEditorService = null,
-        ?CmsEventMapper $eventMapper = null,
-        ?CmsEventMediaMapper $mediaMapper = null,
-        ?CmsEventMediaSchemaMapper $mediaSchemaMapper = null,
-        ?CmsEventValidationMapper $validationMapper = null,
-        ?CmsEventPageMapper $pageMapper = null,
-        ?CmsEventSessionMapper $sessionMapper = null,
+        private IEventService $eventService,
+        private IEventTypeRepository $eventTypeRepository,
+        private ILocationRepository $locationRepository,
+        private IHallRepository $hallRepository,
+        private IPageRepository $pageRepository,
+        private IPageSectionRepository $pageSectionRepository,
+        private ISessionRepository $sessionRepository,
+        private ITicketRepository $ticketRepository,
+        private IFestivalPassRepository $festivalPassRepository,
+        private ITicketTypeRepository $ticketTypeRepository,
+        private IArtistService $artistService,
+        private IImageService $imageService,
+        private ICmsPageEditorService $cmsPageEditorService,
+        CmsEventMapper $eventMapper,
+        CmsEventMediaMapper $mediaMapper,
+        CmsEventMediaSchemaMapper $mediaSchemaMapper,
+        ICmsEventValidator $validator,
+        ICmsEventPageSyncService $pageSyncService,
+        ICmsEventSessionSyncService $sessionSyncService,
     ) {
-        $this->eventService = $this->eventService ?? new EventService();
-        $this->eventTypeRepository = $this->eventTypeRepository ?? new EventTypeRepository();
-        $this->locationRepository = $this->locationRepository ?? new LocationRepository();
-        $this->hallRepository = $this->hallRepository ?? new HallRepository();
-        $this->pageRepository = $this->pageRepository ?? new PageRepository();
-        $this->pageSectionRepository = $this->pageSectionRepository ?? new PageSectionRepository();
-        $this->sessionRepository = $this->sessionRepository ?? new SessionRepository();
-        $this->ticketRepository = $this->ticketRepository ?? new TicketRepository();
-        $this->festivalPassRepository = $this->festivalPassRepository ?? new FestivalPassRepository();
-        $this->ticketTypeRepository = $this->ticketTypeRepository ?? new TicketTypeRepository();
-        $this->artistService = $this->artistService ?? new ArtistService();
-        $this->imageService = $this->imageService ?? new ImageService();
-        $this->cmsPageEditorService = $this->cmsPageEditorService ?? new CmsPageEditorService();
-        $this->mediaSchemaMapper = $mediaSchemaMapper ?? new CmsEventMediaSchemaMapper();
-        $this->mediaMapper = $mediaMapper ?? new CmsEventMediaMapper($this->imageService);
-        $this->eventMapper = $eventMapper ?? new CmsEventMapper(
-            $this->pageRepository,
-            $this->pageSectionRepository,
-            $this->eventTypeRepository,
-            $this->locationRepository,
-            $this->hallRepository,
-            $this->ticketTypeRepository,
-            $this->artistService,
-            $this->mediaSchemaMapper,
-        );
-        $this->validationMapper = $validationMapper ?? new CmsEventValidationMapper(
-            $this->eventService,
-            $this->eventTypeRepository,
-            $this->locationRepository,
-            $this->hallRepository,
-            $this->ticketTypeRepository,
-            $this->artistService,
-            $this->pageRepository,
-            $this->mediaMapper,
-        );
-        $this->pageMapper = $pageMapper ?? new CmsEventPageMapper($this->pageRepository, $this->pageSectionRepository);
-        $this->sessionMapper = $sessionMapper ?? new CmsEventSessionMapper(
-            $this->sessionRepository,
-            $this->ticketRepository,
-            $this->festivalPassRepository,
-            $this->ticketTypeRepository,
-            $this->artistService,
-            new \App\Repositories\Order\OrderItemRepository(),
-        );
+        $this->eventMapper = $eventMapper;
+        $this->mediaMapper = $mediaMapper;
+        $this->mediaSchemaMapper = $mediaSchemaMapper;
+        $this->validator = $validator;
+        $this->pageSyncService = $pageSyncService;
+        $this->sessionSyncService = $sessionSyncService;
     }
 
     // Loads every managed event with the event mapper so the CMS can render the event library.
@@ -131,21 +163,21 @@ final class CmsEventService implements ICmsEventService
     }
 
     // Loads the clean create-state used by the event CMS form.
-    public function getCreateEditorState(?int $eventTypeId = null): CmsEventEditorState
+    public function getCreateFormState(?int $eventTypeId = null): CmsEventEditorState
     {
-        return $this->editorState(null, $this->emptyInput($eventTypeId), CmsEventFormErrors::empty(), $this->templateDetailBlocks($eventTypeId));
+        return $this->formState(null, $this->emptyInput($eventTypeId), CmsEventFormErrors::empty(), $this->templateDetailBlocks($eventTypeId));
     }
 
     // Loads the clean edit-state used by the event CMS form.
-    public function getEditEditorState(int $eventId): CmsEventEditorState
+    public function getEditFormState(int $eventId): CmsEventEditorState
     {
         $event = $this->requireEvent($eventId, 'Event not found.');
 
-        return $this->editorState($eventId, $this->formInputFromEvent($event), CmsEventFormErrors::empty(), $this->detailBlocksForEvent($event));
+        return $this->formState($eventId, $this->formInputFromEvent($event), CmsEventFormErrors::empty(), $this->detailBlocksForEvent($event));
     }
 
     // Builds the submitted create-state used by the event CMS form.
-    public function getSubmittedCreateEditorState(array $request, array $files): CmsEventEditorState
+    public function getSubmittedCreateFormState(array $request, array $files): CmsEventEditorState
     {
         $input = $this->requestInput($request, $files);
 
@@ -153,7 +185,7 @@ final class CmsEventService implements ICmsEventService
     }
 
     // Builds the submitted edit-state used by the event CMS form.
-    public function getSubmittedEditEditorState(int $eventId, array $request, array $files): CmsEventEditorState
+    public function getSubmittedEditFormState(int $eventId, array $request, array $files): CmsEventEditorState
     {
         return $this->submittedState($eventId, $this->requestInput($request, $files), $request, $files);
     }
@@ -163,9 +195,9 @@ final class CmsEventService implements ICmsEventService
     {
         $this->ensureSavable($state);
         $event = $this->createStoredEvent($state->input, $createdBy);
-        $this->pageMapper->ensureDetailPageForEvent($event, $createdBy);
+        $this->pageSyncService->ensureDetailPageForEvent($event, $createdBy);
         $this->syncDetailBlocks($event, $state->detailBlocks);
-        $this->sessionMapper->syncSessions((int) $event->id, $state->input->sessions);
+        $this->sessionSyncService->syncSessions((int) $event->id, $state->input->sessions);
 
         return (int) $event->id;
     }
@@ -177,7 +209,7 @@ final class CmsEventService implements ICmsEventService
         $existingEvent = $this->requireEvent($eventId, 'Event not found.');
         $this->ensureSavable($state);
         $event = $this->updateStoredEvent($existingEvent, $state->input);
-        $this->pageMapper->ensureDetailPageForEvent($event, $existingEvent->created_by);
+        $this->pageSyncService->ensureDetailPageForEvent($event, $existingEvent->created_by);
         $this->syncDetailBlocks($event, $state->detailBlocks);
         $this->syncEventRelations($event, $state->input);
 
@@ -197,7 +229,7 @@ final class CmsEventService implements ICmsEventService
 
         $this->sessionRepository->deleteByEventId($eventId);
         $this->imageService->deleteByEventId($eventId);
-        $this->pageMapper->deleteDetailPageForEvent($event);
+        $this->pageSyncService->deleteDetailPageForEvent($event);
 
         return $this->eventService->delete($eventId);
     }
@@ -210,11 +242,11 @@ final class CmsEventService implements ICmsEventService
             ? $this->submittedDetailBlocksForEvent($event, $request, $files)
             : $this->submittedTemplateDetailBlocks($input->eventTypeId, $request, $files);
 
-        return $this->editorState($eventId, $input, $this->validationMapper->validate($input, $eventId), $detailBlocks);
+        return $this->formState($eventId, $input, $this->validator->validate($input, $eventId), $detailBlocks);
     }
 
     // Builds the typed event editor state used by the CMS create and edit screens.
-    private function editorState(?int $eventId, CmsEventFormInput $input, CmsEventFormErrors $errors, array $detailBlocks): CmsEventEditorState
+    private function formState(?int $eventId, CmsEventFormInput $input, CmsEventFormErrors $errors, array $detailBlocks): CmsEventEditorState
     {
         return new CmsEventEditorState(
             id: $eventId,
@@ -229,7 +261,7 @@ final class CmsEventService implements ICmsEventService
     private function emptyInput(?int $eventTypeId): CmsEventFormInput
     {
         return CmsEventFormInput::empty(
-            ticketTypes: $this->sessionMapper->getTicketTypes(),
+            ticketTypes: $this->sessionSyncService->getTicketTypes(),
             eventTypeId: $eventTypeId,
             mediaSlotDefinitions: $this->mediaSchemaMapper->mapForEventTypeId($eventTypeId),
         );
@@ -238,23 +270,13 @@ final class CmsEventService implements ICmsEventService
     // Builds typed event form input from the posted admin request and uploaded files.
     private function requestInput(array $request, array $files): CmsEventFormInput
     {
-        $ticketTypes = $this->sessionMapper->getTicketTypes();
-        $ticketTypesById = [];
-
-        foreach ($ticketTypes as $ticketType) {
-            if ($ticketType->id !== null) {
-                $ticketTypesById[$ticketType->id] = $ticketType;
-            }
-        }
-
-        $eventTypeId = isset($request['event_type_id']) && ctype_digit((string) $request['event_type_id'])
-            ? (int) $request['event_type_id']
-            : null;
+        $ticketTypes = $this->sessionSyncService->getTicketTypes();
+        $eventTypeId = $this->submittedEventTypeId($request);
 
         return CmsEventFormInput::fromRequest(
             request: $request,
             files: $files,
-            ticketTypesById: $ticketTypesById,
+            ticketTypesById: $this->ticketTypesById($ticketTypes),
             ticketTypes: $ticketTypes,
             mediaSlotDefinitions: $this->mediaSchemaMapper->mapForEventTypeId($eventTypeId),
         );
@@ -265,8 +287,8 @@ final class CmsEventService implements ICmsEventService
     {
         $input = $this->eventMapper->mapFormInput(
             $event,
-            $event->id !== null ? $this->sessionMapper->mapSessionsForEvent($event->id) : [],
-            $this->sessionMapper->mapPassesForEventType($event->event_type_id),
+            $event->id !== null ? $this->sessionSyncService->mapSessionsForEvent($event->id) : [],
+            $this->sessionSyncService->mapPassesForEventType($event->event_type_id),
         );
 
         return new CmsEventFormInput(
@@ -353,9 +375,9 @@ final class CmsEventService implements ICmsEventService
     private function syncEventRelations(Event $event, CmsEventFormInput $input): void
     {
         $eventId = (int) ($event->id ?? 0);
-        $this->sessionMapper->syncSessions($eventId, $input->sessions);
-        $resolvedPasses = $this->mediaMapper->resolvePassInputs($input->passes, $this->sessionMapper->mapPassesForEventType($event->event_type_id));
-        $this->sessionMapper->syncPasses($event->event_type_id, $resolvedPasses);
+        $this->sessionSyncService->syncSessions($eventId, $input->sessions);
+        $resolvedPasses = $this->mediaMapper->resolvePassInputs($input->passes, $this->sessionSyncService->mapPassesForEventType($event->event_type_id));
+        $this->sessionSyncService->syncPasses($event->event_type_id, $resolvedPasses);
     }
 
     /**
@@ -434,7 +456,7 @@ final class CmsEventService implements ICmsEventService
             return null;
         }
 
-        $this->pageMapper->ensureDetailPageForEvent($event, $event->created_by);
+        $this->pageSyncService->ensureDetailPageForEvent($event, $event->created_by);
         $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
 
         if ($page === null) {
@@ -453,7 +475,31 @@ final class CmsEventService implements ICmsEventService
 
         return $state->id;
     }
+
+    /**
+     * @param array<int, \App\Models\TicketType> $ticketTypes
+     * @return array<int, \App\Models\TicketType>
+     */
+    // Builds the ticket-type lookup used by the submitted event form parser.
+    private function ticketTypesById(array $ticketTypes): array
+    {
+        $ticketTypesById = [];
+
+        foreach ($ticketTypes as $ticketType) {
+            if ($ticketType->id !== null) {
+                $ticketTypesById[$ticketType->id] = $ticketType;
+            }
+        }
+
+        return $ticketTypesById;
+    }
+
+    // Resolves the selected event type from the submitted event form payload.
+    private function submittedEventTypeId(array $request): ?int
+    {
+        return isset($request['event_type_id']) && ctype_digit((string) $request['event_type_id'])
+            ? (int) $request['event_type_id']
+            : null;
+    }
 }
-
-
 

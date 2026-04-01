@@ -11,10 +11,12 @@ use RuntimeException;
 
 final class CheckoutController extends Controller
 {
-    public function __construct(private ?ICheckoutService $checkoutService = null)
+    public static function createDefault(): self
     {
-        $this->checkoutService = $this->checkoutService ?? CheckoutService::createDefault();
+        return new self(CheckoutService::createDefault());
     }
+
+    public function __construct(private ICheckoutService $checkoutService) {}
 
     /**
      * Loads the checkout page from the current active cart.

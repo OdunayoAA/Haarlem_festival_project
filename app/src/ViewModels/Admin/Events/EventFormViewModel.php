@@ -72,7 +72,7 @@ final class EventFormViewModel
     ) {}
 
     // Builds the event form viewmodel from one typed CMS editor state.
-    public static function fromEditorState(CmsEventEditorState $state): self
+    public static function fromFormState(CmsEventEditorState $state): self
     {
         $id = $state->id;
         $heading = $id === null
@@ -578,3 +578,4 @@ final class EventFormViewModel
         return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
     }
 }
+

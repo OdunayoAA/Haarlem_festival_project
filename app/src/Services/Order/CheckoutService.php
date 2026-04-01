@@ -47,9 +47,9 @@ final class CheckoutService implements ICheckoutService
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
         private IMailService $mailService,
-        private OrderLineReader $orderLineReader,
-        private OrderDeadlineManager $orderDeadlineManager,
-        private OrderPaymentCoordinator $orderPaymentCoordinator,
+        private IOrderLineReader $orderLineReader,
+        private IOrderDeadlineManager $orderDeadlineManager,
+        private IOrderPaymentCoordinator $orderPaymentCoordinator,
     ) {}
 
     /**

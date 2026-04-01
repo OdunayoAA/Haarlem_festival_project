@@ -13,13 +13,15 @@ use RuntimeException;
 
 final class HallsAdminController extends Controller
 {
-    public function __construct(private ?ICmsHallService $cmsHallService = null)
+    public static function createDefault(): self
     {
-        $this->cmsHallService = $this->cmsHallService ?? new CmsHallService();
+        return new self(CmsHallService::createDefault());
     }
 
-    // Loads the admin hall library.
-    public function index(): void
+    public function __construct(private ICmsHallService $cmsHallService) {}
+
+    // GET: Loads the admin hall library.
+    public function showHalls(): void
     {
         $this->requireAdmin();
 
@@ -42,15 +44,15 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // Loads the create-hall screen.
-    public function create(): void
+    // GET: Loads the create-hall screen.
+    public function showCreateHallForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsHallService->buildEmptyHallFormInput(), CmsHallFormErrors::empty());
     }
 
-    // Stores one new hall.
-    public function store(): void
+    // POST: Stores one new hall.
+    public function storeHall(): void
     {
         $this->requireAdmin();
         $input = $this->cmsHallService->buildHallFormInputFromRequest($_POST);
@@ -72,8 +74,8 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // Loads one hall into the edit form.
-    public function edit(array $vars = []): void
+    // GET: Loads one hall into the edit form.
+    public function editHall(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -92,8 +94,8 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // Updates one existing hall.
-    public function update(array $vars = []): void
+    // POST: Updates one existing hall.
+    public function updateHall(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -116,8 +118,8 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // Deletes one existing hall.
-    public function delete(array $vars = []): void
+    // POST: Deletes one existing hall.
+    public function deleteHall(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);

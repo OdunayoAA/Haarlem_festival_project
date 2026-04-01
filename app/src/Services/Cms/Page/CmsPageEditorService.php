@@ -14,15 +14,22 @@ use App\Services\Cms\SectionForm\ICmsSectionFormService;
 
 final class CmsPageEditorService implements ICmsPageEditorService
 {
-    public function __construct(
-        private ?ICmsPageService $cmsPageService = null,
-        private ?ICmsSectionFormService $cmsSectionFormService = null,
-        private ?IPageRepository $pageRepository = null,
-    ) {
-        $this->cmsPageService = $this->cmsPageService ?? new CmsPageService();
-        $this->cmsSectionFormService = $this->cmsSectionFormService ?? new CmsSectionFormService($this->cmsPageService);
-        $this->pageRepository = $this->pageRepository ?? new PageRepository();
+    public static function createDefault(?ICmsPageService $cmsPageService = null): self
+    {
+        $pageService = $cmsPageService ?? CmsPageService::createDefault();
+
+        return new self(
+            $pageService,
+            CmsSectionFormService::createDefault($pageService),
+            new PageRepository(),
+        );
     }
+
+    public function __construct(
+        private ICmsPageService $cmsPageService,
+        private ICmsSectionFormService $cmsSectionFormService,
+        private IPageRepository $pageRepository,
+    ) {}
 
     // Builds the clean standalone page editor state for one stored page.
     public function getEditorState(Page $page): CmsPageEditorState

@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\Cms\CmsManagedArtist;
+use App\Models\Cms\ManagedArtist;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class ArtistIndexViewModel
@@ -20,14 +20,14 @@ final class ArtistIndexViewModel
     ) {}
 
     /**
-     * @param CmsManagedArtist[] $managedArtists
+     * @param ManagedArtist[] $managedArtists
      * @param string[] $artistTypes
      */
     // Builds the artist library viewmodel from the shared artist records and the current filters.
     public static function fromManagedArtists(array $managedArtists, array $artistTypes, string $selectedType, string $search): self
     {
         $items = array_map(
-            static fn(CmsManagedArtist $managedArtist): ArtistListItemViewModel => ArtistListItemViewModel::fromManagedArtist($managedArtist),
+            static fn(ManagedArtist $managedArtist): ArtistListItemViewModel => ArtistListItemViewModel::fromManagedArtist($managedArtist),
             $managedArtists
         );
 
@@ -89,3 +89,4 @@ final class ArtistIndexViewModel
         return $options;
     }
 }
+

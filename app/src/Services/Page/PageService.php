@@ -15,20 +15,22 @@ use App\Repositories\PageSection\PageSectionRepository;
 
 final class PageService implements IPageService
 {
-    public function __construct(
-        private ?IPageRepository $pageRepository = null,
-        private ?IPageSectionRepository $pageSectionRepository = null,
-        private ?PageSectionDataMapper $pageSectionDataMapper = null,
-        private ?IEventService $eventService = null,
-    ) {
-        $this->pageRepository = $pageRepository ?? new PageRepository();
-        $this->pageSectionRepository = $pageSectionRepository ?? new PageSectionRepository();
-        $this->eventService = $eventService ?? new EventService();
-        $this->pageSectionDataMapper = $pageSectionDataMapper ?? new PageSectionDataMapper(
-            pageRepository: $this->pageRepository,
-            pageSectionRepository: $this->pageSectionRepository,
+    public static function createDefault(): self
+    {
+        return new self(
+            pageRepository: new PageRepository(),
+            pageSectionRepository: new PageSectionRepository(),
+            pageSectionDataMapper: PageSectionDataMapper::createDefault(),
+            eventService: EventService::createDefault(),
         );
     }
+
+    public function __construct(
+        private IPageRepository $pageRepository,
+        private IPageSectionRepository $pageSectionRepository,
+        private PageSectionDataMapper $pageSectionDataMapper,
+        private IEventService $eventService,
+    ) {}
 
     // This loads one public page and uses PageSectionDataMapper to enrich its DB sections.
     public function getPage(string $slug): Page
@@ -40,7 +42,9 @@ final class PageService implements IPageService
     public function getEventDetailPage(string $slug): Page
     {
         $event = $this->eventService->findBySlug($slug);
-        $page = $event?->id !== null ? $this->pageRepository->findByEventId((int) $event->id) : null;
+        $page = $event?->id !== null
+            ? $this->pageRepository->findByEventId((int) $event->id)
+            : null;
 
         if ($page === null) {
             throw new PageNotFoundException("Page not found: {$slug}");
@@ -84,11 +88,17 @@ final class PageService implements IPageService
     // This maps one stored page row into its public section data.
     private function mapSections(Page $page): Page
     {
-        $page->sections = array_map(
-            fn($section) => $this->pageSectionDataMapper->map($page, $section),
-            $this->pageSectionRepository->findByPageId((int) $page->id)
-        );
+        $page->sections = array_map(fn($section) => $this->pageSectionDataMapper->map($page, $section), $this->sectionsForPage($page));
 
         return $page;
+    }
+
+    /**
+     * @return array<int, \App\Models\PageSection>
+     */
+    // This loads the stored page sections used by the shared public page mapper.
+    private function sectionsForPage(Page $page): array
+    {
+        return $this->pageSectionRepository->findByPageId((int) $page->id);
     }
 }

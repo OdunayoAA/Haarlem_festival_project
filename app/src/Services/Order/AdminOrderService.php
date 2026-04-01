@@ -38,8 +38,8 @@ final class AdminOrderService implements IAdminOrderService
         private IOrderItemRepository $orderItemRepository,
         private IUserRepository $userRepository,
         private IPaymentRepository $paymentRepository,
-        private OrderLineReader $orderLineReader,
-        private OrderDeadlineManager $orderDeadlineManager,
+        private IOrderLineReader $orderLineReader,
+        private IOrderDeadlineManager $orderDeadlineManager,
     ) {}
 
     /**

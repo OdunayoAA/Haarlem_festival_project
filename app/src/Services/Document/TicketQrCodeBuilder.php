@@ -5,7 +5,7 @@ namespace App\Services\Document;
 use App\Models\Document\QrCodeMatrix;
 use RuntimeException;
 
-final class TicketQrCodeBuilder
+final class TicketQrCodeBuilder implements ITicketQrCodeBuilder
 {
     private const MATRIX_SIZE = 21;
     private const DATA_CODEWORD_COUNT = 19;

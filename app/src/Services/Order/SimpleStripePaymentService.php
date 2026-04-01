@@ -16,7 +16,7 @@ use Stripe\Stripe;
  * Minimal Stripe Checkout wrapper used by the start/retry payment buttons.
  * Keeps metadata for the existing success/webhook flows.
  */
-final class SimpleStripePaymentService
+final class SimpleStripePaymentService implements ISimpleStripePaymentService
 {
     public static function createDefault(): self
     {
@@ -31,8 +31,8 @@ final class SimpleStripePaymentService
     public function __construct(
         private IOrderItemRepository $orderItemRepository,
         private IUserRepository $userRepository,
-        private OrderLineReader $orderLineReader,
-        private OrderPaymentCoordinator $orderPaymentCoordinator,
+        private IOrderLineReader $orderLineReader,
+        private IOrderPaymentCoordinator $orderPaymentCoordinator,
     ) {}
 
     /**

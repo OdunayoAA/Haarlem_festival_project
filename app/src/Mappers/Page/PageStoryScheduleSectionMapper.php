@@ -9,10 +9,7 @@ use App\Models\Page\StoryScheduleEntry;
 
 final class PageStoryScheduleSectionMapper
 {
-    public function __construct(private ?PageStoryPresentationMapper $presentationMapper = null)
-    {
-        $this->presentationMapper = $presentationMapper ?? new PageStoryPresentationMapper();
-    }
+    public function __construct(private PageStoryPresentationMapper $presentationMapper) {}
 
     // This builds the typed Story schedule day groups used by the shared story schedule page.
     public function buildScheduleGroups(array $aggregates): array

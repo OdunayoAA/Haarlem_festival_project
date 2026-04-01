@@ -11,12 +11,12 @@ use App\ViewModels\Shared\ErrorViewModel;
 
 final class ArtistController extends Controller
 {
-    private IDanceService $danceService;
-
-    public function __construct(?IDanceService $danceService = null)
+    public static function createDefault(): self
     {
-        $this->danceService = $danceService ?? new DanceService();
+        return new self(DanceService::createDefault());
     }
+
+    public function __construct(private IDanceService $danceService) {}
 
     // Loads the public Dance artist detail page.
     public function detail(array $params): void

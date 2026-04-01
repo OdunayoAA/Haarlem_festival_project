@@ -13,13 +13,15 @@ use RuntimeException;
 
 final class LocationsAdminController extends Controller
 {
-    public function __construct(private ?ICmsLocationService $cmsLocationService = null)
+    public static function createDefault(): self
     {
-        $this->cmsLocationService = $this->cmsLocationService ?? new CmsLocationService();
+        return new self(CmsLocationService::createDefault());
     }
 
-    // Loads the admin location library.
-    public function index(): void
+    public function __construct(private ICmsLocationService $cmsLocationService) {}
+
+    // GET: Loads the admin location library.
+    public function showLocations(): void
     {
         $this->requireAdmin();
 
@@ -38,15 +40,15 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // Loads the create-location screen.
-    public function create(): void
+    // GET: Loads the create-location screen.
+    public function showCreateLocationForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsLocationService->buildEmptyLocationFormInput(), CmsLocationFormErrors::empty());
     }
 
-    // Stores one new location.
-    public function store(): void
+    // POST: Stores one new location.
+    public function storeLocation(): void
     {
         $this->requireAdmin();
         $input = $this->cmsLocationService->buildLocationFormInputFromRequest($_POST);
@@ -68,8 +70,8 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // Loads one location into the edit form.
-    public function edit(array $vars = []): void
+    // GET: Loads one location into the edit form.
+    public function editLocation(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -88,8 +90,8 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // Updates one existing location.
-    public function update(array $vars = []): void
+    // POST: Updates one existing location.
+    public function updateLocation(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);
@@ -112,8 +114,8 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // Deletes one existing location.
-    public function delete(array $vars = []): void
+    // POST: Deletes one existing location.
+    public function deleteLocation(array $vars = []): void
     {
         $this->requireAdmin();
         $id = (int) ($vars['id'] ?? 0);

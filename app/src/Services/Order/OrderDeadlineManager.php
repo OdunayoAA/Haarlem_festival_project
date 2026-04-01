@@ -16,7 +16,7 @@ use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 
-final class OrderDeadlineManager
+final class OrderDeadlineManager implements IOrderDeadlineManager
 {
     public static function createDefault(): self
     {

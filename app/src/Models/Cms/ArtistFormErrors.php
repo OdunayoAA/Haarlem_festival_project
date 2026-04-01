@@ -2,7 +2,7 @@
 
 namespace App\Models\Cms;
 
-final class CmsArtistFormErrors
+final class ArtistFormErrors
 {
     public function __construct(
         public readonly string $form = '',
@@ -11,7 +11,7 @@ final class CmsArtistFormErrors
         public readonly string $image = '',
     ) {}
 
-    // Tells the controller whether the artist form has any validation problems to show.
+    // Tells the controller whether the artist form has any validation problems.
     public function hasAny(): bool
     {
         return $this->form !== ''
@@ -20,7 +20,7 @@ final class CmsArtistFormErrors
             || $this->image !== '';
     }
 
-    // Returns the first validation message that should be shown as the save failure.
+    // Returns the first validation message that should be shown.
     public function firstMessage(): string
     {
         foreach ([$this->form, $this->name, $this->type, $this->image] as $message) {
@@ -31,13 +31,14 @@ final class CmsArtistFormErrors
 
         return 'The artist could not be saved.';
     }
-    // Builds an empty typed error bag for the CMS artist form.
+
+    // Builds an empty error bag for the artist form.
     public static function empty(): self
     {
         return new self();
     }
 
-    // Returns the same artist error bag with a new top-level form message.
+    // Returns the same error bag with a top-level form message.
     public function withFormError(string $message): self
     {
         return new self(

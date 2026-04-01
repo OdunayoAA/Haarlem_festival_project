@@ -12,10 +12,12 @@ use Throwable;
 
 final class CmsCuisineService implements ICmsCuisineService
 {
-    public function __construct(private ?ICuisineRepository $cuisineRepository = null)
+    public static function createDefault(): self
     {
-        $this->cuisineRepository = $this->cuisineRepository ?? new CuisineRepository();
+        return new self(new CuisineRepository());
     }
+
+    public function __construct(private ICuisineRepository $cuisineRepository) {}
 
     /**
      * @return Cuisine[]

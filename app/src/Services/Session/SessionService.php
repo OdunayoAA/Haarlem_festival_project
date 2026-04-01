@@ -8,43 +8,45 @@ use App\Repositories\Session\SessionRepository;
 
 class SessionService implements ISessionService
 {
-    private function repo(): ISessionRepository
+    public static function createDefault(): self
     {
-        return new SessionRepository();
+        return new self(new SessionRepository());
     }
+
+    public function __construct(private ISessionRepository $sessionRepository) {}
 
     public function findGroupedByEventIds(array $eventIds, int $limit = 3): array
     {
-        return $this->repo()->findByEventIdsGrouped($eventIds, $limit);
+        return $this->sessionRepository->findByEventIdsGrouped($eventIds, $limit);
     }
 
     public function findByEventIdWithLocation(int $eventId): array
     {
-        return $this->repo()->findByEventId($eventId);
+        return $this->sessionRepository->findByEventId($eventId);
     }
 
     public function findByEventIdWithLocationAndHall(int $eventId): array
     {
-        return $this->repo()->findByEventId($eventId);
+        return $this->sessionRepository->findByEventId($eventId);
     }
 
     public function create(Session $session): int
     {
-        return $this->repo()->create($session);
+        return $this->sessionRepository->create($session);
     }
 
     public function update(Session $session): bool
     {
-        return $this->repo()->update($session);
+        return $this->sessionRepository->update($session);
     }
 
     public function delete(int $id): bool
     {
-        return $this->repo()->delete($id);
+        return $this->sessionRepository->delete($id);
     }
 
     public function deleteByEventId(int $eventId): bool
     {
-        return $this->repo()->deleteByEventId($eventId);
+        return $this->sessionRepository->deleteByEventId($eventId);
     }
 }

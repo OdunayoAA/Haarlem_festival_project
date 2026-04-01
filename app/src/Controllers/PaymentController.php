@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Framework\Controller;
 use App\Services\Order\IOnlinePaymentService;
+use App\Services\Order\ISimpleStripePaymentService;
 use App\Services\Order\OnlinePaymentService;
 use App\Services\Order\SimpleStripePaymentService;
 use RuntimeException;
@@ -16,13 +17,9 @@ final class PaymentController extends Controller
     }
 
     public function __construct(
-        private ?IOnlinePaymentService $onlinePaymentService = null,
-        private ?SimpleStripePaymentService $simplePaymentService = null,
-    )
-    {
-        $this->onlinePaymentService = $this->onlinePaymentService ?? OnlinePaymentService::createDefault();
-        $this->simplePaymentService = $this->simplePaymentService ?? SimpleStripePaymentService::createDefault();
-    }
+        private IOnlinePaymentService $onlinePaymentService,
+        private ISimpleStripePaymentService $simplePaymentService,
+    ) {}
 
     // ---------------------------------------------------------------------
     // New Stripe payment endpoints

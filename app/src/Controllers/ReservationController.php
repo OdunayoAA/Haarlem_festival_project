@@ -9,11 +9,14 @@ use RuntimeException;
 
 final class ReservationController extends Controller
 {
-    public function __construct(
-        private ?IOrderService $orderService = null,
-    ) {
-        $this->orderService = $this->orderService ?? OrderService::createDefault();
+    public static function createDefault(): self
+    {
+        return new self(OrderService::createDefault());
     }
+
+    public function __construct(
+        private IOrderService $orderService,
+    ) {}
 
     public function store(): void
     {

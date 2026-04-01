@@ -13,74 +13,78 @@ use App\ViewModels\Admin\Events\EventIndexViewModel;
 
 final class EventsAdminController extends Controller
 {
-    public function __construct(private ?ICmsEventService $cmsEventService = null)
+    public static function createDefault(): self
     {
-        $this->cmsEventService = $this->cmsEventService ?? new CmsEventService();
+        return new self(CmsEventService::createDefault());
     }
 
-    // Loads the shared admin event library.
-    public function index(): void
+    public function __construct(private ICmsEventService $cmsEventService) {}
+
+    // GET: Loads the shared admin event overview page with the event list and filter options.
+    public function showEvents(): void
     {
         $this->requireAdmin();
         $selectedEventTypeId = trim((string) ($_GET['event_type_id'] ?? ''));
         $managedEvents = $this->cmsEventService->getManagedEvents();
         $eventTypes = $this->cmsEventService->getEventFormOptions()->eventTypes;
         $viewModel = EventIndexViewModel::fromManagedEvents($managedEvents, $eventTypes, $selectedEventTypeId);
-        $this->view('admin/events/index', 
-        ['viewModel' => $viewModel, 'csrfToken' => $this->csrfToken()]);
+        $this->view('admin/events/index', [
+            'viewModel' => $viewModel,
+            'csrfToken' => $this->csrfToken(),
+        ]);
     }
 
-    // Loads the shared create-event screen.
-    public function create(): void
+    // GET: Loads the create-event form with the initial typed editor state.
+    public function showCreateEventForm(): void
     {
         $this->requireAdmin();
 
         try {
-            $this->renderForm($this->cmsEventService->getCreateEditorState($this->requestedEventTypeId()));
-        } catch (CmsEventException|CmsPageException $exception) {
+            $this->renderForm($this->cmsEventService->getCreateFormState($this->requestedEventTypeId()));
+        } catch (CmsEventException | CmsPageException $exception) {
             $this->fail('/admin/events', $exception->getMessage());
         }
     }
 
-    // Stores one new shared event and its linked detail page.
-    public function store(): void
+    // POST: Validates and stores one new event together with its related CMS data.
+    public function storeEvent(): void
     {
         $this->requireAdmin();
         $this->saveSubmittedState(
-            fn(): CmsEventEditorState => $this->cmsEventService->getSubmittedCreateEditorState($_POST, $_FILES),
+            fn(): CmsEventEditorState => $this->cmsEventService->getSubmittedCreateFormState($_POST, $_FILES),
             fn(CmsEventEditorState $state): int => $this->cmsEventService->createEvent($state, $this->sessionUserId()),
             '/admin/events',
             'Event created successfully.',
         );
     }
 
-    // Loads one shared event into the edit form.
-    public function edit(array $vars = []): void
+    // GET: Loads one existing event into the edit form.
+    public function editEvent(array $vars = []): void
     {
         $this->requireAdmin();
 
         try {
-            $this->renderForm($this->cmsEventService->getEditEditorState((int) ($vars['id'] ?? 0)));
-        } catch (CmsEventException|CmsPageException $exception) {
+            $this->renderForm($this->cmsEventService->getEditFormState((int) ($vars['id'] ?? 0)));
+        } catch (CmsEventException | CmsPageException $exception) {
             $this->fail('/admin/events', $exception->getMessage());
         }
     }
 
-    // Updates one shared event and its linked detail page.
-    public function update(array $vars = []): void
+    // POST: Validates and updates one existing event together with its related CMS data.
+    public function updateEvent(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
         $this->saveSubmittedState(
-            fn(): CmsEventEditorState => $this->cmsEventService->getSubmittedEditEditorState($eventId, $_POST, $_FILES),
+            fn(): CmsEventEditorState => $this->cmsEventService->getSubmittedEditFormState($eventId, $_POST, $_FILES),
             fn(CmsEventEditorState $state): bool => $this->cmsEventService->updateEvent($state),
             '/admin/events',
             'Event updated successfully.',
         );
     }
 
-    // Deletes one shared event and its linked CMS data.
-    public function delete(array $vars = []): void
+    // POST: Deletes one existing event and its linked CMS records after CSRF validation.
+    public function deleteEvent(array $vars = []): void
     {
         $this->requireAdmin();
 
@@ -93,7 +97,7 @@ final class EventsAdminController extends Controller
         }
     }
 
-    // Handles one submitted event form with the shared CMS save flow.
+    // Post: handles one submitted event form by validating, saving, or re-rendering the form with errors.
     private function saveSubmittedState(callable $stateLoader, callable $saveAction, string $redirect, string $successMessage): void
     {
         $state = null;
@@ -109,21 +113,21 @@ final class EventsAdminController extends Controller
 
             $saveAction($state);
             $this->ok($redirect, $successMessage);
-        } catch (CmsEventException|CmsPageException $exception) {
+        } catch (CmsEventException | CmsPageException $exception) {
             $this->renderFailure($state, $exception->getMessage());
         }
     }
 
-    // Renders the shared event form screen with the typed event form viewmodel.
+    // Get: renders the shared event form using the typed event form viewmodel.
     private function renderForm(CmsEventEditorState $state): void
     {
         $this->view('admin/events/edit', [
-            'viewModel' => EventFormViewModel::fromEditorState($state),
+            'viewModel' => EventFormViewModel::fromFormState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
 
-    // Shows the save failure on the event form when a submitted state is available.
+    // Post: shows a save failure by redirecting when state is missing or re-rendering the form with a form-level error.
     private function renderFailure(?CmsEventEditorState $state, string $message): void
     {
         if ($state === null) {
@@ -135,7 +139,7 @@ final class EventsAdminController extends Controller
         $this->renderForm($state->withFormError($message));
     }
 
-    // Resolves the requested event type from the create-event query string.
+    // Get: resolves the optional event type id from the create-event query string.
     private function requestedEventTypeId(): ?int
     {
         return isset($_GET['event_type_id']) && ctype_digit((string) $_GET['event_type_id'])

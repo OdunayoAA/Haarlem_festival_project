@@ -5,7 +5,7 @@ namespace App\Services\Document;
 use App\Models\Document\PdfTicketPage;
 use App\Models\Document\QrCodeMatrix;
 
-final class SimplePdfDocumentBuilder
+final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
 {
     // This method builds one simple multi-page PDF from a title and plain text lines.
     public function build(string $title, array $lines): string

@@ -8,7 +8,7 @@ use App\Models\Order;
 use App\Models\User\User;
 use RuntimeException;
 
-final class StripeApiClient
+final class StripeApiClient implements IStripeApiClient
 {
     private const API_BASE_URL = 'https://api.stripe.com/v1';
 

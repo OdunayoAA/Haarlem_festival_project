@@ -57,8 +57,8 @@ final class OrderService implements IOrderService
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private OrderCatalogMapper $orderCatalogMapper,
-        private OrderLineReader $orderLineReader,
-        private OrderDeadlineManager $orderDeadlineManager,
+        private IOrderLineReader $orderLineReader,
+        private IOrderDeadlineManager $orderDeadlineManager,
     ) {}
 
     /**

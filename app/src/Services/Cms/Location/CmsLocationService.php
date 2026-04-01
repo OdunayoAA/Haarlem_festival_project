@@ -12,10 +12,12 @@ use Throwable;
 
 final class CmsLocationService implements ICmsLocationService
 {
-    public function __construct(private ?ILocationRepository $locationRepository = null)
+    public static function createDefault(): self
     {
-        $this->locationRepository = $this->locationRepository ?? new LocationRepository();
+        return new self(new LocationRepository());
     }
+
+    public function __construct(private ILocationRepository $locationRepository) {}
 
     /**
      * @return Location[]

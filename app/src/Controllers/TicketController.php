@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Framework\Controller;
+use App\Services\Document\ITicketQrCodeBuilder;
 use App\Services\Document\TicketQrCodeBuilder;
 use App\Services\Order\IOrderFulfillmentService;
 use App\Services\Order\OrderFulfillmentService;
@@ -11,13 +12,15 @@ use RuntimeException;
 
 final class TicketController extends Controller
 {
-    public function __construct(
-        private ?IOrderFulfillmentService $orderFulfillmentService = null,
-        private ?TicketQrCodeBuilder $ticketQrCodeBuilder = null,
-    ) {
-        $this->orderFulfillmentService = $this->orderFulfillmentService ?? OrderFulfillmentService::createDefault();
-        $this->ticketQrCodeBuilder = $this->ticketQrCodeBuilder ?? new TicketQrCodeBuilder();
+    public static function createDefault(): self
+    {
+        return new self(OrderFulfillmentService::createDefault(), new TicketQrCodeBuilder());
     }
+
+    public function __construct(
+        private IOrderFulfillmentService $orderFulfillmentService,
+        private ITicketQrCodeBuilder $ticketQrCodeBuilder,
+    ) {}
 
     // This method loads one logged-in user's generated ticket page and its QR code.
     public function detail(array $vars = []): void
