@@ -33,7 +33,7 @@ final class AuthController extends Controller
             $sessionUser = $this->authService->login($_POST['identifier'] ?? '', $_POST['password'] ?? '');
 
             session_regenerate_id(true);
-            $_SESSION['user'] = $sessionUser;
+            $this->storeSessionUser($sessionUser);
 
             $userRole = UserRole::tryFrom((string) ($sessionUser['role'] ?? UserRole::Visitor->value));
             if ($userRole === UserRole::Admin) {

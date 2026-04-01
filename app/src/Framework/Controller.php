@@ -30,7 +30,7 @@ abstract class Controller
 
     protected function requireLogin(): void
     {
-        if (empty($_SESSION['user'])) {
+        if (!$this->hasSessionUser()) {
             $this->ok('/login', 'Please log in');
             exit;
         }
@@ -100,13 +100,33 @@ abstract class Controller
     // Reads the logged-in user id from the current session for shared controller flows.
     protected function sessionUserId(): int
     {
-        return (int) ($_SESSION['user']['id'] ?? 0);
+        return (int) ($this->sessionUser()['id'] ?? 0);
     }
 
     // Resolves the current session role into the shared enum used across controllers.
     protected function sessionUserRole(): ?UserRole
     {
-        return UserRole::tryFrom((string) ($_SESSION['user']['role'] ?? ''));
+        return UserRole::tryFrom((string) ($this->sessionUser()['role'] ?? ''));
+    }
+
+    // Stores the logged-in user payload in the current PHP session.
+    protected function storeSessionUser(array $user): void
+    {
+        $_SESSION['user'] = $user;
+    }
+
+    // Clears the logged-in user payload from the current PHP session.
+    protected function clearSessionUser(): void
+    {
+        unset($_SESSION['user']);
+    }
+
+    // Reads the logged-in user payload from the current session.
+    protected function sessionUser(): array
+    {
+        $user = $_SESSION['user'] ?? [];
+
+        return is_array($user) ? $user : [];
     }
 
     // Adds shared view data such as the live cart count for the navbar.
@@ -114,6 +134,12 @@ abstract class Controller
     {
         $data['cartCount'] = $data['cartCount'] ?? $this->currentCartCount();
         return $data;
+    }
+
+    // Checks whether the current request has a logged-in user in the session.
+    private function hasSessionUser(): bool
+    {
+        return $this->sessionUser() !== [];
     }
 
     // Checks whether the current session role matches any of the allowed enum roles.
@@ -140,7 +166,7 @@ abstract class Controller
     // Loads the current logged-in user's cart count from the shared order service.
     private function currentCartCount(): int
     {
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
 
         if ($userId <= 0) {
             return 0;

@@ -25,7 +25,7 @@ final class CartController extends Controller
     public function index(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $eventId = isset($_GET['event']) && ctype_digit((string) $_GET['event']) ? (int) $_GET['event'] : null;
 
         try {
@@ -59,7 +59,7 @@ final class CartController extends Controller
     public function addTicket(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $eventId = (int) ($_POST['event_id'] ?? 0);
 
         try {
@@ -77,7 +77,7 @@ final class CartController extends Controller
     public function addPass(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $eventId = (int) ($_POST['event_id'] ?? 0);
 
         try {
@@ -95,7 +95,7 @@ final class CartController extends Controller
     public function updateItem(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderItemId = (int) ($vars['id'] ?? 0);
 
         try {
@@ -113,7 +113,7 @@ final class CartController extends Controller
     public function removeItem(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderItemId = (int) ($vars['id'] ?? 0);
 
         try {
@@ -131,7 +131,7 @@ final class CartController extends Controller
     public function program(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
 
         try {
             $this->view('orders/program', [

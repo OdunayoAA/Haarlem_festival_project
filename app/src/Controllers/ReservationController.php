@@ -23,7 +23,7 @@ final class ReservationController extends Controller
         $this->requireLogin();
         $this->requireCsrfToken();
 
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $sessionId = (int) ($_POST['session_id'] ?? 0);
         $adults = (int) ($_POST['adults'] ?? 0);
         $children = (int) ($_POST['children'] ?? 0);

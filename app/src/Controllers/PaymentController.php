@@ -31,7 +31,7 @@ final class PaymentController extends Controller
     public function start(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
 
         try {
             $this->requireCsrfToken();
@@ -49,7 +49,7 @@ final class PaymentController extends Controller
     public function retry(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderId = (int) ($vars['id'] ?? 0);
 
         try {
@@ -75,7 +75,7 @@ final class PaymentController extends Controller
     public function success(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderId = isset($_GET['order_id']) ? (int) $_GET['order_id'] : 0;
         $sessionId = trim((string) ($_GET['session_id'] ?? ''));
 
@@ -105,7 +105,7 @@ final class PaymentController extends Controller
     public function cancel(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $orderId = isset($_GET['order_id']) ? (int) $_GET['order_id'] : 0;
 
         if ($orderId <= 0) {

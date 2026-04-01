@@ -26,7 +26,7 @@ final class TicketController extends Controller
     public function detail(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $userId = $this->sessionUserId();
         $ticketCode = (string) ($vars['code'] ?? '');
 
         try {
