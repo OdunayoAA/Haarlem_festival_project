@@ -314,7 +314,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     // Tells the CMS whether one of the selected ticket prices already has sold order lines.
     private function hasSoldTicketPrices(array $ticketPriceIds): bool
     {
-        return $this->orderItemRepository->existsForTicketPriceIds($ticketPriceIds);
+        return $this->orderItemRepository->existsForTicketPriceIds(array_values($ticketPriceIds));
     }
 
 }

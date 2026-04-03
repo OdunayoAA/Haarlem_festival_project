@@ -95,6 +95,10 @@ final class OrderCatalogMapper
             $sessionLabel = $date->format('D d M Y') . ' · ' . substr($session->startTime, 0, 5) . ' · ' . $locationLabel;
 
             foreach ($ticketPricesBySessionId[$session->id] ?? [] as $ticketPrice) {
+                if ($ticketPrice->finalPrice() <= 0.0) {
+                    continue;
+                }
+
                 $options[] = new OrderCatalogTicketOption(
                     ticketPriceId: $ticketPrice->id,
                     sessionId: $session->id,

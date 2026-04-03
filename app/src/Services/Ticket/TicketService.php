@@ -24,6 +24,15 @@ class TicketService implements ITicketService
     }
 
     /**
+     * @param int[] $sessionIds
+     * @return array<int, TicketPrice[]>
+     */
+    public function findPricingBySessionIds(array $sessionIds): array
+    {
+        return $this->ticketRepository->findPricingBySessionIds($sessionIds);
+    }
+
+    /**
      * @param int[] $eventIds
      * @return array<int, float>
      */

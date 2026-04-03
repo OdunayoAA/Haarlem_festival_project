@@ -128,7 +128,7 @@ final class OrderService implements IOrderService
         $this->assertLoggedIn($userId);
         $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $quantity = $this->normalizeQuantity($quantity);
-        $ticketPrice = $this->requireTicketPrice($ticketPriceId);
+        $ticketPrice = $this->requirePaidTicketPrice($ticketPriceId);
         $session = $this->requireSession($ticketPrice->sessionId);
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
@@ -563,6 +563,21 @@ final class OrderService implements IOrderService
 
         if ($ticketPrice === null) {
             throw new RuntimeException('Ticket option not found.');
+        }
+
+        return $ticketPrice;
+    }
+
+    /**
+     * Loads one paid ticket price by id or throws a business error.
+     * Uses no mapper dependencies.
+     */
+    private function requirePaidTicketPrice(int $ticketPriceId): TicketPrice
+    {
+        $ticketPrice = $this->requireTicketPrice($ticketPriceId);
+
+        if ($ticketPrice->finalPrice() <= 0.0) {
+            throw new RuntimeException('Free tickets cannot be added to the cart.');
         }
 
         return $ticketPrice;

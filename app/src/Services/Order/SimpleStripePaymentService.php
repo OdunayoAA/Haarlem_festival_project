@@ -141,6 +141,10 @@ final class SimpleStripePaymentService implements ISimpleStripePaymentService
     {
         $items = [];
         foreach ($lines as $line) {
+            if ($line->unitPrice <= 0.0) {
+                throw new RuntimeException('Free tickets cannot be purchased through checkout.');
+            }
+
             $items[] = [
                 'quantity' => max(1, $line->quantity),
                 'price_data' => [

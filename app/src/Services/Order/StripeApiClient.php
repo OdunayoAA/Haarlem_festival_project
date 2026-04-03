@@ -137,6 +137,10 @@ final class StripeApiClient implements IStripeApiClient
         ];
 
         foreach ($orderLines as $index => $line) {
+            if ($line->unitPrice <= 0.0) {
+                throw new RuntimeException('Free tickets cannot be purchased through checkout.');
+            }
+
             $payload['line_items[' . $index . '][price_data][currency]'] = 'eur';
             $payload['line_items[' . $index . '][price_data][product_data][name]'] = $line->eventTitle . ' - ' . $line->lineTitle;
             $payload['line_items[' . $index . '][price_data][product_data][description]'] = $line->lineSubtitle;

@@ -61,6 +61,7 @@ final class PublicPageSectionViewModel
         $this->image = $source->image;
         $this->images = $source->images;
         $this->prices = $source->prices;
+        $this->pricesBySessionId = $source->pricesBySessionId;
         $this->restaurants = $source->restaurants;
         $this->filters = $source->filters;
         $this->artists = $source->artists;
@@ -94,6 +95,7 @@ final class PublicPageSectionViewModel
     public mixed $image;
     public mixed $images;
     public mixed $prices;
+    public mixed $pricesBySessionId;
     public mixed $restaurants;
     public mixed $filters;
     public mixed $artists;
@@ -253,12 +255,16 @@ final class PublicPageSectionViewModel
             return [];
         }
 
-        $priceText = self::formatPriceRange($section->prices);
+        $pricesBySessionId = is_array($section->pricesBySessionId ?? null)
+            ? $section->pricesBySessionId
+            : self::groupPricesBySessionId($section->prices);
         $eventTitle = trim((string) ($section->event?->title ?? ''));
         $reserveHref = trim((string) ($contentModel->scheduleActionHref !== '' ? $contentModel->scheduleActionHref : self::eventCartHref((int) ($section->event?->id ?? 0))));
 
         return array_map(
-            static function ($session) use ($priceText, $eventTitle, $reserveHref): StorySessionViewModel {
+            static function ($session) use ($pricesBySessionId, $eventTitle, $reserveHref): StorySessionViewModel {
+                $sessionId = (int) ($session->id ?? 0);
+
                 return new StorySessionViewModel(
                     day: self::formatSessionDay($session),
                     time: self::formatSessionTime($session),
@@ -267,7 +273,7 @@ final class PublicPageSectionViewModel
                         $session->locationName ?? '',
                         trim((string) (($session->locationAddress ?? '') . ' ' . ($session->locationCity ?? ''))),
                     ]),
-                    price: $priceText,
+                    price: self::formatPriceRange($pricesBySessionId[$sessionId] ?? []),
                     remarks: self::firstNonEmpty([
                         trim((string) ($session->remarks ?? '')),
                         $eventTitle,
@@ -277,6 +283,21 @@ final class PublicPageSectionViewModel
             },
             $section->sessions
         );
+    }
+
+    /**
+     * @param array<int, \App\Models\TicketPrice> $prices
+     * @return array<int, array<int, \App\Models\TicketPrice>>
+     */
+    private static function groupPricesBySessionId(array $prices): array
+    {
+        $grouped = [];
+
+        foreach ($prices as $price) {
+            $grouped[$price->sessionId][] = $price;
+        }
+
+        return $grouped;
     }
 
     // This maps the Story gallery payload into the section-level gallery image viewmodels.

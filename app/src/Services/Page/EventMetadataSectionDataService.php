@@ -30,12 +30,14 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
     {
         $sessions = $this->sessionRepository->findByEventId($eventId);
         $hallIds = array_values(array_filter(array_map(fn($session) => $session->hallId, $sessions)));
+        $sessionIds = array_map(fn($session) => $session->id, $sessions);
 
         return $this->eventMetadataSectionMapper->buildEventMeta(
             $this->requireEvent($eventId),
             $sessions,
             $this->hallRepository->findByIds($hallIds),
             $this->locationsById($sessions),
+            $this->ticketService->findPricingBySessionIds($sessionIds),
             $this->ticketService->findMinPriceByEventIds([$eventId])[$eventId] ?? null,
         );
     }

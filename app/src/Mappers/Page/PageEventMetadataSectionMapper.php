@@ -9,6 +9,7 @@ use App\Models\Page\EventMetaNamedItem;
 use App\Models\Page\EventMetaSectionData;
 use App\Models\Page\EventMetaSession;
 use App\Models\Page\FestivalPassesSectionData;
+use App\Models\TicketPrice;
 
 final class PageEventMetadataSectionMapper
 {
@@ -20,12 +21,19 @@ final class PageEventMetadataSectionMapper
         array $sessions,
         array $halls,
         array $locations,
+        array $pricingBySessionId,
         ?float $minPrice,
     ): EventMetaSectionData {
         return new EventMetaSectionData(
             event: $event,
             sessions: array_map(
-                fn($session): EventMetaSession => $this->mapEventMetaSession($session, $halls, $locations, $minPrice),
+                fn($session): EventMetaSession => $this->mapEventMetaSession(
+                    $session,
+                    $halls,
+                    $locations,
+                    $pricingBySessionId[$session->id] ?? [],
+                    $minPrice,
+                ),
                 $sessions,
             ),
             min_price: $minPrice,
@@ -54,12 +62,15 @@ final class PageEventMetadataSectionMapper
     }
 
     // Maps one event session into its metadata row.
-    private function mapEventMetaSession($session, array $halls, array $locations, ?float $minPrice): EventMetaSession
+    /**
+     * @param TicketPrice[] $sessionPrices
+     */
+    private function mapEventMetaSession($session, array $halls, array $locations, array $sessionPrices, ?float $minPrice): EventMetaSession
     {
         $location = $locations[$session->locationId] ?? null;
         $hall = $session->hallId !== null ? ($halls[$session->hallId] ?? null) : null;
         $date = new \DateTimeImmutable($session->sessionDate);
-        $price = (float) ($minPrice ?? 0);
+        $price = $this->sessionMinPrice($sessionPrices, $minPrice);
         $locationLabel = !empty($hall?->name) ? $hall->name : ($location?->name ?? '');
 
         return new EventMetaSession(
@@ -79,6 +90,23 @@ final class PageEventMetadataSectionMapper
             location: $location !== null ? new EventMetaNamedItem((string) $location->name) : null,
             hall: $hall !== null ? new EventMetaNamedItem((string) $hall->name) : null,
         );
+    }
+
+    /**
+     * @param TicketPrice[] $sessionPrices
+     */
+    private function sessionMinPrice(array $sessionPrices, ?float $fallbackMinPrice): float
+    {
+        if ($sessionPrices === []) {
+            return (float) ($fallbackMinPrice ?? 0);
+        }
+
+        $values = array_map(
+            static fn(TicketPrice $ticketPrice): float => $ticketPrice->finalPrice(),
+            $sessionPrices,
+        );
+
+        return (float) min($values);
     }
 
     // Keeps the public festival-pass image path ready for the frontend.

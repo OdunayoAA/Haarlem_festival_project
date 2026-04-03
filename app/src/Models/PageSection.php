@@ -35,6 +35,7 @@ class PageSection
     public int $eventTypeCount = 0;
     public int $venueCount = 0;
     public mixed $locations = null;
+    public mixed $pricesBySessionId = null;
 
     public function __construct(
         public ?int $id = null,
@@ -74,6 +75,7 @@ class PageSection
             'image' => 'image',
             'images' => 'images',
             'prices' => 'prices',
+            'pricesBySessionId' => 'pricesBySessionId',
             'restaurants' => 'restaurants',
             'filters' => 'filters',
             'artists' => 'artists',
