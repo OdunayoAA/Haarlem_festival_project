@@ -2,9 +2,55 @@
 /** @var \App\Models\PageSection $section */
 /** @var \App\Models\ArtistAlbum[] $albums */
 
-$albums = $section->albums ?? [];
+$payload = json_decode($section->content ?? '{}', true) ?: [];
+
+$normalizeImagePath = static function (string $path): string {
+      $trimmed = trim($path);
+
+      if ($trimmed === '') {
+            return '';
+      }
+
+      if (
+            str_starts_with($trimmed, '/')
+            || str_starts_with($trimmed, 'http://')
+            || str_starts_with($trimmed, 'https://')
+            || str_starts_with($trimmed, '//')
+            || str_starts_with($trimmed, 'data:')
+      ) {
+            return $trimmed;
+      }
+
+      return '/uploads/' . ltrim($trimmed, '/');
+};
+
+$structuredAlbums = [];
+
+for ($index = 1; $index <= 3; $index++) {
+      $title = trim((string) ($payload['album_' . $index . '_title'] ?? ''));
+      $releaseDate = trim((string) ($payload['album_' . $index . '_release_date'] ?? ''));
+      $description = trim((string) ($payload['album_' . $index . '_description'] ?? ''));
+      $listenUrl = trim((string) ($payload['album_' . $index . '_listen_url'] ?? ''));
+      $buttonText = trim((string) ($payload['album_' . $index . '_button_text'] ?? ''));
+      $coverImage = $normalizeImagePath((string) ($payload['album_' . $index . '_cover_image'] ?? ''));
+
+      if ($title === '' && $releaseDate === '' && $description === '' && $listenUrl === '' && $buttonText === '' && $coverImage === '') {
+            continue;
+      }
+
+      $structuredAlbums[] = (object) [
+            'title' => $title,
+            'releaseDate' => $releaseDate,
+            'description' => $description,
+            'listenUrl' => $listenUrl,
+            'buttonText' => $buttonText,
+            'coverImage' => $coverImage,
+      ];
+}
+
+$albums = $structuredAlbums !== [] ? $structuredAlbums : ($section->albums ?? []);
 $titleText = $section->title ?? 'Top Albums and EPs';
-$emptyText = $section->content ?? 'No albums available yet.';
+$emptyText = trim((string) ($payload['body'] ?? $section->content ?? 'No albums available yet.'));
 ?>
 
 <section class="jazz-albums">
