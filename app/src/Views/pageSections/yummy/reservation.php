@@ -150,6 +150,8 @@ $dates = array_values(array_unique($dates));
 <script>
 (function() {
     const modalId = <?= json_encode($modalId); ?>;
+
+    // Date → time filter
     const dateSelect = document.getElementById('reservation-date-' + modalId);
     const timeSelect = document.getElementById('reservation-time-' + modalId);
 
@@ -163,14 +165,9 @@ $dates = array_values(array_unique($dates));
 
             if (value) {
                 allOptions.forEach((option) => {
-                    if (!option.value) {
-                        return;
-                    }
-
+                    if (!option.value) return;
                     option.hidden = option.dataset.sessionDate !== value;
-                    if (!option.hidden && !firstVisible) {
-                        firstVisible = option;
-                    }
+                    if (!option.hidden && !firstVisible) firstVisible = option;
                 });
             }
 
@@ -178,10 +175,34 @@ $dates = array_values(array_unique($dates));
                 firstVisible.selected = true;
                 return;
             }
-
             timeSelect.value = '';
             timeSelect.options[0].selected = true;
         });
     }
+
+    // Stepper buttons (adults / children)
+    const stepperMap = {
+        ['adults-count-' + modalId]:   { input: 'adults-input-' + modalId,   min: 1 },
+        ['children-count-' + modalId]: { input: 'children-input-' + modalId, min: 0 },
+    };
+
+    document.querySelectorAll('#' + modalId + ' .stepper-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const targetId = btn.dataset.target;
+            const delta    = parseInt(btn.dataset.delta, 10);
+            const config   = stepperMap[targetId];
+            if (!config) return;
+
+            const display = document.getElementById(targetId);
+            const input   = document.getElementById(config.input);
+            if (!display || !input) return;
+
+            const current  = parseInt(display.textContent, 10) || 0;
+            const newValue = Math.max(config.min, current + delta);
+
+            display.textContent = newValue;
+            input.value         = newValue;
+        });
+    });
 })();
 </script>

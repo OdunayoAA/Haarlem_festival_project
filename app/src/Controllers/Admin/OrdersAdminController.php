@@ -78,6 +78,21 @@ final class OrdersAdminController extends Controller
         }
     }
 
+    // POST: Cancels one order and releases its reserved session seats.
+    public function cancelOrder(array $vars = []): void
+    {
+        $this->requireAdmin();
+        $orderId = (int) ($vars['id'] ?? 0);
+
+        try {
+            $this->requireCsrfToken();
+            $this->orderFulfillmentService->cancelOrder($orderId);
+            $this->ok('/admin/orders/' . $orderId, 'Order cancelled and seats released.');
+        } catch (RuntimeException $exception) {
+            $this->fail('/admin/orders/' . $orderId, $exception->getMessage());
+        }
+    }
+
     // GET: Streams the admin order export in the selected format and column set.
     public function exportOrders(array $vars = []): void
     {

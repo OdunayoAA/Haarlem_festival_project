@@ -56,12 +56,11 @@ try {
         $r->addRoute('POST', '/cart/items/{id:\d+}/update', ['App\Controllers\CartController', 'updateItem']);
         $r->addRoute('POST', '/cart/items/{id:\d+}/remove', ['App\Controllers\CartController', 'removeItem']);
         $r->addRoute('GET', '/checkout', ['App\Controllers\CheckoutController', 'index']);
-        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'start']);
+        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'pay']);
         $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\CheckoutController', 'detail']);
-        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'retry']);
-        // Stripe payment flow (new URLs)
-        $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'start']);
-        $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\PaymentController', 'retry']);
+        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/start/{id:\d+}', ['App\Controllers\PaymentController', 'pay']);
         $r->addRoute('GET', '/tickets/{code:[A-Za-z0-9\-]+}', ['App\Controllers\TicketController', 'detail']);
         $r->addRoute('GET', '/payments/success', ['App\Controllers\PaymentController', 'success']);
         $r->addRoute('GET', '/payments/cancel', ['App\Controllers\PaymentController', 'cancel']);
@@ -70,6 +69,7 @@ try {
 
         // Reservation
         $r->addRoute('POST', '/reservation', ['App\Controllers\ReservationController', 'store']);
+        $r->addRoute('POST', '/reservation/{id:\d+}/update', ['App\Controllers\ReservationController', 'update']);
 
         // -----------------------------------------------------------------
         // Admin: Users CRUD
@@ -152,6 +152,7 @@ try {
         $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'exportOrders']);
         $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'showOrderDetails']);
         $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markOrderAsPaid']);
+        $r->addRoute('POST', '/admin/orders/{id:\d+}/cancel', ['App\Controllers\Admin\OrdersAdminController', 'cancelOrder']);
         $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'showTicketScanner']);
         $r->addRoute('POST', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'scanTicket']);
 

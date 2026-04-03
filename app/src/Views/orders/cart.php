@@ -136,11 +136,19 @@ require __DIR__ . '/../partials/navbar.php';
                         </div>
 
                         <div class="d-flex flex-column flex-md-row gap-2 align-items-md-end">
+                            <?php if ($line->isReservation): ?>
+                            <button type="button" class="btn btn-outline-dark btn-sm"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#reservation-edit-<?= (int) $line->orderItemId ?>">
+                                Edit Reservation
+                            </button>
+                            <?php else: ?>
                             <form method="post" action="<?= htmlspecialchars($line->updateAction) ?>" class="d-flex gap-2 align-items-center">
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                                 <input type="number" min="0" name="quantity" value="<?= (int) $line->quantity ?>" class="form-control" style="max-width: 100px;">
                                 <button type="submit" class="btn btn-outline-dark btn-sm">Update</button>
                             </form>
+                            <?php endif; ?>
 
                             <form method="post" action="<?= htmlspecialchars($line->removeAction) ?>">
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
@@ -153,6 +161,57 @@ require __DIR__ . '/../partials/navbar.php';
                         <span>Unit price: <?= htmlspecialchars($line->unitPriceLabel) ?></span>
                         <span>Total: <?= htmlspecialchars($line->lineTotalLabel) ?></span>
                     </div>
+
+                    <?php if ($line->isReservation): ?>
+                    <div class="collapse mt-3" id="reservation-edit-<?= (int) $line->orderItemId ?>">
+                        <form method="post" action="/reservation/<?= (int) $line->orderItemId ?>/update" class="border-top pt-3">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label">Adults</label>
+                                    <div class="guest-stepper">
+                                        <button type="button" class="stepper-btn"
+                                            data-target="cart-adults-<?= (int) $line->orderItemId ?>"
+                                            data-input="cart-adults-input-<?= (int) $line->orderItemId ?>"
+                                            data-delta="-1" data-min="1">−</button>
+                                        <span class="stepper-value" id="cart-adults-<?= (int) $line->orderItemId ?>"><?= (int) $line->adults ?></span>
+                                        <button type="button" class="stepper-btn"
+                                            data-target="cart-adults-<?= (int) $line->orderItemId ?>"
+                                            data-input="cart-adults-input-<?= (int) $line->orderItemId ?>"
+                                            data-delta="1" data-min="1">+</button>
+                                    </div>
+                                    <input type="hidden" name="adults" id="cart-adults-input-<?= (int) $line->orderItemId ?>" value="<?= (int) $line->adults ?>">
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <label class="form-label">Children</label>
+                                    <div class="guest-stepper">
+                                        <button type="button" class="stepper-btn"
+                                            data-target="cart-children-<?= (int) $line->orderItemId ?>"
+                                            data-input="cart-children-input-<?= (int) $line->orderItemId ?>"
+                                            data-delta="-1" data-min="0">−</button>
+                                        <span class="stepper-value" id="cart-children-<?= (int) $line->orderItemId ?>"><?= (int) $line->children ?></span>
+                                        <button type="button" class="stepper-btn"
+                                            data-target="cart-children-<?= (int) $line->orderItemId ?>"
+                                            data-input="cart-children-input-<?= (int) $line->orderItemId ?>"
+                                            data-delta="1" data-min="0">+</button>
+                                    </div>
+                                    <input type="hidden" name="children" id="cart-children-input-<?= (int) $line->orderItemId ?>" value="<?= (int) $line->children ?>">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Dietary Restrictions</label>
+                                <input type="text" name="dietary" class="form-control"
+                                    value="<?= htmlspecialchars((string) ($line->dietary ?? '')) ?>"
+                                    placeholder="e.g. vegan, nut allergy">
+                            </div>
+
+                            <button type="submit" class="btn btn-dark btn-sm">Save Changes</button>
+                        </form>
+                    </div>
+                    <?php endif; ?>
                 </article>
                 <?php endforeach; ?>
             </div>
@@ -160,5 +219,19 @@ require __DIR__ . '/../partials/navbar.php';
         </div>
     </section>
 </main>
+
+<script>
+document.querySelectorAll('.stepper-btn[data-input]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const display = document.getElementById(btn.dataset.target);
+        const input   = document.getElementById(btn.dataset.input);
+        const min     = parseInt(btn.dataset.min ?? '0', 10);
+        if (!display || !input) return;
+        const newVal = Math.max(min, (parseInt(display.textContent, 10) || 0) + parseInt(btn.dataset.delta, 10));
+        display.textContent = newVal;
+        input.value = newVal;
+    });
+});
+</script>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>

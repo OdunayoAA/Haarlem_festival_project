@@ -17,7 +17,7 @@ require __DIR__ . '/../../partials/navbar.php';
         <div>
             <p class="text-muted mb-1">Order Detail</p>
             <h1 class="mb-1">Order #<?= (int) $viewModel->orderId ?></h1>
-            <p class="text-muted mb-0"><?= htmlspecialchars($viewModel->statusLabel) ?> · <?= htmlspecialchars($viewModel->createdAtLabel) ?></p>
+            <p class="text-muted mb-0"><?= htmlspecialchars($viewModel->statusLabel) ?> ï¿½ <?= htmlspecialchars($viewModel->createdAtLabel) ?></p>
         </div>
 
         <div class="d-flex gap-2">
@@ -26,6 +26,13 @@ require __DIR__ . '/../../partials/navbar.php';
             <form method="post" action="<?= htmlspecialchars($viewModel->markPaidAction) ?>">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
                 <button type="submit" class="btn btn-outline-success">Mark Paid</button>
+            </form>
+            <?php endif; ?>
+            <?php if ($viewModel->canCancel): ?>
+            <form method="post" action="<?= htmlspecialchars($viewModel->cancelAction) ?>"
+                  onsubmit="return confirm('Cancel this order and release all reserved seats?')">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+                <button type="submit" class="btn btn-outline-danger">Cancel Order</button>
             </form>
             <?php endif; ?>
             <button type="button" class="btn btn-dark" onclick="window.print()">Print Order</button>

@@ -19,6 +19,10 @@ final class CartLineViewModel
         public readonly string $removeAction,
         public readonly bool $isFestivalPass,
         public readonly ?string $availabilityLabel = null,
+        public readonly bool $isReservation = false,
+        public readonly int $adults = 0,
+        public readonly int $children = 0,
+        public readonly ?string $dietary = null,
     ) {}
 
     /**
@@ -50,6 +54,10 @@ final class CartLineViewModel
             removeAction: '/cart/items/' . $line->orderItemId . '/remove',
             isFestivalPass: $line->type->value === 'festival_pass',
             availabilityLabel: $availabilityLabel,
+            isReservation: $line->isReservation,
+            adults: $line->adults,
+            children: $line->children,
+            dietary: $line->dietary,
         );
     }
 
