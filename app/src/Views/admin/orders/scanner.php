@@ -88,5 +88,6 @@ require __DIR__ . '/../../partials/navbar.php';
     <?php endif; ?>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="/js/admin-ticket-scanner.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

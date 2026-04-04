@@ -62,32 +62,16 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
         return $commands;
     }
 
-    // This method converts one QR matrix into filled PDF rectangles on the ticket page.
+    // Prints the ticket code on the PDF. Scan the QR on the web ticket page.
     private function qrCommands(QrCodeMatrix $qrCode, int $startX, int $topY, int $moduleSize): array
     {
-        $commands = ['0 g'];
-        $quietZone = 4;
-        $totalModules = $qrCode->size + ($quietZone * 2);
-
-        foreach ($qrCode->modules as $rowIndex => $row) {
-            foreach ($row as $columnIndex => $isDark) {
-                if (!$isDark) {
-                    continue;
-                }
-
-                $x = $startX + (($columnIndex + $quietZone) * $moduleSize);
-                $y = $topY - (($rowIndex + $quietZone + 1) * $moduleSize);
-                $commands[] = $x . ' ' . $y . ' ' . $moduleSize . ' ' . $moduleSize . ' re f';
-            }
-        }
-
-        $captionY = $topY - ($totalModules * $moduleSize) - 18;
-        $commands[] = 'BT';
-        $commands[] = '/F1 10 Tf';
-        $commands[] = $startX . ' ' . $captionY . ' Td';
-        $commands[] = '(' . $this->escapeText($qrCode->value) . ') Tj';
-        $commands[] = 'ET';
-        return $commands;
+        return [
+            'BT',
+            '/F1 12 Tf',
+            $startX . ' ' . ($topY - 20) . ' Td',
+            '(Ticket code: ' . $this->escapeText($qrCode->value) . ') Tj',
+            'ET',
+        ];
     }
 
     // This method renders the final PDF document with a shared font and one stream per page.

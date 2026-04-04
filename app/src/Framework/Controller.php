@@ -34,6 +34,18 @@ abstract class Controller
             $this->ok('/login', 'Please log in');
             exit;
         }
+
+        // Employees can only access the scanner and their own profile.
+        if ($this->sessionUserRole() === UserRole::Employee) {
+            $path = strtok($_SERVER['REQUEST_URI'] ?? '/', '?') ?: '/';
+            $allowed = ['/admin/tickets/scanner', '/profile', '/profile/edit', '/logout'];
+            foreach ($allowed as $prefix) {
+                if (str_starts_with($path, $prefix)) {
+                    return;
+                }
+            }
+            $this->fail('/admin/tickets/scanner', 'Employees can only access the ticket scanner.');
+        }
     }
 
     // Reads the current session role and blocks access when it does not match the allowed CMS roles.
@@ -53,6 +65,7 @@ abstract class Controller
     {
         $this->requireRole(UserRole::Admin);
     }
+
 
     // Protects one controller action so only administrators and employees can continue into staff tools.
     protected function requireAdminOrEmployee(): void
