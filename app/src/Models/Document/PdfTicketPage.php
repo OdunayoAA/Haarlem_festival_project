@@ -10,6 +10,6 @@ final class PdfTicketPage
     public function __construct(
         public readonly string $title,
         public readonly array $lines,
-        public readonly QrCodeMatrix $qrCode,
+        public readonly string $ticketCode,
     ) {}
 }

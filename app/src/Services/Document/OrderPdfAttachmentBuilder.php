@@ -14,7 +14,6 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
 {
     public function __construct(
         private ISimplePdfDocumentBuilder $pdfDocumentBuilder = new SimplePdfDocumentBuilder(),
-        private ITicketQrCodeBuilder $ticketQrCodeBuilder = new TicketQrCodeBuilder(),
     ) {}
 
     /**
@@ -106,7 +105,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
                 $pages[] = new PdfTicketPage(
                     title: 'Ticket ' . $ticket->ticketCode,
                     lines: $this->ticketPageLines($user, $order, $line, $ticket),
-                    qrCode: $this->ticketQrCodeBuilder->build($ticket->ticketCode),
+                    ticketCode: $ticket->ticketCode,
                 );
             }
         }

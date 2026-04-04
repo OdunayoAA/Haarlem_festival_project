@@ -3,7 +3,6 @@
 namespace App\Services\Document;
 
 use App\Models\Document\PdfTicketPage;
-use App\Models\Document\QrCodeMatrix;
 
 final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
 {
@@ -37,12 +36,12 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
         return implode("\n", array_merge($this->textCommands($lines, 50, 790, 18), ['ET']));
     }
 
-    // This method builds one ticket page stream with text on the left and the QR code on the right.
+    // This method builds one ticket page stream with ticket details and the ticket code.
     private function ticketPageStream(PdfTicketPage $page): string
     {
-        $commands = $this->textCommands(array_merge([$page->title, ''], $page->lines), 50, 790, 18);
+        $lines    = array_merge([$page->title, ''], $page->lines, ['', 'Ticket code: ' . $page->ticketCode]);
+        $commands = $this->textCommands($lines, 50, 790, 18);
         $commands[] = 'ET';
-        $commands = array_merge($commands, $this->qrCommands($page->qrCode, 392, 760, 6));
         return implode("\n", $commands);
     }
 
@@ -62,17 +61,6 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
         return $commands;
     }
 
-    // Prints the ticket code on the PDF. Scan the QR on the web ticket page.
-    private function qrCommands(QrCodeMatrix $qrCode, int $startX, int $topY, int $moduleSize): array
-    {
-        return [
-            'BT',
-            '/F1 12 Tf',
-            $startX . ' ' . ($topY - 20) . ' Td',
-            '(Ticket code: ' . $this->escapeText($qrCode->value) . ') Tj',
-            'ET',
-        ];
-    }
 
     // This method renders the final PDF document with a shared font and one stream per page.
     private function document(array $pageStreams): string
