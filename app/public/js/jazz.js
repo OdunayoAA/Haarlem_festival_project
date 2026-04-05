@@ -16,9 +16,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const filterRect = filter.getBoundingClientRect();
     const innerRect = inner.getBoundingClientRect();
+    const offsetLeft = innerRect.left - filterRect.left + filter.scrollLeft;
 
-    highlight.style.left = `${innerRect.left - filterRect.left}px`;
+    highlight.style.left = `${offsetLeft}px`;
     highlight.style.width = `${innerRect.width}px`;
+  }
+
+  function keepPillVisible(button) {
+    button.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
   }
 
   function applyFilter(day) {
@@ -34,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
       buttons.forEach((btn) => btn.classList.remove("pill--active"));
       button.classList.add("pill--active");
 
+      keepPillVisible(button);
       moveHighlight(button);
       applyFilter(button.dataset.filter);
     });
@@ -42,10 +52,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const activeButton = filter.querySelector(".pill--active") || buttons[0];
 
   activeButton.classList.add("pill--active");
+  keepPillVisible(activeButton);
   moveHighlight(activeButton);
   applyFilter(activeButton.dataset.filter);
 
   window.addEventListener("resize", () => {
+    const currentActive = filter.querySelector(".pill--active") || buttons[0];
+
+    moveHighlight(currentActive);
+  });
+
+  filter.addEventListener("scroll", () => {
     const currentActive = filter.querySelector(".pill--active") || buttons[0];
 
     moveHighlight(currentActive);
