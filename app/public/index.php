@@ -61,6 +61,7 @@ try {
         $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'pay']);
         $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'pay']);
         $r->addRoute('POST', '/payments/stripe/start/{id:\d+}', ['App\Controllers\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\PaymentController', 'pay']);
         $r->addRoute('GET', '/tickets/{code:[A-Za-z0-9\-]+}', ['App\Controllers\TicketController', 'detail']);
         $r->addRoute('GET', '/payments/success', ['App\Controllers\PaymentController', 'success']);
         $r->addRoute('GET', '/payments/cancel', ['App\Controllers\PaymentController', 'cancel']);
