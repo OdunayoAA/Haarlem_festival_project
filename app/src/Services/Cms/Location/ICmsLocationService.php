@@ -13,7 +13,7 @@ interface ICmsLocationService
      */
     public function getLocations(): array;
 
-    public function getLocationById(int $id): ?Location;
+    public function getLocationById(int $id): Location;
 
     public function buildEmptyLocationFormInput(): CmsLocationFormInput;
 

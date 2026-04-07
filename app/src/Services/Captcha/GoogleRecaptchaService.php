@@ -2,11 +2,8 @@
 
 namespace App\Services\Captcha;
 
-use App\Exceptions\Auth\CaptchaNotConfiguredException;
-use App\Exceptions\Auth\CaptchaResponseMissingException;
-use App\Exceptions\Auth\CaptchaVerificationFailedException;
-use App\Exceptions\Auth\CaptchaVerificationUnavailableException;
-use App\Exceptions\Auth\InvalidCaptchaVerificationResponseException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ValidationException;
 use App\Models\Auth\RegistrationCaptchaChallenge;
 use App\Models\Captcha\RegistrationCaptchaConfiguration;
 use App\Models\Captcha\RegistrationCaptchaVerificationRequest;
@@ -16,7 +13,7 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
 {
     private const VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 
-    // This method creates the default captcha service with environment configuration.
+    // Creates the default captcha service with environment configuration. //
     public static function createDefault(): self
     {
         return new self(new RegistrationCaptchaConfiguration(
@@ -25,25 +22,25 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
         ));
     }
 
-    // This method creates the captcha service with the provided configuration model.
+    // Creates the captcha service with the provided configuration model. //
     public function __construct(
         private readonly RegistrationCaptchaConfiguration $configuration,
     ) {}
 
-    // This method creates the public registration captcha challenge for the register page.
+    // Creates the public registration captcha challenge for the register page. //
     public function createChallenge(): RegistrationCaptchaChallenge
     {
         return new RegistrationCaptchaChallenge($this->configuration->siteKey);
     }
 
-    // This method validates the submitted registration captcha response.
+    // Validates one submitted registration captcha response. //
     public function validateResponse(string $responseToken, string $remoteIp = ''): void
     {
         $token = trim($responseToken);
         $this->ensureConfigured();
 
         if ($token === '') {
-            throw new CaptchaResponseMissingException();
+            throw new ValidationException('Please complete the captcha challenge.');
         }
 
         $request = new RegistrationCaptchaVerificationRequest(
@@ -56,26 +53,26 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
             return;
         }
 
-        throw new CaptchaVerificationFailedException();
+        throw new ValidationException('Captcha verification failed. Please try again.');
     }
 
-    // This method blocks registration when the Google reCAPTCHA keys are missing.
+    // Blocks registration when the Google reCAPTCHA keys are missing. //
     private function ensureConfigured(): void
     {
         if ($this->configuration->siteKey !== '' && $this->configuration->secretKey !== '') {
             return;
         }
 
-        throw new CaptchaNotConfiguredException();
+        throw new ConflictException('Registration is temporarily unavailable. Google reCAPTCHA is not configured.');
     }
 
-    // This method sends the verification request and returns the typed verification result.
+    // Sends the verification request and returns the typed verification result. //
     private function verify(RegistrationCaptchaVerificationRequest $request): RegistrationCaptchaVerificationResult
     {
         return $this->decodeVerification($this->sendVerification($request));
     }
 
-    // This method sends the raw Google verification request and returns the response body.
+    // Sends the raw Google verification request and returns the response body. //
     private function sendVerification(RegistrationCaptchaVerificationRequest $request): string
     {
         $curl = curl_init();
@@ -94,10 +91,10 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
             return (string) $body;
         }
 
-        throw new CaptchaVerificationUnavailableException();
+        throw new ConflictException('Captcha verification is temporarily unavailable. Please try again later.');
     }
 
-    // This method builds the Google verification request body from the typed request model.
+    // Builds the Google verification request body from the typed request model. //
     private function buildRequestBody(RegistrationCaptchaVerificationRequest $request): string
     {
         $body = 'secret=' . rawurlencode($request->secretKey);
@@ -110,7 +107,7 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
         return $body;
     }
 
-    // This method decodes the raw Google verification response into a typed result model.
+    // Decodes the raw Google verification response into a typed result model. //
     private function decodeVerification(string $body): RegistrationCaptchaVerificationResult
     {
         $decoded = json_decode($body);
@@ -119,6 +116,6 @@ final class GoogleRecaptchaService implements IGoogleRecaptchaService
             return new RegistrationCaptchaVerificationResult((bool) $decoded->success);
         }
 
-        throw new InvalidCaptchaVerificationResponseException();
+        throw new ConflictException('Captcha verification returned an invalid response.');
     }
 }

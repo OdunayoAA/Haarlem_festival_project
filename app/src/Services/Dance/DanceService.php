@@ -2,7 +2,7 @@
 
 namespace App\Services\Dance;
 
-use App\Exceptions\PageNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Models\Dance\DanceArtistDetailPageData;
 use App\Services\Artist\IArtistService;
 use App\Services\Artist\ArtistService;
@@ -21,13 +21,13 @@ final class DanceService implements IDanceService
         private IPageService $pageService,
     ) {}
 
-    // Loads the typed Dance artist detail page data used by the public artist controller.
+    // Loads the typed Dance artist detail page data used by the public artist controller. //
     public function getArtistDetailPage(string $slug): DanceArtistDetailPageData
     {
         $artistDetails = $this->artistService->getArtistDetailsBySlug($slug);
 
         if ($artistDetails === null) {
-            throw new PageNotFoundException("Artist not found: {$slug}");
+            throw new NotFoundException("Artist not found: {$slug}");
         }
 
         return new DanceArtistDetailPageData(

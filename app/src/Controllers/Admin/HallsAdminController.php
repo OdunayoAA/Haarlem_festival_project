@@ -2,15 +2,16 @@
 
 namespace App\Controllers\Admin;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
 use App\Models\Cms\CmsHallFormErrors;
 use App\Models\Cms\CmsHallFormInput;
 use App\Services\Cms\Hall\CmsHallService;
 use App\Services\Cms\Hall\ICmsHallService;
 use App\ViewModels\Admin\Halls\HallFormViewModel;
 use App\ViewModels\Admin\Halls\HallIndexViewModel;
-use RuntimeException;
-
 final class HallsAdminController extends Controller
 {
     public static function createDefault(): self
@@ -35,7 +36,7 @@ final class HallsAdminController extends Controller
                 'viewModel' => $viewModel,
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException $exception) {
             $this->error($exception->getMessage());
             $this->view('admin/halls/index', [
                 'viewModel' => HallIndexViewModel::empty(),
@@ -68,7 +69,7 @@ final class HallsAdminController extends Controller
 
             $this->cmsHallService->createHallFromInput($input);
             $this->ok('/admin/halls', 'Hall created successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderCreateForm($input, new CmsHallFormErrors(form: $exception->getMessage()));
         }
@@ -82,14 +83,8 @@ final class HallsAdminController extends Controller
 
         try {
             $hall = $this->cmsHallService->getHallById($id);
-
-            if ($hall === null) {
-                $this->fail('/admin/halls', 'Hall not found.');
-                return;
-            }
-
             $this->renderEditForm($id, $this->cmsHallService->buildHallFormInputFromHall($hall), CmsHallFormErrors::empty());
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/halls', $exception->getMessage());
         }
     }
@@ -112,9 +107,11 @@ final class HallsAdminController extends Controller
 
             $this->cmsHallService->updateHallFromInput($id, $input);
             $this->ok('/admin/halls', 'Hall updated successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderEditForm($id, $input, new CmsHallFormErrors(form: $exception->getMessage()));
+        } catch (NotFoundException $exception) {
+            $this->fail('/admin/halls', $exception->getMessage());
         }
     }
 
@@ -128,7 +125,7 @@ final class HallsAdminController extends Controller
             $this->requireCsrfToken();
             $this->cmsHallService->deleteHall($id);
             $this->ok('/admin/halls', 'Hall deleted successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/halls', $exception->getMessage());
         }
     }

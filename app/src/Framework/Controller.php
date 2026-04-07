@@ -2,6 +2,7 @@
 namespace App\Framework;
 
 use App\Enum\UserRole;
+use App\Exceptions\ForbiddenException;
 use App\Services\Order\OrderService;
 
 abstract class Controller
@@ -10,24 +11,27 @@ abstract class Controller
     protected array $viewBag = [];
     private ?OrderService $orderService = null;
 
+    // Renders one view with the shared controller view data. //
     protected function view(string $path, array $data = []): void {
         View::render($path, $this->withSharedViewData($data), $this->viewBag);
     }
 
+    // Stores one error message for the next render. //
     protected function error(string $msg): void { $this->viewBag['error'] = $msg; }
 
+    // Redirects with one success flash message. //
     protected function ok(string $to, string $msg): void {
         TempData::set('success', $msg);
         header("Location: $to"); exit;
     }
 
+    // Redirects with one error flash message. //
     protected function fail(string $to, string $msg): void {
         TempData::set('error', $msg);
         header("Location: $to"); exit;
     }
 
-    //role based access control helpers
-
+    // Guards one controller action so a logged-in session user is required. //
     protected function requireLogin(): void
     {
         if (!$this->hasSessionUser()) {
@@ -48,7 +52,7 @@ abstract class Controller
         }
     }
 
-    // Reads the current session role and blocks access when it does not match the allowed CMS roles.
+    // Guards one controller action so the session role matches one allowed CMS role. //
     protected function requireRole(UserRole ...$roles): void
     {
         $this->requireLogin();
@@ -60,19 +64,19 @@ abstract class Controller
         $this->forbidden();
     }
 
-    // Protects one controller action so only administrators can continue into the CMS flow.
+    // Guards one controller action so only administrators can continue into the CMS flow. //
     protected function requireAdmin(): void
     {
         $this->requireRole(UserRole::Admin);
     }
 
-
-    // Protects one controller action so only administrators and employees can continue into staff tools.
+    // Guards one controller action so only administrators and employees can continue into staff tools. //
     protected function requireAdminOrEmployee(): void
     {
         $this->requireRole(UserRole::Admin, UserRole::Employee);
     }
 
+    // Returns one JSON response and stops the current request. //
     protected function json($data, int $status = 200): void
     {
         http_response_code($status);
@@ -81,11 +85,13 @@ abstract class Controller
         exit;
     }
 
+    // Returns the shared CSRF token for forms. //
     protected function csrfToken(): string
     {
         return Csrf::token();
     }
 
+    // Guards one POST action so it only continues with a valid CSRF token. //
     protected function requireCsrfToken(?string $token = null): void
     {
         $providedToken = $token;
@@ -96,45 +102,47 @@ abstract class Controller
         }
 
         if (!Csrf::verify($providedToken)) {
-            throw new \RuntimeException('Invalid CSRF token. Please refresh and try again.');
+            throw new ForbiddenException('Invalid CSRF token. Please refresh and try again.');
         }
     }
 
+    // Returns one JSON bad-request response. //
     protected function badRequest(string $message = 'Bad request'): void
     {
         $this->json(['error' => $message], 400);
     }
 
+    // Returns one JSON not-found response. //
     protected function notFound(string $message = 'Not found'): void
     {
         $this->json(['error' => $message], 404);
     }
 
-    // Reads the logged-in user id from the current session for shared controller flows.
+    // Reads the logged-in user id from the current session for shared controller flows. //
     protected function sessionUserId(): int
     {
         return (int) ($this->sessionUser()['id'] ?? 0);
     }
 
-    // Resolves the current session role into the shared enum used across controllers.
+    // Resolves the current session role into the shared enum used across controllers. //
     protected function sessionUserRole(): ?UserRole
     {
         return UserRole::tryFrom((string) ($this->sessionUser()['role'] ?? ''));
     }
 
-    // Stores the logged-in user payload in the current PHP session.
+    // Stores the logged-in user payload in the current PHP session. //
     protected function storeSessionUser(array $user): void
     {
         $_SESSION['user'] = $user;
     }
 
-    // Clears the logged-in user payload from the current PHP session.
+    // Clears the logged-in user payload from the current PHP session. //
     protected function clearSessionUser(): void
     {
         unset($_SESSION['user']);
     }
 
-    // Reads the logged-in user payload from the current session.
+    // Reads the logged-in user payload from the current session. //
     protected function sessionUser(): array
     {
         $user = $_SESSION['user'] ?? [];
@@ -142,20 +150,20 @@ abstract class Controller
         return is_array($user) ? $user : [];
     }
 
-    // Adds shared view data such as the live cart count for the navbar.
+    // Adds shared view data such as the live cart count for the navbar. //
     private function withSharedViewData(array $data): array
     {
         $data['cartCount'] = $data['cartCount'] ?? $this->currentCartCount();
         return $data;
     }
 
-    // Checks whether the current request has a logged-in user in the session.
+    // Checks whether the current request has a logged-in user in the session. //
     private function hasSessionUser(): bool
     {
         return $this->sessionUser() !== [];
     }
 
-    // Checks whether the current session role matches any of the allowed enum roles.
+    // Checks whether the current session role matches any of the allowed enum roles. //
     private function hasAnyRole(array $roles): bool
     {
         $currentRole = $this->sessionUserRole();
@@ -167,7 +175,7 @@ abstract class Controller
         return in_array($currentRole, $roles, true);
     }
 
-    // Renders the shared forbidden page for blocked controller actions.
+    // Renders the shared forbidden page for blocked controller actions. //
     private function forbidden(): void
     {
         http_response_code(403);
@@ -176,7 +184,7 @@ abstract class Controller
         exit;
     }
 
-    // Loads the current logged-in user's cart count from the shared order service.
+    // Loads the current logged-in user's cart count from the shared order service. //
     private function currentCartCount(): int
     {
         $userId = $this->sessionUserId();
@@ -192,7 +200,7 @@ abstract class Controller
         }
     }
 
-    // resolves the shared order service used by controller-wide helpers.
+    // Resolves the shared order service used by controller-wide helpers. //
     private function orderService(): OrderService
     {
         if ($this->orderService === null) {

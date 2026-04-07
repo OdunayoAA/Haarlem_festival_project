@@ -4,6 +4,6 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-final class PageNotFoundException extends RuntimeException
+final class ConflictException extends RuntimeException
 {
 }

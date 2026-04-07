@@ -13,7 +13,7 @@ interface ICmsCuisineService
      */
     public function getCuisines(): array;
 
-    public function getCuisineById(int $id): ?Cuisine;
+    public function getCuisineById(int $id): Cuisine;
 
     public function buildEmptyCuisineFormInput(): CmsCuisineFormInput;
 

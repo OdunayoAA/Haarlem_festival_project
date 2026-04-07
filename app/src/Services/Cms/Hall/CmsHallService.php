@@ -2,6 +2,9 @@
 
 namespace App\Services\Cms\Hall;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Models\Cms\CmsHallFormErrors;
 use App\Models\Cms\CmsHallFormInput;
 use App\Models\Hall;
@@ -10,7 +13,6 @@ use App\Repositories\Hall\HallRepository;
 use App\Repositories\Hall\IHallRepository;
 use App\Repositories\Location\ILocationRepository;
 use App\Repositories\Location\LocationRepository;
-use RuntimeException;
 use Throwable;
 
 final class CmsHallService implements ICmsHallService
@@ -28,52 +30,58 @@ final class CmsHallService implements ICmsHallService
     /**
      * @return Hall[]
      */
-    // Loads every hall used by the admin CMS hall library.
+    // Loads every hall used by the admin CMS hall library. //
     public function getHalls(): array
     {
         try {
             return $this->hallRepository->findAll();
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to load halls.', 0, $throwable);
+            throw new ConflictException('Failed to load halls.', 0, $throwable);
         }
     }
 
     /**
      * @return Location[]
      */
-    // Loads every location so the hall editor can present DB-backed location choices.
+    // Loads every location so the hall editor can present DB-backed location choices. //
     public function getLocations(): array
     {
         try {
             return $this->locationRepository->findAll();
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to load location options.', 0, $throwable);
+            throw new ConflictException('Failed to load location options.', 0, $throwable);
         }
     }
 
-    // Loads one hall by id for the admin edit flow.
-    public function getHallById(int $id): ?Hall
+    // Loads one hall by id for the admin edit flow. //
+    public function getHallById(int $id): Hall
     {
         try {
-            return $this->hallRepository->findById($id);
+            $hall = $id > 0 ? $this->hallRepository->findById($id) : null;
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to load the requested hall.', 0, $throwable);
+            throw new ConflictException('Failed to load the requested hall.', 0, $throwable);
         }
+
+        if ($hall === null) {
+            throw new NotFoundException('Hall not found.');
+        }
+
+        return $hall;
     }
 
-    // Builds the empty typed hall form input for the admin create screen.
+    // Builds the empty typed hall form input for the admin create screen. //
     public function buildEmptyHallFormInput(): CmsHallFormInput
     {
         return CmsHallFormInput::empty();
     }
 
-    // Builds typed hall form input from the posted admin request body.
+    // Builds typed hall form input from the posted admin request body. //
     public function buildHallFormInputFromRequest(array $request): CmsHallFormInput
     {
         return CmsHallFormInput::fromRequest($request);
     }
 
-    // Builds typed hall form input from the stored hall model for editing.
+    // Builds typed hall form input from the stored hall model for editing. //
     public function buildHallFormInputFromHall(Hall $hall): CmsHallFormInput
     {
         return new CmsHallFormInput(
@@ -83,7 +91,7 @@ final class CmsHallService implements ICmsHallService
         );
     }
 
-    // Validates the typed hall form input before the repository is called.
+    // Validates the typed hall form input before the repository is called. //
     public function validateHallFormInput(CmsHallFormInput $input): CmsHallFormErrors
     {
         $locationError = '';
@@ -95,7 +103,7 @@ final class CmsHallService implements ICmsHallService
                 $locationError = 'The selected location does not exist.';
             }
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to validate the selected location.', 0, $throwable);
+            throw new ConflictException('Failed to validate the selected location.', 0, $throwable);
         }
 
         $capacityError = '';
@@ -112,7 +120,7 @@ final class CmsHallService implements ICmsHallService
         );
     }
 
-    // Creates one hall from the validated admin form input.
+    // Creates one hall from the validated admin form input. //
     public function createHallFromInput(CmsHallFormInput $input): int
     {
         $this->assertValidInput($input);
@@ -120,54 +128,46 @@ final class CmsHallService implements ICmsHallService
         try {
             return $this->hallRepository->create($this->mapHall($input));
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to create the hall.', 0, $throwable);
+            throw new ConflictException('Failed to create the hall.', 0, $throwable);
         }
     }
 
-    // Updates one existing hall from the validated admin form input.
+    // Updates one existing hall from the validated admin form input. //
     public function updateHallFromInput(int $id, CmsHallFormInput $input): bool
     {
         $this->assertValidInput($input);
-        $existingHall = $this->getHallById($id);
-
-        if ($existingHall === null) {
-            throw new RuntimeException('Hall not found.');
-        }
+        $this->getHallById($id);
 
         try {
             return $this->hallRepository->update($this->mapHall($input, $id));
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to update the hall.', 0, $throwable);
+            throw new ConflictException('Failed to update the hall.', 0, $throwable);
         }
     }
 
-    // Deletes one existing hall while surfacing repository failures as admin-safe errors.
+    // Deletes one existing hall while surfacing repository failures as admin-safe errors. //
     public function deleteHall(int $id): bool
     {
-        $existingHall = $this->getHallById($id);
-
-        if ($existingHall === null) {
-            throw new RuntimeException('Hall not found.');
-        }
+        $this->getHallById($id);
 
         try {
             return $this->hallRepository->delete($id);
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to delete the hall. It may still be used by festival sessions.', 0, $throwable);
+            throw new ConflictException('Failed to delete the hall. It may still be used by festival sessions.', 0, $throwable);
         }
     }
 
-    // Throws a business exception when the typed hall input is not valid.
+    // Throws a business exception when the typed hall input is not valid. //
     private function assertValidInput(CmsHallFormInput $input): void
     {
         $errors = $this->validateHallFormInput($input);
 
         if ($errors->hasAny()) {
-            throw new RuntimeException('The submitted hall data is invalid.');
+            throw new ValidationException('The submitted hall data is invalid.');
         }
     }
 
-    // Maps typed hall form input into the shared hall model used by the repository.
+    // Maps typed hall form input into the shared hall model used by the repository. //
     private function mapHall(CmsHallFormInput $input, ?int $id = null): Hall
     {
         return new Hall(

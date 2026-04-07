@@ -2,6 +2,9 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
 use App\Models\Order;
 use App\Models\Order\CheckoutOrder;
 use App\Models\Order\OrderTicketReference;
@@ -21,7 +24,6 @@ use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
 use App\Services\Mail\IMailService;
 use App\Services\Mail\MailService;
-use RuntimeException;
 
 final class CheckoutService implements ICheckoutService
 {
@@ -136,7 +138,7 @@ final class CheckoutService implements ICheckoutService
         $order = $this->orderRepository->findActiveCartByUserId($userId);
 
         if ($order === null) {
-            throw new RuntimeException('Your cart is empty.');
+            throw new ConflictException('Your cart is empty.');
         }
 
         return $order;
@@ -151,7 +153,7 @@ final class CheckoutService implements ICheckoutService
         $order = $this->requireOrder($orderId);
 
         if ($order->userId !== $userId) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -166,7 +168,7 @@ final class CheckoutService implements ICheckoutService
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -181,7 +183,7 @@ final class CheckoutService implements ICheckoutService
         $user = $this->userRepository->find($userId);
 
         if ($user === null) {
-            throw new RuntimeException('User not found.');
+            throw new NotFoundException('User not found.');
         }
 
         return $user;
@@ -198,7 +200,7 @@ final class CheckoutService implements ICheckoutService
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
 
         if ($orderItems === []) {
-            throw new RuntimeException('Your cart is empty.');
+            throw new ConflictException('Your cart is empty.');
         }
 
         return $orderItems;
@@ -268,10 +270,15 @@ final class CheckoutService implements ICheckoutService
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
-            throw new RuntimeException('Please log in to continue to checkout.');
+            throw new UnauthorizedException('Please log in to continue to checkout.');
         }
     }
 }
+
+
+
+
+
 
 
 

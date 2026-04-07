@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Exceptions\PageNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Page\PageService;
@@ -32,13 +32,13 @@ final class EventController extends Controller
             $this->view('Page/detail', [
                 'viewModel' => PublicPageViewModel::forDetail($this->pageService->getEventDetailPage($slug)),
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception);
         }
     }
 
     // Renders the shared public error page for public event failures.
-    private function renderError(PageNotFoundException $exception): void
+    private function renderError(NotFoundException $exception): void
     {
         $message = $exception->getMessage();
         $statusCode = stripos($message, 'not found') !== false ? 404 : 500;

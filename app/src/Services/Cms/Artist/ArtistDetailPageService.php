@@ -3,7 +3,7 @@
 namespace App\Services\Cms\Artist;
 
 use App\Enum\EventType;
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
 use App\Models\Artist;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -27,7 +27,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         private IPageSectionRepository $pageSectionRepository,
     ) {}
 
-    // Loads the linked public detail page for one artist.
+    // Loads the linked public detail page for one artist. //
     public function findDetailPage(Artist $artist): ?Page
     {
         $slug = trim((string) ($artist->slug ?? ''));
@@ -35,7 +35,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         return $slug === '' ? null : $this->pageRepository->findDanceArtistDetailBySlug($slug);
     }
 
-    // Saves the linked public detail page for one artist.
+    // Saves the linked public detail page for one artist. //
     public function saveDetailPage(Artist $artist, int $createdBy, ?string $previousSlug = null): Page
     {
         $pageDefinitionId = $this->requirePageDefinitionId();
@@ -48,7 +48,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         return $this->updateDetailPage($page, $artist, $createdBy, $pageDefinitionId);
     }
 
-    // Deletes the linked public detail page and its sections.
+    // Deletes the linked public detail page and its sections. //
     public function deleteDetailPage(Artist $artist): void
     {
         $page = $this->findDetailPage($artist);
@@ -61,7 +61,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         $this->pageRepository->delete($page->id);
     }
 
-    // Finds the existing public detail page for the current or previous slug.
+    // Finds the existing public detail page for the current or previous slug. //
     private function findExistingPage(Artist $artist, ?string $previousSlug): ?Page
     {
         $oldSlug = trim((string) $previousSlug);
@@ -77,7 +77,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         return $this->findDetailPage($artist);
     }
 
-    // Creates one new public detail page and its template sections.
+    // Creates one new public detail page and its template sections. //
     private function createDetailPage(Artist $artist, int $createdBy, int $pageDefinitionId): Page
     {
         $pageId = $this->pageRepository->create($this->newDetailPage($artist, $createdBy, $pageDefinitionId));
@@ -89,7 +89,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         return $this->requirePageById($pageId);
     }
 
-    // Updates one existing public detail page and repairs its section set.
+    // Updates one existing public detail page and repairs its section set. //
     private function updateDetailPage(Page $page, Artist $artist, int $createdBy, int $pageDefinitionId): Page
     {
         $this->pageRepository->update($this->updatedDetailPage($page, $artist, $createdBy, $pageDefinitionId));
@@ -101,7 +101,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         return $this->requirePageById((int) $page->id);
     }
 
-    // Builds one new detail page model for the selected artist.
+    // Builds one new detail page model for the selected artist. //
     private function newDetailPage(Artist $artist, int $createdBy, int $pageDefinitionId): Page
     {
         return new Page(
@@ -115,7 +115,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         );
     }
 
-    // Builds one updated detail page model for the selected artist.
+    // Builds one updated detail page model for the selected artist. //
     private function updatedDetailPage(Page $page, Artist $artist, int $createdBy, int $pageDefinitionId): Page
     {
         return new Page(
@@ -132,7 +132,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         );
     }
 
-    // Repairs one artist page so it only contains the allowed template sections.
+    // Repairs one artist page so it only contains the allowed template sections. //
     private function repairSections(int $pageId, int $pageDefinitionId): void
     {
         $existingTypes = $this->removeInvalidSections($pageId);
@@ -149,7 +149,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     /**
      * @return string[]
      */
-    // Removes invalid sections and returns the remaining section types.
+    // Removes invalid sections and returns the remaining section types. //
     private function removeInvalidSections(int $pageId): array
     {
         $existingTypes = [];
@@ -172,13 +172,13 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     /**
      * @return PageSection[]
      */
-    // Loads the allowed template sections from the live artist page template.
+    // Loads the allowed template sections from the live artist page template. //
     private function templateSections(int $pageDefinitionId): array
     {
         $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
 
         if ($templatePage?->id === null) {
-            throw new CmsPageException('The Dance artist page template is missing in the CMS.');
+            throw new ConflictException('The Dance artist page template is missing in the CMS.');
         }
 
         $sections = array_values(array_filter(
@@ -187,13 +187,13 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         ));
 
         if ($sections === []) {
-            throw new CmsPageException('The Dance artist page template has no editable sections.');
+            throw new ConflictException('The Dance artist page template has no editable sections.');
         }
 
         return $sections;
     }
 
-    // Builds one cloned section row for the selected artist detail page.
+    // Builds one cloned section row for the selected artist detail page. //
     private function clonedSection(int $pageId, PageSection $templateSection, int $index): PageSection
     {
         return new PageSection(
@@ -213,7 +213,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         );
     }
 
-    // Resolves the page-definition id used by all artist detail pages.
+    // Resolves the page-definition id used by all artist detail pages. //
     private function requirePageDefinitionId(): int
     {
         $pageDefinitionId = $this->pageRepository->findPageDefinitionIdByCode(self::PAGE_DEFINITION_CODE);
@@ -222,10 +222,10 @@ final class ArtistDetailPageService implements IArtistDetailPageService
             return $pageDefinitionId;
         }
 
-        throw new CmsPageException('The Dance artist page template is missing in the CMS.');
+        throw new ConflictException('The Dance artist page template is missing in the CMS.');
     }
 
-    // Loads one stored page by id or throws the CMS message.
+    // Loads one stored page by id or throws the CMS message. //
     private function requirePageById(int $pageId): Page
     {
         $page = $this->pageRepository->findById($pageId);
@@ -234,6 +234,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
             return $page;
         }
 
-        throw new CmsPageException('The linked Dance artist page could not be loaded.');
+        throw new NotFoundException('The linked Dance artist page could not be loaded.');
     }
 }
+use App\Exceptions\NotFoundException;

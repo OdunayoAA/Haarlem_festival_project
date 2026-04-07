@@ -2,7 +2,7 @@
 
 namespace App\Controllers\Artist;
 
-use App\Exceptions\PageNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Dance\IDanceService;
 use App\Services\Dance\DanceService;
@@ -18,7 +18,7 @@ final class ArtistController extends Controller
 
     public function __construct(private IDanceService $danceService) {}
 
-    // Loads the public Dance artist detail page.
+    // Get: loads the public Dance artist detail page. //
     public function detail(array $params): void
     {
         $slug = trim((string) ($params['slug'] ?? ''));
@@ -34,12 +34,12 @@ final class ArtistController extends Controller
             $this->view('dance/artist_detail', [
                 'viewModel' => $viewModel,
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception->getMessage(), 404, 'Artist not found');
         }
     }
 
-    // Renders the shared public error page for Dance artist failures.
+    // Renders the shared public error page for Dance artist failures. //
     private function renderError(string $message, int $statusCode, string $title): void
     {
         http_response_code($statusCode);

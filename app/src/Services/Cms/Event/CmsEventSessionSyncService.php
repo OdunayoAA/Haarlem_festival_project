@@ -2,7 +2,7 @@
 
 namespace App\Services\Cms\Event;
 
-use App\Exceptions\CmsEventException;
+use App\Exceptions\ConflictException;
 use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
 use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
 use App\Models\Cms\CmsEventPassFormInput;
@@ -35,7 +35,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @return CmsEventSessionFormInput[]
      */
-    // Maps the stored sessions and ticket prices for one event into the typed CMS form rows.
+    // Maps the stored sessions and ticket prices for one event into the typed CMS form rows. //
     public function mapSessionsForEvent(int $eventId): array
     {
         $ticketTypes = $this->ticketTypeRepository->findAll();
@@ -69,7 +69,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @return CmsEventPassFormInput[]
      */
-    // Maps the stored shared festival passes for one event type into typed CMS pass rows.
+    // Maps the stored shared festival passes for one event type into typed CMS pass rows. //
     public function mapPassesForEventType(int $eventTypeId): array
     {
         return array_map(
@@ -81,7 +81,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @param CmsEventSessionFormInput[] $requestedSessions
      */
-    // Syncs the requested CMS session rows and their pricing against the stored event sessions.
+    // Syncs the requested CMS session rows and their pricing against the stored event sessions. //
     public function syncSessions(int $eventId, array $requestedSessions): void
     {
         $existingSessions = $this->sessionRepository->findByEventId($eventId);
@@ -110,7 +110,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
             $existingSession = $sessionInput->id !== null ? ($existingSessionsById[$sessionInput->id] ?? null) : null;
 
             if ($sessionInput->id !== null && $existingSession === null) {
-                throw new CmsEventException('A submitted session could not be matched to this event.');
+                throw new ConflictException('A submitted session could not be matched to this event.');
             }
 
             $sessionModel = $this->modelMapper->mapSession($sessionInput, $eventId, $existingSession);
@@ -130,7 +130,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @param CmsEventPassFormInput[] $requestedPasses
      */
-    // Syncs the requested CMS festival passes against the stored shared event-type passes.
+    // Syncs the requested CMS festival passes against the stored shared event-type passes. //
     public function syncPasses(int $eventTypeId, array $requestedPasses): void
     {
         $existingPasses = $this->festivalPassRepository->findByEventTypeId($eventTypeId);
@@ -159,7 +159,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
             $existingPass = $festivalPassInput->id !== null ? ($existingPassesById[$festivalPassInput->id] ?? null) : null;
 
             if ($festivalPassInput->id !== null && $existingPass === null) {
-                throw new CmsEventException('A submitted festival pass could not be matched to this event type.');
+                throw new ConflictException('A submitted festival pass could not be matched to this event type.');
             }
 
             $festivalPassModel = $this->modelMapper->mapFestivalPass($festivalPassInput, $eventTypeId, $existingPass);
@@ -176,7 +176,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @return TicketType[]
      */
-    // Loads the ticket types used by the shared CMS event editor.
+    // Loads the ticket types used by the shared CMS event editor. //
     public function getTicketTypes(): array
     {
         return $this->ticketTypeRepository->findAll();
@@ -186,7 +186,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
      * @param TicketType[] $ticketTypes
      * @return array<int, string>
      */
-    // Builds the ticket-type lookup used when mapping nested ticket-price rows.
+    // Builds the ticket-type lookup used when mapping nested ticket-price rows. //
     private function ticketTypeNamesById(array $ticketTypes): array
     {
         $namesById = [];
@@ -200,7 +200,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         return $namesById;
     }
 
-    // Replaces the stored ticket prices for one session while preserving the existing sold row ids.
+    // Replaces the stored ticket prices for one session while preserving the existing sold row ids. //
     private function syncTicketPrices(int $sessionId, CmsEventSessionFormInput $sessionInput): void
     {
         $existingPricesByTypeId = $this->existingPricesByTypeId($sessionId);
@@ -209,7 +209,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         $this->storeRequestedTicketPrices($sessionId, $existingPricesByTypeId, $requestedPricesByTypeId);
     }
 
-    // Deletes one removed session only when none of its ticket prices have already been sold.
+    // Deletes one removed session only when none of its ticket prices have already been sold. //
     private function deleteRemovedSession(int $sessionId): void
     {
         $ticketPriceIds = array_map(
@@ -218,7 +218,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         );
 
         if ($this->hasSoldTicketPrices($ticketPriceIds)) {
-            throw new CmsEventException('You cannot remove a session that already has sold tickets.');
+            throw new ConflictException('You cannot remove a session that already has sold tickets.');
         }
 
         $this->ticketRepository->deleteBySessionId($sessionId);
@@ -229,7 +229,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @return array<int, TicketPrice>
      */
-    // Loads the stored ticket prices for one session keyed by ticket type so sold ids can be preserved.
+    // Loads the stored ticket prices for one session keyed by ticket type so sold ids can be preserved. //
     private function existingPricesByTypeId(int $sessionId): array
     {
         $pricesByTypeId = [];
@@ -244,7 +244,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @return array<int, CmsEventTicketPriceFormInput>
      */
-    // Loads the submitted non-empty ticket-price rows keyed by ticket type.
+    // Loads the submitted non-empty ticket-price rows keyed by ticket type. //
     private function requestedPricesByTypeId(CmsEventSessionFormInput $sessionInput): array
     {
         $pricesByTypeId = [];
@@ -264,7 +264,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
      * @param array<int, TicketPrice> $existingPricesByTypeId
      * @param array<int, CmsEventTicketPriceFormInput> $requestedPricesByTypeId
      */
-    // Deletes the stored ticket-price rows that were removed from the CMS when they have not been sold.
+    // Deletes the stored ticket-price rows that were removed from the CMS when they have not been sold. //
     private function deleteRemovedTicketPrices(array $existingPricesByTypeId, array $requestedPricesByTypeId): void
     {
         $removedPrices = array_filter(
@@ -274,7 +274,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         $removedIds = array_map(static fn(TicketPrice $ticketPrice): int => $ticketPrice->id, $removedPrices);
 
         if ($this->hasSoldTicketPrices($removedIds)) {
-            throw new CmsEventException('You cannot remove a ticket price that already has sold tickets.');
+            throw new ConflictException('You cannot remove a ticket price that already has sold tickets.');
         }
 
         foreach ($removedIds as $ticketPriceId) {
@@ -286,7 +286,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
      * @param array<int, TicketPrice> $existingPricesByTypeId
      * @param array<int, CmsEventTicketPriceFormInput> $requestedPricesByTypeId
      */
-    // Stores the submitted ticket-price rows while preserving the existing sold row ids.
+    // Stores the submitted ticket-price rows while preserving the existing sold row ids. //
     private function storeRequestedTicketPrices(int $sessionId, array $existingPricesByTypeId, array $requestedPricesByTypeId): void
     {
         foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) 
@@ -295,7 +295,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         }
     }
 
-    // Stores one submitted ticket-price row by updating the existing row or creating a new one.
+    // Stores one submitted ticket-price row by updating the existing row or creating a new one. //
     private function storeRequestedTicketPrice(int $sessionId, int $ticketTypeId, CmsEventTicketPriceFormInput $ticketPriceInput, ?TicketPrice $existingPrice): void
     {
         $ticketPrice = $this->modelMapper->mapTicketPrice($sessionId, $ticketTypeId, $ticketPriceInput, $existingPrice);
@@ -311,7 +311,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     /**
      * @param int[] $ticketPriceIds
      */
-    // Tells the CMS whether one of the selected ticket prices already has sold order lines.
+    // Tells the CMS whether one of the selected ticket prices already has sold order lines. //
     private function hasSoldTicketPrices(array $ticketPriceIds): bool
     {
         return $this->orderItemRepository->existsForTicketPriceIds(array_values($ticketPriceIds));

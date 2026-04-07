@@ -2,12 +2,13 @@
 
 namespace App\Controllers;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Order\CheckoutService;
 use App\Services\Order\ICheckoutService;
 use App\ViewModels\Order\CheckoutPageViewModel;
 use App\ViewModels\Order\OrderDetailPageViewModel;
-use RuntimeException;
 
 final class CheckoutController extends Controller
 {
@@ -18,9 +19,7 @@ final class CheckoutController extends Controller
 
     public function __construct(private ICheckoutService $checkoutService) {}
 
-    /**
-     * Loads the checkout page from the current active cart.
-     */
+    // Get: loads the checkout page from the current active cart. //
     public function index(array $vars = []): void
     {
         $this->requireLogin();
@@ -31,14 +30,12 @@ final class CheckoutController extends Controller
                 'viewModel' => CheckoutPageViewModel::fromCheckout($this->checkoutService->getCheckout($userId)),
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|NotFoundException $exception) {
             $this->fail('/cart', $exception->getMessage());
         }
     }
 
-    /**
-     * Loads one user-owned order detail page.
-     */
+    // Get: loads one user-owned order detail page. //
     public function detail(array $vars = []): void
     {
         $this->requireLogin();
@@ -50,7 +47,7 @@ final class CheckoutController extends Controller
                 'viewModel' => OrderDetailPageViewModel::fromOrder($this->checkoutService->getOrderDetail($userId, $orderId)),
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException $exception) {
             $this->fail('/program', $exception->getMessage());
         }
     }

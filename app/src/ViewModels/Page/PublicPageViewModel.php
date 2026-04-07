@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Page;
 
-use App\Exceptions\PageNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Models\Page;
 
 final class PublicPageViewModel
@@ -56,7 +56,7 @@ final class PublicPageViewModel
             'landing-dance', 'detail-dance-artist' => 'dance',
             'landing-history', 'detail-history-event' => 'history',
             'landing-stories', 'detail-stories-event' => 'story',
-            default => throw new PageNotFoundException('The requested page template could not be resolved.'),
+            default => throw new NotFoundException('The requested page template could not be resolved.'),
         };
     }
 

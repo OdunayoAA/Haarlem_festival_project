@@ -2,10 +2,14 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
+use App\Exceptions\ValidationException;
 use App\Models\Order;
 use App\Models\Order\PaymentCompletionResult;
 use App\Models\Order\PaymentRedirect;
-use App\Models\OrderItem;
 use App\Models\Order\StripeCheckoutSessionData;
 use App\Models\User\User;
 use App\Repositories\Order\IOrderItemRepository;
@@ -14,7 +18,6 @@ use App\Repositories\Order\OrderItemRepository;
 use App\Repositories\Order\OrderRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
-use RuntimeException;
 
 final class OnlinePaymentService implements IOnlinePaymentService
 {
@@ -106,7 +109,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $event = json_decode($payload, true);
 
         if (!is_array($event)) {
-            throw new RuntimeException('Invalid Stripe webhook payload.');
+            throw new ValidationException('Invalid Stripe webhook payload.');
         }
 
         $eventType = (string) ($event['type'] ?? '');
@@ -118,7 +121,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $sessionId = (string) ($event['data']['object']['id'] ?? '');
 
         if ($sessionId === '') {
-            throw new RuntimeException('Stripe webhook session id is missing.');
+            throw new ValidationException('Stripe webhook session id is missing.');
         }
 
         $session = $this->stripeApiClient->retrieveCheckoutSession($sessionId);
@@ -166,7 +169,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $order = $this->requireOrder($orderId);
 
         if ($order->userId !== $userId) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -181,7 +184,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -196,7 +199,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $user = $this->userRepository->find($userId);
 
         if ($user === null) {
-            throw new RuntimeException('User not found.');
+            throw new NotFoundException('User not found.');
         }
 
         return $user;
@@ -209,11 +212,11 @@ final class OnlinePaymentService implements IOnlinePaymentService
     private function assertPaidSession(StripeCheckoutSessionData $session, int $orderId): void
     {
         if ($session->orderId !== $orderId) {
-            throw new RuntimeException('Stripe returned a payment session for a different order.');
+            throw new ConflictException('Stripe returned a payment session for a different order.');
         }
 
         if ($session->paymentStatus !== 'paid') {
-            throw new RuntimeException('Stripe has not marked this payment as paid yet.');
+            throw new ConflictException('Stripe has not marked this payment as paid yet.');
         }
     }
 
@@ -259,7 +262,12 @@ final class OnlinePaymentService implements IOnlinePaymentService
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
-            throw new RuntimeException('Please log in to continue to payment.');
+            throw new UnauthorizedException('Please log in to continue to payment.');
         }
     }
 }
+
+
+
+
+

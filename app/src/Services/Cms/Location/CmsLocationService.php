@@ -2,12 +2,14 @@
 
 namespace App\Services\Cms\Location;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Models\Cms\CmsLocationFormErrors;
 use App\Models\Cms\CmsLocationFormInput;
 use App\Models\Location;
 use App\Repositories\Location\ILocationRepository;
 use App\Repositories\Location\LocationRepository;
-use RuntimeException;
 use Throwable;
 
 final class CmsLocationService implements ICmsLocationService
@@ -22,39 +24,45 @@ final class CmsLocationService implements ICmsLocationService
     /**
      * @return Location[]
      */
-    // Loads every location used by the admin CMS location library.
+    // Loads every location used by the admin CMS location library. //
     public function getLocations(): array
     {
         try {
             return $this->locationRepository->findAll();
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to load locations.', 0, $throwable);
+            throw new ConflictException('Failed to load locations.', 0, $throwable);
         }
     }
 
-    // Loads one location by id for the admin edit flow.
-    public function getLocationById(int $id): ?Location
+    // Loads one location by id for the admin edit flow. //
+    public function getLocationById(int $id): Location
     {
         try {
-            return $this->locationRepository->findById($id);
+            $location = $id > 0 ? $this->locationRepository->findById($id) : null;
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to load the requested location.', 0, $throwable);
+            throw new ConflictException('Failed to load the requested location.', 0, $throwable);
         }
+
+        if ($location === null) {
+            throw new NotFoundException('Location not found.');
+        }
+
+        return $location;
     }
 
-    // Builds the empty typed location form input for the admin create screen.
+    // Builds the empty typed location form input for the admin create screen. //
     public function buildEmptyLocationFormInput(): CmsLocationFormInput
     {
         return CmsLocationFormInput::empty();
     }
 
-    // Builds typed location form input from the posted admin request body.
+    // Builds typed location form input from the posted admin request body. //
     public function buildLocationFormInputFromRequest(array $request): CmsLocationFormInput
     {
         return CmsLocationFormInput::fromRequest($request);
     }
 
-    // Builds typed location form input from the stored location model for editing.
+    // Builds typed location form input from the stored location model for editing. //
     public function buildLocationFormInputFromLocation(Location $location): CmsLocationFormInput
     {
         return new CmsLocationFormInput(
@@ -64,7 +72,7 @@ final class CmsLocationService implements ICmsLocationService
         );
     }
 
-    // Validates the typed location form input before the repository is called.
+    // Validates the typed location form input before the repository is called. //
     public function validateLocationFormInput(CmsLocationFormInput $input): CmsLocationFormErrors
     {
         return new CmsLocationFormErrors(
@@ -72,7 +80,7 @@ final class CmsLocationService implements ICmsLocationService
         );
     }
 
-    // Creates one location from the validated admin form input.
+    // Creates one location from the validated admin form input. //
     public function createLocationFromInput(CmsLocationFormInput $input): int
     {
         $this->assertValidInput($input);
@@ -80,54 +88,46 @@ final class CmsLocationService implements ICmsLocationService
         try {
             return $this->locationRepository->create($this->mapLocation($input));
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to create the location.', 0, $throwable);
+            throw new ConflictException('Failed to create the location.', 0, $throwable);
         }
     }
 
-    // Updates one existing location from the validated admin form input.
+    // Updates one existing location from the validated admin form input. //
     public function updateLocationFromInput(int $id, CmsLocationFormInput $input): bool
     {
         $this->assertValidInput($input);
-        $existingLocation = $this->getLocationById($id);
-
-        if ($existingLocation === null) {
-            throw new RuntimeException('Location not found.');
-        }
+        $this->getLocationById($id);
 
         try {
             return $this->locationRepository->update($this->mapLocation($input, $id));
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to update the location.', 0, $throwable);
+            throw new ConflictException('Failed to update the location.', 0, $throwable);
         }
     }
 
-    // Deletes one existing location while surfacing repository failures as admin-safe errors.
+    // Deletes one existing location while surfacing repository failures as admin-safe errors. //
     public function deleteLocation(int $id): bool
     {
-        $existingLocation = $this->getLocationById($id);
-
-        if ($existingLocation === null) {
-            throw new RuntimeException('Location not found.');
-        }
+        $this->getLocationById($id);
 
         try {
             return $this->locationRepository->delete($id);
         } catch (Throwable $throwable) {
-            throw new RuntimeException('Failed to delete the location. It may still be used by festival sessions.', 0, $throwable);
+            throw new ConflictException('Failed to delete the location. It may still be used by festival sessions.', 0, $throwable);
         }
     }
 
-    // Throws a business exception when the typed location input is not valid.
+    // Throws a business exception when the typed location input is not valid. //
     private function assertValidInput(CmsLocationFormInput $input): void
     {
         $errors = $this->validateLocationFormInput($input);
 
         if ($errors->hasAny()) {
-            throw new RuntimeException('The submitted location data is invalid.');
+            throw new ValidationException('The submitted location data is invalid.');
         }
     }
 
-    // Maps typed location form input into the shared location model used by the repository.
+    // Maps typed location form input into the shared location model used by the repository. //
     private function mapLocation(CmsLocationFormInput $input, ?int $id = null): Location
     {
         return new Location(
@@ -138,7 +138,7 @@ final class CmsLocationService implements ICmsLocationService
         );
     }
 
-    // Converts an empty admin string into the nullable database representation.
+    // Converts an empty admin string into the nullable database representation. //
     private function nullable(string $value): ?string
     {
         $trimmed = trim($value);

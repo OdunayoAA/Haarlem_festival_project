@@ -2,7 +2,7 @@
 
 namespace App\Services\Cms\Artist;
 
-use App\Exceptions\CmsArtistException;
+use App\Exceptions\NotFoundException;
 use App\Mappers\CmsMapper\ArtistContentMapper;
 use App\Mappers\CmsMapper\ArtistFormMapper;
 use App\Mappers\CmsMapper\ArtistUploadMapper;
@@ -53,7 +53,7 @@ final class ArtistSaveService implements IArtistSaveService
         private IArtistDetailPageService $detailPageService,
     ) {}
 
-    // Creates one artist from the typed form state.
+    // Creates one artist from the typed form state. //
     public function createArtist(ArtistFormState $state, int $createdBy): int
     {
         $this->ensureSavable($state);
@@ -64,7 +64,7 @@ final class ArtistSaveService implements IArtistSaveService
         return $artistId;
     }
 
-    // Updates one artist from the typed form state.
+    // Updates one artist from the typed form state. //
     public function updateArtist(ArtistFormState $state): bool
     {
         $artistId = $this->requireStateId($state);
@@ -77,7 +77,7 @@ final class ArtistSaveService implements IArtistSaveService
         return $result;
     }
 
-    // Deletes one artist together with its linked detail page.
+    // Deletes one artist together with its linked detail page. //
     public function deleteArtist(int $artistId): bool
     {
         $artist = $this->requireArtist($artistId, 'Artist not found.');
@@ -86,7 +86,7 @@ final class ArtistSaveService implements IArtistSaveService
         return $this->artistService->delete($artistId);
     }
 
-    // Stores one artist and keeps upload handling inside the mapper layer.
+    // Stores one artist and keeps upload handling inside the mapper layer. //
     private function storeArtist(ArtistFormData $form, ?Artist $existingArtist): int
     {
         $imagePath = $this->uploadMapper->resolveImagePath($form, $existingArtist);
@@ -97,7 +97,7 @@ final class ArtistSaveService implements IArtistSaveService
             : ($this->artistService->update($artist) ? (int) $artist->id : 0);
     }
 
-    // Saves the linked detail page and the public artist content.
+    // Saves the linked detail page and the public artist content. //
     private function saveArtistDetails(Artist $artist, int $createdBy, ?string $previousSlug, array $detailBlocks, ArtistFormData $form): void
     {
         $page = $this->detailPageService->saveDetailPage($artist, $createdBy, $previousSlug);
@@ -109,7 +109,7 @@ final class ArtistSaveService implements IArtistSaveService
         $this->saveArtistContent((int) ($artist->id ?? 0), $form);
     }
 
-    // Saves the artist albums, detail media, and career stats.
+    // Saves the artist albums, detail media, and career stats. //
     private function saveArtistContent(int $artistId, ArtistFormData $form): void
     {
         $definitions = $this->formMapper->getDanceArtistMediaSlotDefinitions();
@@ -118,15 +118,15 @@ final class ArtistSaveService implements IArtistSaveService
         $this->artistRepository->replaceStatsForArtist($artistId, $this->contentMapper->mapStats($form));
     }
 
-    // Guards the artist save flow so invalid form states never reach storage.
+    // Guards the artist save flow so invalid form states never reach storage. //
     private function ensureSavable(ArtistFormState $state): void
     {
         if ($state->hasErrors()) {
-            throw new CmsArtistException($this->firstStateMessage($state));
+            throw new ValidationException($this->firstStateMessage($state));
         }
     }
 
-    // Resolves the first business message that should be shown for a failed save.
+    // Resolves the first business message that should be shown for a failed save. //
     private function firstStateMessage(ArtistFormState $state): string
     {
         if ($state->errors->hasAny()) {
@@ -142,7 +142,7 @@ final class ArtistSaveService implements IArtistSaveService
         return 'The artist could not be saved.';
     }
 
-    // Loads one artist or throws the business-rule message used by the CMS.
+    // Loads one artist or throws the business-rule message used by the CMS. //
     private function requireArtist(int $artistId, string $message): Artist
     {
         $artist = $this->artistService->findById($artistId);
@@ -151,16 +151,17 @@ final class ArtistSaveService implements IArtistSaveService
             return $artist;
         }
 
-        throw new CmsArtistException($message);
+        throw new NotFoundException($message);
     }
 
-    // Loads the required artist id from the typed form state.
+    // Loads the required artist id from the typed form state. //
     private function requireStateId(ArtistFormState $state): int
     {
         if ($state->id !== null) {
             return $state->id;
         }
 
-        throw new CmsArtistException('Artist not found.');
+        throw new NotFoundException('Artist not found.');
     }
 }
+use App\Exceptions\ValidationException;

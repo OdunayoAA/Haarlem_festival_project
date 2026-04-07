@@ -2,6 +2,8 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Models\Order;
 use App\Models\Order\AdminOrderDetail;
 use App\Models\Order\AdminOrderExportFile;
@@ -17,7 +19,6 @@ use App\Repositories\Payment\IPaymentRepository;
 use App\Repositories\Payment\PaymentRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
-use RuntimeException;
 
 final class AdminOrderService implements IAdminOrderService
 {
@@ -114,7 +115,7 @@ final class AdminOrderService implements IAdminOrderService
     public function exportOrders(AdminOrderExportSelection $selection): AdminOrderExportFile
     {
         if (!$selection->hasSelectedColumns()) {
-            throw new RuntimeException('Select at least one export column.');
+            throw new ValidationException('Select at least one export column.');
         }
 
         $orders = $this->getOrders();
@@ -248,9 +249,14 @@ final class AdminOrderService implements IAdminOrderService
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
     }
 }
+
+
+
+
+

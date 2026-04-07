@@ -31,7 +31,7 @@ final class CmsEventEditorState
         return false;
     }
 
-    // Returns the same event editor state with a top-level form error.
+    // Returns the same event editor state with form error.
     public function withFormError(string $message): self
     {
         return new self(

@@ -2,15 +2,16 @@
 
 namespace App\Controllers\Admin;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
 use App\Models\Cms\CmsLocationFormErrors;
 use App\Models\Cms\CmsLocationFormInput;
 use App\Services\Cms\Location\CmsLocationService;
 use App\Services\Cms\Location\ICmsLocationService;
 use App\ViewModels\Admin\Locations\LocationFormViewModel;
 use App\ViewModels\Admin\Locations\LocationIndexViewModel;
-use RuntimeException;
-
 final class LocationsAdminController extends Controller
 {
     public static function createDefault(): self
@@ -31,7 +32,7 @@ final class LocationsAdminController extends Controller
                 'viewModel' => $viewModel,
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException $exception) {
             $this->error($exception->getMessage());
             $this->view('admin/locations/index', [
                 'viewModel' => LocationIndexViewModel::empty(),
@@ -64,7 +65,7 @@ final class LocationsAdminController extends Controller
 
             $this->cmsLocationService->createLocationFromInput($input);
             $this->ok('/admin/locations', 'Location created successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderCreateForm($input, new CmsLocationFormErrors(form: $exception->getMessage()));
         }
@@ -78,14 +79,8 @@ final class LocationsAdminController extends Controller
 
         try {
             $location = $this->cmsLocationService->getLocationById($id);
-
-            if ($location === null) {
-                $this->fail('/admin/locations', 'Location not found.');
-                return;
-            }
-
             $this->renderEditForm($id, $this->cmsLocationService->buildLocationFormInputFromLocation($location), CmsLocationFormErrors::empty());
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/locations', $exception->getMessage());
         }
     }
@@ -108,9 +103,11 @@ final class LocationsAdminController extends Controller
 
             $this->cmsLocationService->updateLocationFromInput($id, $input);
             $this->ok('/admin/locations', 'Location updated successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderEditForm($id, $input, new CmsLocationFormErrors(form: $exception->getMessage()));
+        } catch (NotFoundException $exception) {
+            $this->fail('/admin/locations', $exception->getMessage());
         }
     }
 
@@ -124,7 +121,7 @@ final class LocationsAdminController extends Controller
             $this->requireCsrfToken();
             $this->cmsLocationService->deleteLocation($id);
             $this->ok('/admin/locations', 'Location deleted successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/locations', $exception->getMessage());
         }
     }

@@ -2,7 +2,8 @@
 
 namespace App\Services\Cms\Page;
 
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Repositories\Page\IPageRepository;
@@ -22,7 +23,7 @@ final class CmsPageService implements ICmsPageService
         private IPageSectionRepository $pageSectionRepository,
     ) {}
 
-    // Loads every CMS page with its sections for the admin page library.
+    // Loads every CMS page with its sections for the admin page library. //
     public function getPages(): array
     {
         $pages = array_values(array_filter(
@@ -42,7 +43,7 @@ final class CmsPageService implements ICmsPageService
         return $pages;
     }
 
-    // Loads one CMS page together with its sections for the edit flow.
+    // Loads one CMS page together with its sections for the edit flow. //
     public function getPageById(int $id): ?Page
     {
         $page = $this->pageRepository->findById($id);
@@ -54,17 +55,17 @@ final class CmsPageService implements ICmsPageService
         return $page;
     }
 
-    // Loads one homepage or landing page and blocks event detail pages from this CMS flow.
+    // Loads one homepage or landing page and blocks event detail pages from this CMS flow. //
     public function requireStandalonePage(int $id): Page
     {
         $page = $this->getPageById($id);
 
         if ($page === null) {
-            throw new CmsPageException('The selected page could not be found.');
+            throw new NotFoundException('The selected page could not be found.');
         }
 
         if ($page->event_id !== null) {
-            throw new CmsPageException('Event detail pages are managed through the shared event CMS.');
+            throw new ConflictException('Event detail pages are managed through the shared event CMS.');
         }
 
         return $page;
@@ -73,7 +74,7 @@ final class CmsPageService implements ICmsPageService
     /**
      * @return PageSection[]
      */
-    // Loads every section for one CMS page.
+    // Loads every section for one CMS page. //
     public function getSectionsForPage(int $pageId): array
     {
         return $this->pageSectionRepository->findByPageId($pageId);
@@ -82,7 +83,7 @@ final class CmsPageService implements ICmsPageService
     /**
      * @return string[]
      */
-    // Loads the section-type choices that belong to one shared CMS page context.
+    // Loads the section-type choices that belong to one shared CMS page context. //
     public function getSectionTypeOptionsForPage(Page $page): array
     {
         $contextTypes = $this->pageSectionRepository->findSectionTypesForContext(
@@ -108,43 +109,43 @@ final class CmsPageService implements ICmsPageService
         ]);
     }
 
-    // Loads one CMS page section by id.
+    // Loads one CMS page section by id. //
     public function getSectionById(int $id): ?PageSection
     {
         return $this->pageSectionRepository->findById($id);
     }
 
-    // Creates one shared page section.
+    // Creates one shared page section. //
     public function createSection(PageSection $section): int
     {
         return $this->pageSectionRepository->create($section);
     }
 
-    // Updates one shared page section.
+    // Updates one shared page section. //
     public function updateSection(PageSection $section): bool
     {
         return $this->pageSectionRepository->update($section);
     }
 
-    // Deletes one shared page section.
+    // Deletes one shared page section. //
     public function deleteSection(int $id): bool
     {
         return $this->pageSectionRepository->delete($id);
     }
 
-    // Deletes one standalone CMS page row after enforcing the shared page rules.
+    // Deletes one standalone CMS page row after enforcing the shared page rules. //
     public function deleteStandalonePage(int $id): bool
     {
         $page = $this->requireStandalonePage($id);
 
         if ($page->pageDefinitionCode === 'fixed-home') {
-            throw new CmsPageException('The homepage is fixed and can only be edited.');
+            throw new ConflictException('The homepage is fixed and can only be edited.');
         }
 
         return $this->pageRepository->delete($id);
     }
 
-    // This defines the clean homepage section ownership used by the shared CMS.
+    // Defines the clean homepage section ownership used by the shared CMS. //
     private function defaultSectionTypesForPage(Page $page): array
     {
         return match ($page->pageDefinitionCode) {
@@ -177,7 +178,7 @@ final class CmsPageService implements ICmsPageService
         };
     }
 
-    // This removes duplicates while keeping the first meaningful order.
+    // Removes duplicates while keeping the first meaningful order. //
     private function uniqueSectionTypes(array $sectionTypes): array
     {
         $unique = [];

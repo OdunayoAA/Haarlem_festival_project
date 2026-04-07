@@ -2,6 +2,7 @@
 
 namespace App\Services\Page;
 
+use App\Exceptions\NotFoundException;
 use App\Mappers\Page\PageEventMetadataSectionMapper;
 use App\Models\Event;
 use App\Repositories\FestivalPass\IFestivalPassRepository;
@@ -25,7 +26,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         private PageEventMetadataSectionMapper $eventMetadataSectionMapper,
     ) {}
 
-    // Loads the event meta section.
+    // Loads the event meta section. //
     public function buildEventMeta(int $eventId): \App\Models\Page\EventMetaSectionData
     {
         $sessions = $this->sessionRepository->findByEventId($eventId);
@@ -42,7 +43,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         );
     }
 
-    // Loads the event description section.
+    // Loads the event description section. //
     public function buildEventDescription(int $eventId): \App\Models\Page\EventDescriptionSectionData
     {
         return $this->eventMetadataSectionMapper->buildEventDescription(
@@ -51,7 +52,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         );
     }
 
-    // Loads the festival passes section.
+    // Loads the festival passes section. //
     public function buildFestivalPasses(int $eventId, ?string $eventType): \App\Models\Page\FestivalPassesSectionData
     {
         return $this->eventMetadataSectionMapper->buildFestivalPasses(
@@ -60,7 +61,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         );
     }
 
-    // Loads the event required for one detail page.
+    // Loads the event required for one detail page. //
     private function requireEvent(int $eventId): Event
     {
         $event = $this->eventService->findById($eventId);
@@ -69,10 +70,10 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
             return $event;
         }
 
-        throw new \RuntimeException("Event not found: {$eventId}");
+        throw new NotFoundException("Event not found: {$eventId}");
     }
 
-    // Loads the locations used by the event sessions.
+    // Loads the locations used by the event sessions. //
     private function locationsById(array $sessions): array
     {
         $locationIds = array_values(array_filter(array_map(
@@ -83,7 +84,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         return $this->locationRepository->findByIds(array_values(array_unique($locationIds)));
     }
 
-    // Loads the festival passes for the selected event type.
+    // Loads the festival passes for the selected event type. //
     private function festivalPassesForType(?string $eventType): array
     {
         $eventTypeId = match ($eventType) {

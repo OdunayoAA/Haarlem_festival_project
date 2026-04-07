@@ -3,7 +3,7 @@
 namespace App\Services\Cms\Event;
 
 use App\Enum\EventType;
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
 use App\Models\Event;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -17,7 +17,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         private IPageSectionRepository $pageSectionRepository,
     ) {}
 
-    // Ensures the linked detail page exists and stays in sync with the event record.
+    // Ensures the linked detail page exists and stays in sync with the event record. //
     public function ensureDetailPageForEvent(Event $event, int $createdBy): void
     {
         if ($this->isDanceEvent($event->event_type_id)) {
@@ -35,7 +35,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         $this->updateDetailPage($page, $event, $createdBy);
     }
 
-    // Deletes the linked event detail page when that event type no longer owns one.
+    // Deletes the linked event detail page when that event type no longer owns one. //
     public function deleteDetailPageForEvent(Event $event): void
     {
         $page = $this->pageRepository->findByEventId((int) $event->id);
@@ -48,7 +48,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         $this->pageRepository->delete($page->id);
     }
 
-    // Creates one new event detail page and seeds its default sections.
+    // Creates one new event detail page and seeds its default sections. //
     private function createDetailPage(Event $event, int $createdBy): void
     {
         $pageDefinitionId = $this->resolveDetailPageDefinitionId($event->event_type_id);
@@ -56,7 +56,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         $this->seedDefaultSections($pageId, $pageDefinitionId);
     }
 
-    // Updates one existing event detail page and restores missing default sections.
+    // Updates one existing event detail page and restores missing default sections. //
     private function updateDetailPage(Page $page, Event $event, int $createdBy): void
     {
         $pageDefinitionId = $this->resolveDetailPageDefinitionId($event->event_type_id);
@@ -67,7 +67,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         }
     }
 
-    // Builds one new detail page model for the selected event.
+    // Builds one new detail page model for the selected event. //
     private function newDetailPage(Event $event, int $createdBy, int $pageDefinitionId): Page
     {
         return new Page(
@@ -81,7 +81,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         );
     }
 
-    // Builds one updated detail page model for the selected event.
+    // Builds one updated detail page model for the selected event. //
     private function updatedDetailPage(Page $page, Event $event, int $createdBy, int $pageDefinitionId): Page
     {
         return new Page(
@@ -98,19 +98,19 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         );
     }
 
-    // Resolves the CMS detail-page definition id for one event type.
+    // Resolves the CMS detail-page definition id for one event type. //
     private function resolveDetailPageDefinitionId(int $eventTypeId): int
     {
         $pageDefinitionId = $this->pageRepository->findEventDetailPageDefinitionId($eventTypeId);
 
         if ($pageDefinitionId === null) {
-            throw new CmsPageException('The CMS detail page definition is missing for this event type.');
+            throw new ConflictException('The CMS detail page definition is missing for this event type.');
         }
 
         return $pageDefinitionId;
     }
 
-    // Seeds the default detail-page sections for a new event using the stored page template.
+    // Seeds the default detail-page sections for a new event using the stored page template. //
     private function seedDefaultSections(int $pageId, int $pageDefinitionId): void
     {
         foreach ($this->templateSections($pageDefinitionId) as $templateSection) {
@@ -121,19 +121,19 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
     /**
      * @return PageSection[]
      */
-    // Loads the template sections used to seed one new event detail page.
+    // Loads the template sections used to seed one new event detail page. //
     private function templateSections(int $pageDefinitionId): array
     {
         $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
 
         if ($templatePage?->id === null) {
-            throw new CmsPageException('The CMS detail page template is missing its content blocks.');
+            throw new ConflictException('The CMS detail page template is missing its content blocks.');
         }
 
         return $this->pageSectionRepository->findByPageId($templatePage->id);
     }
 
-    // Builds one cloned section row for the selected event detail page.
+    // Builds one cloned section row for the selected event detail page. //
     private function clonedSection(int $pageId, PageSection $templateSection): PageSection
     {
         return new PageSection(
@@ -153,7 +153,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         );
     }
 
-    // Checks whether the selected event type should be managed through Dance artists instead of event pages.
+    // Checks whether the selected event type should be managed through Dance artists instead of event pages. //
     private function isDanceEvent(int $eventTypeId): bool
     {
         return $eventTypeId === EventType::Dance->id();

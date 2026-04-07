@@ -2,7 +2,7 @@
 
 namespace App\Services\Cms\Artist;
 
-use App\Exceptions\CmsArtistException;
+use App\Exceptions\ConflictException;
 use App\Mappers\CmsMapper\ArtistFormMapper;
 use App\Models\Artist;
 use App\Models\ArtistDetails;
@@ -66,7 +66,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         private IArtistFormValidator $validator,
     ) {}
 
-    // Loads the artist library rows for the admin screen.
+    // Loads the artist library rows for the admin screen. //
     public function getManagedArtists(): array
     {
         $sessionsById = $this->sessionsById();
@@ -77,13 +77,13 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Loads the metadata needed to build the artist form.
+    // Loads the metadata needed to build the artist form. //
     public function getArtistFormOptions(): ArtistFormOptions
     {
         return $this->formMapper->mapFormOptions();
     }
 
-    // Loads the clean create state for the artist form.
+    // Loads the clean create state for the artist form. //
     public function getCreateFormState(): ArtistFormState
     {
         return $this->formState(
@@ -94,7 +94,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Loads the clean edit state for the artist form.
+    // Loads the clean edit state for the artist form. //
     public function getEditFormState(int $artistId): ArtistFormState
     {
         $artist = $this->requireArtist($artistId, 'Artist not found.');
@@ -107,7 +107,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the submitted create state for the artist form.
+    // Builds the submitted create state for the artist form. //
     public function getSubmittedCreateFormState(array $request, array $files): ArtistFormState
     {
         return $this->submittedState(
@@ -118,7 +118,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the submitted edit state for the artist form.
+    // Builds the submitted edit state for the artist form. //
     public function getSubmittedEditFormState(int $artistId, array $request, array $files): ArtistFormState
     {
         return $this->submittedState(
@@ -129,7 +129,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds one artist library row from the live linked records.
+    // Builds one artist library row from the live linked records. //
     private function managedArtist(Artist $artist, array $sessionsById): ManagedArtist
     {
         $sessionIds = $artist->id !== null ? $this->artistService->findSessionIdsByArtistId($artist->id) : [];
@@ -144,7 +144,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the typed form data for one stored artist.
+    // Builds the typed form data for one stored artist. //
     private function formDataForArtist(Artist $artist): ArtistFormData
     {
         $artistDetails = $this->requireArtistDetails($artist);
@@ -157,7 +157,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the submitted form state from the request payload.
+    // Builds the submitted form state from the request payload. //
     private function submittedState(?int $artistId, ArtistFormData $form, array $request, array $files): ArtistFormState
     {
         $artist = $artistId !== null ? $this->requireArtist($artistId, 'Artist not found.') : null;
@@ -170,7 +170,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the typed artist form state used by the create and edit screens.
+    // Builds the typed artist form state used by the create and edit screens. //
     private function formState(?int $artistId, ArtistFormData $form, ArtistFormErrors $errors, array $detailBlocks): ArtistFormState
     {
         return new ArtistFormState(
@@ -182,13 +182,13 @@ final class ArtistFormLoader implements IArtistFormLoader
         );
     }
 
-    // Builds the clean template blocks used by the create form.
+    // Builds the clean template blocks used by the create form. //
     private function templateDetailBlocks(): array
     {
         return $this->cmsPageEditorService->buildTemplateBlocks($this->requireDetailPageDefinitionId());
     }
 
-    // Builds the stored artist detail blocks used by the edit form.
+    // Builds the stored artist detail blocks used by the edit form. //
     private function detailBlocksForArtist(Artist $artist): array
     {
         $page = $this->detailPageService->findDetailPage($artist);
@@ -196,7 +196,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         return $page === null ? $this->templateDetailBlocks() : $this->cmsPageEditorService->buildPageBlocks($page);
     }
 
-    // Builds the submitted detail blocks from the live page or template.
+    // Builds the submitted detail blocks from the live page or template. //
     private function submittedDetailBlocks(?Artist $artist, array $request, array $files): array
     {
         $page = $artist !== null ? $this->detailPageService->findDetailPage($artist) : null;
@@ -208,7 +208,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         return $this->cmsPageEditorService->buildSubmittedTemplateBlocks($this->requireDetailPageDefinitionId(), $request, $files);
     }
 
-    // Loads one artist or throws the CMS message.
+    // Loads one artist or throws the CMS message. //
     private function requireArtist(int $artistId, string $message): Artist
     {
         $artist = $this->artistService->findById($artistId);
@@ -217,10 +217,10 @@ final class ArtistFormLoader implements IArtistFormLoader
             return $artist;
         }
 
-        throw new CmsArtistException($message);
+        throw new NotFoundException($message);
     }
 
-    // Loads the stored artist details used by the artist form.
+    // Loads the stored artist details used by the artist form. //
     private function requireArtistDetails(Artist $artist): ArtistDetails
     {
         $artistDetails = $this->artistService->getArtistDetailsById((int) ($artist->id ?? 0));
@@ -229,10 +229,10 @@ final class ArtistFormLoader implements IArtistFormLoader
             return $artistDetails;
         }
 
-        throw new CmsArtistException('Artist details could not be loaded.');
+        throw new NotFoundException('Artist details could not be loaded.');
     }
 
-    // Resolves the stored artist detail-page definition id.
+    // Resolves the stored artist detail-page definition id. //
     private function requireDetailPageDefinitionId(): int
     {
         $pageDefinitionId = $this->pageRepository->findPageDefinitionIdByCode('detail-dance-artist');
@@ -241,10 +241,10 @@ final class ArtistFormLoader implements IArtistFormLoader
             return $pageDefinitionId;
         }
 
-        throw new CmsArtistException('The Dance artist page template is missing in the CMS.');
+        throw new ConflictException('The Dance artist page template is missing in the CMS.');
     }
 
-    // Loads all live sessions keyed by id for the artist library labels.
+    // Loads all live sessions keyed by id for the artist library labels. //
     private function sessionsById(): array
     {
         $eventIds = array_values(array_map(
@@ -260,7 +260,7 @@ final class ArtistFormLoader implements IArtistFormLoader
         return $sessionsById;
     }
 
-    // Resolves the event type labels linked to one artist through its sessions.
+    // Resolves the event type labels linked to one artist through its sessions. //
     private function eventTypeNames(array $sessionIds, array $sessionsById): array
     {
         $eventIds = [];
@@ -287,3 +287,4 @@ final class ArtistFormLoader implements IArtistFormLoader
         return $labels;
     }
 }
+use App\Exceptions\NotFoundException;

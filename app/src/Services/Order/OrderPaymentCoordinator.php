@@ -2,7 +2,8 @@
 
 namespace App\Services\Order;
 
-use App\Framework\Database;
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Repositories\Order\IOrderItemRepository;
@@ -11,7 +12,6 @@ use App\Repositories\Order\OrderItemRepository;
 use App\Repositories\Order\OrderRepository;
 use App\Repositories\Payment\IPaymentRepository;
 use App\Repositories\Payment\PaymentRepository;
-use RuntimeException;
 
 final class OrderPaymentCoordinator implements IOrderPaymentCoordinator
 {
@@ -36,7 +36,7 @@ final class OrderPaymentCoordinator implements IOrderPaymentCoordinator
         $order = $this->orderRepository->findActiveCartByUserId($userId);
 
         if ($order === null || $this->orderItemRepository->findByOrderId($order->id ?? 0) === []) {
-            throw new RuntimeException('Your cart is empty.');
+            throw new ConflictException('Your cart is empty.');
         }
 
         $this->paymentRepository->create(new Payment(
@@ -55,12 +55,12 @@ final class OrderPaymentCoordinator implements IOrderPaymentCoordinator
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null || $order->userId !== $userId || $order->status !== 'pending') {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         $deadline = (new \DateTimeImmutable((string) $order->createdAt))->modify('+24 hours');
         if ($deadline < new \DateTimeImmutable()) {
-            throw new RuntimeException('This order is no longer inside the payment window.');
+            throw new ConflictException('This order is no longer inside the payment window.');
         }
 
         $this->paymentRepository->create(new Payment(
@@ -98,3 +98,4 @@ final class OrderPaymentCoordinator implements IOrderPaymentCoordinator
         ));
     }
 }
+

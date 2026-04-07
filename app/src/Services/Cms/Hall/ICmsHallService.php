@@ -19,7 +19,7 @@ interface ICmsHallService
      */
     public function getLocations(): array;
 
-    public function getHallById(int $id): ?Hall;
+    public function getHallById(int $id): Hall;
 
     public function buildEmptyHallFormInput(): CmsHallFormInput;
 

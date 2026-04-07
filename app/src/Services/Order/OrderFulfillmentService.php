@@ -2,6 +2,8 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
 use App\Framework\Database;
 use App\Models\Order;
 use App\Models\Order\OrderLine;
@@ -31,7 +33,6 @@ use App\Services\Document\IOrderPdfAttachmentBuilder;
 use App\Services\Document\OrderPdfAttachmentBuilder;
 use App\Services\Mail\IMailService;
 use App\Services\Mail\MailService;
-use RuntimeException;
 
 final class OrderFulfillmentService implements IOrderFulfillmentService
 {
@@ -76,7 +77,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $order = $this->requireOrder($orderId);
 
         if ($order->status === 'cancelled') {
-            throw new RuntimeException('Cancelled orders cannot be marked as paid.');
+            throw new ConflictException('Cancelled orders cannot be marked as paid.');
         }
 
         if ($order->status === 'paid') {
@@ -114,7 +115,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $ticket = $this->requireTicket($ticketCode);
 
         if ($ticket->userId !== $userId) {
-            throw new RuntimeException('Ticket not found.');
+            throw new NotFoundException('Ticket not found.');
         }
 
         $orderItem = $this->requireOrderItem($ticket->orderItemId);
@@ -312,7 +313,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
 
             return true;
         } catch (\Throwable $exception) {
-            // Log the root cause so paid orders aren’t silently missing emails.
+            // Log the root cause so paid orders aren't silently missing emails.
             error_log('[paid_email_failed] order=' . ($order->id ?? 0) . ' user=' . $user->email . ' msg=' . $exception->getMessage());
             return false;
         }
@@ -346,7 +347,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $lines = $this->orderLineReader->map([$orderItem]);
 
         if ($lines === []) {
-            throw new RuntimeException('Order line not found.');
+            throw new NotFoundException('Order line not found.');
         }
 
         return $lines[0];
@@ -361,7 +362,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $orderItem = $this->orderItemRepository->findById($orderItemId);
 
         if ($orderItem === null) {
-            throw new RuntimeException('Order item not found.');
+            throw new NotFoundException('Order item not found.');
         }
 
         return $orderItem;
@@ -376,7 +377,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -391,7 +392,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $ticket = $this->ticketRecordRepository->findByTicketCode(trim($ticketCode));
 
         if ($ticket === null) {
-            throw new RuntimeException('Ticket not found.');
+            throw new NotFoundException('Ticket not found.');
         }
 
         return $ticket;
@@ -406,7 +407,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $user = $this->userRepository->find($userId);
 
         if ($user === null) {
-            throw new RuntimeException('User not found.');
+            throw new NotFoundException('User not found.');
         }
 
         return $user;
@@ -511,4 +512,5 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 }
+
 

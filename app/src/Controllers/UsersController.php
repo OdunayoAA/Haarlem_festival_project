@@ -2,6 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Framework\Controller;
 use App\Models\Cms\CmsUploadedFile;
 use App\Models\User\UserAdminFilter;
@@ -20,7 +24,7 @@ final class UsersController extends Controller
         $this->userService = UserService::createDefault();
     }
 
-    // This method renders the logged-in user profile using the shared user service.
+    // Get: renders the logged-in user profile using the shared user service. //
     public function dashboard(array $vars = []): void
     {
         $this->requireLogin();
@@ -28,13 +32,13 @@ final class UsersController extends Controller
         try {
             $user = $this->userService->find($this->sessionUserId());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile($user), 'csrfToken' => $this->csrfToken()]);
-        } catch (\Exception $exception) {
+        } catch (NotFoundException $exception) {
             $this->error($exception->getMessage());
             $this->view('users/profile', ['model' => UsersViewModel::userProfile(null), 'csrfToken' => $this->csrfToken()]);
         }
     }
 
-    // This method renders the editable profile-details form for the current logged-in user.
+    // Get: renders the editable profile-details form for the current logged-in user. //
     public function editProfileForm(array $vars = []): void
     {
         $this->requireLogin();
@@ -42,12 +46,12 @@ final class UsersController extends Controller
         try {
             $user = $this->userService->find($this->sessionUserId());
             $this->view('users/profile_edit', ['model' => UsersViewModel::editProfile($user), 'csrfToken' => $this->csrfToken()]);
-        } catch (\Exception $exception) {
+        } catch (NotFoundException $exception) {
             $this->fail('/profile', $exception->getMessage());
         }
     }
 
-    // This method saves the current user's editable profile details and redisplays the form on business errors.
+    // Post: saves the current user's editable profile details and redisplays the form on business errors. //
     public function updateProfile(array $vars = []): void
     {
         $this->requireLogin();
@@ -57,20 +61,22 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->updateProfileDetails($this->sessionUserId(), $input);
             $this->ok('/profile', 'Profile details updated.');
-        } catch (\Exception $exception) {
+        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
 
             try {
                 $viewModel = UsersViewModel::editProfile($this->userService->find($this->sessionUserId()));
                 $viewModel->fillFromProfileInput($input);
                 $this->view('users/profile_edit', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
-            } catch (\Exception $innerException) {
+            } catch (NotFoundException $innerException) {
                 $this->fail('/profile', $innerException->getMessage());
             }
+        } catch (NotFoundException $exception) {
+            $this->fail('/profile', $exception->getMessage());
         }
     }
 
-    // This method uploads a new profile image for the current logged-in user.
+    // Post: uploads a new profile image for the current logged-in user. //
     public function updateProfileImage(array $vars = []): void
     {
         $this->requireLogin();
@@ -80,12 +86,12 @@ final class UsersController extends Controller
             $uploadedFile = CmsUploadedFile::fromArray($_FILES['profile_image'] ?? null);
             $this->userService->updateProfileImage($this->sessionUserId(), $uploadedFile);
             $this->ok('/profile', 'Profile image updated.');
-        } catch (\Exception $exception) {
+        } catch (ValidationException|ConflictException|ForbiddenException|NotFoundException $exception) {
             $this->fail('/profile', $exception->getMessage());
         }
     }
 
-    // This method renders the admin users page with search, filter, and sorting applied from the query string.
+    // Get: renders the admin users page with search, filter, and sorting applied from the query string. //
     public function index(array $vars = []): void
     {
         $this->requireAdmin();
@@ -99,7 +105,7 @@ final class UsersController extends Controller
         ]);
     }
 
-    // This method renders the create-user form for administrators.
+    // Get: renders the create-user form for administrators. //
     public function createForm(array $vars = []): void
     {
         $this->requireAdmin();
@@ -109,7 +115,7 @@ final class UsersController extends Controller
         ]);
     }
 
-    // This method processes the create-user form and shows business validation errors back on the form.
+    // Post: processes the create-user form and shows business validation errors back on the form. //
     public function create(array $vars = []): void
     {
         $this->requireAdmin();
@@ -118,7 +124,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->create($_POST);
             $this->ok('/users', 'User created');
-        } catch (\Exception $exception) {
+        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $viewModel = UsersViewModel::createUser();
             $viewModel->fillFromPost($_POST);
@@ -126,7 +132,7 @@ final class UsersController extends Controller
         }
     }
 
-    // This method renders the edit-user form for the selected admin-managed user.
+    // Get: renders the edit-user form for the selected admin-managed user. //
     public function editForm(array $vars = []): void
     {
         $this->requireAdmin();
@@ -137,12 +143,12 @@ final class UsersController extends Controller
                 'model' => UsersViewModel::editUser($user),
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (\Exception $exception) {
+        } catch (NotFoundException $exception) {
             $this->fail('/users', $exception->getMessage());
         }
     }
 
-    // This method processes the edit-user form and redisplays the form when business validation fails.
+    // Post: processes the edit-user form and redisplays the form when business validation fails. //
     public function update(array $vars = []): void
     {
         $this->requireAdmin();
@@ -151,7 +157,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->update((int) ($vars['id'] ?? 0), $_POST);
             $this->ok('/users', 'User updated');
-        } catch (\Exception $exception) {
+        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
 
             try {
@@ -159,13 +165,15 @@ final class UsersController extends Controller
                 $viewModel = UsersViewModel::editUser($user);
                 $viewModel->fillFromPost($_POST);
                 $this->view('users/edit', ['model' => $viewModel, 'csrfToken' => $this->csrfToken()]);
-            } catch (\Exception $innerException) {
+            } catch (NotFoundException $innerException) {
                 $this->fail('/users', $innerException->getMessage());
             }
+        } catch (NotFoundException $exception) {
+            $this->fail('/users', $exception->getMessage());
         }
     }
 
-    // This method deletes the selected user after CSRF validation and service-layer checks.
+    // Post: deletes the selected user after CSRF validation and service-layer checks. //
     public function delete(array $vars = []): void
     {
         $this->requireAdmin();
@@ -174,7 +182,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->delete((int) ($vars['id'] ?? 0));
             $this->ok('/users', 'User deleted');
-        } catch (\Exception $exception) {
+        } catch (ValidationException|ConflictException|ForbiddenException|NotFoundException $exception) {
             $this->fail('/users', $exception->getMessage());
         }
     }

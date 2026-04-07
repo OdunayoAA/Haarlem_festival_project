@@ -2,15 +2,16 @@
 
 namespace App\Controllers\Admin;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
 use App\Models\Cms\CmsCuisineFormErrors;
 use App\Models\Cms\CmsCuisineFormInput;
 use App\Services\Cms\Cuisine\CmsCuisineService;
 use App\Services\Cms\Cuisine\ICmsCuisineService;
 use App\ViewModels\Admin\Cuisines\CuisineFormViewModel;
 use App\ViewModels\Admin\Cuisines\CuisineIndexViewModel;
-use RuntimeException;
-
 final class CuisinesAdminController extends Controller
 {
     public static function createDefault(): self
@@ -31,7 +32,7 @@ final class CuisinesAdminController extends Controller
                 'viewModel' => $viewModel,
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException $exception) {
             $this->error($exception->getMessage());
             $this->view('admin/cuisines/index', [
                 'viewModel' => CuisineIndexViewModel::empty(),
@@ -64,7 +65,7 @@ final class CuisinesAdminController extends Controller
 
             $this->cmsCuisineService->createCuisineFromInput($input);
             $this->ok('/admin/cuisines', 'Cuisine created successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderCreateForm($input, new CmsCuisineFormErrors(form: $exception->getMessage()));
         }
@@ -78,14 +79,8 @@ final class CuisinesAdminController extends Controller
 
         try {
             $cuisine = $this->cmsCuisineService->getCuisineById($id);
-
-            if ($cuisine === null) {
-                $this->fail('/admin/cuisines', 'Cuisine not found.');
-                return;
-            }
-
             $this->renderEditForm($id, $this->cmsCuisineService->buildCuisineFormInputFromCuisine($cuisine), CmsCuisineFormErrors::empty());
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cuisines', $exception->getMessage());
         }
     }
@@ -108,9 +103,11 @@ final class CuisinesAdminController extends Controller
 
             $this->cmsCuisineService->updateCuisineFromInput($id, $input);
             $this->ok('/admin/cuisines', 'Cuisine updated successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (ConflictException|ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $this->renderEditForm($id, $input, new CmsCuisineFormErrors(form: $exception->getMessage()));
+        } catch (NotFoundException $exception) {
+            $this->fail('/admin/cuisines', $exception->getMessage());
         }
     }
 
@@ -124,7 +121,7 @@ final class CuisinesAdminController extends Controller
             $this->requireCsrfToken();
             $this->cmsCuisineService->deleteCuisine($id);
             $this->ok('/admin/cuisines', 'Cuisine deleted successfully.');
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/cuisines', $exception->getMessage());
         }
     }

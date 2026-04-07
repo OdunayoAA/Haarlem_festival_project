@@ -3,6 +3,7 @@
 namespace App\Services\Page;
 
 use App\Enum\SectionType;
+use App\Exceptions\NotFoundException;
 use App\Mappers\Page\PageEventDetailSectionMapper;
 use App\Models\Event;
 use App\Models\Page\EventEntitySectionData;
@@ -21,7 +22,7 @@ final class EventDetailSectionDataService implements IEventDetailSectionDataServ
         private PageEventDetailSectionMapper $eventDetailSectionMapper,
     ) {}
 
-    // Loads one public event detail section.
+    // Loads one public event detail section. //
     public function build(SectionType $type, int $eventId): ?object
     {
         $event = $this->requireEvent($eventId);
@@ -38,7 +39,7 @@ final class EventDetailSectionDataService implements IEventDetailSectionDataServ
         };
     }
 
-    // Loads the event required for one detail page.
+    // Loads the event required for one detail page. //
     private function requireEvent(int $eventId): Event
     {
         $event = $this->eventService->findById($eventId);
@@ -47,10 +48,10 @@ final class EventDetailSectionDataService implements IEventDetailSectionDataServ
             return $event;
         }
 
-        throw new \RuntimeException("Event not found: {$eventId}");
+        throw new NotFoundException("Event not found: {$eventId}");
     }
 
-    // Loads the images used by the event hero section.
+    // Loads the images used by the event hero section. //
     private function heroImages(int $eventId): array
     {
         return [
@@ -60,7 +61,7 @@ final class EventDetailSectionDataService implements IEventDetailSectionDataServ
         ];
     }
 
-    // Loads the images used by the event gallery.
+    // Loads the images used by the event gallery. //
     private function galleryImages(int $eventId): array
     {
         return $this->imageService->findByEventAndTypes($eventId, [
@@ -74,7 +75,7 @@ final class EventDetailSectionDataService implements IEventDetailSectionDataServ
         ]);
     }
 
-    // Loads the images used by the event pricing section.
+    // Loads the images used by the event pricing section. //
     private function pricingImages(int $eventId): array
     {
         return $this->imageService->findByEventAndTypes($eventId, [

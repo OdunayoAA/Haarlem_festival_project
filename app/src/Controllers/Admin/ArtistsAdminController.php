@@ -2,9 +2,11 @@
 
 namespace App\Controllers\Admin;
 
-use App\Exceptions\CmsArtistException;
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Models\Cms\ArtistFormState;
 use App\Services\Cms\Artist\ArtistFormLoader;
 use App\Services\Cms\Artist\ArtistSaveService;
@@ -44,7 +46,7 @@ final class ArtistsAdminController extends Controller
 
         try {
             $this->renderForm($this->artistFormLoader->getCreateFormState());
-        } catch (CmsArtistException|CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
     }
@@ -63,7 +65,7 @@ final class ArtistsAdminController extends Controller
 
         try {
             $this->renderForm($this->artistFormLoader->getEditFormState((int) ($vars['id'] ?? 0)));
-        } catch (CmsArtistException|CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
     }
@@ -84,7 +86,7 @@ final class ArtistsAdminController extends Controller
             $this->requireCsrfToken();
             $this->artistSaveService->deleteArtist((int) ($vars['id'] ?? 0));
             $this->ok('/admin/artists', 'Artist deleted successfully.');
-        } catch (CmsArtistException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/artists', $exception->getMessage());
         }
     }
@@ -102,7 +104,7 @@ final class ArtistsAdminController extends Controller
 
             $this->artistSaveService->createArtist($state, $this->sessionUserId());
             $this->ok('/admin/artists', 'Artist created successfully.');
-        } catch (CmsArtistException|CmsPageException $exception) {
+        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->renderFailure($state, $exception->getMessage());
         }
     }
@@ -120,7 +122,7 @@ final class ArtistsAdminController extends Controller
 
             $this->artistSaveService->updateArtist($state);
             $this->ok('/admin/artists', 'Artist updated successfully.');
-        } catch (CmsArtistException|CmsPageException $exception) {
+        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->renderFailure($state ?? null, $exception->getMessage());
         }
     }

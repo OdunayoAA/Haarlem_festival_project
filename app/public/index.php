@@ -87,8 +87,11 @@ try {
         $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
         $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
         $r->addRoute('GET', '/stories', ['App\Controllers\PageController', 'overview']);
+        $r->addRoute('GET', '/story', ['App\Controllers\PageController', 'overview']);
         $r->addRoute('GET', '/stories/schedule', ['App\Controllers\PageController', 'schedule']);
+        $r->addRoute('GET', '/story/schedule', ['App\Controllers\PageController', 'schedule']);
         $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/story/{slug}', ['App\Controllers\EventController', 'show']);
 
         $r->addRoute(
             'GET',
@@ -194,7 +197,7 @@ try {
             [$class, $method] = $routeInfo[1];
             $vars = $routeInfo[2] ?? [];
 
-            if ($uri === '/stories') {
+            if ($uri === '/stories' || $uri === '/story') {
                 $vars['slug'] = 'stories';
             }
 
@@ -213,6 +216,10 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
+
+
+
+
 
 
 

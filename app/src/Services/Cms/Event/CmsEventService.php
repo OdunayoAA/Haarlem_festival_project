@@ -3,7 +3,7 @@
 namespace App\Services\Cms\Event;
 
 use App\Enum\EventType;
-use App\Exceptions\CmsEventException;
+use App\Exceptions\ConflictException;
 use App\Mappers\CmsMapper\CmsEventMapper;
 use App\Mappers\CmsMapper\CmsEventMediaMapper;
 use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
@@ -150,25 +150,25 @@ final class CmsEventService implements ICmsEventService
         $this->sessionSyncService = $sessionSyncService;
     }
 
-    // Loads every managed event with the event mapper so the CMS can render the event library.
+    // Loads every managed event with the event mapper so the CMS can render the event library. //
     public function getManagedEvents(): array
     {
         return $this->eventMapper->mapManagedEvents($this->eventService->findAll());
     }
 
-    // Loads the shared metadata needed to build the CMS event form.
+    // Loads the shared metadata needed to build the CMS event form. //
     public function getEventFormOptions(): CmsEventFormOptions
     {
         return $this->eventMapper->mapFormOptions();
     }
 
-    // Loads the clean create-state used by the event CMS form.
+    // Loads the clean create-state used by the event CMS form. //
     public function getCreateFormState(?int $eventTypeId = null): CmsEventEditorState
     {
         return $this->formState(null, $this->emptyInput($eventTypeId), CmsEventFormErrors::empty(), $this->templateDetailBlocks($eventTypeId));
     }
 
-    // Loads the clean edit-state used by the event CMS form.
+    // Loads the clean edit-state used by the event CMS form. //
     public function getEditFormState(int $eventId): CmsEventEditorState
     {
         $event = $this->requireEvent($eventId, 'Event not found.');
@@ -176,7 +176,7 @@ final class CmsEventService implements ICmsEventService
         return $this->formState($eventId, $this->formInputFromEvent($event), CmsEventFormErrors::empty(), $this->detailBlocksForEvent($event));
     }
 
-    // Builds the submitted create-state used by the event CMS form.
+    // Builds the submitted create-state used by the event CMS form. //
     public function getSubmittedCreateFormState(array $request, array $files): CmsEventEditorState
     {
         $input = $this->requestInput($request, $files);
@@ -184,13 +184,13 @@ final class CmsEventService implements ICmsEventService
         return $this->submittedState(null, $input, $request, $files);
     }
 
-    // Builds the submitted edit-state used by the event CMS form.
+    // Builds the submitted edit-state used by the event CMS form. //
     public function getSubmittedEditFormState(int $eventId, array $request, array $files): CmsEventEditorState
     {
         return $this->submittedState($eventId, $this->requestInput($request, $files), $request, $files);
     }
 
-    // Creates one event from the typed CMS editor state.
+    // Creates one event from the typed CMS editor state. //
     public function createEvent(CmsEventEditorState $state, int $createdBy): int
     {
         $this->ensureSavable($state);
@@ -202,7 +202,7 @@ final class CmsEventService implements ICmsEventService
         return (int) $event->id;
     }
 
-    // Updates one event from the typed CMS editor state.
+    // Updates one event from the typed CMS editor state. //
     public function updateEvent(CmsEventEditorState $state): bool
     {
         $eventId = $this->requireStateId($state);
@@ -216,7 +216,7 @@ final class CmsEventService implements ICmsEventService
         return true;
     }
 
-    // Deletes one event and its linked shared CMS records.
+    // Deletes one event and its linked shared CMS records. //
     public function deleteEvent(int $eventId): bool
     {
         $event = $this->requireEvent($eventId, 'Event not found.');
@@ -234,7 +234,7 @@ final class CmsEventService implements ICmsEventService
         return $this->eventService->delete($eventId);
     }
 
-    // Builds the submitted editor state so the controller can re-render the same typed form after validation errors.
+    // Builds the submitted editor state so the controller can re-render the same typed form after validation errors. //
     private function submittedState(?int $eventId, CmsEventFormInput $input, array $request, array $files): CmsEventEditorState
     {
         $event = $eventId !== null ? $this->requireEvent($eventId, 'Event not found.') : null;
@@ -245,7 +245,7 @@ final class CmsEventService implements ICmsEventService
         return $this->formState($eventId, $input, $this->validator->validate($input, $eventId), $detailBlocks);
     }
 
-    // Builds the typed event editor state used by the CMS create and edit screens.
+    // Builds the typed event editor state used by the CMS create and edit screens. //
     private function formState(?int $eventId, CmsEventFormInput $input, CmsEventFormErrors $errors, array $detailBlocks): CmsEventEditorState
     {
         return new CmsEventEditorState(
@@ -257,7 +257,7 @@ final class CmsEventService implements ICmsEventService
         );
     }
 
-    // Builds one empty typed event form input for the admin create flow.
+    // Builds one empty typed event form input for the admin create flow. //
     private function emptyInput(?int $eventTypeId): CmsEventFormInput
     {
         return CmsEventFormInput::empty(
@@ -267,7 +267,7 @@ final class CmsEventService implements ICmsEventService
         );
     }
 
-    // Builds typed event form input from the posted admin request and uploaded files.
+    // Builds typed event form input from the posted admin request and uploaded files. //
     private function requestInput(array $request, array $files): CmsEventFormInput
     {
         $ticketTypes = $this->sessionSyncService->getTicketTypes();
@@ -282,7 +282,7 @@ final class CmsEventService implements ICmsEventService
         );
     }
 
-    // Builds the event form input with the event and session mappers so edit screens reuse one typed source.
+    // Builds the event form input with the event and session mappers so edit screens reuse one typed source. //
     private function formInputFromEvent(Event $event): CmsEventFormInput
     {
         $input = $this->eventMapper->mapFormInput(
@@ -306,7 +306,7 @@ final class CmsEventService implements ICmsEventService
         );
     }
 
-    // Builds the clean detail-page blocks used by the selected event create form.
+    // Builds the clean detail-page blocks used by the selected event create form. //
     private function templateDetailBlocks(?int $eventTypeId): array
     {
         $pageDefinitionId = $this->detailPageDefinitionId($eventTypeId);
@@ -314,7 +314,7 @@ final class CmsEventService implements ICmsEventService
         return $pageDefinitionId !== null ? $this->cmsPageEditorService->buildTemplateBlocks($pageDefinitionId) : [];
     }
 
-    // Builds the stored detail-page blocks used by the selected event edit form.
+    // Builds the stored detail-page blocks used by the selected event edit form. //
     private function detailBlocksForEvent(Event $event): array
     {
         $page = $this->requireDetailPage($event);
@@ -322,7 +322,7 @@ final class CmsEventService implements ICmsEventService
         return $page !== null ? $this->cmsPageEditorService->buildPageBlocks($page) : [];
     }
 
-    // Builds the submitted detail-page blocks used by the selected event edit form.
+    // Builds the submitted detail-page blocks used by the selected event edit form. //
     private function submittedDetailBlocksForEvent(Event $event, array $request, array $files): array
     {
         $page = $this->requireDetailPage($event);
@@ -330,7 +330,7 @@ final class CmsEventService implements ICmsEventService
         return $page !== null ? $this->cmsPageEditorService->buildSubmittedPageBlocks($page, $request, $files) : [];
     }
 
-    // Builds the submitted detail-page blocks used by the selected event create form.
+    // Builds the submitted detail-page blocks used by the selected event create form. //
     private function submittedTemplateDetailBlocks(?int $eventTypeId, array $request, array $files): array
     {
         $pageDefinitionId = $this->detailPageDefinitionId($eventTypeId);
@@ -338,7 +338,7 @@ final class CmsEventService implements ICmsEventService
         return $pageDefinitionId !== null ? $this->cmsPageEditorService->buildSubmittedTemplateBlocks($pageDefinitionId, $request, $files) : [];
     }
 
-    // Creates one stored event and syncs its shared media immediately.
+    // Creates one stored event and syncs its shared media immediately. //
     private function createStoredEvent(CmsEventFormInput $input, int $createdBy): Event
     {
         $mediaPaths = $this->mediaMapper->resolveMediaPaths($input, null);
@@ -349,7 +349,7 @@ final class CmsEventService implements ICmsEventService
         return $event;
     }
 
-    // Updates one stored event and syncs its shared media immediately.
+    // Updates one stored event and syncs its shared media immediately. //
     private function updateStoredEvent(Event $existingEvent, CmsEventFormInput $input): Event
     {
         $mediaPaths = $this->mediaMapper->resolveMediaPaths($input, $existingEvent);
@@ -363,7 +363,7 @@ final class CmsEventService implements ICmsEventService
     /**
      * @param array<string, string> $mediaPaths
      */
-    // Syncs the stored card media and template media slots for one event.
+    // Syncs the stored card media and template media slots for one event. //
     private function syncEventMedia(Event $event, CmsEventFormInput $input, array $mediaPaths): void
     {
         $slotPaths = $this->mediaMapper->resolveSlotPaths($input->mediaSlots);
@@ -371,7 +371,7 @@ final class CmsEventService implements ICmsEventService
         $this->mediaMapper->syncEventMediaSlots($event, $slotPaths);
     }
 
-    // Syncs the stored sessions and shared passes for one saved event.
+    // Syncs the stored sessions and shared passes for one saved event. //
     private function syncEventRelations(Event $event, CmsEventFormInput $input): void
     {
         $eventId = (int) ($event->id ?? 0);
@@ -383,7 +383,7 @@ final class CmsEventService implements ICmsEventService
     /**
      * @param array $detailBlocks
      */
-    // Syncs the submitted detail-page blocks onto the linked event page when that event type owns one.
+    // Syncs the submitted detail-page blocks onto the linked event page when that event type owns one. //
     private function syncDetailBlocks(Event $event, array $detailBlocks): void
     {
         if ($detailBlocks === []) {
@@ -397,15 +397,15 @@ final class CmsEventService implements ICmsEventService
         }
     }
 
-    // Guards the CMS event save flow so invalid editor states never reach storage.
+    // Guards the CMS event save flow so invalid editor states never reach storage. //
     private function ensureSavable(CmsEventEditorState $state): void
     {
         if ($state->hasErrors()) {
-            throw new CmsEventException($this->firstStateMessage($state));
+            throw new ValidationException($this->firstStateMessage($state));
         }
     }
 
-    // Resolves the first business message that should be shown for a failed event save.
+    // Resolves the first business message that should be shown for a failed event save. //
     private function firstStateMessage(CmsEventEditorState $state): string
     {
         if ($state->errors->hasAny()) {
@@ -421,19 +421,19 @@ final class CmsEventService implements ICmsEventService
         return 'The event could not be saved.';
     }
 
-    // Loads one event or throws the business-rule message used by the CMS.
+    // Loads one event or throws the business-rule message used by the CMS. //
     private function requireEvent(int $eventId, string $message): Event
     {
         $event = $this->eventService->findById($eventId);
 
         if ($event === null) {
-            throw new CmsEventException($message);
+            throw new NotFoundException($message);
         }
 
         return $event;
     }
 
-    // Resolves the stored detail-page definition id for the selected event type when it owns event pages.
+    // Resolves the stored detail-page definition id for the selected event type when it owns event pages. //
     private function detailPageDefinitionId(?int $eventTypeId): ?int
     {
         if ($eventTypeId === null || $eventTypeId === EventType::Dance->id()) {
@@ -443,13 +443,13 @@ final class CmsEventService implements ICmsEventService
         $pageDefinitionId = $this->pageRepository->findEventDetailPageDefinitionId($eventTypeId);
 
         if ($pageDefinitionId === null) {
-            throw new CmsEventException('The selected event type is missing its detail-page template.');
+            throw new ConflictException('The selected event type is missing its detail-page template.');
         }
 
         return $pageDefinitionId;
     }
 
-    // Loads the linked detail page for the selected event after ensuring it exists.
+    // Loads the linked detail page for the selected event after ensuring it exists. //
     private function requireDetailPage(Event $event): ?\App\Models\Page
     {
         if ($event->event_type_id === EventType::Dance->id()) {
@@ -460,17 +460,17 @@ final class CmsEventService implements ICmsEventService
         $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
 
         if ($page === null) {
-            throw new CmsEventException('The linked detail page could not be loaded for this event.');
+            throw new NotFoundException('The linked detail page could not be loaded for this event.');
         }
 
         return $page;
     }
 
-    // Loads the required event id from the typed editor state.
+    // Loads the required event id from the typed editor state. //
     private function requireStateId(CmsEventEditorState $state): int
     {
         if ($state->id === null) {
-            throw new CmsEventException('Event not found.');
+            throw new NotFoundException('Event not found.');
         }
 
         return $state->id;
@@ -480,7 +480,7 @@ final class CmsEventService implements ICmsEventService
      * @param array<int, \App\Models\TicketType> $ticketTypes
      * @return array<int, \App\Models\TicketType>
      */
-    // Builds the ticket-type lookup used by the submitted event form parser.
+    // Builds the ticket-type lookup used by the submitted event form parser. //
     private function ticketTypesById(array $ticketTypes): array
     {
         $ticketTypesById = [];
@@ -494,7 +494,7 @@ final class CmsEventService implements ICmsEventService
         return $ticketTypesById;
     }
 
-    // Resolves the selected event type from the submitted event form payload.
+    // Resolves the selected event type from the submitted event form payload. //
     private function submittedEventTypeId(array $request): ?int
     {
         return isset($request['event_type_id']) && ctype_digit((string) $request['event_type_id'])
@@ -503,3 +503,5 @@ final class CmsEventService implements ICmsEventService
     }
 }
 
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;

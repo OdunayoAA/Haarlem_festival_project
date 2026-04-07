@@ -2,22 +2,17 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\ConflictException;
+use App\Models\Order;
 use App\Models\Order\OrderLine;
 use App\Models\Order\StripeCheckoutSessionData;
-use App\Models\Order;
 use App\Models\User\User;
-use RuntimeException;
 
 final class StripeApiClient implements IStripeApiClient
 {
     private const API_BASE_URL = 'https://api.stripe.com/v1';
 
-    /**
-     * Creates one hosted Stripe Checkout Session for the current order.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderLine[] $orderLines
-     */
+    // Creates one hosted Stripe Checkout Session for the current order. //
     public function createCheckoutSession(Order $order, User $user, array $orderLines, string $successUrl, string $cancelUrl): StripeCheckoutSessionData
     {
         $response = $this->post('/checkout/sessions', $this->checkoutPayload($order, $user, $orderLines, $successUrl, $cancelUrl));
@@ -31,10 +26,7 @@ final class StripeApiClient implements IStripeApiClient
         );
     }
 
-    /**
-     * Retrieves one Stripe Checkout Session so the payment return and webhook flows can verify it.
-     * Uses no mapper dependencies.
-     */
+    // Retrieves one Stripe Checkout Session for payment return and webhook verification. //
     public function retrieveCheckoutSession(string $sessionId): StripeCheckoutSessionData
     {
         $response = $this->get('/checkout/sessions/' . urlencode($sessionId));
@@ -48,34 +40,25 @@ final class StripeApiClient implements IStripeApiClient
         );
     }
 
-    /**
-     * Sends one authenticated Stripe POST request and returns the decoded JSON payload.
-     * Uses no mapper dependencies.
-     */
+    // Sends one authenticated Stripe POST request and returns the decoded payload. //
     private function post(string $path, array $payload): array
     {
         return $this->request('POST', $path, $payload);
     }
 
-    /**
-     * Sends one authenticated Stripe GET request and returns the decoded JSON payload.
-     * Uses no mapper dependencies.
-     */
+    // Sends one authenticated Stripe GET request and returns the decoded payload. //
     private function get(string $path): array
     {
         return $this->request('GET', $path, []);
     }
 
-    /**
-     * Performs one raw Stripe API request with cURL.
-     * Uses no mapper dependencies.
-     */
+    // Performs one raw Stripe API request with cURL. //
     private function request(string $method, string $path, array $payload): array
     {
         $secretKey = trim((string) getenv('STRIPE_SECRET_KEY'));
 
         if ($secretKey === '') {
-            throw new RuntimeException('Stripe is not configured. Set STRIPE_SECRET_KEY in the PHP environment.');
+            throw new ConflictException('Stripe is not configured. Set STRIPE_SECRET_KEY in the PHP environment.');
         }
 
         $curl = curl_init();
@@ -98,33 +81,27 @@ final class StripeApiClient implements IStripeApiClient
         $body = curl_exec($curl);
         $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $curlError = curl_error($curl);
-        // PHP 8.5 deprecates curl_close for CurlHandle; releasing the handle is unnecessary.
         $curl = null;
 
         if ($body === false || $curlError !== '') {
-            throw new RuntimeException('Stripe request failed: ' . $curlError);
+            throw new ConflictException('Stripe request failed: ' . $curlError);
         }
 
         $decoded = json_decode($body, true);
 
         if (!is_array($decoded)) {
-            throw new RuntimeException('Stripe returned an invalid response.');
+            throw new ConflictException('Stripe returned an invalid response.');
         }
 
         if ($httpCode >= 400) {
             $message = (string) ($decoded['error']['message'] ?? 'Stripe request failed.');
-            throw new RuntimeException($message);
+            throw new ConflictException($message);
         }
 
         return $decoded;
     }
 
-    /**
-     * Builds the Checkout Session form payload from the current order lines.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderLine[] $orderLines
-     */
+    // Builds the Checkout Session payload from the current order lines. //
     private function checkoutPayload(Order $order, User $user, array $orderLines, string $successUrl, string $cancelUrl): array
     {
         $payload = [
@@ -138,7 +115,7 @@ final class StripeApiClient implements IStripeApiClient
 
         foreach ($orderLines as $index => $line) {
             if ($line->unitPrice <= 0.0) {
-                throw new RuntimeException('Free tickets cannot be purchased through checkout.');
+                throw new ConflictException('Free tickets cannot be purchased through checkout.');
             }
 
             $payload['line_items[' . $index . '][price_data][currency]'] = 'eur';

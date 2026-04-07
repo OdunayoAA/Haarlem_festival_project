@@ -2,7 +2,8 @@
 
 namespace App\Mappers\CmsMapper;
 
-use App\Exceptions\CmsEventException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ValidationException;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventMediaSlotDefinition;
 use App\Models\Cms\CmsEventMediaSlotInput;
@@ -229,25 +230,25 @@ final class CmsEventMediaMapper
     {
         $validationMessage = $this->validateUploadedFile($file, $label, $allowedMimeTypes, $maxSize);
         if ($validationMessage !== '') {
-            throw new CmsEventException($validationMessage);
+            throw new ValidationException($validationMessage);
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = (string) $finfo->file($file->temporaryPath);
         $extension = $allowedMimeTypes[$mimeType] ?? null;
         if ($extension === null) {
-            throw new CmsEventException('The uploaded file type is not supported.');
+            throw new ValidationException('The uploaded file type is not supported.');
         }
 
         $uploadDirectory = dirname(__DIR__, 3) . '/public/uploads';
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
-            throw new CmsEventException('Unable to create the upload directory.');
+            throw new ConflictException('Unable to create the upload directory.');
         }
 
         $fileName = $prefix . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
         $targetPath = $uploadDirectory . '/' . $fileName;
         if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new CmsEventException('The uploaded file could not be saved.');
+            throw new ConflictException('The uploaded file could not be saved.');
         }
 
         return '/uploads/' . $fileName;

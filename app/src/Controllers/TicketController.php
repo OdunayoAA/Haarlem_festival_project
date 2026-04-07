@@ -2,13 +2,13 @@
 
 namespace App\Controllers;
 
+use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Document\ITicketQrCodeBuilder;
 use App\Services\Document\TicketQrCodeBuilder;
 use App\Services\Order\IOrderFulfillmentService;
 use App\Services\Order\OrderFulfillmentService;
 use App\ViewModels\Order\TicketPageViewModel;
-use RuntimeException;
 
 final class TicketController extends Controller
 {
@@ -22,7 +22,7 @@ final class TicketController extends Controller
         private ITicketQrCodeBuilder $ticketQrCodeBuilder,
     ) {}
 
-    // This method loads one logged-in user's generated ticket page and its QR code.
+    // Get: loads one generated ticket page and its QR code for the logged-in user. //
     public function detail(array $vars = []): void
     {
         $this->requireLogin();
@@ -31,12 +31,12 @@ final class TicketController extends Controller
 
         try {
             $ticket = $this->orderFulfillmentService->getUserTicket($userId, $ticketCode);
-            $qrSvg  = $this->ticketQrCodeBuilder->svg($ticket->ticketCode);
+            $qrSvg = $this->ticketQrCodeBuilder->svg($ticket->ticketCode);
 
             $this->view('orders/ticket', [
                 'viewModel' => TicketPageViewModel::fromTicket($ticket, $qrSvg),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException $exception) {
             $this->fail('/program', $exception->getMessage());
         }
     }

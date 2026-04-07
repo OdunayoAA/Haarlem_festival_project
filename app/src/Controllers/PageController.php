@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Exceptions\PageNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Page\IPageService;
 use App\Services\Page\PageService;
@@ -30,7 +30,7 @@ final class PageController extends Controller
             $this->view('Home/Index', [
                 'viewModel' => $viewModel,
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception, 'Homepage not found', 'Unable to load homepage');
         }
     }
@@ -48,7 +48,7 @@ final class PageController extends Controller
             $this->view('Page/landing', [
                 'viewModel' => PublicPageViewModel::forLanding($this->pageService->getPage($slug)),
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
     }
@@ -62,7 +62,7 @@ final class PageController extends Controller
             $this->view('story/schedule', [
                 'viewModel' => $viewModel,
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception, 'Story schedule not found', 'Unable to load story schedule');
         }
     }
@@ -80,13 +80,13 @@ final class PageController extends Controller
             $this->view('Page/detail', [
                 'viewModel' => PublicPageViewModel::forDetail($this->pageService->getPage($slug)),
             ]);
-        } catch (PageNotFoundException $exception) {
+        } catch (NotFoundException $exception) {
             $this->renderError($exception, 'Page not found', 'Unable to load page');
         }
     }
 
     // Renders the shared public error page for page and schedule failures.
-    private function renderError(PageNotFoundException $exception, string $notFoundTitle, string $errorTitle): void
+    private function renderError(NotFoundException $exception, string $notFoundTitle, string $errorTitle): void
     {
         $message = $exception->getMessage();
         $statusCode = stripos($message, 'not found') !== false ? 404 : 500;

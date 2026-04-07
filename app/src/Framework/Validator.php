@@ -3,20 +3,7 @@
 namespace App\Framework;
 
 use App\Enum\UserRole;
-use App\Exceptions\Validation\InvalidEmailException;
-use App\Exceptions\Validation\InvalidRoleException;
-use App\Exceptions\Validation\InvalidUsernameException;
-use App\Exceptions\Validation\MissingLoginCredentialsException;
-use App\Exceptions\Validation\NameRequiredException;
-use App\Exceptions\Validation\PasswordMissingLowercaseException;
-use App\Exceptions\Validation\PasswordMissingNumberException;
-use App\Exceptions\Validation\PasswordMissingSymbolException;
-use App\Exceptions\Validation\PasswordMissingUppercaseException;
-use App\Exceptions\Validation\PasswordTooCommonException;
-use App\Exceptions\Validation\PasswordTooShortException;
-use App\Exceptions\Validation\PasswordsDoNotMatchException;
-use App\Exceptions\Validation\RequiredFieldsMissingException;
-use App\Exceptions\Validation\UsernameRequiredException;
+use App\Exceptions\ValidationException;
 use App\Models\Auth\RegisterUserInput;
 use App\Models\Auth\ValidatedLoginInput;
 use App\Models\Auth\ValidatedRegistrationInput;
@@ -24,7 +11,7 @@ use App\Models\Auth\ValidatedResetPasswordInput;
 
 final class Validator
 {
-    /** Admin create user using the userEdit validation and requiring a password. */
+    // Validates one admin create-user request and requires a password. //
     public static function userCreate(array $p): array
     {
         [$role, $name, $username, $email] = self::userEdit($p);
@@ -33,7 +20,7 @@ final class Validator
         return [$role, $name, $username, $email, $pass];
     }
 
-    /** Validates the shared admin edit-user input. */
+    // Validates one shared admin edit-user payload. //
     public static function userEdit(array $p): array
     {
         $role = trim((string)($p['role'] ?? ''));
@@ -41,52 +28,52 @@ final class Validator
         $username = self::username((string)($p['username'] ?? ''));
         $email = self::email((string)($p['email'] ?? ''));
 
-        if (!UserRole::tryFrom($role)) throw new InvalidRoleException();
-        if ($name === '') throw new NameRequiredException();
+        if (!UserRole::tryFrom($role)) throw new ValidationException('Invalid role');
+        if ($name === '') throw new ValidationException('Name is required');
 
         return [$role, $name, $username, $email];
     }
 
-    /** Validates a username so auth and admin flows use the same rule set. */
+    // Validates one username so auth and admin flows use the same shared rule set. //
     public static function username(string $value): string
     {
         $username = strtolower(trim($value));
 
-        if ($username === '') throw new UsernameRequiredException();
+        if ($username === '') throw new ValidationException('Username is required');
         if (!preg_match('/^[a-z0-9._-]{3,120}$/', $username)) {
-            throw new InvalidUsernameException();
+            throw new ValidationException('Username must be 3+ characters and use only letters, numbers, dots, underscores, or hyphens');
         }
 
         return $username;
     }
 
-    /** Password + confirm validation (used by reset/change password flows) */
+    // Validates one password plus confirmation pair used by reset and change-password flows. //
     public static function passwordConfirm(string $pass, string $confirm): string
     {
         $p = trim($pass);
         $c = trim($confirm);
 
-        if ($p === '' || $c === '') throw new RequiredFieldsMissingException();
-        if ($p !== $c) throw new PasswordsDoNotMatchException();
-        if (strlen($p) < 8) throw new PasswordTooShortException();
+        if ($p === '' || $c === '') throw new ValidationException('All fields are required');
+        if ($p !== $c) throw new ValidationException('Passwords do not match');
+        if (strlen($p) < 8) throw new ValidationException('Password must be at least 8 characters');
 
         return $p;
     }
 
-    // This method validates and normalizes the shared login input.
+    // Validates and normalizes one shared login payload. //
     public static function login(string $identifier, string $password): ValidatedLoginInput
     {
         $normalizedIdentifier = strtolower(trim($identifier));
         $validatedPassword = trim($password);
 
         if ($normalizedIdentifier === '' || $validatedPassword === '') {
-            throw new MissingLoginCredentialsException();
+            throw new ValidationException('Username/email and password are required');
         }
 
         return new ValidatedLoginInput($normalizedIdentifier, $validatedPassword);
     }
 
-    // This method validates and normalizes the public registration input.
+    // Validates and normalizes one public registration payload. //
     public static function registration(RegisterUserInput $input): ValidatedRegistrationInput
     {
         $name = trim($input->name);
@@ -95,71 +82,71 @@ final class Validator
         $address = trim($input->address);
 
         if ($name === '' || $phone === '' || $address === '') {
-            throw new RequiredFieldsMissingException();
+            throw new ValidationException('All fields are required');
         }
 
         return new ValidatedRegistrationInput( $name, self::username($input->username), self::email($input->email),  $password, $phone,  $address,);
     }
 
-    // This method validates and normalizes the reset password input.
+    // Validates and normalizes one reset-password payload. //
     public static function resetPassword(string $token, string $pass, string $confirm): ValidatedResetPasswordInput
     {
         $tokenValue = trim($token);
         $password = self::strongPassword(self::passwordConfirm($pass, $confirm));
 
         if ($tokenValue === '') {
-            throw new RequiredFieldsMissingException();
+            throw new ValidationException('All fields are required');
         }
 
         return new ValidatedResetPasswordInput($tokenValue, $password);
     }
 
-    // This method validates and normalizes an email address.
+    // Validates and normalizes one email address. //
     public static function email(string $email): string
     {
         $normalizedEmail = self::normalizeEmail($email);
 
         if ($normalizedEmail === '' || !filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidEmailException();
+            throw new ValidationException('Enter a valid email');
         }
 
         return $normalizedEmail;
     }
 
-    // This method normalizes an email address for consistent comparison and storage.
+    // Normalizes one email address for consistent comparison and storage. //
     public static function normalizeEmail(string $email): string
     {
         return strtolower(trim($email));
     }
 
-    // This method checks whether a password matches the shared strength requirements.
+    // Validates one password against the shared strength requirements. //
     public static function strongPassword(string $password): string
     {
         $validatedPassword = trim($password);
 
         if (strlen($validatedPassword) < 8) {
-            throw new PasswordTooShortException();
+            throw new ValidationException('Password must be at least 8 characters');
         }
 
         if (!preg_match('/[A-Z]/', $validatedPassword)) {
-            throw new PasswordMissingUppercaseException();
+            throw new ValidationException('Password must contain at least one uppercase letter (A-Z)');
         }
 
         if (!preg_match('/[a-z]/', $validatedPassword)) {
-            throw new PasswordMissingLowercaseException();
+            throw new ValidationException('Password must contain at least one lowercase letter (a-z)');
         }
 
         if (!preg_match('/\d/', $validatedPassword)) {
-            throw new PasswordMissingNumberException();
+            throw new ValidationException('Password must contain at least one number (0-9)');
         }
 
         if (!preg_match('/[^A-Za-z0-9]/', $validatedPassword)) {
-            throw new PasswordMissingSymbolException();
+            throw new ValidationException('Password must contain at least one symbol (e.g. ! @ # $)');
         }
 
         $common = ['password', 'password1', '12345678', 'qwerty123', 'letmein', 'welcome1'];
         if (in_array(strtolower($validatedPassword), $common, true)) {
-            throw new PasswordTooCommonException();
+            throw new ValidationException('Please choose a less common password');
         }
 
         return $validatedPassword;

@@ -3,24 +3,10 @@
 namespace App\Services\Auth;
 
 use App\Enum\UserRole;
-use App\Exceptions\Auth\CurrentPasswordIncorrectException;
-use App\Exceptions\Auth\CurrentPasswordRequiredException;
-use App\Exceptions\Auth\EmailAlreadyExistsException;
-use App\Exceptions\Auth\EmailMustBeDifferentException;
-use App\Exceptions\Auth\EmailNotVerifiedException;
-use App\Exceptions\Auth\EmailsDoNotMatchException;
-use App\Exceptions\Auth\IncorrectPasswordException;
-use App\Exceptions\Auth\InvalidEmailVerificationLinkException;
-use App\Exceptions\Auth\InvalidLoginCredentialsException;
-use App\Exceptions\Auth\InvalidPasswordChangeLinkException;
-use App\Exceptions\Auth\InvalidPasswordResetTokenException;
-use App\Exceptions\Auth\MissingEmailVerificationTokenException;
-use App\Exceptions\Auth\MissingPasswordChangeTokenException;
-use App\Exceptions\Auth\NewPasswordMatchesCurrentPasswordException;
-use App\Exceptions\Auth\RegistrationFailedException;
-use App\Exceptions\Auth\UserNotFoundException;
-use App\Exceptions\Auth\UsernameAlreadyExistsException;
-use App\Exceptions\Validation\RequiredFieldsMissingException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
+use App\Exceptions\ValidationException;
 use App\Framework\Validator;
 use App\Models\Auth\RegisterUserInput;
 use App\Models\Auth\RegistrationCaptchaChallenge;
@@ -48,7 +34,7 @@ final class AuthService implements IAuthService
         );
     }
 
-    // Constructor initializes the AuthService with a user repository for database interactions and a mail service for sending emails.
+    // Creates the auth service with the shared repository, mail, and captcha dependencies. //
     public function __construct(IUserRepository $users, IMailService $mail, IGoogleRecaptchaService $captcha)
     {
         $this->users = $users;
@@ -56,78 +42,80 @@ final class AuthService implements IAuthService
         $this->captcha = $captcha;
     }
 
-    // Authenticates a user using either their email address or username.
+    // Authenticates one user using either their email address or username. //
     public function login(string $identifier, string $pass): array
     {
         $input = Validator::login($identifier, $pass);
 
         $user = $this->users->findByLoginIdentifier($input->identifier);
         if (!$user || !password_verify($input->password, $user->password_hash)) {
-            throw new InvalidLoginCredentialsException();
+            throw new UnauthorizedException('Invalid username/email or password');
         }
 
         if (($user->email_verified_at ?? null) === null) {
-            throw new EmailNotVerifiedException();
+            throw new ConflictException('Please verify your email before logging in.');
         }
 
         return $this->sessionUser($user);
     }
 
+    // Logs the current user out of the PHP session. //
     public function logout(): void
     {
         unset($_SESSION['user']);
     }
 
-    // Creates a fresh registration captcha challenge for the public sign-up form.
+    // Creates a fresh registration captcha challenge for the public sign-up form. //
     public function createRegistrationCaptcha(): RegistrationCaptchaChallenge
     {
         return $this->captcha->createChallenge();
     }
 
-    //Register user: create user (unverified), send verify email.
-     //If email or username exists => throw clear error.
+    // Registers one unverified user and sends the email verification link. //
     public function registerUser(RegisterUserInput $input, string $remoteIp = ''): void
     {
         $this->captcha->validateResponse($input->captchaResponse, $remoteIp);
         $validatedInput = Validator::registration($input);
 
         if ($this->users->findByEmail($validatedInput->email)) {
-            throw new EmailAlreadyExistsException();
+            throw new ConflictException("Email already exists. Please login or use 'Forgot password'.");
         }
 
         if ($this->users->findByUsername($validatedInput->username)) {
-            throw new UsernameAlreadyExistsException();
+            throw new ConflictException('Username already exists. Please choose another username.');
         }
 
         try {
             $id = $this->users->create($this->newUser($validatedInput));
         } catch (\PDOException $exception) {
             if (($exception->getCode() ?? '') === '23000') {
-                throw new EmailAlreadyExistsException('Email or username already exists. Please use another one.');
+                throw new ConflictException('Email or username already exists. Please use another one.');
             }
             throw $exception;
         }
 
         $user = $this->users->find($id);
         if (!$user) {
-            throw new RegistrationFailedException();
+            throw new ConflictException('Registration failed.');
         }
 
         $token = $this->createEmailVerifyToken($user->id);
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
 
+    // Verifies one submitted email verification token. //
     public function verifyEmail(string $token): void
     {
         $tokenValue = trim($token);
-        if ($tokenValue === '') throw new MissingEmailVerificationTokenException();
+        if ($tokenValue === '') throw new ValidationException('Missing verification token');
 
         $user = $this->users->findByEmailVerifyToken($tokenValue);
-        if (!$user) throw new InvalidEmailVerificationLinkException();
+        if (!$user) throw new UnauthorizedException('Invalid or expired verification link');
 
         $this->users->markEmailVerified($user->id);
     }
 
+    // Creates one password-reset token for the submitted email address. //
     public function createResetToken(string $email): void
     {
         $email = Validator::email($email);
@@ -141,18 +129,19 @@ final class AuthService implements IAuthService
         $this->mail->sendResetLink($user->email, $token);
     }
 
+    // Resets one password from the submitted token and confirmed password. //
     public function resetPassword(string $token, string $pass, string $confirm): void
     {
         $input = Validator::resetPassword($token, $pass, $confirm);
 
         $user = $this->users->findByResetToken($input->token);
-        if (!$user) throw new InvalidPasswordResetTokenException();
+        if (!$user) throw new UnauthorizedException('Invalid or expired token');
 
         $this->users->updatePassword($user->id, password_hash($input->password, PASSWORD_DEFAULT));
         $this->users->clearResetToken($user->id);
     }
 
-    // This method validates the current password, stores the pending password change, and sends the verification email.
+    // Validates the current password, stores the pending password change, and sends the verification email. //
     public function requestPasswordChange(int $userId, string $currentPassword, string $newPassword, string $confirmPassword): void
     {
         $user = $this->requireExistingUser($userId);
@@ -163,22 +152,23 @@ final class AuthService implements IAuthService
         $this->mail->sendPasswordChangeVerificationLink($user->email, $token);
     }
 
-    // This method verifies the pending password change token and applies the stored password hash.
+    // Verifies the pending password change token and applies the stored password hash. //
     public function verifyPasswordChange(string $token): void
     {
         $tokenValue = trim($token);
         if ($tokenValue === '') {
-            throw new MissingPasswordChangeTokenException();
+            throw new ValidationException('Missing password change token');
         }
 
         $user = $this->users->findByPendingPasswordChangeToken($tokenValue);
         if (!$user) {
-            throw new InvalidPasswordChangeLinkException();
+            throw new UnauthorizedException('Invalid or expired password change link');
         }
 
         $this->users->applyPendingPasswordChange($user->id);
     }
 
+    // Changes one user's email address after confirming the new email and password. //
     public function changeEmail(int $userId, string $newEmail, string $confirm, string $password): void
     {
         $newEmail = Validator::email($newEmail);
@@ -186,29 +176,29 @@ final class AuthService implements IAuthService
         $password = trim($password);
 
         if ($confirm === '' || $password === '') {
-            throw new RequiredFieldsMissingException();
+            throw new ValidationException('All fields are required');
         }
 
         if ($newEmail !== $confirm) {
-            throw new EmailsDoNotMatchException();
+            throw new ValidationException('Emails do not match');
         }
 
         $user = $this->users->find($userId);
         if (!$user) {
-            throw new UserNotFoundException();
+            throw new NotFoundException('User not found');
         }
 
         if (Validator::normalizeEmail($user->email) === $newEmail) {
-            throw new EmailMustBeDifferentException();
+            throw new ValidationException('New email must be different from current email');
         }
 
         if (!password_verify($password, $user->password_hash)) {
-            throw new IncorrectPasswordException();
+            throw new UnauthorizedException('Incorrect password');
         }
 
         $existing = $this->users->findByEmail($newEmail);
         if ($existing && $existing->id !== $user->id) {
-            throw new EmailAlreadyExistsException('Email already exists. Please use another email.');
+            throw new ConflictException('Email already exists. Please use another email.');
         }
 
         $user->email = $newEmail;
@@ -220,7 +210,7 @@ final class AuthService implements IAuthService
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
 
-    // This method converts a User object(Model) into an array stored in the session.
+    // Converts one User model into the session array stored by the controller. //
     private function sessionUser(User $user): array
     {
         return [
@@ -232,43 +222,43 @@ final class AuthService implements IAuthService
         ];
     }
 
-    // This method loads one existing user for account-security changes.
+    // Loads one existing user for account-security changes. //
     private function requireExistingUser(int $userId): User
     {
         $user = $userId > 0 ? $this->users->find($userId) : null;
         if (!$user) {
-            throw new UserNotFoundException();
+            throw new NotFoundException('User not found');
         }
 
         return $user;
     }
 
-    // This method checks the submitted current password before a password change can continue.
+    // Checks the submitted current password before a password change can continue. //
     private function validateCurrentPasswordForChange(User $user, string $currentPassword): void
     {
         $validatedCurrentPassword = trim($currentPassword);
         if ($validatedCurrentPassword === '') {
-            throw new CurrentPasswordRequiredException();
+            throw new ValidationException('Current password is required');
         }
 
         if (!password_verify($validatedCurrentPassword, $user->password_hash)) {
-            throw new CurrentPasswordIncorrectException();
+            throw new UnauthorizedException('Current password is incorrect');
         }
     }
 
-    // This method validates the new password and makes sure it is not the same as the current password.
+    // Validates the new password and makes sure it is not the same as the current password. //
     private function validateNewPasswordForChange(User $user, string $newPassword, string $confirmPassword): string
     {
         $validatedNewPassword = Validator::strongPassword(Validator::passwordConfirm($newPassword, $confirmPassword));
 
         if (password_verify($validatedNewPassword, $user->password_hash)) {
-            throw new NewPasswordMatchesCurrentPasswordException();
+            throw new ValidationException('New password must be different from your current password');
         }
 
         return $validatedNewPassword;
     }
 
-    // Creates a secure random token for password reset, hashes it for storage, and sets an expiration time.
+    // Creates the secure token data used by reset and password-change verification flows. //
     private function createResetTokenData(): array
     {
         $token = bin2hex(random_bytes(16));
@@ -278,7 +268,7 @@ final class AuthService implements IAuthService
         return [$token, $tokenHash, $expiresAt];
     }
 
-    // Build a new unverified visitor user from validated registration fields.
+    // Builds one new unverified visitor user from validated registration fields. //
     private function newUser(ValidatedRegistrationInput $input): User
     {
         return new User(
@@ -300,7 +290,7 @@ final class AuthService implements IAuthService
         );
     }
 
-    // This method generates a secure random token for email verification and stores it hashed.
+    // Generates and stores one secure email verification token. //
     private function createEmailVerifyToken(int $userId): string
     {
         $token = bin2hex(random_bytes(32));

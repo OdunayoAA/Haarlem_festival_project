@@ -2,7 +2,7 @@
 
 namespace App\Services\Cms\Page;
 
-use App\Exceptions\CmsPageException;
+use App\Exceptions\NotFoundException;
 use App\Models\Cms\CmsPageEditorState;
 use App\Models\Cms\CmsSectionFormState;
 use App\Models\Page;
@@ -31,19 +31,19 @@ final class CmsPageEditorService implements ICmsPageEditorService
         private IPageRepository $pageRepository,
     ) {}
 
-    // Builds the clean standalone page editor state for one stored page.
+    // Builds the clean standalone page editor state for one stored page. //
     public function getEditorState(Page $page): CmsPageEditorState
     {
         return new CmsPageEditorState($page, $this->buildPageBlocks($page));
     }
 
-    // Builds the submitted standalone page editor state for one stored page.
+    // Builds the submitted standalone page editor state for one stored page. //
     public function getSubmittedEditorState(Page $page, array $request, array $files): CmsPageEditorState
     {
         return new CmsPageEditorState($page, $this->buildSubmittedPageBlocks($page, $request, $files));
     }
 
-    // Syncs one submitted standalone page editor state back to storage.
+    // Syncs one submitted standalone page editor state back to storage. //
     public function updateEditorState(CmsPageEditorState $state): void
     {
         $this->syncPageBlocks($state->page, $state->blocks);
@@ -52,7 +52,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Builds the editable content blocks for one stored page.
+    // Builds the editable content blocks for one stored page. //
     public function buildPageBlocks(Page $page): array
     {
         return $this->mapStoredBlocks($this->ensurePageSections($page));
@@ -61,7 +61,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Builds the editable content blocks for one page template definition.
+    // Builds the editable content blocks for one page template definition. //
     public function buildTemplateBlocks(int $pageDefinitionId): array
     {
         return $this->mapStoredBlocks($this->blankTemplatePage($this->requireTemplatePage($pageDefinitionId)));
@@ -70,7 +70,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Builds submitted page blocks with validation feedback for one stored page.
+    // Builds submitted page blocks with validation feedback for one stored page. //
     public function buildSubmittedPageBlocks(Page $page, array $request, array $files): array
     {
         return $this->mapSubmittedBlocks($this->ensurePageSections($page), $request, $files);
@@ -79,7 +79,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Builds submitted template blocks with validation feedback for one page definition.
+    // Builds submitted template blocks with validation feedback for one page definition. //
     public function buildSubmittedTemplateBlocks(int $pageDefinitionId, array $request, array $files): array
     {
         return $this->mapSubmittedBlocks($this->blankTemplatePage($this->requireTemplatePage($pageDefinitionId)), $request, $files);
@@ -89,7 +89,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @param CmsSectionFormState[] $blockStates
      */
-    // Syncs the submitted block states back onto the stored page sections.
+    // Syncs the submitted block states back onto the stored page sections. //
     public function syncPageBlocks(Page $page, array $blockStates): void
     {
         $storedPage = $this->ensurePageSections($page);
@@ -110,7 +110,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Maps the stored sections for one page into the reusable content block states.
+    // Maps the stored sections for one page into the reusable content block states. //
     private function mapStoredBlocks(Page $page): array
     {
         return array_map(
@@ -122,7 +122,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @return CmsSectionFormState[]
      */
-    // Maps the submitted page payload into reusable content block states with validation messages.
+    // Maps the submitted page payload into reusable content block states with validation messages. //
     private function mapSubmittedBlocks(Page $page, array $request, array $files): array
     {
         $blockStates = [];
@@ -138,13 +138,13 @@ final class CmsPageEditorService implements ICmsPageEditorService
         return $blockStates;
     }
 
-    // Ensures the selected page has its template sections before the page editor starts rendering.
+    // Ensures the selected page has its template sections before the page editor starts rendering. //
     private function ensurePageSections(Page $page): Page
     {
         $storedPage = $page->id !== null ? $this->cmsPageService->getPageById($page->id) : null;
 
         if ($storedPage === null) {
-            throw new CmsPageException('The selected page could not be found.');
+            throw new NotFoundException('The selected page could not be found.');
         }
 
         $templatePage = $storedPage->pageDefinitionId !== null
@@ -164,19 +164,19 @@ final class CmsPageEditorService implements ICmsPageEditorService
         return $this->cmsPageService->getPageById((int) $storedPage->id) ?? $storedPage;
     }
 
-    // Loads the first real page for the selected definition and ensures it has editable sections.
+    // Loads the first real page for the selected definition and ensures it has editable sections. //
     private function requireTemplatePage(int $pageDefinitionId): Page
     {
         $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
 
         if ($templatePage?->id === null) {
-            throw new CmsPageException('The selected page template could not be found.');
+            throw new NotFoundException('The selected page template could not be found.');
         }
 
         return $this->ensurePageSections($templatePage);
     }
 
-    // Blanks event-specific content from the live template page while keeping the structure and shared labels.
+    // Blanks event-specific content from the live template page while keeping the structure and shared labels. //
     private function blankTemplatePage(Page $page): Page
     {
         $page->sections = array_map(
@@ -201,7 +201,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
         return $page;
     }
 
-    // Clones one template section onto the selected page without carrying over the original id.
+    // Clones one template section onto the selected page without carrying over the original id. //
     private function cloneSection(Page $page, PageSection $section): PageSection
     {
         return new PageSection(
@@ -224,7 +224,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @param PageSection[] $templateSections
      */
-    // Syncs any template blocks that are still missing from the stored page.
+    // Syncs any template blocks that are still missing from the stored page. //
     private function syncMissingTemplateSections(Page $page, array $templateSections): void
     {
         $existingSections = $page->sections;
@@ -256,7 +256,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
     /**
      * @param PageSection[] $templateSections
      */
-    // Counts how many times the selected section type appears in the template block set.
+    // Counts how many times the selected section type appears in the template block set. //
     private function countTemplateType(array $templateSections, string $sectionType): int
     {
         $count = 0;
@@ -270,13 +270,13 @@ final class CmsPageEditorService implements ICmsPageEditorService
         return $count;
     }
 
-    // Extracts one submitted block request from the nested page editor payload.
+    // Extracts one submitted block request from the nested page editor payload. //
     private function blockRequest(array $request, int $index): array
     {
         return is_array($request['blocks'][$index] ?? null) ? $request['blocks'][$index] : [];
     }
 
-    // Extracts the uploaded files that belong to one nested page editor block.
+    // Extracts the uploaded files that belong to one nested page editor block. //
     private function blockFiles(array $files, int $index): array
     {
         $blockFiles = $files['blocks'] ?? null;
@@ -291,7 +291,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
         ]);
     }
 
-    // Extracts one uploaded file from the nested page block payload.
+    // Extracts one uploaded file from the nested page block payload. //
     private function singleBlockUpload(array $blockFiles, int $index, string $key): array
     {
         if (!isset($blockFiles['name'][$index][$key])) {
@@ -307,7 +307,7 @@ final class CmsPageEditorService implements ICmsPageEditorService
         ];
     }
 
-    // Extracts the grouped structured-image uploads from one nested page block payload.
+    // Extracts the grouped structured-image uploads from one nested page block payload. //
     private function groupedBlockUploads(array $blockFiles, int $index, string $key): array
     {
         if (!is_array($blockFiles['name'][$index][$key] ?? null)) {

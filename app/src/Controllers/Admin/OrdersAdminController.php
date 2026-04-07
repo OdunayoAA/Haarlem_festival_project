@@ -2,6 +2,10 @@
 
 namespace App\Controllers\Admin;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Framework\Controller;
 use App\Models\Order\AdminOrderExportSelection;
 use App\Services\Order\AdminOrderService;
@@ -10,7 +14,6 @@ use App\Services\Order\IOrderFulfillmentService;
 use App\Services\Order\OrderFulfillmentService;
 use App\ViewModels\Admin\Orders\OrderDetailViewModel;
 use App\ViewModels\Admin\Orders\OrderIndexViewModel;
-use RuntimeException;
 
 final class OrdersAdminController extends Controller
 {
@@ -27,24 +30,17 @@ final class OrdersAdminController extends Controller
         private IOrderFulfillmentService $orderFulfillmentService,
     ) {}
 
-    // GET: Loads the admin order library.
+    // Get: loads the admin order library. //
     public function showOrders(array $vars = []): void
     {
         $this->requireAdmin();
 
-        try {
-            $this->view('admin/orders/index', [
-                'viewModel' => OrderIndexViewModel::fromSummaries($this->adminOrderService->getOrders()),
-            ]);
-        } catch (RuntimeException $exception) {
-            $this->error($exception->getMessage());
-            $this->view('admin/orders/index', [
-                'viewModel' => OrderIndexViewModel::fromSummaries([]),
-            ]);
-        }
+        $this->view('admin/orders/index', [
+            'viewModel' => OrderIndexViewModel::fromSummaries($this->adminOrderService->getOrders()),
+        ]);
     }
 
-    // GET: Loads one order detail page for admin review and printing.
+    // Get: loads one order detail page for admin review and printing. //
     public function showOrderDetails(array $vars = []): void
     {
         $this->requireAdmin();
@@ -55,12 +51,12 @@ final class OrdersAdminController extends Controller
                 'viewModel' => OrderDetailViewModel::fromDetail($this->adminOrderService->getOrderDetail($orderId)),
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException $exception) {
             $this->fail('/admin/orders', $exception->getMessage());
         }
     }
 
-    // POST: Marks one pending order as paid so the shared fulfillment flow can generate tickets.
+    // Post: marks one pending order as paid so the shared fulfillment flow can generate tickets. //
     public function markOrderAsPaid(array $vars = []): void
     {
         $this->requireAdmin();
@@ -73,12 +69,12 @@ final class OrdersAdminController extends Controller
                 ? 'Order marked as paid and ticket email sent.'
                 : 'Order marked as paid. Ticket email could not be sent.';
             $this->ok('/admin/orders/' . $orderId, $message);
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/orders/' . $orderId, $exception->getMessage());
         }
     }
 
-    // POST: Cancels one order and releases its reserved session seats.
+    // Post: cancels one order and releases its reserved session seats. //
     public function cancelOrder(array $vars = []): void
     {
         $this->requireAdmin();
@@ -88,12 +84,12 @@ final class OrdersAdminController extends Controller
             $this->requireCsrfToken();
             $this->orderFulfillmentService->cancelOrder($orderId);
             $this->ok('/admin/orders/' . $orderId, 'Order cancelled and seats released.');
-        } catch (RuntimeException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/orders/' . $orderId, $exception->getMessage());
         }
     }
 
-    // GET: Streams the admin order export in the selected format and column set.
+    // Get: streams the admin order export in the selected format and column set. //
     public function exportOrders(array $vars = []): void
     {
         $this->requireAdmin();
@@ -104,7 +100,7 @@ final class OrdersAdminController extends Controller
             header('Content-Disposition: attachment; filename="' . $file->fileName . '"');
             echo $file->content;
             exit;
-        } catch (RuntimeException $exception) {
+        } catch (ValidationException $exception) {
             $this->fail('/admin/orders', $exception->getMessage());
         }
     }

@@ -2,6 +2,10 @@
 
 namespace App\Services\Order;
 
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
+use App\Exceptions\ValidationException;
 use App\Framework\Database;
 use App\Models\Order;
 use App\Models\Order\OrderCart;
@@ -25,7 +29,6 @@ use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
-use RuntimeException;
 
 final class OrderService implements IOrderService
 {
@@ -128,17 +131,17 @@ final class OrderService implements IOrderService
         $quantity = $this->normalizeQuantity($quantity);
 
         $ticketPrice = $this->ticketRepository->findById($ticketPriceId)
-            ?? throw new RuntimeException('Ticket option not found.');
+            ?? throw new NotFoundException('Ticket option not found.');
 
         if ($ticketPrice->finalPrice() <= 0.0) {
-            throw new RuntimeException('Free tickets cannot be added to the cart.');
+            throw new ConflictException('Free tickets cannot be added to the cart.');
         }
 
         $session = $this->sessionRepository->findById($ticketPrice->sessionId)
-            ?? throw new RuntimeException('Session not found.');
+            ?? throw new NotFoundException('Session not found.');
 
         if ($quantity > $session->availableSeats) {
-            throw new RuntimeException('Not enough seats available.');
+            throw new ConflictException('Not enough seats available.');
         }
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
@@ -202,7 +205,7 @@ final class OrderService implements IOrderService
                     $session = $this->sessionRepository->findById($item->sessionId);
                     $extra   = $quantity - $item->quantity;
                     if ($session !== null && $extra > $session->availableSeats) {
-                        throw new RuntimeException('Not enough seats available.');
+                        throw new ConflictException('Not enough seats available.');
                     }
                 }
                 $item->quantity = $quantity;
@@ -247,7 +250,7 @@ final class OrderService implements IOrderService
         $ticketPrice = $this->ticketRepository->findReservationFeeBySessionId($sessionId);
 
         if ($ticketPrice === null) {
-            throw new RuntimeException('Reservation option not found for the selected session.');
+            throw new NotFoundException('Reservation option not found for the selected session.');
         }
 
         $this->addReservationToCart(
@@ -281,16 +284,16 @@ final class OrderService implements IOrderService
         $quantity = max(1, $adults + $children);
 
         $ticketPrice = $this->ticketRepository->findById($ticketPriceId)
-            ?? throw new RuntimeException('Ticket option not found.');
+            ?? throw new NotFoundException('Ticket option not found.');
         $session = $this->sessionRepository->findById($sessionId)
-            ?? throw new RuntimeException('Session not found.');
+            ?? throw new NotFoundException('Session not found.');
 
         if ($ticketPrice->sessionId !== $sessionId) {
-            throw new RuntimeException('Reservation price does not match the selected session.');
+            throw new ConflictException('Reservation price does not match the selected session.');
         }
 
         if ($quantity > $session->availableSeats) {
-            throw new RuntimeException('Not enough seats available.');
+            throw new ConflictException('Not enough seats available.');
         }
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity): void {
@@ -332,7 +335,7 @@ final class OrderService implements IOrderService
             $session = $this->sessionRepository->findById($item->sessionId);
             $extra   = $newQuantity - $item->quantity;
             if ($session !== null && $extra > $session->availableSeats) {
-                throw new RuntimeException('Not enough seats available.');
+                throw new ConflictException('Not enough seats available.');
             }
         }
 
@@ -411,7 +414,7 @@ final class OrderService implements IOrderService
         $order = $this->orderRepository->findActiveCartByUserId($userId);
 
         if ($order === null) {
-            throw new RuntimeException('Your cart is empty.');
+            throw new ConflictException('Your cart is empty.');
         }
 
         return $order;
@@ -488,7 +491,7 @@ final class OrderService implements IOrderService
         $order = $this->orderRepository->findById($orderId);
 
         if ($order === null) {
-            throw new RuntimeException('Order not found.');
+            throw new NotFoundException('Order not found.');
         }
 
         return $order;
@@ -505,7 +508,7 @@ final class OrderService implements IOrderService
         $festivalPass = $festivalPasses[$festivalPassId] ?? null;
 
         if ($festivalPass === null) {
-            throw new RuntimeException('Festival pass not found.');
+            throw new NotFoundException('Festival pass not found.');
         }
 
         return $festivalPass;
@@ -520,7 +523,7 @@ final class OrderService implements IOrderService
         $event = $this->eventRepository->findById($eventId);
 
         if ($event === null) {
-            throw new RuntimeException('Event not found.');
+            throw new NotFoundException('Event not found.');
         }
 
         return $event;
@@ -538,7 +541,7 @@ final class OrderService implements IOrderService
             }
         }
 
-        throw new RuntimeException('Cart item not found.');
+        throw new NotFoundException('Cart item not found.');
     }
 
     /**
@@ -548,7 +551,7 @@ final class OrderService implements IOrderService
     private function normalizeQuantity(int $quantity): int
     {
         if ($quantity <= 0) {
-            throw new RuntimeException('Quantity must be at least 1.');
+            throw new ValidationException('Quantity must be at least 1.');
         }
 
         return $quantity;
@@ -561,7 +564,8 @@ final class OrderService implements IOrderService
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
-            throw new RuntimeException('Please log in to manage your cart.');
+            throw new UnauthorizedException('Please log in to manage your cart.');
         }
     }
 }
+

@@ -2,9 +2,11 @@
 
 namespace App\Controllers\Admin;
 
-use App\Exceptions\CmsEventException;
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Models\Cms\CmsEventEditorState;
 use App\Services\Cms\Event\CmsEventService;
 use App\Services\Cms\Event\ICmsEventService;
@@ -41,7 +43,7 @@ final class EventsAdminController extends Controller
 
         try {
             $this->renderForm($this->cmsEventService->getCreateFormState($this->requestedEventTypeId()));
-        } catch (CmsEventException | CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/events', $exception->getMessage());
         }
     }
@@ -65,7 +67,7 @@ final class EventsAdminController extends Controller
 
         try {
             $this->renderForm($this->cmsEventService->getEditFormState((int) ($vars['id'] ?? 0)));
-        } catch (CmsEventException | CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/events', $exception->getMessage());
         }
     }
@@ -92,7 +94,7 @@ final class EventsAdminController extends Controller
             $this->requireCsrfToken();
             $this->cmsEventService->deleteEvent((int) ($vars['id'] ?? 0));
             $this->ok('/admin/events', 'Event deleted successfully.');
-        } catch (CmsEventException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/events', $exception->getMessage());
         }
     }
@@ -113,7 +115,7 @@ final class EventsAdminController extends Controller
 
             $saveAction($state);
             $this->ok($redirect, $successMessage);
-        } catch (CmsEventException | CmsPageException $exception) {
+        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->renderFailure($state, $exception->getMessage());
         }
     }

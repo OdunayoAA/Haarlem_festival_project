@@ -3,8 +3,10 @@
 namespace App\Controllers\Admin;
 
 use App\Enum\CmsPageType;
-use App\Exceptions\CmsPageException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
+use App\Exceptions\NotFoundException;
 use App\Models\Cms\CmsPageEditorState;
 use App\Services\Cms\Page\CmsPageEditorService;
 use App\Services\Cms\Page\CmsPageService;
@@ -48,7 +50,7 @@ final class PagesAdminController extends Controller
         try {
             $page = $this->cmsPageService->requireStandalonePage((int) ($vars['id'] ?? 0));
             $this->renderForm($this->cmsPageEditorService->getEditorState($page));
-        } catch (CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/pages', $exception->getMessage());
         }
     }
@@ -75,7 +77,7 @@ final class PagesAdminController extends Controller
             $this->requireCsrfToken();
             $this->cmsPageService->deleteStandalonePage((int) ($vars['id'] ?? 0));
             $this->ok('/admin/pages', 'Page deleted successfully.');
-        } catch (CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->fail('/admin/pages', $exception->getMessage());
         }
     }
@@ -103,7 +105,7 @@ final class PagesAdminController extends Controller
 
             $saveAction($state);
             $this->ok($redirect, $successMessage);
-        } catch (CmsPageException $exception) {
+        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
             $this->renderFailure($state, $exception->getMessage());
         }
     }

@@ -2,7 +2,8 @@
 
 namespace App\Mappers\CmsMapper;
 
-use App\Exceptions\CmsArtistException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\ValidationException;
 use App\Models\Artist;
 use App\Models\Cms\ArtistAlbumFormData;
 use App\Models\Cms\ArtistFormData;
@@ -106,7 +107,7 @@ final class ArtistUploadMapper
         $validationMessage = $this->validateImageUpload($file, $label);
 
         if ($validationMessage !== '') {
-            throw new CmsArtistException($validationMessage);
+            throw new ValidationException($validationMessage);
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
@@ -114,20 +115,20 @@ final class ArtistUploadMapper
         $extension = self::IMAGE_MIME_TO_EXTENSION[$mimeType] ?? null;
 
         if ($extension === null) {
-            throw new CmsArtistException('The uploaded file type is not supported.');
+            throw new ValidationException('The uploaded file type is not supported.');
         }
 
         $uploadDirectory = dirname(__DIR__, 3) . '/public/uploads';
 
         if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
-            throw new CmsArtistException('Unable to create the upload directory.');
+            throw new ConflictException('Unable to create the upload directory.');
         }
 
         $fileName = $prefix . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
         $targetPath = $uploadDirectory . '/' . $fileName;
 
         if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new CmsArtistException('The uploaded file could not be saved.');
+            throw new ConflictException('The uploaded file could not be saved.');
         }
 
         return '/uploads/' . $fileName;
