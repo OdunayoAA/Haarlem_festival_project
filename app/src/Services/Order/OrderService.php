@@ -7,11 +7,15 @@ use App\Exceptions\NotFoundException;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;
 use App\Framework\Database;
+use App\Models\Event;
+use App\Models\FestivalPass;
 use App\Models\Order;
 use App\Models\Order\OrderCart;
 use App\Models\Order\OrderCatalog;
 use App\Models\Order\UserOrder;
 use App\Models\OrderItem;
+use App\Models\Session;
+use App\Models\TicketPrice;
 use App\Repositories\Event\EventRepository;
 use App\Repositories\Event\IEventRepository;
 use App\Repositories\FestivalPass\FestivalPassRepository;
@@ -24,7 +28,6 @@ use App\Repositories\Order\IOrderItemRepository;
 use App\Repositories\Order\IOrderRepository;
 use App\Repositories\Order\OrderItemRepository;
 use App\Repositories\Order\OrderRepository;
-use App\Models\Session;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
@@ -32,6 +35,7 @@ use App\Repositories\Ticket\TicketRepository;
 
 final class OrderService implements IOrderService
 {
+    // Builds the default order service dependencies. //
     public static function createDefault(): self
     {
         return new self(
@@ -45,10 +49,10 @@ final class OrderService implements IOrderService
             new HallRepository(),
             new OrderCatalogMapper(),
             OrderLineReader::createDefault(),
-            OrderDeadlineManager::createDefault(),
         );
     }
 
+    // Stores the shared order dependencies. //
     public function __construct(
         private IOrderRepository $orderRepository,
         private IOrderItemRepository $orderItemRepository,
@@ -59,52 +63,32 @@ final class OrderService implements IOrderService
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private OrderCatalogMapper $orderCatalogMapper,
-        private IOrderLineReader $orderLineReader,
-        private IOrderDeadlineManager $orderDeadlineManager,
+        private OrderLineReader $orderLineReader,
     ) {}
 
-    /**
-     * Returns the live cart quantity for the logged-in user.
-     * Uses no mapper dependencies. 
-     */
+    // Returns the current cart quantity for one logged-in user. //
     public function countCartItems(int $userId): int
     {
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         return $userId > 0 ? $this->orderRepository->countActiveCartItemsByUserId($userId) : 0;
     }
 
-    /**
-     * Loads the current editable cart and maps its items into readable order lines.
-     * Uses OrderLineReader.
-     */
+    // Loads the current editable cart and maps its lines. //
     public function getCart(int $userId): OrderCart
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $order = $this->orderRepository->findActiveCartByUserId($userId);
 
         if ($order === null) {
-            return new OrderCart(null, 'pending', [], 0, 0.0);
+            return new OrderCart(null, 'cart', [], 0, 0.0);
         }
 
         $lines = $this->orderLineReader->map($this->orderItemRepository->findByOrderId($order->id ?? 0));
-
-        return new OrderCart(
-            orderId: $order->id,
-            status: $order->status,
-            lines: $lines,
-            itemCount: array_sum(array_map(static fn($line): int => $line->quantity, $lines)),
-            totalAmount: $order->totalAmount,
-        );
+        return new OrderCart($order->id, $order->status, $lines, $this->itemCount($lines), $order->totalAmount);
     }
 
-    /**
-     * Loads the add-to-cart catalog for one event page.
-     * Uses OrderCatalogMapper.
-     */
+    // Loads the add-to-cart catalog for one event page. //
     public function getCatalogForEvent(int $eventId): OrderCatalog
     {
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $event = $this->requireEvent($eventId);
         $sessions = $this->sessionRepository->findByEventId($eventId);
         $sessionIds = array_map(static fn(Session $session): int => $session->id, $sessions);
@@ -121,59 +105,29 @@ final class OrderService implements IOrderService
         );
     }
 
-    /**
-     * Adds one session ticket selection into the current editable cart order.
-     */
+    // Adds one ticket selection into the current cart. //
     public function addTicketToCart(int $userId, int $ticketPriceId, int $quantity): void
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $quantity = $this->normalizeQuantity($quantity);
-
-        $ticketPrice = $this->ticketRepository->findById($ticketPriceId)
-            ?? throw new NotFoundException('Ticket option not found.');
-
-        if ($ticketPrice->finalPrice() <= 0.0) {
-            throw new ConflictException('Free tickets cannot be added to the cart.');
-        }
-
-        $session = $this->sessionRepository->findById($ticketPrice->sessionId)
-            ?? throw new NotFoundException('Session not found.');
-
-        if ($quantity > $session->availableSeats) {
-            throw new ConflictException('Not enough seats available.');
-        }
+        $ticketPrice = $this->requireTicketPrice($ticketPriceId);
+        $session = $this->requireSession($ticketPrice->sessionId);
+        $this->assertPaidTicketPrice($ticketPrice);
 
         $this->transaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
-            $order    = $this->ensureActiveCart($userId);
+            $order = $this->ensureActiveCart($userId);
             $existing = $this->orderItemRepository->findByOrderAndTicketPriceId($order->id ?? 0, $ticketPrice->id);
-
-            if ($existing !== null) {
-                $existing->quantity += $quantity;
-                $this->orderItemRepository->update($existing);
-            } else {
-                $this->orderItemRepository->create(new OrderItem(
-                    orderId:      $order->id ?? 0,
-                    ticketPriceId: $ticketPrice->id,
-                    quantity:     $quantity,
-                    unitPrice:    $ticketPrice->finalPrice(),
-                    sessionId:    $session->id ?? 0,
-                ));
-            }
-
+            $targetQuantity = ($existing?->quantity ?? 0) + $quantity;
+            $this->assertSessionCapacity($session->id ?? 0, $order->id ?? 0, $targetQuantity, $existing?->id);
+            $this->storeTicketLine($order, $ticketPrice, $session, $existing, $targetQuantity);
             $this->refreshOrderTotal($order->id ?? 0);
-            $this->sessionRepository->reconcileAvailableSeats($session->id ?? 0);
         });
     }
 
-    /**
-     * Adds one festival pass selection into the current editable cart order.
-     * Uses no mapper dependencies.
-     */
+    // Adds one festival pass selection into the current cart. //
     public function addFestivalPassToCart(int $userId, int $festivalPassId, int $quantity): void
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $quantity = $this->normalizeQuantity($quantity);
         $festivalPass = $this->requireFestivalPass($festivalPassId);
 
@@ -181,70 +135,46 @@ final class OrderService implements IOrderService
             $order = $this->ensureActiveCart($userId);
             $existing = $this->orderItemRepository->findByOrderAndFestivalPassId($order->id ?? 0, $festivalPass->id);
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
-
             $this->storeFestivalPassLine($order, $festivalPass->id, $festivalPass->price, $existing, $newQuantity);
             $this->refreshOrderTotal($order->id ?? 0);
         });
     }
 
-    /**
-     * Updates one cart line quantity. Quantity 0 removes the item.
-     */
+    // Updates one cart line quantity or removes it when quantity is zero. //
     public function updateCartItemQuantity(int $userId, int $orderItemId, int $quantity): void
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $order = $this->requireActiveCart($userId);
-        $item  = $this->requireOrderItem($order->id ?? 0, $orderItemId);
+        $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $item, $quantity): void {
             if ($quantity <= 0) {
                 $this->orderItemRepository->delete($item->id ?? 0);
-            } else {
-                if ($item->sessionId !== null && $quantity > $item->quantity) {
-                    $session = $this->sessionRepository->findById($item->sessionId);
-                    $extra   = $quantity - $item->quantity;
-                    if ($session !== null && $extra > $session->availableSeats) {
-                        throw new ConflictException('Not enough seats available.');
-                    }
-                }
-                $item->quantity = $quantity;
-                $this->orderItemRepository->update($item);
+                $this->refreshOrderTotal($order->id ?? 0);
+                return;
             }
 
+            $this->assertUpdatedQuantityFits($order, $item, $quantity);
+            $item->quantity = $quantity;
+            $this->orderItemRepository->update($item);
             $this->refreshOrderTotal($order->id ?? 0);
-
-            if ($item->sessionId !== null) {
-                $this->sessionRepository->reconcileAvailableSeats($item->sessionId);
-            }
         });
     }
 
-    /**
-     * Removes one cart line and releases its reserved seats.
-     */
+    // Removes one cart line from the current cart. //
     public function removeCartItem(int $userId, int $orderItemId): void
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $order = $this->requireActiveCart($userId);
-        $item  = $this->requireOrderItem($order->id ?? 0, $orderItemId);
+        $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
         $this->transaction(function () use ($order, $item): void {
-            $sessionId = $item->sessionId;
             $this->orderItemRepository->delete($item->id ?? 0);
             $this->refreshOrderTotal($order->id ?? 0);
-
-            if ($sessionId !== null) {
-                $this->sessionRepository->reconcileAvailableSeats($sessionId);
-            }
         });
     }
 
-
-    /**
-     * Resolves the reservation fee for one session and adds it to the cart.
-     */
+    // Resolves the reservation fee for one session and adds it to the cart. //
     public function addReservationSelectionToCart(int $userId, int $sessionId, int $adults, int $children, string $dietary): void
     {
         $ticketPrice = $this->ticketRepository->findReservationFeeBySessionId($sessionId);
@@ -253,20 +183,10 @@ final class OrderService implements IOrderService
             throw new NotFoundException('Reservation option not found for the selected session.');
         }
 
-        $this->addReservationToCart(
-            $userId,
-            $sessionId,
-            $ticketPrice->id,
-            $adults,
-            $children,
-            $dietary
-        );
+        $this->addReservationToCart($userId, $sessionId, $ticketPrice->id, $adults, $children, $dietary);
     }
 
-
-    /**
-     * Adds a reservation-fee line tied to a session into the cart.
-     */
+    // Adds one reservation line tied to a session into the cart. //
     public function addReservationToCart(
         int $userId,
         int $sessionId,
@@ -277,122 +197,56 @@ final class OrderService implements IOrderService
         ?string $reservationDate = null
     ): void {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
-
-        $adults   = max(0, $adults);
-        $children = max(0, $children);
-        $quantity = max(1, $adults + $children);
-
-        $ticketPrice = $this->ticketRepository->findById($ticketPriceId)
-            ?? throw new NotFoundException('Ticket option not found.');
-        $session = $this->sessionRepository->findById($sessionId)
-            ?? throw new NotFoundException('Session not found.');
+        $ticketPrice = $this->requireTicketPrice($ticketPriceId);
+        $session = $this->requireSession($sessionId);
+        $quantity = max(1, max(0, $adults) + max(0, $children));
 
         if ($ticketPrice->sessionId !== $sessionId) {
             throw new ConflictException('Reservation price does not match the selected session.');
         }
 
-        if ($quantity > $session->availableSeats) {
-            throw new ConflictException('Not enough seats available.');
-        }
-
         $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity): void {
             $order = $this->ensureActiveCart($userId);
-
-            $this->orderItemRepository->create(new OrderItem(
-                orderId:         $order->id ?? 0,
-                ticketPriceId:   $ticketPrice->id,
-                quantity:        $quantity,
-                unitPrice:       $ticketPrice->finalPrice(),
-                reservationDate: $reservationDate ?? $session->sessionDate,
-                sessionId:       $session->id ?? 0,
-                adults:          $adults,
-                children:        $children,
-                dietary:         $dietary !== '' ? $dietary : null,
-            ));
-
+            $this->assertSessionCapacity($session->id ?? 0, $order->id ?? 0, $quantity);
+            $this->orderItemRepository->create($this->newReservationItem($order, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity));
             $this->refreshOrderTotal($order->id ?? 0);
-            $this->sessionRepository->reconcileAvailableSeats($session->id ?? 0);
         });
     }
 
-    /**
-     * Updates adults, children, and dietary on an existing reservation cart item.
-     */
+    // Updates adults, children, and dietary on an existing reservation line. //
     public function updateReservationDetails(int $userId, int $orderItemId, int $adults, int $children, string $dietary): void
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
-
-        $adults      = max(1, $adults);
-        $children    = max(0, $children);
-        $newQuantity = $adults + $children;
-
         $order = $this->requireActiveCart($userId);
-        $item  = $this->requireOrderItem($order->id ?? 0, $orderItemId);
-
-        if ($item->sessionId !== null && $newQuantity > $item->quantity) {
-            $session = $this->sessionRepository->findById($item->sessionId);
-            $extra   = $newQuantity - $item->quantity;
-            if ($session !== null && $extra > $session->availableSeats) {
-                throw new ConflictException('Not enough seats available.');
-            }
-        }
+        $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
+        $newQuantity = max(1, $adults) + max(0, $children);
 
         $this->transaction(function () use ($order, $item, $adults, $children, $dietary, $newQuantity): void {
-            $item->adults   = $adults;
-            $item->children = $children;
-            $item->dietary  = $dietary;
+            $this->assertUpdatedQuantityFits($order, $item, $newQuantity);
+            $item->adults = max(1, $adults);
+            $item->children = max(0, $children);
+            $item->dietary = $dietary;
             $item->quantity = $newQuantity;
-
             $this->orderItemRepository->update($item);
             $this->refreshOrderTotal($order->id ?? 0);
-
-            if ($item->sessionId !== null) {
-                $this->sessionRepository->reconcileAvailableSeats($item->sessionId);
-            }
         });
     }
 
-    /**
-     * Loads the user's stored cart, pending-payment, and paid orders for My Program.
-     * Uses no mapper dependencies.
-     *
-     * @return UserOrder[]
-     */
+    // Loads the user's placed orders for My Program. //
     public function getUserOrders(int $userId): array
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $orders = $this->orderRepository->findByUserId($userId);
 
         if ($orders === []) {
             return [];
         }
 
-        $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(
-            array_map(static fn(Order $order): int => $order->id ?? 0, $orders)
-        );
-
-        $userOrders = [];
-
-        foreach ($orders as $order) {
-            $userOrders[] = new UserOrder(
-                orderId: $order->id ?? 0,
-                status: $order->status,
-                createdAt: (string) ($order->createdAt ?? ''),
-                totalAmount: $order->totalAmount,
-                lines: $this->orderLineReader->map($itemsByOrderId[$order->id ?? 0] ?? []),
-            );
-        }
-
-        return $userOrders;
+        $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
+        return array_map(fn(Order $order): UserOrder => $this->mapUserOrder($order, $itemsByOrderId), $orders);
     }
 
-    /**
-     * Loads or creates the current editable cart for the user.
-     * Uses no mapper dependencies.
-     */
+    // Loads or creates the current editable cart for one user. //
     private function ensureActiveCart(int $userId): Order
     {
         $existingOrder = $this->orderRepository->findActiveCartByUserId($userId);
@@ -401,14 +255,11 @@ final class OrderService implements IOrderService
             return $existingOrder;
         }
 
-        $orderId = $this->orderRepository->create(new Order(userId: $userId, totalAmount: 0.0, status: 'pending'));
+        $orderId = $this->orderRepository->create(new Order(userId: $userId, totalAmount: 0.0, status: 'cart'));
         return $this->requireOrder($orderId);
     }
 
-    /**
-     * Loads the current editable cart or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads the current cart or throws a business error. //
     private function requireActiveCart(int $userId): Order
     {
         $order = $this->orderRepository->findActiveCartByUserId($userId);
@@ -420,9 +271,25 @@ final class OrderService implements IOrderService
         return $order;
     }
 
-    /**
-     * Stores one festival-pass line create-or-update operation.
-     */
+    // Stores one ticket line create-or-update operation. //
+    private function storeTicketLine(Order $order, TicketPrice $ticketPrice, Session $session, ?OrderItem $existing, int $quantity): void
+    {
+        if ($existing !== null) {
+            $existing->quantity = $quantity;
+            $this->orderItemRepository->update($existing);
+            return;
+        }
+
+        $this->orderItemRepository->create(new OrderItem(
+            orderId: $order->id ?? 0,
+            ticketPriceId: $ticketPrice->id,
+            quantity: $quantity,
+            unitPrice: $ticketPrice->finalPrice(),
+            sessionId: $session->id ?? 0,
+        ));
+    }
+
+    // Stores one festival-pass line create-or-update operation. //
     private function storeFestivalPassLine(Order $order, int $festivalPassId, float $unitPrice, ?OrderItem $existing, int $quantity): void
     {
         if ($existing !== null) {
@@ -432,39 +299,186 @@ final class OrderService implements IOrderService
         }
 
         $this->orderItemRepository->create(new OrderItem(
-            orderId:       $order->id ?? 0,
+            orderId: $order->id ?? 0,
             festivalPassId: $festivalPassId,
-            quantity:      $quantity,
-            unitPrice:     $unitPrice,
+            quantity: $quantity,
+            unitPrice: $unitPrice,
         ));
     }
 
-    /**
-     * Recalculates and stores the cart total directly from DB-backed order items.
-     * Uses no mapper dependencies.
-     */
+    // Builds one new reservation order item. //
+    private function newReservationItem(Order $order, TicketPrice $ticketPrice, Session $session, int $adults, int $children, string $dietary, ?string $reservationDate, int $quantity): OrderItem
+    {
+        return new OrderItem(
+            orderId: $order->id ?? 0,
+            ticketPriceId: $ticketPrice->id,
+            quantity: $quantity,
+            unitPrice: $ticketPrice->finalPrice(),
+            reservationDate: $reservationDate ?? $session->sessionDate,
+            sessionId: $session->id ?? 0,
+            adults: max(0, $adults),
+            children: max(0, $children),
+            dietary: $dietary !== '' ? $dietary : null,
+        );
+    }
+
+    // Recalculates and stores the cart total from DB-backed order items. //
     private function refreshOrderTotal(int $orderId): void
     {
         $order = $this->requireOrder($orderId);
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
-        $totalAmount = 0.0;
-
-        foreach ($orderItems as $orderItem) {
-            $totalAmount += $orderItem->unitPrice * $orderItem->quantity;
-        }
-
-        $this->orderRepository->update(new Order(
-            id: $order->id,
-            userId: $order->userId,
-            totalAmount: $totalAmount,
-            status: $order->status,
-            createdAt: $order->createdAt,
-        ));
+        $totalAmount = array_reduce($orderItems, fn(float $carry, OrderItem $item): float => $carry + ($item->unitPrice * $item->quantity), 0.0);
+        $this->orderRepository->update(new Order($order->id, $order->userId, $totalAmount, $order->status, $order->createdAt));
     }
 
-    /**
-     * Runs one cart write operation inside a DB transaction.
-     */
+    // Verifies that the requested line quantity still fits the live paid-only availability. //
+    private function assertUpdatedQuantityFits(Order $order, OrderItem $item, int $quantity): void
+    {
+        if ($item->sessionId === null) {
+            return;
+        }
+
+        $this->assertSessionCapacity($item->sessionId, $order->id ?? 0, $quantity, $item->id);
+    }
+
+    // Verifies that the cart quantity for one session fits the live available seats. //
+    private function assertSessionCapacity(int $sessionId, int $orderId, int $targetQuantity, ?int $excludedOrderItemId = null): void
+    {
+        $session = $this->requireSession($sessionId);
+        $otherQuantity = $this->sessionQuantityInOrder($orderId, $sessionId, $excludedOrderItemId);
+
+        if (($otherQuantity + $targetQuantity) > $session->availableSeats) {
+            throw new ConflictException('Not enough seats available.');
+        }
+    }
+
+    // Counts the current cart quantity already selected for one session. //
+    private function sessionQuantityInOrder(int $orderId, int $sessionId, ?int $excludedOrderItemId = null): int
+    {
+        $items = $this->orderItemRepository->findByOrderId($orderId);
+        $total = 0;
+
+        foreach ($items as $item) {
+            if ($item->sessionId !== $sessionId || $item->id === $excludedOrderItemId) {
+                continue;
+            }
+
+            $total += $item->quantity;
+        }
+
+        return $total;
+    }
+
+    // Builds one user-order model from the stored order and its lines. //
+    private function mapUserOrder(Order $order, array $itemsByOrderId): UserOrder
+    {
+        return new UserOrder(
+            orderId: $order->id ?? 0,
+            status: $order->status,
+            createdAt: (string) ($order->createdAt ?? ''),
+            totalAmount: $order->totalAmount,
+            lines: $this->orderLineReader->map($itemsByOrderId[$order->id ?? 0] ?? []),
+        );
+    }
+
+    // Counts the visible quantity in one mapped cart. //
+    private function itemCount(array $lines): int
+    {
+        return array_sum(array_map(static fn($line): int => $line->quantity, $lines));
+    }
+
+    // Loads one ticket price by id or throws a business error. //
+    private function requireTicketPrice(int $ticketPriceId): TicketPrice
+    {
+        $ticketPrice = $this->ticketRepository->findById($ticketPriceId);
+
+        if ($ticketPrice === null) {
+            throw new NotFoundException('Ticket option not found.');
+        }
+
+        return $ticketPrice;
+    }
+
+    // Rejects free ticket prices from the checkout flow. //
+    private function assertPaidTicketPrice(TicketPrice $ticketPrice): void
+    {
+        if ($ticketPrice->finalPrice() <= 0.0) {
+            throw new ConflictException('Free tickets cannot be added to the cart.');
+        }
+    }
+
+    // Loads one session by id or throws a business error. //
+    private function requireSession(int $sessionId): Session
+    {
+        $session = $this->sessionRepository->findById($sessionId);
+
+        if ($session === null) {
+            throw new NotFoundException('Session not found.');
+        }
+
+        return $session;
+    }
+
+    // Loads one order by id or throws a business error. //
+    private function requireOrder(int $orderId): Order
+    {
+        $order = $this->orderRepository->findById($orderId);
+
+        if ($order === null) {
+            throw new NotFoundException('Order not found.');
+        }
+
+        return $order;
+    }
+
+    // Loads one festival pass by id or throws a business error. //
+    private function requireFestivalPass(int $festivalPassId): FestivalPass
+    {
+        $festivalPasses = $this->festivalPassRepository->findByIds([$festivalPassId]);
+        $festivalPass = $festivalPasses[$festivalPassId] ?? null;
+
+        if ($festivalPass === null) {
+            throw new NotFoundException('Festival pass not found.');
+        }
+
+        return $festivalPass;
+    }
+
+    // Loads one event by id or throws a business error. //
+    private function requireEvent(int $eventId): Event
+    {
+        $event = $this->eventRepository->findById($eventId);
+
+        if ($event === null) {
+            throw new NotFoundException('Event not found.');
+        }
+
+        return $event;
+    }
+
+    // Loads one order item from the current cart or throws a business error. //
+    private function requireOrderItem(int $orderId, int $orderItemId): OrderItem
+    {
+        $orderItem = $this->orderItemRepository->findById($orderItemId);
+
+        if ($orderItem === null || $orderItem->orderId !== $orderId) {
+            throw new NotFoundException('Cart item not found.');
+        }
+
+        return $orderItem;
+    }
+
+    // Normalizes one requested quantity and rejects invalid values. //
+    private function normalizeQuantity(int $quantity): int
+    {
+        if ($quantity <= 0) {
+            throw new ValidationException('Quantity must be at least 1.');
+        }
+
+        return $quantity;
+    }
+
+    // Runs one cart write operation inside a DB transaction. //
     private function transaction(callable $callback): void
     {
         $pdo = Database::pdo();
@@ -482,85 +496,7 @@ final class OrderService implements IOrderService
         }
     }
 
-    /**
-     * Loads one order by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
-    private function requireOrder(int $orderId): Order
-    {
-        $order = $this->orderRepository->findById($orderId);
-
-        if ($order === null) {
-            throw new NotFoundException('Order not found.');
-        }
-
-        return $order;
-    }
-
-
-    /**
-     * Loads one festival pass by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
-    private function requireFestivalPass(int $festivalPassId)
-    {
-        $festivalPasses = $this->festivalPassRepository->findByIds([$festivalPassId]);
-        $festivalPass = $festivalPasses[$festivalPassId] ?? null;
-
-        if ($festivalPass === null) {
-            throw new NotFoundException('Festival pass not found.');
-        }
-
-        return $festivalPass;
-    }
-
-    /**
-     * Loads one event by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
-    private function requireEvent(int $eventId)
-    {
-        $event = $this->eventRepository->findById($eventId);
-
-        if ($event === null) {
-            throw new NotFoundException('Event not found.');
-        }
-
-        return $event;
-    }
-
-    /**
-     * Loads one order item from the current cart or throws a business error.
-     * Uses no mapper dependencies.
-     */
-    private function requireOrderItem(int $orderId, int $orderItemId): OrderItem
-    {
-        foreach ($this->orderItemRepository->findByOrderId($orderId) as $orderItem) {
-            if (($orderItem->id ?? 0) === $orderItemId) {
-                return $orderItem;
-            }
-        }
-
-        throw new NotFoundException('Cart item not found.');
-    }
-
-    /**
-     * Normalizes one requested quantity and rejects invalid values.
-     * Uses no mapper dependencies.
-     */
-    private function normalizeQuantity(int $quantity): int
-    {
-        if ($quantity <= 0) {
-            throw new ValidationException('Quantity must be at least 1.');
-        }
-
-        return $quantity;
-    }
-
-    /**
-     * Ensures that the user is logged in before cart access.
-     * Uses no mapper dependencies.
-     */
+    // Ensures that the user is logged in before cart access. //
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
@@ -568,4 +504,3 @@ final class OrderService implements IOrderService
         }
     }
 }
-

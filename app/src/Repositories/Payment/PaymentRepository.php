@@ -16,19 +16,13 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         created_at
     ';
 
-    /**
-     * Maps one payment row into the shared typed payment model.
-     */
+    // Maps one payment row into the shared typed payment model. //
     private function mapRowToPayment(array $row): Payment
     {
         return Payment::fromRow($row);
     }
 
-    /**
-     * Loads every payment attempt for one order.
-     *
-     * @return Payment[]
-     */
+    // Loads every payment attempt for one order. //
     public function findByOrderId(int $orderId): array
     {
         $rows = $this->fetchAll(
@@ -39,15 +33,10 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
             [$orderId]
         );
 
-        return array_map(
-            fn(array $row): Payment => $this->mapRowToPayment($row),
-            $rows
-        );
+        return array_map(fn(array $row): Payment => $this->mapRowToPayment($row), $rows);
     }
 
-    /**
-     * Loads the newest payment attempt for one order.
-     */
+    // Loads the newest payment attempt for one order. //
     public function findLatestByOrderId(int $orderId): ?Payment
     {
         $row = $this->fetch(
@@ -62,12 +51,22 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         return $row ? $this->mapRowToPayment($row) : null;
     }
 
-    /**
-     * Loads the newest payment attempt for several orders.
-     *
-     * @param int[] $orderIds
-     * @return array<int, Payment>
-     */
+    // Loads the first payment attempt for one order. //
+    public function findFirstByOrderId(int $orderId): ?Payment
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM payments
+             WHERE order_id = ?
+             ORDER BY created_at ASC, id ASC
+             LIMIT 1',
+            [$orderId]
+        );
+
+        return $row ? $this->mapRowToPayment($row) : null;
+    }
+
+    // Loads the newest payment attempt for several orders. //
     public function findLatestByOrderIds(array $orderIds): array
     {
         if ($orderIds === []) {
@@ -95,9 +94,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         return $payments;
     }
 
-    /**
-     * Creates one payment attempt.
-     */
+    // Creates one payment attempt. //
     public function create(Payment $payment): int
     {
         $this->exec(
@@ -109,9 +106,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         return $this->insertId();
     }
 
-    /**
-     * Updates one existing payment attempt.
-     */
+    // Updates one existing payment attempt. //
     public function update(Payment $payment): bool
     {
         return $this->exec(

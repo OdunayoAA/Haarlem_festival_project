@@ -15,44 +15,28 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         created_at
     ';
 
-    /**
-     * Maps one order row into the typed shared order model.
-     */
+    // Maps one order row into the typed shared order model. //
     private function mapRowToOrder(array $row): Order
     {
         return Order::fromRow($row);
     }
 
-    /**
-     * Loads one order by id.
-     */
+    // Loads one order by id. //
     public function findById(int $id): ?Order
     {
-        $row = $this->fetch(
-            'SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1',
-            [$id]
-        );
-
+        $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1', [$id]);
         return $row ? $this->mapRowToOrder($row) : null;
     }
 
-    /**
-     * Loads the current editable cart order for one user.
-     * Excludes already-checked-out pending orders that already have payment rows.
-     */
+    // Loads the current editable cart order for one user. //
     public function findActiveCartByUserId(int $userId): ?Order
     {
         $row = $this->fetch(
             "SELECT " . self::SELECT_FIELDS . "
-             FROM orders o
-             WHERE o.user_id = ?
-               AND o.status = 'pending'
-               AND NOT EXISTS (
-                   SELECT 1
-                   FROM payments p
-                   WHERE p.order_id = o.id
-               )
-             ORDER BY o.id DESC
+             FROM orders
+             WHERE user_id = ?
+               AND status = 'cart'
+             ORDER BY id DESC
              LIMIT 1",
             [$userId]
         );
@@ -60,49 +44,36 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         return $row ? $this->mapRowToOrder($row) : null;
     }
 
-    /**
-     * Loads every order for one user, newest first.
-     *
-     * @return Order[]
-     */
+    // Loads every placed order for one user, newest first. //
     public function findByUserId(int $userId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
              FROM orders
              WHERE user_id = ?
+               AND status <> ?
              ORDER BY created_at DESC, id DESC',
-            [$userId]
+            [$userId, 'cart']
         );
 
-        return array_map(
-            fn(array $row): Order => $this->mapRowToOrder($row),
-            $rows
-        );
+        return array_map(fn(array $row): Order => $this->mapRowToOrder($row), $rows);
     }
 
-    /**
-     * Loads every order for the admin order library.
-     *
-     * @return Order[]
-     */
+    // Loads every placed order for the admin order library. //
     public function findAll(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
              FROM orders
-             ORDER BY created_at DESC, id DESC'
+             WHERE status <> ?
+             ORDER BY created_at DESC, id DESC',
+            ['cart']
         );
 
-        return array_map(
-            fn(array $row): Order => $this->mapRowToOrder($row),
-            $rows
-        );
+        return array_map(fn(array $row): Order => $this->mapRowToOrder($row), $rows);
     }
 
-    /**
-     * Creates one order row.
-     */
+    // Creates one order row. //
     public function create(Order $order): int
     {
         $this->exec(
@@ -113,9 +84,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         return $this->insertId();
     }
 
-    /**
-     * Updates one existing order row.
-     */
+    // Updates one existing order row. //
     public function update(Order $order): bool
     {
         return $this->exec(
@@ -126,17 +95,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         );
     }
 
-    /**
-     * Stamps the order creation timestamp to the current moment when checkout starts.
-     */
-    public function touchCreatedAt(int $orderId): bool
-    {
-        return $this->exec('UPDATE orders SET created_at = NOW() WHERE id = ?', [$orderId]);
-    }
-
-    /**
-     * Counts the visible cart quantity in the current editable cart order.
-     */
+    // Counts the visible cart quantity in the current editable cart order. //
     public function countActiveCartItemsByUserId(int $userId): int
     {
         $row = $this->fetch(
@@ -144,12 +103,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
              FROM orders o
              LEFT JOIN order_items oi ON oi.order_id = o.id
              WHERE o.user_id = ?
-               AND o.status = 'pending'
-               AND NOT EXISTS (
-                   SELECT 1
-                   FROM payments p
-                   WHERE p.order_id = o.id
-               )
+               AND o.status = 'cart'
              GROUP BY o.id
              ORDER BY o.id DESC
              LIMIT 1",
@@ -157,38 +111,5 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         );
 
         return (int) ($row['item_count'] ?? 0);
-    }
-
-    /**
-     * Loads pending unpaid orders that have passed the 24-hour payment window.
-     *
-     * @return Order[]
-     */
-    public function findExpiredPendingOrders(string $beforeCreatedAt): array
-    {
-        $rows = $this->fetchAll(
-            "SELECT " . self::SELECT_FIELDS . "
-             FROM orders o
-             WHERE o.status = 'pending'
-               AND o.created_at < ?
-               AND EXISTS (
-                   SELECT 1
-                   FROM payments p
-                   WHERE p.order_id = o.id
-               )
-               AND NOT EXISTS (
-                   SELECT 1
-                   FROM payments p2
-                   WHERE p2.order_id = o.id
-                     AND p2.status = 'successful'
-               )
-             ORDER BY o.created_at ASC, o.id ASC",
-            [$beforeCreatedAt]
-        );
-
-        return array_map(
-            fn(array $row): Order => $this->mapRowToOrder($row),
-            $rows
-        );
     }
 }

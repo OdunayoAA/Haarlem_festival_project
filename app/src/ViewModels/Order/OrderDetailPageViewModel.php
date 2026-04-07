@@ -65,7 +65,7 @@ final class OrderDetailPageViewModel
             return 'CANCELLED';
         }
 
-        return $order->paymentStatus !== null ? 'PAYMENT PENDING' : 'CART';
+        return $order->status === 'pending' ? 'PAYMENT PENDING' : 'ORDER';
     }
 
     /**

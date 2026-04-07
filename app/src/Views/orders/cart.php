@@ -16,7 +16,7 @@ require __DIR__ . '/../partials/navbar.php';
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
             <h1 class="mb-1">Cart</h1>
-            <p class="text-muted mb-0">Your selections are stored in the shared order pipeline and will appear in My Program.</p>
+            <p class="text-muted mb-0">Your selections stay in your cart until you place the order and start payment.</p>
         </div>
 
         <div class="d-flex gap-2">
@@ -235,3 +235,4 @@ document.querySelectorAll('.stepper-btn[data-input]').forEach(function(btn) {
 </script>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>
+

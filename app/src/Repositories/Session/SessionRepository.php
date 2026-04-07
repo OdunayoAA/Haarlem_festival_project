@@ -229,7 +229,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
     }
 
-    // Recalculates available_seats from the ground truth: total_seats minus all paid order quantities.
+    // Recalculates available seats from paid orders only. //
     public function reconcileAvailableSeats(int $sessionId): void
     {
         $this->exec(
@@ -239,7 +239,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
                  FROM order_items oi
                  JOIN orders o ON o.id = oi.order_id
                  WHERE oi.reservation_session = sessions.id
-                   AND o.status IN ('cart', 'pending', 'paid')
+                   AND o.status = 'paid'
              ))
              WHERE id = ?",
             [$sessionId]
@@ -262,3 +262,4 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
     }
 }
+

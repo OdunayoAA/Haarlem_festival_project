@@ -17,6 +17,7 @@ use App\ViewModels\Admin\Orders\OrderIndexViewModel;
 
 final class OrdersAdminController extends Controller
 {
+    // Builds the default admin-order controller dependencies. //
     public static function createDefault(): self
     {
         return new self(
@@ -25,6 +26,7 @@ final class OrdersAdminController extends Controller
         );
     }
 
+    // Stores the shared admin-order service dependencies. //
     public function __construct(
         private IAdminOrderService $adminOrderService,
         private IOrderFulfillmentService $orderFulfillmentService,

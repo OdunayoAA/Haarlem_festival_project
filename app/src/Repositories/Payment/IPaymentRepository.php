@@ -6,17 +6,14 @@ use App\Models\Payment;
 
 interface IPaymentRepository
 {
-    /**
-     * @return Payment[]
-     */
+    // Loads every payment attempt for one order. //
     public function findByOrderId(int $orderId): array;
 
     public function findLatestByOrderId(int $orderId): ?Payment;
 
-    /**
-     * @param int[] $orderIds
-     * @return array<int, Payment>
-     */
+    public function findFirstByOrderId(int $orderId): ?Payment;
+
+    // Loads the newest payment attempt for several orders. //
     public function findLatestByOrderIds(array $orderIds): array;
 
     public function create(Payment $payment): int;

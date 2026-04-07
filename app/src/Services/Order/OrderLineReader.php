@@ -18,7 +18,7 @@ use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 
-final class OrderLineReader implements IOrderLineReader
+final class OrderLineReader
 {
     public static function createDefault(): self
     {
@@ -165,3 +165,5 @@ final class OrderLineReader implements IOrderLineReader
         return $eventTypesById;
     }
 }
+
+

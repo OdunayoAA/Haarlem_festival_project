@@ -15,11 +15,13 @@ use App\ViewModels\Order\ProgramPageViewModel;
 
 final class CartController extends Controller
 {
+    // Builds the default cart controller dependencies. //
     public static function createDefault(): self
     {
         return new self(OrderService::createDefault());
     }
 
+    // Stores the shared cart service dependency. //
     public function __construct(private IOrderService $orderService) {}
 
     // Get: loads the shared cart page and the optional event selection catalog. //
@@ -55,7 +57,7 @@ final class CartController extends Controller
         $this->ok('/cart?event=' . $eventId, 'Select tickets for this event.');
     }
 
-    // Post: adds one selected ticket option into the shared pending order. //
+    // Post: adds one selected ticket option into the shared cart. //
     public function addTicket(array $vars = []): void
     {
         $this->requireLogin();
@@ -71,7 +73,7 @@ final class CartController extends Controller
         }
     }
 
-    // Post: adds one selected festival pass into the shared pending order. //
+    // Post: adds one selected festival pass into the shared cart. //
     public function addPass(array $vars = []): void
     {
         $this->requireLogin();
@@ -103,7 +105,7 @@ final class CartController extends Controller
         }
     }
 
-    // Post: removes one cart item from the current pending order. //
+    // Post: removes one cart item from the current cart. //
     public function removeItem(array $vars = []): void
     {
         $this->requireLogin();

@@ -13,11 +13,13 @@ use App\Services\Order\OnlinePaymentService;
 
 final class PaymentController extends Controller
 {
+    // Builds the default payment controller dependencies. //
     public static function createDefault(): self
     {
         return new self(OnlinePaymentService::createDefault());
     }
 
+    // Stores the shared payment service dependency. //
     public function __construct(
         private IOnlinePaymentService $onlinePaymentService,
     ) {}
@@ -104,7 +106,7 @@ final class PaymentController extends Controller
         exit;
     }
 
-    // Post: redirects to one Stripe Checkout URL or back to the order page when checkout startup fails. //
+    // Redirects to Stripe Checkout or back to the order page when checkout startup fails. //
     private function redirectToCheckout(PaymentRedirect $paymentRedirect): void
     {
         if ($paymentRedirect->started && $paymentRedirect->checkoutUrl !== '') {

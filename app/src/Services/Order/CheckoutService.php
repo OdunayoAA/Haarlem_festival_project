@@ -22,11 +22,10 @@ use App\Repositories\TicketRecord\ITicketRecordRepository;
 use App\Repositories\TicketRecord\TicketRecordRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
-use App\Services\Mail\IMailService;
-use App\Services\Mail\MailService;
 
 final class CheckoutService implements ICheckoutService
 {
+    // Builds the default checkout service dependencies. //
     public static function createDefault(): self
     {
         return new self(
@@ -35,33 +34,24 @@ final class CheckoutService implements ICheckoutService
             new PaymentRepository(),
             new TicketRecordRepository(),
             new UserRepository(),
-            MailService::createDefault(),
             OrderLineReader::createDefault(),
-            OrderDeadlineManager::createDefault(),
-            OrderPaymentCoordinator::createDefault(),
         );
     }
 
+    // Stores the shared checkout dependencies. //
     public function __construct(
         private IOrderRepository $orderRepository,
         private IOrderItemRepository $orderItemRepository,
         private IPaymentRepository $paymentRepository,
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
-        private IMailService $mailService,
-        private IOrderLineReader $orderLineReader,
-        private IOrderDeadlineManager $orderDeadlineManager,
-        private IOrderPaymentCoordinator $orderPaymentCoordinator,
+        private OrderLineReader $orderLineReader,
     ) {}
 
-    /**
-     * Loads the current checkout summary from the active cart order.
-     * Uses OrderLineReader.
-     */
+    // Loads the current checkout summary from the active cart. //
     public function getCheckout(int $userId): CheckoutOrder
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $user = $this->requireUser($userId);
         $order = $this->requireActiveCart($userId);
         $orderItems = $this->requireOrderItems($order->id ?? 0);
@@ -78,18 +68,14 @@ final class CheckoutService implements ICheckoutService
         );
     }
 
-
-    /**
-     * Loads one user-owned order detail with payment information, generated tickets, and the payment deadline.
-     * Uses OrderLineReader.
-     */
+    // Loads one user-owned placed order with payment info and tickets. //
     public function getOrderDetail(int $userId, int $orderId): UserOrderDetail
     {
         $this->assertLoggedIn($userId);
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
-        $order = $this->requireOwnedOrder($userId, $orderId);
-        $latestPayment = $this->paymentRepository->findLatestByOrderId($orderId);
+        $order = $this->requireOwnedPlacedOrder($userId, $orderId);
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $latestPayment = $this->paymentRepository->findLatestByOrderId($orderId);
+        $firstPayment = $this->paymentRepository->findFirstByOrderId($orderId);
 
         return new UserOrderDetail(
             orderId: $order->id ?? 0,
@@ -99,19 +85,13 @@ final class CheckoutService implements ICheckoutService
             lines: $this->orderLineReader->map($orderItems),
             paymentMethod: $latestPayment?->paymentMethod,
             paymentStatus: $latestPayment?->status,
-            paymentDueAt: $this->paymentDueAt($order, $latestPayment),
-            canRetryPayment: $this->canRetryPayment($order, $latestPayment),
+            paymentDueAt: $this->paymentDueAt($order, $firstPayment),
+            canRetryPayment: $this->canRetryPayment($order, $latestPayment, $firstPayment),
             tickets: $this->ticketReferences($orderItems),
         );
     }
 
-    /**
-     * Builds the generated ticket references for the order detail page.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderItem[] $orderItems
-     * @return OrderTicketReference[]
-     */
+    // Builds the generated ticket references for the order detail page. //
     private function ticketReferences(array $orderItems): array
     {
         $references = [];
@@ -119,20 +99,14 @@ final class CheckoutService implements ICheckoutService
 
         foreach ($orderItems as $orderItem) {
             foreach ($ticketsByOrderItemId[$orderItem->id ?? 0] ?? [] as $ticket) {
-                $references[] = new OrderTicketReference(
-                    ticketCode: $ticket->ticketCode,
-                    status: $ticket->status,
-                );
+                $references[] = new OrderTicketReference($ticket->ticketCode, $ticket->status);
             }
         }
 
         return $references;
     }
 
-    /**
-     * Loads the current editable cart order for checkout.
-     * Uses no mapper dependencies.
-     */
+    // Loads the current editable cart for checkout. //
     private function requireActiveCart(int $userId): Order
     {
         $order = $this->orderRepository->findActiveCartByUserId($userId);
@@ -144,25 +118,19 @@ final class CheckoutService implements ICheckoutService
         return $order;
     }
 
-    /**
-     * Loads one order and ensures that it belongs to the logged-in user.
-     * Uses no mapper dependencies.
-     */
-    private function requireOwnedOrder(int $userId, int $orderId): Order
+    // Loads one placed order and ensures it belongs to the logged-in user. //
+    private function requireOwnedPlacedOrder(int $userId, int $orderId): Order
     {
         $order = $this->requireOrder($orderId);
 
-        if ($order->userId !== $userId) {
+        if ($order->userId !== $userId || $order->status === 'cart') {
             throw new NotFoundException('Order not found.');
         }
 
         return $order;
     }
 
-    /**
-     * Loads one order by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
         $order = $this->orderRepository->findById($orderId);
@@ -174,10 +142,7 @@ final class CheckoutService implements ICheckoutService
         return $order;
     }
 
-    /**
-     * Loads one user by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one user by id or throws a business error. //
     private function requireUser(int $userId): User
     {
         $user = $this->userRepository->find($userId);
@@ -189,12 +154,7 @@ final class CheckoutService implements ICheckoutService
         return $user;
     }
 
-    /**
-     * Loads the stored order items and ensures checkout cannot continue with an empty order.
-     * Uses no mapper dependencies.
-     *
-     * @return OrderItem[]
-     */
+    // Loads the stored order items and ensures checkout is not empty. //
     private function requireOrderItems(int $orderId): array
     {
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
@@ -206,67 +166,40 @@ final class CheckoutService implements ICheckoutService
         return $orderItems;
     }
 
-
-    /**
-     * Tells the UI whether the order can still be paid inside the 24-hour window.
-     * Uses no mapper dependencies.
-     */
-    private function canRetryPayment(Order $order, ?Payment $latestPayment): bool
+    // Tells the UI whether the order can still be retried inside the payment window. //
+    private function canRetryPayment(Order $order, ?Payment $latestPayment, ?Payment $firstPayment): bool
     {
         if ($order->status !== 'pending' || $latestPayment === null || $latestPayment->status === 'successful') {
             return false;
         }
 
-        $paymentDueAt = $this->paymentDueAt($order, $latestPayment);
+        $paymentDueAt = $this->paymentDueAt($order, $firstPayment);
         return $paymentDueAt !== null && new \DateTimeImmutable($paymentDueAt) > new \DateTimeImmutable();
     }
 
-    /**
-     * Builds the payment deadline timestamp from the placed-order timestamp.
-     * Uses no mapper dependencies.
-     */
-    private function paymentDueAt(Order $order, ?Payment $latestPayment): ?string
+    // Builds the payment deadline from the first payment attempt. //
+    private function paymentDueAt(Order $order, ?Payment $firstPayment): ?string
     {
-        if ($order->status !== 'pending' || $latestPayment === null) {
+        if ($order->status !== 'pending' || $firstPayment === null) {
             return null;
         }
 
-        return (new \DateTimeImmutable((string) $order->createdAt))
-            ->modify('+24 hours')
-            ->format('Y-m-d H:i:s');
+        return (new \DateTimeImmutable((string) $firstPayment->createdAt))->modify('+24 hours')->format('Y-m-d H:i:s');
     }
 
-    /**
-     * Collects the current order-item ids.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderItem[] $orderItems
-     * @return int[]
-     */
+    // Collects the current order-item ids. //
     private function orderItemIds(array $orderItems): array
     {
-        return array_values(array_filter(array_map(
-            static fn(OrderItem $orderItem): ?int => $orderItem->id,
-            $orderItems
-        )));
+        return array_values(array_filter(array_map(static fn(OrderItem $orderItem): ?int => $orderItem->id, $orderItems)));
     }
 
-    /**
-     * Counts the total visible quantity for one order summary.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderItem[] $orderItems
-     */
+    // Counts the total visible quantity for one order summary. //
     private function itemCount(array $orderItems): int
     {
         return array_sum(array_map(static fn(OrderItem $orderItem): int => $orderItem->quantity, $orderItems));
     }
 
-
-    /**
-     * Ensures that the user is logged in before checkout access.
-     * Uses no mapper dependencies.
-     */
+    // Ensures that the user is logged in before checkout access. //
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
@@ -274,11 +207,3 @@ final class CheckoutService implements ICheckoutService
         }
     }
 }
-
-
-
-
-
-
-
-

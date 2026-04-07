@@ -12,11 +12,13 @@ use App\ViewModels\Order\OrderDetailPageViewModel;
 
 final class CheckoutController extends Controller
 {
+    // Builds the default checkout controller dependencies. //
     public static function createDefault(): self
     {
         return new self(CheckoutService::createDefault());
     }
 
+    // Stores the shared checkout service dependency. //
     public function __construct(private ICheckoutService $checkoutService) {}
 
     // Get: loads the checkout page from the current active cart. //

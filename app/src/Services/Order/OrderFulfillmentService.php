@@ -36,6 +36,7 @@ use App\Services\Mail\MailService;
 
 final class OrderFulfillmentService implements IOrderFulfillmentService
 {
+    // Builds the default fulfillment service dependencies. //
     public static function createDefault(): self
     {
         return new self(
@@ -49,10 +50,10 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             MailService::createDefault(),
             new OrderPdfAttachmentBuilder(),
             OrderLineReader::createDefault(),
-            OrderDeadlineManager::createDefault(),
         );
     }
 
+    // Stores the shared fulfillment dependencies. //
     public function __construct(
         private IOrderRepository $orderRepository,
         private IOrderItemRepository $orderItemRepository,
@@ -63,55 +64,37 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         private ISessionRepository $sessionRepository,
         private IMailService $mailService,
         private IOrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
-        private IOrderLineReader $orderLineReader,
-        private IOrderDeadlineManager $orderDeadlineManager,
+        private OrderLineReader $orderLineReader,
     ) {}
 
-    /**
-     * Marks one pending order as paid, creates missing ticket records once, and sends the paid-order email.
-     * Uses no mapper dependencies.
-     */
+    // Marks one pending order as paid, creates tickets, and sends the paid email. //
     public function completeOrderPayment(int $orderId, string $paymentMethod = 'manual'): PaymentCompletionResult
     {
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $order = $this->requireOrder($orderId);
-
-        if ($order->status === 'cancelled') {
-            throw new ConflictException('Cancelled orders cannot be marked as paid.');
-        }
+        $this->assertOrderCanBePaid($order);
 
         if ($order->status === 'paid') {
-            // Order already paid (likely via webhook). Assume email was handled then so the UI shows success.
             return new PaymentCompletionResult($orderId, $this->ticketCount($orderId), true);
         }
 
-        $ticketCount = 0;
-
-        $this->transaction(function () use ($orderId, $paymentMethod, &$ticketCount): void {
+        $ticketCount = $this->transaction(function () use ($orderId, $paymentMethod): int {
             $order = $this->requireOrder($orderId);
+            $this->assertAvailabilityForOrder($orderId);
             $this->markLatestPaymentSuccessful($order, $paymentMethod);
-            $ticketCount = $this->ensureTicketRecords($order);
             $this->markOrderPaid($order);
+            $ticketCount = $this->ensureTicketRecords($order);
             $this->reconcileOrderSessionSeats($orderId);
+            return $ticketCount;
         });
 
         $paidOrder = $this->requireOrder($orderId);
         $user = $this->requireUser($paidOrder->userId);
-
-        return new PaymentCompletionResult(
-            orderId: $orderId,
-            ticketCount: $ticketCount,
-            emailSent: $this->sendPaidOrderEmail($user, $paidOrder),
-        );
+        return new PaymentCompletionResult($orderId, $ticketCount, $this->sendPaidOrderEmail($user, $paidOrder));
     }
 
-    /**
-     * Loads one paid ticket that belongs to the logged-in user.
-     * Uses OrderLineReader.
-     */
+    // Loads one paid ticket that belongs to the logged-in user. //
     public function getUserTicket(int $userId, string $ticketCode): UserTicketDetail
     {
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $ticket = $this->requireTicket($ticketCode);
 
         if ($ticket->userId !== $userId) {
@@ -122,25 +105,12 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $order = $this->requireOrder($orderItem->orderId);
         $line = $this->requireLine($orderItem);
 
-        return new UserTicketDetail(
-            ticketCode: $ticket->ticketCode,
-            status: $ticket->status,
-            eventTitle: $line->eventTitle,
-            eventHref: $this->eventHref($line),
-            lineTitle: $line->lineTitle,
-            lineSubtitle: $line->lineSubtitle,
-            orderId: $order->id ?? 0,
-            scannedAt: $ticket->scannedAt,
-        );
+        return new UserTicketDetail($ticket->ticketCode, $ticket->status, $line->eventTitle, $this->eventHref($line), $line->lineTitle, $line->lineSubtitle, $order->id ?? 0, $ticket->scannedAt);
     }
 
-    /**
-     * Validates one ticket code for the employee/admin scanner and marks it as used when valid.
-     * Uses OrderLineReader.
-     */
+    // Validates one ticket code for the scanner and marks it as used when valid. //
     public function scanTicket(string $ticketCode, int $employeeUserId): TicketScanResult
     {
-        $this->orderDeadlineManager->releaseExpiredPendingReservations();
         $ticket = $this->requireTicket($ticketCode);
         $orderItem = $this->requireOrderItem($ticket->orderItemId);
         $order = $this->requireOrder($orderItem->orderId);
@@ -160,15 +130,25 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
 
         $this->ticketRecordRepository->markUsed($ticket->id ?? 0, $employeeUserId);
-        $updatedTicket = $this->requireTicket($ticketCode);
-
-        return $this->scanResult(true, 'Ticket accepted.', $updatedTicket, $line, $owner);
+        return $this->scanResult(true, 'Ticket accepted.', $this->requireTicket($ticketCode), $line, $owner);
     }
 
-    /**
-     * Creates the missing ticket rows for the paid order and returns the stored ticket count.
-     * Uses no mapper dependencies.
-     */
+    // Cancels one order and recalculates any touched session seat counts. //
+    public function cancelOrder(int $orderId): void
+    {
+        $order = $this->requireOrder($orderId);
+
+        if ($order->status === 'cancelled') {
+            return;
+        }
+
+        $this->transaction(function () use ($order): void {
+            $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'cancelled', $order->createdAt));
+            $this->reconcileOrderSessionSeats($order->id ?? 0);
+        });
+    }
+
+    // Creates the missing ticket rows for the selected paid order. //
     private function ensureTicketRecords(Order $order): int
     {
         $orderItems = $this->orderItemRepository->findByOrderId($order->id ?? 0);
@@ -196,21 +176,13 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $this->ticketCount($order->id ?? 0);
     }
 
-    /**
-     * Marks the current payment attempt as successful or creates one when no attempt exists yet.
-     * Uses no mapper dependencies.
-     */
+    // Marks the latest payment attempt as successful or creates one when needed. //
     private function markLatestPaymentSuccessful(Order $order, string $paymentMethod): void
     {
         $latestPayment = $this->paymentRepository->findLatestByOrderId($order->id ?? 0);
 
         if ($latestPayment === null) {
-            $this->paymentRepository->create(new Payment(
-                orderId: $order->id ?? 0,
-                paymentMethod: $paymentMethod,
-                amount: $order->totalAmount,
-                status: 'successful',
-            ));
+            $this->paymentRepository->create(new Payment(orderId: $order->id ?? 0, paymentMethod: $paymentMethod, amount: $order->totalAmount, status: 'successful'));
             return;
         }
 
@@ -218,78 +190,66 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             return;
         }
 
-        $this->paymentRepository->update(new Payment(
-            id: $latestPayment->id,
-            orderId: $latestPayment->orderId,
-            paymentMethod: $paymentMethod !== '' ? $paymentMethod : $latestPayment->paymentMethod,
-            amount: $latestPayment->amount,
-            status: 'successful',
-            createdAt: $latestPayment->createdAt,
-        ));
+        $this->paymentRepository->update(new Payment($latestPayment->id, $latestPayment->orderId, $paymentMethod !== '' ? $paymentMethod : $latestPayment->paymentMethod, $latestPayment->amount, 'successful', $latestPayment->createdAt));
     }
 
-    /**
-     * Marks the stored order row as paid.
-     * Uses no mapper dependencies.
-     */
+    // Marks the stored order row as paid. //
     private function markOrderPaid(Order $order): void
     {
-        $this->orderRepository->update(new Order(
-            id: $order->id,
-            userId: $order->userId,
-            totalAmount: $order->totalAmount,
-            status: 'paid',
-            createdAt: $order->createdAt,
-        ));
+        $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'paid', $order->createdAt));
     }
 
-    /**
-     * Cancels one order and restores its session seats.
-     * Safe to call on cart, pending, and paid orders.
-     */
-    public function cancelOrder(int $orderId): void
+    // Verifies that the order is in a payable state. //
+    private function assertOrderCanBePaid(Order $order): void
     {
-        $order = $this->requireOrder($orderId);
-
         if ($order->status === 'cancelled') {
-            return;
+            throw new ConflictException('Cancelled orders cannot be marked as paid.');
         }
 
-        $this->transaction(function () use ($order): void {
-            $this->orderRepository->update(new Order(
-                id: $order->id,
-                userId: $order->userId,
-                totalAmount: $order->totalAmount,
-                status: 'cancelled',
-                createdAt: $order->createdAt,
-            ));
-
-            // Reconcile AFTER status update so the SQL no longer counts this
-            // order as paid, which causes the seats to be returned correctly.
-            $this->reconcileOrderSessionSeats($order->id ?? 0);
-        });
+        if ($order->status === 'cart') {
+            throw new ConflictException('This order has not entered payment yet.');
+        }
     }
 
-    /**
-     * Recalculates available_seats for every session touched by this order.
-     * Uses sessions and order_items tables as the source of truth.
-     */
+    // Verifies that every session line still fits the live paid-only availability. //
+    private function assertAvailabilityForOrder(int $orderId): void
+    {
+        foreach ($this->orderSessionQuantities($orderId) as $sessionId => $quantity) {
+            $session = $this->sessionRepository->findById($sessionId);
+
+            if ($session === null || $quantity > $session->availableSeats) {
+                throw new ConflictException('Not enough seats available to complete payment.');
+            }
+        }
+    }
+
+    // Groups the order quantity by session for the final payment check. //
+    private function orderSessionQuantities(int $orderId): array
+    {
+        $quantities = [];
+
+        foreach ($this->orderItemRepository->findByOrderId($orderId) as $orderItem) {
+            if ($orderItem->sessionId === null) {
+                continue;
+            }
+
+            $quantities[$orderItem->sessionId] = ($quantities[$orderItem->sessionId] ?? 0) + $orderItem->quantity;
+        }
+
+        return $quantities;
+    }
+
+    // Recalculates available seats for every session touched by one order. //
     private function reconcileOrderSessionSeats(int $orderId): void
     {
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
-        $sessionIds = array_values(array_unique(array_filter(
-            array_map(static fn(OrderItem $item): ?int => $item->sessionId, $orderItems)
-        )));
+        $sessionIds = array_keys($this->orderSessionQuantities($orderId));
 
         foreach ($sessionIds as $sessionId) {
             $this->sessionRepository->reconcileAvailableSeats($sessionId);
         }
     }
 
-    /**
-     * Sends the paid-order email without rolling back the stored payment and tickets when SMTP fails.
-     * Uses OrderLineReader and OrderPdfAttachmentBuilder.
-     */
+    // Sends the paid-order email without rolling back stored payment and tickets. //
     private function sendPaidOrderEmail(User $user, Order $order): bool
     {
         try {
@@ -313,35 +273,18 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
 
             return true;
         } catch (\Throwable $exception) {
-            // Log the root cause so paid orders aren't silently missing emails.
             error_log('[paid_email_failed] order=' . ($order->id ?? 0) . ' user=' . $user->email . ' msg=' . $exception->getMessage());
             return false;
         }
     }
 
-    /**
-     * Builds one typed ticket-scan result row from the stored ticket and mapped order line.
-     * Uses no mapper dependencies.
-     */
+    // Builds one typed ticket-scan result row from the stored ticket and order line. //
     private function scanResult(bool $success, string $message, Ticket $ticket, OrderLine $line, User $owner): TicketScanResult
     {
-        return new TicketScanResult(
-            success: $success,
-            message: $message,
-            ticketCode: $ticket->ticketCode,
-            status: strtoupper($ticket->status),
-            eventTitle: $line->eventTitle,
-            lineTitle: $line->lineTitle,
-            lineSubtitle: $line->lineSubtitle,
-            ticketOwner: $owner->name,
-            scannedAt: $ticket->scannedAt,
-        );
+        return new TicketScanResult($success, $message, $ticket->ticketCode, strtoupper($ticket->status), $line->eventTitle, $line->lineTitle, $line->lineSubtitle, $owner->name, $ticket->scannedAt);
     }
 
-    /**
-     * Loads one stored order line for the selected order item.
-     * Uses OrderLineReader.
-     */
+    // Loads one mapped order line for the selected order item. //
     private function requireLine(OrderItem $orderItem): OrderLine
     {
         $lines = $this->orderLineReader->map([$orderItem]);
@@ -353,10 +296,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $lines[0];
     }
 
-    /**
-     * Loads one order item by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one order item by id or throws a business error. //
     private function requireOrderItem(int $orderItemId): OrderItem
     {
         $orderItem = $this->orderItemRepository->findById($orderItemId);
@@ -368,10 +308,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $orderItem;
     }
 
-    /**
-     * Loads one order by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
         $order = $this->orderRepository->findById($orderId);
@@ -383,10 +320,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $order;
     }
 
-    /**
-     * Loads one ticket code or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one ticket code or throws a business error. //
     private function requireTicket(string $ticketCode): Ticket
     {
         $ticket = $this->ticketRecordRepository->findByTicketCode(trim($ticketCode));
@@ -398,10 +332,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $ticket;
     }
 
-    /**
-     * Loads one user by id or throws a business error.
-     * Uses no mapper dependencies.
-     */
+    // Loads one user by id or throws a business error. //
     private function requireUser(int $userId): User
     {
         $user = $this->userRepository->find($userId);
@@ -413,36 +344,20 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $user;
     }
 
-    /**
-     * Counts the stored tickets for one order.
-     * Uses no mapper dependencies.
-     */
+    // Counts the stored tickets for one order. //
     private function ticketCount(int $orderId): int
     {
-        $groupedTickets = $this->ticketRecordRepository->findByOrderItemIdsGrouped(
-            $this->orderItemIds($this->orderItemRepository->findByOrderId($orderId))
-        );
-
+        $groupedTickets = $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($this->orderItemRepository->findByOrderId($orderId)));
         return array_sum(array_map(static fn(array $tickets): int => count($tickets), $groupedTickets));
     }
 
-    /**
-     * Builds the public event detail link for one mapped order line.
-     * Uses no mapper dependencies.
-     */
+    // Builds the public event detail link for one mapped order line. //
     private function eventHref(OrderLine $line): string
     {
-        return $line->type->value === 'festival_pass'
-            ? '/' . strtolower($line->eventType)
-            : '/' . strtolower($line->eventType) . '/' . $line->eventSlug;
+        return $line->type->value === 'festival_pass' ? '/' . strtolower($line->eventType) : '/' . strtolower($line->eventType) . '/' . $line->eventSlug;
     }
 
-    /**
-     * Resolves the related session id for one stored order item.
-     * Uses no mapper dependencies.
-     *
-     * @param array<int, TicketPrice> $ticketPricesById
-     */
+    // Resolves the related session id for one stored order item. //
     private function sessionIdForItem(OrderItem $orderItem, array $ticketPricesById): ?int
     {
         if ($orderItem->ticketPriceId === null) {
@@ -452,57 +367,34 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return $ticketPricesById[$orderItem->ticketPriceId]?->sessionId ?? null;
     }
 
-    /**
-     * Collects the current order-item ids.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderItem[] $orderItems
-     * @return int[]
-     */
+    // Collects the current order-item ids. //
     private function orderItemIds(array $orderItems): array
     {
-        return array_values(array_filter(array_map(
-            static fn(OrderItem $orderItem): ?int => $orderItem->id,
-            $orderItems
-        )));
+        return array_values(array_filter(array_map(static fn(OrderItem $orderItem): ?int => $orderItem->id, $orderItems)));
     }
 
-    /**
-     * Collects the unique ticket-price ids from one order-item set.
-     * Uses no mapper dependencies.
-     *
-     * @param OrderItem[] $orderItems
-     * @return int[]
-     */
+    // Collects the unique ticket-price ids from one order-item set. //
     private function ticketPriceIds(array $orderItems): array
     {
-        return array_values(array_unique(array_filter(array_map(
-            static fn(OrderItem $orderItem): ?int => $orderItem->ticketPriceId,
-            $orderItems
-        ))));
+        return array_values(array_unique(array_filter(array_map(static fn(OrderItem $orderItem): ?int => $orderItem->ticketPriceId, $orderItems))));
     }
 
-    /**
-     * Creates one readable public ticket code.
-     * Uses no mapper dependencies.
-     */
+    // Creates one readable public ticket code. //
     private function newTicketCode(int $orderId): string
     {
         return 'HF-' . $orderId . '-' . strtoupper(bin2hex(random_bytes(4)));
     }
 
-    /**
-     * Runs one fulfillment write operation inside a DB transaction.
-     * Uses no mapper dependencies.
-     */
-    private function transaction(callable $callback): void
+    // Runs one fulfillment write operation inside a DB transaction. //
+    private function transaction(callable $callback): mixed
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
 
         try {
-            $callback();
+            $result = $callback();
             $pdo->commit();
+            return $result;
         } catch (\Throwable $throwable) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -512,5 +404,3 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 }
-
-

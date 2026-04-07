@@ -82,36 +82,6 @@ final class MailService implements IMailService
     }
 
     /**
-     * Sends the order-placed email for orders waiting for payment within 24 hours.
-     */
-    public function sendPendingOrderConfirmation(
-        string $toEmail,
-        string $name,
-        string $orderId,
-        string $totalAmount,
-        string $paymentDueAt,
-        string $manageLink
-    ): void {
-        $absoluteManageLink = $this->absoluteUrl($manageLink);
-        $html = $this->renderEmail([
-            'type' => 'order_pending',
-            'link' => $absoluteManageLink,
-            'name' => $name,
-            'orderId' => $orderId,
-            'totalAmount' => $totalAmount,
-            'paymentDueAt' => $paymentDueAt,
-        ]);
-
-        $text = "Hi {$name},\n\n"
-            . "Your order {$orderId} has been placed.\n"
-            . "Total: {$totalAmount}\n"
-            . "Pay before: {$paymentDueAt}\n\n"
-            . "Manage your order: {$absoluteManageLink}\n";
-
-        $this->send($toEmail, "Order received (Order {$orderId})", $html, $text);
-    }
-
-    /**
      * Sends the paid-order confirmation email after a successful payment.
      *
      * @param MailAttachment[] $attachments

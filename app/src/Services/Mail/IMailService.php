@@ -16,15 +16,6 @@ interface IMailService
     public function sendVerifyEmailLink(string $toEmail, string $token): void;
     public function sendPasswordChangeVerificationLink(string $toEmail, string $token): void;
 
-    public function sendPendingOrderConfirmation(
-        string $toEmail,
-        string $name,
-        string $orderId,
-        string $totalAmount,
-        string $paymentDueAt,
-        string $manageLink
-    ): void;
-
     /**
      * @param MailAttachment[] $attachments
      */
