@@ -111,6 +111,8 @@ final class StripeApiClient implements IStripeApiClient
             'customer_email' => $user->email,
             'locale' => 'auto',
             'metadata[order_id]' => (string) ($order->id ?? 0),
+            'payment_method_types[0]' => 'ideal',
+            'payment_method_types[1]' => 'card',
         ];
 
         foreach ($orderLines as $index => $line) {
