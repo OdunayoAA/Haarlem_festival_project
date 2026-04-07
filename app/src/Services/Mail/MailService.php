@@ -103,12 +103,12 @@ final class MailService implements IMailService
         ]);
 
         $text = "Hi {$name},\n\n"
-            . "Your order #{$orderId} has been placed.\n"
+            . "Your order {$orderId} has been placed.\n"
             . "Total: {$totalAmount}\n"
             . "Pay before: {$paymentDueAt}\n\n"
             . "Manage your order: {$absoluteManageLink}\n";
 
-        $this->send($toEmail, "Order received (#{$orderId})", $html, $text);
+        $this->send($toEmail, "Order received (Order {$orderId})", $html, $text);
     }
 
     /**
@@ -134,11 +134,11 @@ final class MailService implements IMailService
         ]);
 
         $text = "Hi {$name},\n\n"
-            . "Payment for order #{$orderId} was successful.\n"
+            . "Payment for order {$orderId} was successful.\n"
             . "Total: {$totalAmount}\n\n"
             . "View your tickets and order: {$absoluteManageLink}\n";
 
-        $this->send($toEmail, "Payment confirmed (#{$orderId})", $html, $text, $attachments);
+        $this->send($toEmail, "Payment confirmed (Order {$orderId})", $html, $text, $attachments);
     }
 
     /**
@@ -248,3 +248,4 @@ final class MailService implements IMailService
         return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8083';
     }
 }
+

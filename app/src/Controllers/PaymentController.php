@@ -37,8 +37,8 @@ final class PaymentController extends Controller
 
             $this->redirectToCheckout($paymentRedirect);
             exit;
-        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
-            $this->fail($orderId ? '/orders/' . $orderId : '/checkout', $exception->getMessage());
+        } catch (NotFoundException | ConflictException | ForbiddenException $exception) {
+            $this->fail($orderId ? '/orders/' . $orderId : '/checkout', 'Unable to start payment right now. Please try again.');
         }
     }
 
@@ -62,8 +62,8 @@ final class PaymentController extends Controller
                 'ticketCount' => $result->ticketCount,
                 'emailSent' => $result->emailSent,
             ]);
-        } catch (NotFoundException|ConflictException $exception) {
-            $this->fail('/orders/' . $orderId, $exception->getMessage());
+        } catch (NotFoundException | ConflictException $exception) {
+            $this->fail('/orders/' . $orderId, 'Payment confirmation is still processing. Please check your order status in a moment.');
         }
     }
 
@@ -95,10 +95,10 @@ final class PaymentController extends Controller
             echo json_encode(['received' => true]);
         } catch (ForbiddenException $exception) {
             http_response_code(403);
-            echo json_encode(['error' => $exception->getMessage()]);
-        } catch (ValidationException|ConflictException|NotFoundException $exception) {
+            echo json_encode(['error' => 'forbidden']);
+        } catch (ValidationException | ConflictException | NotFoundException $exception) {
             http_response_code(400);
-            echo json_encode(['error' => $exception->getMessage()]);
+            echo json_encode(['error' => 'invalid_request']);
         }
 
         exit;

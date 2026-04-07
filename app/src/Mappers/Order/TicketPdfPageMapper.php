@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Mappers\Order;
+
+use App\Models\Document\PdfTicketPage;
+use App\Models\Order;
+use App\Models\Order\OrderLine;
+use App\Models\Ticket;
+use App\Models\User\User;
+
+final class TicketPdfPageMapper
+{
+    /**
+     * @param OrderLine[] $lines
+     * @param array<int, Ticket[]> $ticketsByOrderItem
+     * @return PdfTicketPage[]
+     */
+    // Maps the paid order ticket data into printable PDF ticket pages. //
+    public function map(User $user, Order $order, array $lines, array $ticketsByOrderItem): array
+    {
+        $pages = [];
+
+        foreach ($lines as $line) {
+            foreach ($ticketsByOrderItem[$line->orderItemId] ?? [] as $ticket) {
+                $pages[] = new PdfTicketPage(
+                    title: 'Ticket ' . $ticket->ticketCode,
+                    lines: $this->ticketLines($user, $order, $line, $ticket),
+                    ticketCode: $ticket->ticketCode,
+                );
+            }
+        }
+
+        return $pages;
+    }
+
+    /**
+     * @return string[]
+     */
+    // Builds the printable text lines for one ticket PDF page. //
+    private function ticketLines(User $user, Order $order, OrderLine $line, Ticket $ticket): array
+    {
+        return [
+            'Customer: ' . $this->displayValue($user->name),
+            'Email: ' . $this->displayValue($user->email),
+            'Order number: ' . ($order->id ?? 0),
+            'Event: ' . $line->eventTitle,
+            'Ticket: ' . $line->lineTitle,
+            'Details: ' . $this->displayValue($line->lineSubtitle),
+            'Status: ' . strtoupper($ticket->status),
+            'Present this QR code at the entrance.',
+        ];
+    }
+
+    // Formats one printable value for the ticket PDF. //
+    private function displayValue(?string $value): string
+    {
+        $trimmedValue = trim((string) $value);
+        return $trimmedValue !== '' ? $trimmedValue : '-';
+    }
+}

@@ -4,13 +4,15 @@ namespace App\Services\Order;
 
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Mappers\Order\AdminOrderExportRowMapper;
 use App\Models\Order;
 use App\Models\Order\AdminOrderDetail;
 use App\Models\Order\AdminOrderExportFile;
+use App\Models\Order\AdminOrderExportRow;
 use App\Models\Order\AdminOrderExportSelection;
+use App\Models\Order\AdminOrderExportSource;
 use App\Models\Order\AdminOrderSummary;
 use App\Models\OrderItem;
-use App\Models\Payment;
 use App\Repositories\Order\IOrderItemRepository;
 use App\Repositories\Order\IOrderRepository;
 use App\Repositories\Order\OrderItemRepository;
@@ -31,6 +33,7 @@ final class AdminOrderService implements IAdminOrderService
             new PaymentRepository(),
             OrderLineReader::createDefault(),
             OrderDeadlineManager::createDefault(),
+            new AdminOrderExportRowMapper(),
         );
     }
 
@@ -41,6 +44,7 @@ final class AdminOrderService implements IAdminOrderService
         private IPaymentRepository $paymentRepository,
         private IOrderLineReader $orderLineReader,
         private IOrderDeadlineManager $orderDeadlineManager,
+        private AdminOrderExportRowMapper $adminOrderExportRowMapper,
     ) {}
 
     /**
@@ -110,7 +114,7 @@ final class AdminOrderService implements IAdminOrderService
 
     /**
      * Exports the current admin order library into the selected file format and columns.
-     * Uses no mapper dependencies.
+     * Uses AdminOrderExportRowMapper.
      */
     public function exportOrders(AdminOrderExportSelection $selection): AdminOrderExportFile
     {
@@ -118,31 +122,58 @@ final class AdminOrderService implements IAdminOrderService
             throw new ValidationException('Select at least one export column.');
         }
 
-        $orders = $this->getOrders();
-        $latestPayments = $this->paymentRepository->findLatestByOrderIds(array_map(
-            static fn(AdminOrderSummary $summary): int => $summary->orderId,
-            $orders
-        ));
+        $this->orderDeadlineManager->releaseExpiredPendingReservations();
+        $rows = $this->exportRows();
 
         return $selection->format === AdminOrderExportSelection::FORMAT_EXCEL
-            ? $this->excelExport($selection, $orders, $latestPayments)
-            : $this->csvExport($selection, $orders, $latestPayments);
+            ? $this->excelExport($selection, $rows)
+            : $this->csvExport($selection, $rows);
+    }
+
+    /**
+     * Loads the export sources and maps them into typed export rows.
+     * Uses AdminOrderExportRowMapper.
+     *
+     * @return AdminOrderExportRow[]
+     */
+    private function exportRows(): array
+    {
+        $orders = $this->orderRepository->findAll();
+        $orderIds = array_values(array_filter(array_map(
+            static fn(Order $order): ?int => $order->id,
+            $orders
+        )));
+        $usersById = $this->userRepository->findByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
+        $latestPayments = $this->paymentRepository->findLatestByOrderIds($orderIds);
+        $orderItemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped($orderIds);
+        $sources = [];
+
+        foreach ($orders as $order) {
+            $orderId = $order->id ?? 0;
+            $sources[] = new AdminOrderExportSource(
+                order: $order,
+                user: $usersById[$order->userId] ?? null,
+                payment: $latestPayments[$orderId] ?? null,
+                lines: $this->orderLineReader->map($orderItemsByOrderId[$orderId] ?? []),
+            );
+        }
+
+        return $this->adminOrderExportRowMapper->map($sources);
     }
 
     /**
      * Builds the selected admin order export as CSV text.
      * Uses no mapper dependencies.
      *
-     * @param AdminOrderSummary[] $orders
-     * @param array<int, Payment> $latestPayments
+     * @param AdminOrderExportRow[] $rows
      */
-    private function csvExport(AdminOrderExportSelection $selection, array $orders, array $latestPayments): AdminOrderExportFile
+    private function csvExport(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
     {
         $handle = fopen('php://temp', 'r+');
-        fputcsv($handle, $this->headers($selection));
+        fputcsv($handle, $this->headers($selection), ',', '"', '\\');
 
-        foreach ($orders as $order) {
-            fputcsv($handle, $this->row($selection, $order, $latestPayments[$order->orderId] ?? null));
+        foreach ($rows as $row) {
+            fputcsv($handle, $this->row($selection, $row), ',', '"', '\\');
         }
 
         rewind($handle);
@@ -160,29 +191,28 @@ final class AdminOrderService implements IAdminOrderService
      * Builds the selected admin order export as an Excel-readable HTML table.
      * Uses no mapper dependencies.
      *
-     * @param AdminOrderSummary[] $orders
-     * @param array<int, Payment> $latestPayments
+     * @param AdminOrderExportRow[] $rows
      */
-    private function excelExport(AdminOrderExportSelection $selection, array $orders, array $latestPayments): AdminOrderExportFile
+    private function excelExport(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
     {
         $headerCells = array_map(
             static fn(string $header): string => '<th>' . htmlspecialchars($header, ENT_QUOTES, 'UTF-8') . '</th>',
             $this->headers($selection)
         );
-        $rows = [];
+        $tableRows = [];
 
-        foreach ($orders as $order) {
+        foreach ($rows as $row) {
             $cells = array_map(
                 static fn(string $value): string => '<td>' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '</td>',
-                $this->row($selection, $order, $latestPayments[$order->orderId] ?? null)
+                $this->row($selection, $row)
             );
-            $rows[] = '<tr>' . implode('', $cells) . '</tr>';
+            $tableRows[] = '<tr>' . implode('', $cells) . '</tr>';
         }
 
         return new AdminOrderExportFile(
             fileName: 'orders-export.xls',
             contentType: 'application/vnd.ms-excel; charset=utf-8',
-            content: '<table><thead><tr>' . implode('', $headerCells) . '</tr></thead><tbody>' . implode('', $rows) . '</tbody></table>',
+            content: '<table><thead><tr>' . implode('', $headerCells) . '</tr></thead><tbody>' . implode('', $tableRows) . '</tbody></table>',
         );
     }
 
@@ -204,38 +234,52 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     /**
-     * Builds one export data row from the order summary and its latest payment.
+     * Builds one export data row from the selected typed export row.
      * Uses no mapper dependencies.
      *
      * @return string[]
      */
-    private function row(AdminOrderExportSelection $selection, AdminOrderSummary $order, ?Payment $latestPayment): array
+    private function row(AdminOrderExportSelection $selection, AdminOrderExportRow $row): array
     {
-        $row = [];
+        $values = [];
 
         foreach ($selection->selectedColumns() as $column) {
-            $row[] = $this->columnValue($column, $order, $latestPayment);
+            $values[] = $this->columnValue($column, $row);
         }
 
-        return $row;
+        return $values;
     }
 
     /**
-     * Resolves one export cell value from the typed order summary data.
+     * Resolves one export cell value from the typed export row.
      * Uses no mapper dependencies.
      */
-    private function columnValue(string $column, AdminOrderSummary $order, ?Payment $latestPayment): string
+    private function columnValue(string $column, AdminOrderExportRow $row): string
     {
         return match ($column) {
-            AdminOrderExportSelection::COLUMN_ORDER_ID => (string) $order->orderId,
-            AdminOrderExportSelection::COLUMN_USER_NAME => $order->userName,
-            AdminOrderExportSelection::COLUMN_USER_EMAIL => $order->userEmail,
-            AdminOrderExportSelection::COLUMN_STATUS => strtoupper($order->status),
-            AdminOrderExportSelection::COLUMN_PAYMENT_METHOD => (string) ($latestPayment?->paymentMethod ?? ''),
-            AdminOrderExportSelection::COLUMN_PAID_AMOUNT => number_format($latestPayment?->status === 'successful' ? $latestPayment->amount : 0.0, 2, '.', ''),
-            AdminOrderExportSelection::COLUMN_TOTAL_AMOUNT => number_format($order->totalAmount, 2, '.', ''),
-            AdminOrderExportSelection::COLUMN_ITEM_COUNT => (string) $order->itemCount,
-            AdminOrderExportSelection::COLUMN_CREATED_AT => $order->createdAt,
+            AdminOrderExportSelection::COLUMN_ORDER_ID => $row->orderId,
+            AdminOrderExportSelection::COLUMN_INVOICE_NUMBER => $row->invoiceNumber,
+            AdminOrderExportSelection::COLUMN_INVOICE_DATE => $row->invoiceDate,
+            AdminOrderExportSelection::COLUMN_ORDER_DATE,
+            AdminOrderExportSelection::COLUMN_CREATED_AT => $row->orderDate,
+            AdminOrderExportSelection::COLUMN_USER_NAME => $row->customerName,
+            AdminOrderExportSelection::COLUMN_USER_EMAIL => $row->customerEmail,
+            AdminOrderExportSelection::COLUMN_USER_PHONE => $row->customerPhone,
+            AdminOrderExportSelection::COLUMN_USER_ADDRESS => $row->customerAddress,
+            AdminOrderExportSelection::COLUMN_STATUS => $row->status,
+            AdminOrderExportSelection::COLUMN_PAYMENT_METHOD => $row->paymentMethod,
+            AdminOrderExportSelection::COLUMN_PAYMENT_STATUS => $row->paymentStatus,
+            AdminOrderExportSelection::COLUMN_PAYMENT_DATE => $row->paymentDate,
+            AdminOrderExportSelection::COLUMN_PAID_AMOUNT => $row->paidAmount,
+            AdminOrderExportSelection::COLUMN_ITEM_TITLE => $row->itemTitle,
+            AdminOrderExportSelection::COLUMN_ITEM_DETAILS => $row->itemDetails,
+            AdminOrderExportSelection::COLUMN_QUANTITY => $row->quantity,
+            AdminOrderExportSelection::COLUMN_SUBTOTAL_EX_VAT => $row->subtotalExVat,
+            AdminOrderExportSelection::COLUMN_VAT_RATE => $row->vatRate,
+            AdminOrderExportSelection::COLUMN_VAT_AMOUNT => $row->vatAmount,
+            AdminOrderExportSelection::COLUMN_LINE_TOTAL => $row->lineTotal,
+            AdminOrderExportSelection::COLUMN_TOTAL_AMOUNT => $row->orderTotal,
+            AdminOrderExportSelection::COLUMN_ITEM_COUNT => $row->quantity,
             default => '',
         };
     }
@@ -255,8 +299,3 @@ final class AdminOrderService implements IAdminOrderService
         return $order;
     }
 }
-
-
-
-
-

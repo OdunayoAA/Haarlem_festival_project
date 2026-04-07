@@ -16,7 +16,7 @@ require __DIR__ . '/../../partials/navbar.php';
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
             <p class="text-muted mb-1">Order Detail</p>
-            <h1 class="mb-1">Order #<?= (int) $viewModel->orderId ?></h1>
+            <h1 class="mb-1">Order <?= (int) $viewModel->orderId ?></h1>
             <p class="text-muted mb-0"><?= htmlspecialchars($viewModel->statusLabel) ?> � <?= htmlspecialchars($viewModel->createdAtLabel) ?></p>
         </div>
 

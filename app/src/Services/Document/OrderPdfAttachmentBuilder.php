@@ -2,7 +2,7 @@
 
 namespace App\Services\Document;
 
-use App\Models\Document\PdfTicketPage;
+use App\Mappers\Order\TicketPdfPageMapper;
 use App\Models\Mail\MailAttachment;
 use App\Models\Order;
 use App\Models\Order\OrderLine;
@@ -13,7 +13,9 @@ use App\Models\User\User;
 final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
 {
     public function __construct(
-        private ISimplePdfDocumentBuilder $pdfDocumentBuilder = new SimplePdfDocumentBuilder(),
+        private ITextPdfDocumentBuilder $textPdfDocumentBuilder = new TextPdfDocumentBuilder(),
+        private ITicketPdfDocumentBuilder $ticketPdfDocumentBuilder = new TicketPdfDocumentBuilder(),
+        private TicketPdfPageMapper $ticketPdfPageMapper = new TicketPdfPageMapper(),
     ) {}
 
     /**
@@ -39,7 +41,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         return new MailAttachment(
             fileName: 'invoice-order-' . ($order->id ?? 0) . '.pdf',
             mimeType: 'application/pdf',
-            content: $this->pdfDocumentBuilder->build('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $lines)),
+            content: $this->textPdfDocumentBuilder->build('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $lines)),
         );
     }
 
@@ -50,10 +52,8 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
     // This method builds the ticket PDF attachment with one QR ticket page per generated ticket.
     private function ticketsAttachment(User $user, Order $order, array $lines, array $ticketsByOrderItem): MailAttachment
     {
-        $pages = $this->ticketPages($user, $order, $lines, $ticketsByOrderItem);
-        $content = $pages === []
-            ? $this->pdfDocumentBuilder->build('Haarlem Festival Tickets', ['No tickets were generated for this order.'])
-            : $this->pdfDocumentBuilder->buildTicketPages('Haarlem Festival Tickets', $pages);
+        $pages = $this->ticketPdfPageMapper->map($user, $order, $lines, $ticketsByOrderItem);
+        $content = $this->ticketPdfDocumentBuilder->build('Haarlem Festival Tickets', $pages);
 
         return new MailAttachment(
             fileName: 'tickets-order-' . ($order->id ?? 0) . '.pdf',
@@ -88,29 +88,6 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         }
 
         return array_merge($invoiceLines, $this->invoiceTotalsBlock($lines, $order));
-    }
-
-    /**
-     * @param OrderLine[] $lines
-     * @param array<int, Ticket[]> $ticketsByOrderItem
-     * @return PdfTicketPage[]
-     */
-    // This method converts the stored tickets into printable QR ticket pages.
-    private function ticketPages(User $user, Order $order, array $lines, array $ticketsByOrderItem): array
-    {
-        $pages = [];
-
-        foreach ($lines as $line) {
-            foreach ($ticketsByOrderItem[$line->orderItemId] ?? [] as $ticket) {
-                $pages[] = new PdfTicketPage(
-                    title: 'Ticket ' . $ticket->ticketCode,
-                    lines: $this->ticketPageLines($user, $order, $line, $ticket),
-                    ticketCode: $ticket->ticketCode,
-                );
-            }
-        }
-
-        return $pages;
     }
 
     // This method returns the printable invoice block for one order line.
@@ -153,21 +130,6 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
             'Subtotal excl. VAT: EUR ' . number_format($subtotal, 2),
             'VAT total: EUR ' . number_format($vatTotal, 2),
             'Order total incl. VAT: EUR ' . number_format($order->totalAmount, 2),
-        ];
-    }
-
-    // This method returns the printable details for one ticket attachment page.
-    private function ticketPageLines(User $user, Order $order, OrderLine $line, Ticket $ticket): array
-    {
-        return [
-            'Customer: ' . $this->displayValue($user->name),
-            'Email: ' . $this->displayValue($user->email),
-            'Order number: ' . ($order->id ?? 0),
-            'Event: ' . $line->eventTitle,
-            'Ticket: ' . $line->lineTitle,
-            'Details: ' . $this->displayValue($line->lineSubtitle),
-            'Status: ' . strtoupper($ticket->status),
-            'Present the QR code at the entrance.',
         ];
     }
 

@@ -84,7 +84,7 @@ final class StripeApiClient implements IStripeApiClient
         $curl = null;
 
         if ($body === false || $curlError !== '') {
-            throw new ConflictException('Stripe request failed: ' . $curlError);
+            throw new ConflictException('Unable to connect to the payment provider right now.');
         }
 
         $decoded = json_decode($body, true);
@@ -94,8 +94,7 @@ final class StripeApiClient implements IStripeApiClient
         }
 
         if ($httpCode >= 400) {
-            $message = (string) ($decoded['error']['message'] ?? 'Stripe request failed.');
-            throw new ConflictException($message);
+            throw new ConflictException('Unable to start the payment right now. Please try again.');
         }
 
         return $decoded;

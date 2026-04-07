@@ -4,7 +4,8 @@
     "phpmailer/phpmailer": "^7.0",
     "robmorgan/phinx": "^0.16.10",
     "stripe/stripe-php": "^19.4",
-    "endroid/qr-code": "^6.1"
+    "endroid/qr-code": "^6.1",
+    "setasign/fpdf": "^1.8"
   },
   "autoload": {
     "psr-4": {

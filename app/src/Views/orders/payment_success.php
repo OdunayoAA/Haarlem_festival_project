@@ -29,7 +29,7 @@ require __DIR__ . '/../partials/navbar.php';
 
                 <h1 class="payment-success__title h2 fw-bold mb-2">Payment confirmed!</h1>
                 <p class="payment-success__subtitle text-muted mb-4">
-                    Your order #<?= $orderId ?> has been paid successfully.
+                    Your order <?= $orderId ?> has been paid successfully.
                 </p>
 
                 <!-- Ticket count -->
@@ -68,3 +68,5 @@ require __DIR__ . '/../partials/navbar.php';
     </div>
 </main>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
+
+

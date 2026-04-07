@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Services\Document;
+
+use App\Exceptions\ConflictException;
+use App\Models\Document\PdfTicketPage;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PdfWriter;
+
+final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
+{
+    // Builds the ticket PDF with one QR ticket page per generated ticket. //
+    public function build(string $title, array $pages): string
+    {
+        if (!class_exists('FPDF')) {
+            throw new ConflictException('Ticket PDF generation is not available because FPDF is not installed.');
+        }
+
+        $pdf = new \FPDF('P', 'mm', 'A4');
+        $pdf->SetAutoPageBreak(false);
+        $pdf->SetTitle($title, true);
+
+        if ($pages === []) {
+            $this->addEmptyStatePage($pdf, $title);
+            return $pdf->Output('S');
+        }
+
+        foreach ($pages as $page) {
+            $this->addTicketPage($pdf, $page);
+        }
+
+        return $pdf->Output('S');
+    }
+
+    // Adds one empty-state ticket page when no ticket pages were generated. //
+    private function addEmptyStatePage(\FPDF $pdf, string $title): void
+    {
+        $pdf->AddPage();
+        $pdf->SetFont('Arial', 'B', 18);
+        $pdf->SetXY(20, 18);
+        $pdf->Cell(170, 10, $this->normalize($title), 0, 1);
+        $pdf->SetFont('Arial', '', 12);
+        $pdf->SetXY(20, 40);
+        $pdf->MultiCell(170, 8, $this->normalize('No tickets were generated for this order.'), 0, 'L');
+    }
+
+    // Adds one ticket page with its QR code and readable details. //
+    private function addTicketPage(\FPDF $pdf, PdfTicketPage $page): void
+    {
+        $pdf->AddPage();
+        $pdf->SetFont('Arial', 'B', 18);
+        $pdf->SetXY(20, 18);
+        $pdf->Cell(170, 10, $this->normalize($page->title), 0, 1);
+
+        (new PdfWriter())->write(
+            new QrCode(
+                data: strtoupper(trim($page->ticketCode)),
+                size: 58,
+                margin: 0,
+            ),
+            null,
+            null,
+            [
+                PdfWriter::WRITER_OPTION_PDF => $pdf,
+                PdfWriter::WRITER_OPTION_X => 20,
+                PdfWriter::WRITER_OPTION_Y => 34,
+            ],
+        );
+
+        $pdf->SetFont('Arial', '', 12);
+        $pdf->SetXY(88, 36);
+
+        foreach ($page->lines as $line) {
+            $pdf->MultiCell(100, 7, $this->normalize($line), 0, 'L');
+        }
+
+        $pdf->Ln(4);
+        $pdf->SetFont('Arial', 'B', 12);
+        $pdf->SetX(88);
+        $pdf->MultiCell(100, 7, $this->normalize('Ticket code: ' . $page->ticketCode), 0, 'L');
+    }
+
+    // Normalizes one printable ticket value into a PDF-safe ASCII string. //
+    private function normalize(string $value): string
+    {
+        $trimmedValue = trim($value);
+        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $trimmedValue);
+        $normalized = is_string($ascii) ? $ascii : $trimmedValue;
+        return preg_replace('/[^\x20-\x7E]/', '?', $normalized) ?? '';
+    }
+}
+

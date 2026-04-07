@@ -2,24 +2,12 @@
 
 namespace App\Services\Document;
 
-use App\Models\Document\PdfTicketPage;
-
-final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
+final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
 {
     // This method builds one simple multi-page PDF from a title and plain text lines.
     public function build(string $title, array $lines): string
     {
         return $this->document($this->pageStreams($title, $lines));
-    }
-
-    // This method builds one ticket PDF where each page contains one QR code and its ticket details.
-    public function buildTicketPages(string $title, array $pages): string
-    {
-        if ($pages === []) {
-            return $this->build($title, ['No content available.']);
-        }
-
-        return $this->document(array_map([$this, 'ticketPageStream'], $pages));
     }
 
     // This method splits the plain text content into printable PDF text streams.
@@ -34,15 +22,6 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
     private function pageStream(array $lines): string
     {
         return implode("\n", array_merge($this->textCommands($lines, 50, 790, 18), ['ET']));
-    }
-
-    // This method builds one ticket page stream with ticket details and the ticket code.
-    private function ticketPageStream(PdfTicketPage $page): string
-    {
-        $lines    = array_merge([$page->title, ''], $page->lines, ['', 'Ticket code: ' . $page->ticketCode]);
-        $commands = $this->textCommands($lines, 50, 790, 18);
-        $commands[] = 'ET';
-        return implode("\n", $commands);
     }
 
     // This method builds the shared PDF text commands for one ordered set of lines.

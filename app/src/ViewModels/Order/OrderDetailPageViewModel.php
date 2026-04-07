@@ -31,7 +31,7 @@ final class OrderDetailPageViewModel
     public static function fromOrder(UserOrderDetail $order): self
     {
         return new self(
-            title: 'Order #' . $order->orderId,
+            title: 'Order ' . $order->orderId,
             css: ['/css/styles.css'],
             orderId: $order->orderId,
             statusLabel: self::statusLabel($order),
