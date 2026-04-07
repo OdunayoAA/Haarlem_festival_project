@@ -21,54 +21,29 @@ final class PaymentController extends Controller
         private ISimpleStripePaymentService $simplePaymentService,
     ) {}
 
-    // ---------------------------------------------------------------------
-    // New Stripe payment endpoints
-    // ---------------------------------------------------------------------
-
     /**
-     * POST /payments/stripe/start — "Pay Now" from checkout.
+     * POST /payments/stripe/start        — new payment from the active cart.
+     * POST /payments/stripe/start/{id}   — retry payment for a pending order.
+     *
+     * Both flows use the same method. $vars['id'] is only present for retries.
      */
-    public function start(array $vars = []): void
+    public function pay(array $vars = []): void
     {
         $this->requireLogin();
-        $userId = $this->sessionUserId();
+        $userId  = $this->sessionUserId();
+        $orderId = isset($vars['id']) ? (int) $vars['id'] : null;
 
         try {
             $this->requireCsrfToken();
-            $url = $this->simplePaymentService->startFromCart($userId, $this->baseUrl());
+            $url = $this->simplePaymentService->startPayment($userId, $orderId, $this->baseUrl());
             header('Location: ' . $url, true, 303);
             exit;
         } catch (RuntimeException $exception) {
-            $this->fail('/checkout', $exception->getMessage());
+            $this->fail($orderId ? '/orders/' . $orderId : '/checkout', $exception->getMessage());
         }
     }
 
     /**
-     * POST /payments/stripe/retry/{id} — retry payment from order detail.
-     */
-    public function retry(array $vars = []): void
-    {
-        $this->requireLogin();
-        $userId = $this->sessionUserId();
-        $orderId = (int) ($vars['id'] ?? 0);
-
-        try {
-            $this->requireCsrfToken();
-            $url = $this->simplePaymentService->startRetry($userId, $orderId, $this->baseUrl());
-            header('Location: ' . $url, true, 303);
-            exit;
-        } catch (RuntimeException $exception) {
-            $this->fail('/orders/' . $orderId, $exception->getMessage());
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // Backwards-compatible endpoints still used in some views/routes
-    // ---------------------------------------------------------------------
-
-    /**
-     * Starts a real Stripe Checkout payment from the active cart.
-     */
     /**
      * Handles the Stripe success return and completes the order after verifying the Checkout Session.
      */

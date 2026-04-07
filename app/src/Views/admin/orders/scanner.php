@@ -30,8 +30,8 @@ require __DIR__ . '/../../partials/navbar.php';
             <div class="row g-4">
                 <div class="col-12 col-xl-7">
                     <h2 class="h5 mb-3">Camera Scanner</h2>
-                    <div class="ratio ratio-4x3 rounded overflow-hidden bg-dark mb-3">
-                        <video data-scanner-video class="w-100 h-100" autoplay playsinline muted></video>
+                    <div class="rounded overflow-hidden bg-dark mb-3 mx-auto" style="width:260px; height:260px;">
+                        <video data-scanner-video class="w-100 h-100 object-fit-cover" autoplay playsinline muted></video>
                     </div>
                     <p class="text-muted mb-3" data-scanner-status>
                         Start the camera scanner to read the QR code directly from the ticket.
@@ -88,5 +88,6 @@ require __DIR__ . '/../../partials/navbar.php';
     <?php endif; ?>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="/js/admin-ticket-scanner.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

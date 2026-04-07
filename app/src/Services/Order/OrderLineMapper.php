@@ -71,6 +71,8 @@ final class OrderLineMapper
             return null;
         }
 
+        $isReservation = $orderItem->adults > 0 || $orderItem->children > 0 || $orderItem->dietary !== null;
+
         return new OrderLine(
             orderItemId: $orderItem->id ?? 0,
             type: OrderLineType::Ticket,
@@ -86,6 +88,10 @@ final class OrderLineMapper
             ticketPriceId: $ticketPrice->id,
             availableSeats: $session->availableSeats,
             totalSeats: $session->totalSeats,
+            isReservation: $isReservation,
+            adults: $orderItem->adults,
+            children: $orderItem->children,
+            dietary: $orderItem->dietary,
         );
     }
 

@@ -19,6 +19,8 @@ use App\Repositories\Order\OrderItemRepository;
 use App\Repositories\Order\OrderRepository;
 use App\Repositories\Payment\IPaymentRepository;
 use App\Repositories\Payment\PaymentRepository;
+use App\Repositories\Session\ISessionRepository;
+use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 use App\Repositories\TicketRecord\ITicketRecordRepository;
@@ -42,6 +44,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             new TicketRepository(),
             new TicketRecordRepository(),
             new UserRepository(),
+            new SessionRepository(),
             MailService::createDefault(),
             new OrderPdfAttachmentBuilder(),
             OrderLineReader::createDefault(),
@@ -56,6 +59,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         private ITicketRepository $ticketRepository,
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
+        private ISessionRepository $sessionRepository,
         private IMailService $mailService,
         private IOrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
         private IOrderLineReader $orderLineReader,
@@ -87,6 +91,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             $this->markLatestPaymentSuccessful($order, $paymentMethod);
             $ticketCount = $this->ensureTicketRecords($order);
             $this->markOrderPaid($order);
+            $this->reconcileOrderSessionSeats($orderId);
         });
 
         $paidOrder = $this->requireOrder($orderId);
@@ -235,6 +240,49 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             status: 'paid',
             createdAt: $order->createdAt,
         ));
+    }
+
+    /**
+     * Cancels one order and restores its session seats.
+     * Safe to call on cart, pending, and paid orders.
+     */
+    public function cancelOrder(int $orderId): void
+    {
+        $order = $this->requireOrder($orderId);
+
+        if ($order->status === 'cancelled') {
+            return;
+        }
+
+        $this->transaction(function () use ($order): void {
+            $this->orderRepository->update(new Order(
+                id: $order->id,
+                userId: $order->userId,
+                totalAmount: $order->totalAmount,
+                status: 'cancelled',
+                createdAt: $order->createdAt,
+            ));
+
+            // Reconcile AFTER status update so the SQL no longer counts this
+            // order as paid, which causes the seats to be returned correctly.
+            $this->reconcileOrderSessionSeats($order->id ?? 0);
+        });
+    }
+
+    /**
+     * Recalculates available_seats for every session touched by this order.
+     * Uses sessions and order_items tables as the source of truth.
+     */
+    private function reconcileOrderSessionSeats(int $orderId): void
+    {
+        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $sessionIds = array_values(array_unique(array_filter(
+            array_map(static fn(OrderItem $item): ?int => $item->sessionId, $orderItems)
+        )));
+
+        foreach ($sessionIds as $sessionId) {
+            $this->sessionRepository->reconcileAvailableSeats($sessionId);
+        }
     }
 
     /**

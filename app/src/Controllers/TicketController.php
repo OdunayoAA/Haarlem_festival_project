@@ -31,7 +31,7 @@ final class TicketController extends Controller
 
         try {
             $ticket = $this->orderFulfillmentService->getUserTicket($userId, $ticketCode);
-            $qrSvg = $this->ticketQrCodeBuilder->svg($this->ticketQrCodeBuilder->build($ticket->ticketCode));
+            $qrSvg  = $this->ticketQrCodeBuilder->svg($ticket->ticketCode);
 
             $this->view('orders/ticket', [
                 'viewModel' => TicketPageViewModel::fromTicket($ticket, $qrSvg),

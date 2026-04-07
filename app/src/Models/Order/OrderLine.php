@@ -20,5 +20,9 @@ final class OrderLine
         public readonly ?int $festivalPassId = null,
         public readonly ?int $availableSeats = null,
         public readonly ?int $totalSeats = null,
+        public readonly bool $isReservation = false,
+        public readonly int $adults = 0,
+        public readonly int $children = 0,
+        public readonly ?string $dietary = null,
     ) {}
 }

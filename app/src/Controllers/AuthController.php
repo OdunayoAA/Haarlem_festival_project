@@ -41,6 +41,11 @@ final class AuthController extends Controller
                 return;
             }
 
+            if ($userRole === UserRole::Employee) {
+                $this->ok('/admin/tickets/scanner', 'Logged in');
+                return;
+            }
+
             $this->ok('/profile', 'Logged in');
         } catch (AuthException|ValidationException $exception) {
             $this->error($exception->getMessage());

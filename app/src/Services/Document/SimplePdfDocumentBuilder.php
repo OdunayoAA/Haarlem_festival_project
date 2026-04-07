@@ -3,7 +3,6 @@
 namespace App\Services\Document;
 
 use App\Models\Document\PdfTicketPage;
-use App\Models\Document\QrCodeMatrix;
 
 final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
 {
@@ -37,12 +36,12 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
         return implode("\n", array_merge($this->textCommands($lines, 50, 790, 18), ['ET']));
     }
 
-    // This method builds one ticket page stream with text on the left and the QR code on the right.
+    // This method builds one ticket page stream with ticket details and the ticket code.
     private function ticketPageStream(PdfTicketPage $page): string
     {
-        $commands = $this->textCommands(array_merge([$page->title, ''], $page->lines), 50, 790, 18);
+        $lines    = array_merge([$page->title, ''], $page->lines, ['', 'Ticket code: ' . $page->ticketCode]);
+        $commands = $this->textCommands($lines, 50, 790, 18);
         $commands[] = 'ET';
-        $commands = array_merge($commands, $this->qrCommands($page->qrCode, 392, 760, 6));
         return implode("\n", $commands);
     }
 
@@ -62,33 +61,6 @@ final class SimplePdfDocumentBuilder implements ISimplePdfDocumentBuilder
         return $commands;
     }
 
-    // This method converts one QR matrix into filled PDF rectangles on the ticket page.
-    private function qrCommands(QrCodeMatrix $qrCode, int $startX, int $topY, int $moduleSize): array
-    {
-        $commands = ['0 g'];
-        $quietZone = 4;
-        $totalModules = $qrCode->size + ($quietZone * 2);
-
-        foreach ($qrCode->modules as $rowIndex => $row) {
-            foreach ($row as $columnIndex => $isDark) {
-                if (!$isDark) {
-                    continue;
-                }
-
-                $x = $startX + (($columnIndex + $quietZone) * $moduleSize);
-                $y = $topY - (($rowIndex + $quietZone + 1) * $moduleSize);
-                $commands[] = $x . ' ' . $y . ' ' . $moduleSize . ' ' . $moduleSize . ' re f';
-            }
-        }
-
-        $captionY = $topY - ($totalModules * $moduleSize) - 18;
-        $commands[] = 'BT';
-        $commands[] = '/F1 10 Tf';
-        $commands[] = $startX . ' ' . $captionY . ' Td';
-        $commands[] = '(' . $this->escapeText($qrCode->value) . ') Tj';
-        $commands[] = 'ET';
-        return $commands;
-    }
 
     // This method renders the final PDF document with a shared font and one stream per page.
     private function document(array $pageStreams): string

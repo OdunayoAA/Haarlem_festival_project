@@ -229,6 +229,23 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
     }
 
+    // Recalculates available_seats from the ground truth: total_seats minus all paid order quantities.
+    public function reconcileAvailableSeats(int $sessionId): void
+    {
+        $this->exec(
+            "UPDATE sessions
+             SET available_seats = GREATEST(0, total_seats - (
+                 SELECT COALESCE(SUM(oi.quantity), 0)
+                 FROM order_items oi
+                 JOIN orders o ON o.id = oi.order_id
+                 WHERE oi.reservation_session = sessions.id
+                   AND o.status IN ('cart', 'pending', 'paid')
+             ))
+             WHERE id = ?",
+            [$sessionId]
+        );
+    }
+
     public function delete(int $id): bool
     {
         return $this->exec(

@@ -18,6 +18,25 @@ final class ReservationController extends Controller
         private IOrderService $orderService,
     ) {}
 
+    public function update(array $vars = []): void
+    {
+        $this->requireLogin();
+        $this->requireCsrfToken();
+
+        $userId      = $this->sessionUserId();
+        $orderItemId = (int) ($vars['id'] ?? 0);
+        $adults      = (int) ($_POST['adults'] ?? 1);
+        $children    = (int) ($_POST['children'] ?? 0);
+        $dietary     = trim((string) ($_POST['dietary'] ?? ''));
+
+        try {
+            $this->orderService->updateReservationDetails($userId, $orderItemId, $adults, $children, $dietary);
+            $this->ok('/cart', 'Reservation updated.');
+        } catch (\RuntimeException $exception) {
+            $this->fail('/cart', $exception->getMessage());
+        }
+    }
+
     public function store(): void
     {
         $this->requireLogin();

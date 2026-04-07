@@ -49,6 +49,14 @@ class ComposerStaticInit5ca017e837f7c267036485661a47e287
         array (
             'FastRoute\\' => 10,
         ),
+        'E' => 
+        array (
+            'Endroid\\QrCode\\' => 15,
+        ),
+        'D' => 
+        array (
+            'DASPRiD\\Enum\\' => 13,
+        ),
         'C' => 
         array (
             'Cake\\Utility\\' => 13,
@@ -56,6 +64,10 @@ class ComposerStaticInit5ca017e837f7c267036485661a47e287
             'Cake\\Database\\' => 14,
             'Cake\\Core\\' => 10,
             'Cake\\Chronos\\' => 13,
+        ),
+        'B' => 
+        array (
+            'BaconQrCode\\' => 12,
         ),
         'A' => 
         array (
@@ -136,6 +148,14 @@ class ComposerStaticInit5ca017e837f7c267036485661a47e287
         array (
             0 => __DIR__ . '/..' . '/nikic/fast-route/src',
         ),
+        'Endroid\\QrCode\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/endroid/qr-code/src',
+        ),
+        'DASPRiD\\Enum\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/dasprid/enum/src',
+        ),
         'Cake\\Utility\\' => 
         array (
             0 => __DIR__ . '/..' . '/cakephp/utility',
@@ -155,6 +175,10 @@ class ComposerStaticInit5ca017e837f7c267036485661a47e287
         'Cake\\Chronos\\' => 
         array (
             0 => __DIR__ . '/..' . '/cakephp/chronos/src',
+        ),
+        'BaconQrCode\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/bacon/bacon-qr-code/src',
         ),
         'App\\' => 
         array (
