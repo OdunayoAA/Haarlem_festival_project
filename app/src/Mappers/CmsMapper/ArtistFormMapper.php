@@ -57,7 +57,6 @@ final class ArtistFormMapper
             type: $form->type !== '' ? $form->type : null,
             slug: $form->derivedSlug() !== '' ? $form->derivedSlug() : null,
             imageUrl: $imagePath !== '' ? $imagePath : null,
-            shortDescription: $form->shortDescription !== '' ? $form->shortDescription : null,
         );
     }
 

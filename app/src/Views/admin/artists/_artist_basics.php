@@ -38,12 +38,6 @@
                 <div class="form-text">Choose the dance-related performer type used by the dance artist CMS.</div>
             </div>
 
-            <div class="col-12">
-                <label for="short_description" class="form-label">Short Description</label>
-                <textarea class="form-control" id="short_description" name="short_description" rows="4" data-cms-text><?= htmlspecialchars($viewModel->shortDescription) ?></textarea>
-                <div class="form-text">This description feeds the public dance artist cards and the artist detail introduction.</div>
-            </div>
-
             <div class="col-12 col-lg-4">
                 <label for="image_upload" class="form-label">Artist Image</label>
                 <?php if ($viewModel->imageUrl !== ''): ?>

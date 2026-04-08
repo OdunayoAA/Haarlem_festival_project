@@ -123,6 +123,20 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row !== null ? (int) ($row['id'] ?? 0) : null;
     }
 
+    // Loads one page-definition code by its database id.
+    public function findPageDefinitionCodeById(int $pageDefinitionId): ?string
+    {
+        $row = $this->fetch(
+            'SELECT code
+             FROM cms_page_definitions
+             WHERE id = ?
+             LIMIT 1',
+            [$pageDefinitionId]
+        );
+
+        return $row !== null ? trim((string) ($row['code'] ?? '')) : null;
+    }
+
     // Loads the first real page that uses the selected definition as the editable template source.
     public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page
     {

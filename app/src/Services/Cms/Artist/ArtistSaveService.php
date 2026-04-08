@@ -3,6 +3,7 @@
 namespace App\Services\Cms\Artist;
 
 use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Mappers\CmsMapper\ArtistContentMapper;
 use App\Mappers\CmsMapper\ArtistFormMapper;
 use App\Mappers\CmsMapper\ArtistUploadMapper;
@@ -164,4 +165,3 @@ final class ArtistSaveService implements IArtistSaveService
         throw new NotFoundException('Artist not found.');
     }
 }
-use App\Exceptions\ValidationException;

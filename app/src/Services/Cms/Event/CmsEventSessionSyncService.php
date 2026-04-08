@@ -5,14 +5,11 @@ namespace App\Services\Cms\Event;
 use App\Exceptions\ConflictException;
 use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
 use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
-use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
-use App\Models\FestivalPass;
 use App\Models\Session;
 use App\Models\TicketPrice;
 use App\Models\TicketType;
-use App\Repositories\FestivalPass\IFestivalPassRepository;
 use App\Repositories\Order\IOrderItemRepository;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
@@ -24,7 +21,6 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     public function __construct(
         private ISessionRepository $sessionRepository,
         private ITicketRepository $ticketRepository,
-        private IFestivalPassRepository $festivalPassRepository,
         private ITicketTypeRepository $ticketTypeRepository,
         private IArtistService $artistService,
         private IOrderItemRepository $orderItemRepository,
@@ -64,18 +60,6 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
         }
 
         return $items;
-    }
-
-    /**
-     * @return CmsEventPassFormInput[]
-     */
-    // Maps the stored shared festival passes for one event type into typed CMS pass rows. //
-    public function mapPassesForEventType(int $eventTypeId): array
-    {
-        return array_map(
-            fn(FestivalPass $festivalPass): CmsEventPassFormInput => $this->formMapper->mapFestivalPass($festivalPass),
-            $this->festivalPassRepository->findByEventTypeId($eventTypeId),
-        );
     }
 
     /**
@@ -124,52 +108,6 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
 
             $this->artistService->replaceSessionArtists($sessionId, $sessionInput->artistIds);
             $this->syncTicketPrices($sessionId, $sessionInput);
-        }
-    }
-
-    /**
-     * @param CmsEventPassFormInput[] $requestedPasses
-     */
-    // Syncs the requested CMS festival passes against the stored shared event-type passes. //
-    public function syncPasses(int $eventTypeId, array $requestedPasses): void
-    {
-        $existingPasses = $this->festivalPassRepository->findByEventTypeId($eventTypeId);
-        $existingPassesById = [];
-
-        foreach ($existingPasses as $festivalPass) {
-            $existingPassesById[$festivalPass->id] = $festivalPass;
-        }
-
-        $filteredPasses = array_values(array_filter(
-            $requestedPasses,
-            static fn(CmsEventPassFormInput $festivalPass): bool => !$festivalPass->isEmpty(),
-        ));
-        $requestedIds = array_values(array_filter(
-            array_map(static fn(CmsEventPassFormInput $festivalPass): ?int => $festivalPass->id, $filteredPasses),
-            static fn(?int $id): bool => $id !== null,
-        ));
-
-        foreach ($existingPassesById as $existingPassId => $festivalPass) {
-            if (!in_array($existingPassId, $requestedIds, true)) {
-                $this->festivalPassRepository->delete($existingPassId);
-            }
-        }
-
-        foreach ($filteredPasses as $festivalPassInput) {
-            $existingPass = $festivalPassInput->id !== null ? ($existingPassesById[$festivalPassInput->id] ?? null) : null;
-
-            if ($festivalPassInput->id !== null && $existingPass === null) {
-                throw new ConflictException('A submitted festival pass could not be matched to this event type.');
-            }
-
-            $festivalPassModel = $this->modelMapper->mapFestivalPass($festivalPassInput, $eventTypeId, $existingPass);
-
-            if ($existingPass !== null) {
-                $this->festivalPassRepository->update($festivalPassModel);
-                continue;
-            }
-
-            $this->festivalPassRepository->create($festivalPassModel);
         }
     }
 
@@ -289,8 +227,7 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     // Stores the submitted ticket-price rows while preserving the existing sold row ids. //
     private function storeRequestedTicketPrices(int $sessionId, array $existingPricesByTypeId, array $requestedPricesByTypeId): void
     {
-        foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) 
-            {
+        foreach ($requestedPricesByTypeId as $ticketTypeId => $ticketPriceInput) {
             $this->storeRequestedTicketPrice($sessionId, $ticketTypeId, $ticketPriceInput, $existingPricesByTypeId[$ticketTypeId] ?? null);
         }
     }
@@ -316,5 +253,4 @@ final class CmsEventSessionSyncService implements ICmsEventSessionSyncService
     {
         return $this->orderItemRepository->existsForTicketPriceIds(array_values($ticketPriceIds));
     }
-
 }

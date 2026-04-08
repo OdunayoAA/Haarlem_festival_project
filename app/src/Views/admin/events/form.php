@@ -26,4 +26,4 @@ $renderSelectOptions = static function (array $options, string $selectedValue): 
 <?php require __DIR__ . '/_event_detail_media.php'; ?>
 <?php require __DIR__ . '/_event_detail_blocks.php'; ?>
 <?php require __DIR__ . '/_event_sessions.php'; ?>
-<?php require __DIR__ . '/_event_passes.php'; ?>
+

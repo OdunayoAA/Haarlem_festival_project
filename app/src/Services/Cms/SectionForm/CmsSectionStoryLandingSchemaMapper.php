@@ -16,7 +16,7 @@ final class CmsSectionStoryLandingSchemaMapper
                 showTitle: true,
                 showContent: false,
                 showImageUpload: true,
-                showButton: true,
+                showButton: false,
                 showLabelText: true,
                 showSubtitle: true,
                 preserveRawContent: false,

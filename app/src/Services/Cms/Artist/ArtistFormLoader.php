@@ -287,4 +287,3 @@ final class ArtistFormLoader implements IArtistFormLoader
         return $labels;
     }
 }
-use App\Exceptions\NotFoundException;

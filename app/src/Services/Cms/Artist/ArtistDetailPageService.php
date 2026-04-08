@@ -4,11 +4,14 @@ namespace App\Services\Cms\Artist;
 
 use App\Enum\EventType;
 use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
 use App\Models\Artist;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
+use App\Services\Cms\Page\CmsDetailPageDefaults;
+use App\Services\Cms\Page\ICmsDetailPageDefaults;
 
 final class ArtistDetailPageService implements IArtistDetailPageService
 {
@@ -25,6 +28,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private ICmsDetailPageDefaults $detailPageDefaults = new CmsDetailPageDefaults(),
     ) {}
 
     // Loads the linked public detail page for one artist. //
@@ -82,7 +86,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     {
         $pageId = $this->pageRepository->create($this->newDetailPage($artist, $createdBy, $pageDefinitionId));
 
-        foreach ($this->templateSections($pageDefinitionId) as $index => $templateSection) {
+        foreach ($this->templateSections($pageId) as $index => $templateSection) {
             $this->pageSectionRepository->create($this->clonedSection($pageId, $templateSection, $index));
         }
 
@@ -95,7 +99,7 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         $this->pageRepository->update($this->updatedDetailPage($page, $artist, $createdBy, $pageDefinitionId));
 
         if ($page->id !== null) {
-            $this->repairSections($page->id, $pageDefinitionId);
+            $this->repairSections($page->id);
         }
 
         return $this->requirePageById((int) $page->id);
@@ -133,11 +137,11 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     }
 
     // Repairs one artist page so it only contains the allowed template sections. //
-    private function repairSections(int $pageId, int $pageDefinitionId): void
+    private function repairSections(int $pageId): void
     {
         $existingTypes = $this->removeInvalidSections($pageId);
 
-        foreach ($this->templateSections($pageDefinitionId) as $index => $templateSection) {
+        foreach ($this->templateSections($pageId) as $index => $templateSection) {
             if (in_array($templateSection->section_type, $existingTypes, true)) {
                 continue;
             }
@@ -172,17 +176,11 @@ final class ArtistDetailPageService implements IArtistDetailPageService
     /**
      * @return PageSection[]
      */
-    // Loads the allowed template sections from the live artist page template. //
-    private function templateSections(int $pageDefinitionId): array
+    // Loads the allowed template sections from the shared artist defaults. //
+    private function templateSections(int $pageId): array
     {
-        $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
-
-        if ($templatePage?->id === null) {
-            throw new ConflictException('The Dance artist page template is missing in the CMS.');
-        }
-
         $sections = array_values(array_filter(
-            $this->pageSectionRepository->findByPageId($templatePage->id),
+            $this->detailPageDefaults->build(self::PAGE_DEFINITION_CODE, $pageId),
             fn(PageSection $section): bool => in_array($section->section_type, self::ALLOWED_SECTION_TYPES, true),
         ));
 
@@ -237,4 +235,3 @@ final class ArtistDetailPageService implements IArtistDetailPageService
         throw new NotFoundException('The linked Dance artist page could not be loaded.');
     }
 }
-use App\Exceptions\NotFoundException;

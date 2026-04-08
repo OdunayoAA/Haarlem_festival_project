@@ -24,6 +24,9 @@ interface IPageRepository
     // Loads one page-definition id by its unique CMS code.
     public function findPageDefinitionIdByCode(string $code): ?int;
 
+    // Loads one page-definition code by its database id.
+    public function findPageDefinitionCodeById(int $pageDefinitionId): ?string;
+
     // Loads the first real page that uses the selected definition as the editable template source.
     public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page;
 

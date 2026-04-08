@@ -5,7 +5,6 @@ namespace App\Mappers\CmsMapper;
 use App\Enum\ArtistType;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
-use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTypeTemplate;
 use App\Models\Cms\CmsManagedEvent;
@@ -33,7 +32,7 @@ final class CmsEventMapper
         private CmsEventMediaSchemaMapper $mediaSchemaMapper = new CmsEventMediaSchemaMapper(),
     ) {}
 
-    // Maps the shared event rows into the admin event library model.
+    // Maps the shared event rows into the admin event library model. //
     public function mapManagedEvents(array $events): array
     {
         $managedEvents = [];
@@ -52,7 +51,7 @@ final class CmsEventMapper
         return $managedEvents;
     }
 
-    // Maps the shared event-type metadata into the CMS event form options.
+    // Maps the shared event-type metadata into the CMS event form options. //
     public function mapFormOptions(): CmsEventFormOptions
     {
         $eventTypes = $this->eventTypeRepository->findAll();
@@ -77,10 +76,9 @@ final class CmsEventMapper
 
     /**
      * @param CmsEventSessionFormInput[] $sessions
-     * @param CmsEventPassFormInput[] $passes
      */
-    // Maps one stored event together with its nested CMS rows into the typed event form input.
-    public function mapFormInput(Event $event, array $sessions = [], array $passes = []): CmsEventFormInput
+    // Maps one stored event together with its nested CMS rows into the typed event form input. //
+    public function mapFormInput(Event $event, array $sessions = []): CmsEventFormInput
     {
         return new CmsEventFormInput(
             eventTypeId: $event->event_type_id,
@@ -90,11 +88,10 @@ final class CmsEventMapper
             promoVideoUrl: trim((string) ($event->promo_video_url ?? '')),
             promoVideoThumbnail: trim((string) ($event->promo_video_thumbnail ?? '')),
             sessions: $sessions,
-            passes: $passes,
         );
     }
 
-    // Maps the typed CMS event input into the stored event model.
+    // Maps the typed CMS event input into the stored event model. //
     public function mapEvent(CmsEventFormInput $input, int $createdBy, ?Event $existingEvent, array $mediaPaths): Event
     {
         $description = CmsTextSanitizer::sanitize($input->description);

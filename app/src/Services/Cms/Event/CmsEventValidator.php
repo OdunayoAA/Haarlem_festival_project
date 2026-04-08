@@ -7,7 +7,6 @@ use App\Mappers\CmsMapper\CmsEventMediaMapper;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventMediaSlotInput;
-use App\Models\Cms\CmsEventPassFormInput;
 use App\Models\Cms\CmsEventSessionFormInput;
 use App\Models\Cms\CmsEventTicketPriceFormInput;
 use App\Repositories\EventType\IEventTypeRepository;
@@ -31,7 +30,7 @@ final class CmsEventValidator implements ICmsEventValidator
         private CmsEventMediaMapper $mediaMapper,
     ) {}
 
-    // Validates the typed CMS event form input with the event media mapper and shared DB rules.
+    // Validates the typed CMS event form input with the event media mapper and shared DB rules. //
     public function validate(CmsEventFormInput $input, ?int $eventId = null): CmsEventFormErrors
     {
         $eventTypeError = '';
@@ -51,20 +50,7 @@ final class CmsEventValidator implements ICmsEventValidator
         } elseif ($input->derivedSlug() === '') {
             $titleError = 'The event title must contain letters or numbers so the slug can be generated.';
         } else {
-            $slug = $input->derivedSlug();
-            $existingEvent = $this->eventService->findBySlug($slug);
-
-            if ($existingEvent !== null && $existingEvent->id !== $eventId) {
-                $titleError = 'An event with this title already exists. Please choose a different title.';
-            } elseif ($this->artistService->findBySlug($slug) !== null) {
-                $titleError = 'This event title generates a slug already used by an artist. Please choose a different title.';
-            } else {
-                $existingPage = $this->pageRepository->findBySlug($slug);
-
-                if ($existingPage !== null && $existingPage->event_id !== $eventId) {
-                    $titleError = 'This event title generates a slug already used by another page. Please choose a different title.';
-                }
-            }
+            $titleError = $this->duplicateTitleError($input, $eventId);
         }
 
         return new CmsEventFormErrors(
@@ -74,16 +60,38 @@ final class CmsEventValidator implements ICmsEventValidator
             promoVideoUrl: $promoVideoError,
             promoVideoThumbnail: $promoThumbnailError,
             sessions: $this->validateSessions($input->sessions, $input->eventTypeId),
-            passes: $this->validatePasses($input->passes),
             mediaSlots: $this->validateMediaSlots($input->mediaSlots),
         );
+    }
+
+    // Resolves the duplicate-title message used by the shared CMS event form. //
+    private function duplicateTitleError(CmsEventFormInput $input, ?int $eventId): string
+    {
+        $slug = $input->derivedSlug();
+        $existingEvent = $this->eventService->findBySlug($slug);
+
+        if ($existingEvent !== null && $existingEvent->id !== $eventId) {
+            return 'An event with this title already exists. Please choose a different title.';
+        }
+
+        if ($this->artistService->findBySlug($slug) !== null) {
+            return 'This event title generates a slug already used by an artist. Please choose a different title.';
+        }
+
+        $existingPage = $this->pageRepository->findBySlug($slug);
+
+        if ($existingPage !== null && $existingPage->event_id !== $eventId) {
+            return 'This event title generates a slug already used by another page. Please choose a different title.';
+        }
+
+        return '';
     }
 
     /**
      * @param CmsEventSessionFormInput[] $sessions
      * @return array<string, string>
      */
-    // Validates the nested CMS session rows and ticket prices for one event form submit.
+    // Validates the nested CMS session rows and ticket prices for one event form submit. //
     private function validateSessions(array $sessions, ?int $eventTypeId): array
     {
         $errors = [];
@@ -139,6 +147,7 @@ final class CmsEventValidator implements ICmsEventValidator
                     $errors[$prefix . '.available_seats'] = 'Available seats must be a whole number.';
                 } else {
                     $availableSeats = (int) $session->availableSeats;
+
                     if ($availableSeats < 0) {
                         $errors[$prefix . '.available_seats'] = 'Available seats cannot be negative.';
                     } elseif ($totalSeats !== null && $availableSeats > $totalSeats) {
@@ -171,47 +180,10 @@ final class CmsEventValidator implements ICmsEventValidator
     }
 
     /**
-     * @param CmsEventPassFormInput[] $passes
-     * @return array<string, string>
-     */
-    // Validates the nested CMS festival-pass rows for the shared event-type editor.
-    private function validatePasses(array $passes): array
-    {
-        $errors = [];
-
-        foreach ($passes as $passIndex => $festivalPass) {
-            if ($festivalPass->isEmpty()) {
-                continue;
-            }
-
-            $prefix = (string) $passIndex;
-            $imageError = $this->mediaMapper->validateImageUpload($festivalPass->imageUpload, 'festival pass image');
-
-            if ($festivalPass->title === '') {
-                $errors[$prefix . '.title'] = 'Please enter the pass title.';
-            }
-
-            if ($festivalPass->price === '' || !$this->isValidDecimal($festivalPass->price) || (float) $festivalPass->price < 0) {
-                $errors[$prefix . '.price'] = 'Please enter a valid pass price.';
-            }
-
-            if ($imageError !== '') {
-                $errors[$prefix . '.image_upload'] = $imageError;
-            }
-
-            if ($festivalPass->sortOrder !== '' && !$this->isIntegerString($festivalPass->sortOrder)) {
-                $errors[$prefix . '.sort_order'] = 'Sort order must be a whole number.';
-            }
-        }
-
-        return $errors;
-    }
-
-    /**
      * @param CmsEventMediaSlotInput[] $mediaSlots
      * @return array<string, string>
      */
-    // Validates the template-specific event media slot uploads.
+    // Validates the template-specific event media slot uploads. //
     private function validateMediaSlots(array $mediaSlots): array
     {
         $errors = [];
@@ -231,7 +203,7 @@ final class CmsEventValidator implements ICmsEventValidator
      * @param array<string, string> $errors
      * @param int[] $validTicketTypeIds
      */
-    // Validates one nested CMS ticket-price row for a submitted session.
+    // Validates one nested CMS ticket-price row for a submitted session. //
     private function validateTicketPrice(array &$errors, string $sessionPrefix, int $priceIndex, CmsEventTicketPriceFormInput $ticketPrice, array $validTicketTypeIds): void
     {
         $prefix = $sessionPrefix . '.ticket_prices.' . $priceIndex;
@@ -261,7 +233,7 @@ final class CmsEventValidator implements ICmsEventValidator
     /**
      * @param CmsEventTicketPriceFormInput[] $ticketPrices
      */
-    // Detects whether every nested session price row is still blank.
+    // Detects whether every nested session price row is still blank. //
     private function ticketPricesAreEmpty(array $ticketPrices): bool
     {
         foreach ($ticketPrices as $ticketPrice) {
@@ -276,7 +248,7 @@ final class CmsEventValidator implements ICmsEventValidator
     /**
      * @return int[]
      */
-    // Builds the shared location-id lookup used by the CMS session validator.
+    // Builds the shared location-id lookup used by the CMS session validator. //
     private function validLocationIds(): array
     {
         return array_values(array_map(
@@ -288,7 +260,7 @@ final class CmsEventValidator implements ICmsEventValidator
     /**
      * @return int[]
      */
-    // Builds the shared hall-id lookup used by the CMS session validator.
+    // Builds the shared hall-id lookup used by the CMS session validator. //
     private function validHallIds(): array
     {
         return array_values(array_map(
@@ -300,7 +272,7 @@ final class CmsEventValidator implements ICmsEventValidator
     /**
      * @return int[]
      */
-    // Builds the shared ticket-type lookup used by the CMS pricing validator.
+    // Builds the shared ticket-type lookup used by the CMS pricing validator. //
     private function validTicketTypeIds(): array
     {
         return array_values(array_filter(array_map(
@@ -312,7 +284,7 @@ final class CmsEventValidator implements ICmsEventValidator
     /**
      * @return int[]
      */
-    // Builds the dance-artist lookup used by the dance session validator.
+    // Builds the dance-artist lookup used by the dance session validator. //
     private function validDanceArtistIds(): array
     {
         return array_values(array_filter(array_map(
@@ -321,27 +293,21 @@ final class CmsEventValidator implements ICmsEventValidator
         )));
     }
 
-    // Checks whether the provided value is a valid calendar date for the CMS session form.
+    // Checks whether the provided value is a valid calendar date for the CMS session form. //
     private function isValidDate(string $value): bool
     {
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 && strtotime($value) !== false;
     }
 
-    // Checks whether the provided value is a valid HH:MM time string for the CMS session form.
+    // Checks whether the provided value is a valid HH:MM time string for the CMS session form. //
     private function isValidTime(string $value): bool
     {
         return preg_match('/^\d{2}:\d{2}$/', $value) === 1;
     }
 
-    // Checks whether the provided value is a valid decimal number for CMS money fields.
+    // Checks whether the provided value is a valid decimal number for CMS money fields. //
     private function isValidDecimal(string $value): bool
     {
         return preg_match('/^\d+(\.\d{1,2})?$/', $value) === 1;
-    }
-
-    // Checks whether the provided value is a whole-number string for CMS ordering fields.
-    private function isIntegerString(string $value): bool
-    {
-        return preg_match('/^-?\d+$/', $value) === 1;
     }
 }

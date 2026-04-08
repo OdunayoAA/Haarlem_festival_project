@@ -2,7 +2,6 @@
 
 namespace App\ViewModels\Page;
 
-use App\Mappers\Page\PageSectionLinkMapper;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Page\StoryDetailGalleryContent;
@@ -111,9 +110,8 @@ final class PublicPageSectionViewModel
     // This maps one public page section into the shared section viewmodel used by all public event pages.
     public static function fromSection(Page $page, PageSection $section, string $viewFolder): self
     {
-        $linkMapper = new PageSectionLinkMapper();
-        $section->buttonUrl = $linkMapper->mapSectionButtonUrl($page, $section);
-        $contentModel = $linkMapper->mapStoryContentModel($page, $section, self::resolveContentModel($viewFolder, $section));
+        $contentModel = self::resolveContentModel($viewFolder, $section);
+        self::applyInternalLinks($page, $section, $contentModel);
 
         return new self(
             page: $page,
@@ -147,6 +145,147 @@ final class PublicPageSectionViewModel
             'story_media_schedule' => StoryDetailMediaScheduleContent::fromPayload($payload),
             'gallery' => StoryDetailGalleryContent::fromPayload($payload),
             default => null,
+        };
+    }
+
+    // Applies the internal button routes owned by the app instead of the CMS. //
+    private static function applyInternalLinks(Page $page, PageSection $section, mixed $contentModel): void
+    {
+        self::applySectionButton($page, $section);
+        self::applyStoryLinks($page, $section, $contentModel);
+    }
+
+    // Applies the generated internal button values for one public section. //
+    private static function applySectionButton(Page $page, PageSection $section): void
+    {
+        $buttonUrl = self::internalSectionButtonUrl($page, $section);
+
+        if ($buttonUrl === null) {
+            return;
+        }
+
+        $section->buttonUrl = $buttonUrl;
+        $section->buttonText = self::internalSectionButtonText($page, $section);
+    }
+
+    // Applies the generated internal Story links owned by the app. //
+    private static function applyStoryLinks(Page $page, PageSection $section, mixed $contentModel): void
+    {
+        if ($contentModel instanceof StoryLandingInfoContent) {
+            $contentModel->buttonHref = '/stories/schedule';
+        }
+
+        if ($contentModel instanceof StoryLandingCardsContent) {
+            $contentModel->bottomCtaButtonHref = '/yummy';
+        }
+
+        if ($contentModel instanceof StoryDetailHeroContent) {
+            $contentModel->backHref = '/stories';
+            $contentModel->reserveHref = self::eventCartHref((int) ($section->event?->id ?? $page->eventId ?? 0));
+        }
+
+        if ($contentModel instanceof StoryDetailMediaScheduleContent) {
+            $contentModel->scheduleActionHref = self::eventCartHref((int) ($section->event?->id ?? $page->eventId ?? 0));
+        }
+    }
+
+    // Resolves the internal button URL owned by one public section. //
+    private static function internalSectionButtonUrl(Page $page, PageSection $section): ?string
+    {
+        return match (trim($page->pageDefinitionCode)) {
+            'fixed-home' => self::homeButtonUrl($section),
+            'landing-jazz' => trim($section->sectionType) === 'hero_banner' ? '#events' : null,
+            'detail-jazz-event' => self::jazzDetailButtonUrl($page, $section),
+            'landing-dance' => trim($section->sectionType) === 'hero_banner' ? '#dance-events' : null,
+            'detail-dance-artist' => trim($section->sectionType) === 'artist_hero' ? '#event-schedule' : null,
+            'detail-yummy-event' => trim($section->sectionType) === 'hero' ? '#sessions' : null,
+            'landing-history' => self::historyLandingButtonUrl($section),
+            'detail-history-event' => trim($section->sectionType) === 'history_detail_hero' ? '/history#tickets' : null,
+            'landing-stories' => trim($section->sectionType) === 'about_section' ? '/stories#story-highlights' : null,
+            default => null,
+        };
+    }
+
+    // Resolves the internal button text owned by one public section. //
+    private static function internalSectionButtonText(Page $page, PageSection $section): ?string
+    {
+        return match (trim($page->pageDefinitionCode)) {
+            'fixed-home' => self::homeButtonText($section),
+            'landing-jazz' => trim($section->sectionType) === 'hero_banner' ? 'View Program' : $section->buttonText,
+            'detail-jazz-event' => self::jazzDetailButtonText($section),
+            'landing-dance' => trim($section->sectionType) === 'hero_banner' ? 'View Program' : $section->buttonText,
+            'detail-dance-artist' => trim($section->sectionType) === 'artist_hero' ? 'SEE EVENT SCHEDULE' : $section->buttonText,
+            'detail-yummy-event' => trim($section->sectionType) === 'hero' ? 'View Sessions' : $section->buttonText,
+            'landing-history' => self::historyLandingButtonText($section),
+            'detail-history-event' => trim($section->sectionType) === 'history_detail_hero' ? 'Book a Tour' : $section->buttonText,
+            'landing-stories' => trim($section->sectionType) === 'about_section' ? 'Explore Stories' : $section->buttonText,
+            default => $section->buttonText,
+        };
+    }
+
+    // Resolves the homepage landing route owned by one homepage card. //
+    private static function homeButtonUrl(PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'jazz_card' => '/jazz',
+            'yummy_card' => '/yummy',
+            'dance_card' => '/dance',
+            'stories_card' => '/stories',
+            'history_card' => '/history',
+            default => null,
+        };
+    }
+
+    // Resolves the homepage CTA label owned by one homepage card. //
+    private static function homeButtonText(PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'jazz_card' => 'Explore Jazz',
+            'yummy_card' => 'Explore Yummy',
+            'dance_card' => 'Explore Dance',
+            'stories_card' => 'Explore Stories',
+            'history_card' => 'Explore History',
+            default => $section->buttonText,
+        };
+    }
+
+    // Resolves the Jazz detail button URL owned by the app. //
+    private static function jazzDetailButtonUrl(Page $page, PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'event_hero' => '/jazz',
+            'event_meta' => self::eventCartHref((int) ($page->eventId ?? 0)),
+            default => null,
+        };
+    }
+
+    // Resolves the Jazz detail button text owned by the app. //
+    private static function jazzDetailButtonText(PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'event_hero' => 'Back to main',
+            'event_meta' => 'BUY TICKETS',
+            default => $section->buttonText,
+        };
+    }
+
+    // Resolves the History landing button URL owned by the app. //
+    private static function historyLandingButtonUrl(PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'history_hero_banner' => '#locations',
+            'history_explore' => '#tickets',
+            default => null,
+        };
+    }
+
+    // Resolves the History landing button text owned by the app. //
+    private static function historyLandingButtonText(PageSection $section): ?string
+    {
+        return match (trim($section->sectionType)) {
+            'history_hero_banner' => 'Explore Historic Venues',
+            'history_explore' => 'Book your Tickets',
+            default => $section->buttonText,
         };
     }
 

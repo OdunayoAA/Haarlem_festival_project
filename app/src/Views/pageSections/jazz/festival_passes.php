@@ -7,7 +7,7 @@ $titleText = $section->title ?? '/ All-Access pass';
 $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
 $eventId = (int) ($section->event?->id ?? $page->eventId ?? 0);
-$defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) : '/cart';
+$returnTo = trim((string) ($_SERVER['REQUEST_URI'] ?? '/jazz'));
 ?>
 
 <section class="jazz-section jazz-pass">
@@ -36,7 +36,6 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
             $badge = $pass->badgeText;
             $disclaimer = $pass->disclaimer;
             $buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $buttonUrl = $defaultPassUrl;
             ?>
             <article class="pass-card">
                 <?php if ($imageUrl !== ''): ?>
@@ -59,9 +58,14 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
 
                     <div class="pass-card__price"><?= htmlspecialchars($price) ?></div>
 
-                    <a class="pass-card__btn" href="<?= htmlspecialchars($buttonUrl) ?>">
-                        <?= htmlspecialchars($buttonText) ?>
-                    </a>
+                    <form method="post" action="/cart/passes/add">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(\App\Framework\Csrf::token()) ?>">
+                        <input type="hidden" name="festival_pass_id" value="<?= (int) ($pass->id ?? 0) ?>">
+                        <input type="hidden" name="event_id" value="<?= $eventId ?>">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="return_to" value="<?= htmlspecialchars($returnTo) ?>">
+                        <button type="submit" class="pass-card__btn"><?= htmlspecialchars($buttonText) ?></button>
+                    </form>
 
                     <?php if (!empty($disclaimer)): ?>
                     <div class="pass-card__capacity">

@@ -7,7 +7,7 @@ $titleText = $section->title ?? '/ All-Access pass';
 $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
 $eventId = (int) ($section->event?->id ?? $page->eventId ?? 0);
-$defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) : '/cart';
+$returnTo = trim((string) ($_SERVER['REQUEST_URI'] ?? '/dance'));
 ?>
 
 <section class="dance-pass">
@@ -37,7 +37,6 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
             $disclaimer = $pass->disclaimer;
             $imageUrl = trim((string) ($pass->imageUrl ?? ''));
             $buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $buttonUrl = $defaultPassUrl;
             ?>
 
             <article class="dance-pass-card">
@@ -61,9 +60,14 @@ $defaultPassUrl = $eventId > 0 ? '/cart?event=' . urlencode((string) $eventId) :
 
                     <div class="dance-pass-card__price"><?= htmlspecialchars($price) ?></div>
 
-                    <a href="<?= htmlspecialchars($buttonUrl) ?>" class="dance-pass-card__button">
-                        <?= htmlspecialchars($buttonText) ?>
-                    </a>
+                    <form method="post" action="/cart/passes/add">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(\App\Framework\Csrf::token()) ?>">
+                        <input type="hidden" name="festival_pass_id" value="<?= (int) ($pass->id ?? 0) ?>">
+                        <input type="hidden" name="event_id" value="<?= $eventId ?>">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="return_to" value="<?= htmlspecialchars($returnTo) ?>">
+                        <button type="submit" class="dance-pass-card__button"><?= htmlspecialchars($buttonText) ?></button>
+                    </form>
 
                     <?php if (!empty($disclaimer)): ?>
                     <div class="dance-pass-card__note">

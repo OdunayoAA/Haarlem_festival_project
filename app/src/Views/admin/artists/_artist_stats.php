@@ -34,8 +34,7 @@
                     </div>
 
                     <div>
-                        <label class="form-label" for="stat_<?= $statIndex ?>_sort_order">Sort Order</label>
-                        <input id="stat_<?= $statIndex ?>_sort_order" type="number" min="1" name="stats[<?= $statIndex ?>][sort_order]" value="<?= (int) $stat->sortOrder ?>" class="form-control">
+                        <input type="hidden" name="stats[<?= $statIndex ?>][sort_order]" value="<?= $statIndex + 1 ?>">
                     </div>
                 </div>
             </div>

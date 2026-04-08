@@ -79,14 +79,27 @@ final class CartController extends Controller
         $this->requireLogin();
         $userId = $this->sessionUserId();
         $eventId = (int) ($_POST['event_id'] ?? 0);
+        $redirect = $this->passRedirect($eventId);
 
         try {
             $this->requireCsrfToken();
             $this->orderService->addFestivalPassToCart($userId, (int) ($_POST['festival_pass_id'] ?? 0), (int) ($_POST['quantity'] ?? 1));
-            $this->ok('/cart?event=' . $eventId, 'Festival pass added to cart.');
+            $this->ok($redirect, 'Festival pass added to cart.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
-            $this->fail('/cart?event=' . $eventId, $exception->getMessage());
+            $this->fail($redirect, $exception->getMessage());
         }
+    }
+
+    // Builds the redirect used after one festival-pass add action. //
+    private function passRedirect(int $eventId): string
+    {
+        $returnTo = trim((string) ($_POST['return_to'] ?? ''));
+
+        if (str_starts_with($returnTo, '/')) {
+            return $returnTo;
+        }
+
+        return $eventId > 0 ? '/cart?event=' . $eventId : '/cart';
     }
 
     // Post: updates one existing cart item quantity. //

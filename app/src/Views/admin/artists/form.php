@@ -16,6 +16,6 @@
 
 <?php require __DIR__ . '/_artist_basics.php'; ?>
 <?php require __DIR__ . '/_artist_media.php'; ?>
+<?php require __DIR__ . '/_artist_detail_blocks.php'; ?>
 <?php require __DIR__ . '/_artist_albums.php'; ?>
 <?php require __DIR__ . '/_artist_stats.php'; ?>
-<?php require __DIR__ . '/_artist_detail_blocks.php'; ?>

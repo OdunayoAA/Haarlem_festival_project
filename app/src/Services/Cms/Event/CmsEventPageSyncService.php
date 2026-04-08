@@ -9,12 +9,15 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
+use App\Services\Cms\Page\CmsDetailPageDefaults;
+use App\Services\Cms\Page\ICmsDetailPageDefaults;
 
 final class CmsEventPageSyncService implements ICmsEventPageSyncService
 {
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private ICmsDetailPageDefaults $detailPageDefaults = new CmsDetailPageDefaults(),
     ) {}
 
     // Ensures the linked detail page exists and stays in sync with the event record. //
@@ -62,8 +65,8 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
         $pageDefinitionId = $this->resolveDetailPageDefinitionId($event->event_type_id);
         $this->pageRepository->update($this->updatedDetailPage($page, $event, $createdBy, $pageDefinitionId));
 
-        if ($page->id !== null && $this->pageSectionRepository->findByPageId($page->id) === []) {
-            $this->seedDefaultSections($page->id, $pageDefinitionId);
+        if ($page->id !== null) {
+            $this->repairSections($page->id, $pageDefinitionId);
         }
     }
 
@@ -113,7 +116,7 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
     // Seeds the default detail-page sections for a new event using the stored page template. //
     private function seedDefaultSections(int $pageId, int $pageDefinitionId): void
     {
-        foreach ($this->templateSections($pageDefinitionId) as $templateSection) {
+        foreach ($this->templateSections($pageDefinitionId, $pageId) as $templateSection) {
             $this->pageSectionRepository->create($this->clonedSection($pageId, $templateSection));
         }
     }
@@ -122,15 +125,33 @@ final class CmsEventPageSyncService implements ICmsEventPageSyncService
      * @return PageSection[]
      */
     // Loads the template sections used to seed one new event detail page. //
-    private function templateSections(int $pageDefinitionId): array
+    private function templateSections(int $pageDefinitionId, int $pageId): array
     {
-        $templatePage = $this->pageRepository->findTemplatePageByDefinitionId($pageDefinitionId);
+        $pageDefinitionCode = $this->pageRepository->findPageDefinitionCodeById($pageDefinitionId) ?? '';
+        $sections = $this->detailPageDefaults->build($pageDefinitionCode, $pageId);
 
-        if ($templatePage?->id === null) {
+        if ($sections === []) {
             throw new ConflictException('The CMS detail page template is missing its content blocks.');
         }
 
-        return $this->pageSectionRepository->findByPageId($templatePage->id);
+        return $sections;
+    }
+
+    // Repairs one event detail page so the default sections always exist. //
+    private function repairSections(int $pageId, int $pageDefinitionId): void
+    {
+        $existingTypes = array_map(
+            static fn(PageSection $section): string => trim((string) $section->section_type),
+            $this->pageSectionRepository->findByPageId($pageId),
+        );
+
+        foreach ($this->templateSections($pageDefinitionId, $pageId) as $defaultSection) {
+            if (in_array($defaultSection->section_type, $existingTypes, true)) {
+                continue;
+            }
+
+            $this->pageSectionRepository->create($this->clonedSection($pageId, $defaultSection));
+        }
     }
 
     // Builds one cloned section row for the selected event detail page. //

@@ -42,6 +42,8 @@ require_once __DIR__ . '/../../shared/alerts.php';
         <?php require __DIR__ . '/_block.php'; ?>
         <?php endforeach; ?>
 
+        <?php require __DIR__ . '/_festival_passes.php'; ?>
+
         <div class="d-flex gap-2 mt-4">
             <button type="submit" class="btn btn-primary">Save Page</button>
             <a href="<?= htmlspecialchars($viewModel->backUrl) ?>" class="btn btn-outline-secondary">Cancel</a>
@@ -50,4 +52,6 @@ require_once __DIR__ . '/../../shared/alerts.php';
 </div>
 
 <script src="/js/cms-text-editor.js"></script>
+<script src="/js/admin-event-form.js"></script>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>
+
