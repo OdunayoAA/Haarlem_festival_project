@@ -28,4 +28,18 @@
         <label for="city" class="form-label">City</label>
         <input type="text" class="form-control" id="city" name="city" value="<?= htmlspecialchars($viewModel->city) ?>">
     </div>
+
+    <div class="col-12 col-lg-6">
+        <label for="lat" class="form-label">Latitude <small class="text-muted">(optional — used for map pin)</small></label>
+        <input type="number" step="any" class="form-control" id="lat" name="lat"
+               value="<?= htmlspecialchars($viewModel->lat) ?>"
+               placeholder="e.g. 52.3814">
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <label for="lng" class="form-label">Longitude <small class="text-muted">(optional — used for map pin)</small></label>
+        <input type="number" step="any" class="form-control" id="lng" name="lng"
+               value="<?= htmlspecialchars($viewModel->lng) ?>"
+               placeholder="e.g. 4.6368">
+    </div>
 </div>

@@ -1,55 +1,54 @@
 <?php
 /** @var \App\Models\PageSection $section */
+/** @var \App\Models\PageSection[] $sections */
 
-require_once __DIR__ . '/_helpers.php';
+use App\ViewModels\Home\HomeExploreViewModel;
 
-$tiles = homeVisibleSectionsByType($sections, ['explore_tile_a', 'explore_tile_b', 'explore_tile_c', 'explore_tile_d']);
+$vm = HomeExploreViewModel::fromSection($section, $sections);
 ?>
 <section class="py-4">
     <div class="hf-maroon">
         <div class="row g-4 align-items-center">
             <div class="col-lg-5">
-                <?php if (($section->labelText ?? '') !== ''): ?>
-                <p class="hf-section-label text-white-50"><?= htmlspecialchars((string) $section->labelText, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php if ($vm->labelText !== ''): ?>
+                <p class="hf-section-label"><?= htmlspecialchars($vm->labelText, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
 
-                <?php if (($section->title ?? '') !== ''): ?>
-                <h2 class="text-white mb-3"><?= htmlspecialchars((string) $section->title, ENT_QUOTES, 'UTF-8') ?></h2>
+                <?php if ($vm->title !== ''): ?>
+                <h2 class="text-white mb-3"><?= nl2br(htmlspecialchars($vm->title, ENT_QUOTES, 'UTF-8')) ?></h2>
                 <?php endif; ?>
 
-                <?php if (($section->content ?? '') !== ''): ?>
+                <?php if ($vm->bodyHtml !== ''): ?>
                 <div class="text-white-50 mb-0">
-                    <?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $section->content) ?>
+                    <?= \App\Services\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?>
                 </div>
                 <?php endif; ?>
 
-                <?php if (($section->buttonText ?? '') !== '' && ($section->buttonUrl ?? '') !== ''): ?>
-                <a class="btn btn-light hf-pillbtn mt-3" href="<?= htmlspecialchars((string) $section->buttonUrl, ENT_QUOTES, 'UTF-8') ?>">
-                    <?= htmlspecialchars((string) $section->buttonText, ENT_QUOTES, 'UTF-8') ?>
+                <?php if ($vm->btnText !== '' && $vm->btnUrl !== ''): ?>
+                <a class="hf-pillbtn mt-3" href="<?= htmlspecialchars($vm->btnUrl, ENT_QUOTES, 'UTF-8') ?>">
+                    <span><?= htmlspecialchars($vm->btnText, ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="hf-pillbtn__arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 12h14M12 5l7 7-7 7" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
                 </a>
                 <?php endif; ?>
             </div>
 
             <div class="col-lg-7">
                 <div class="hf-mini-grid">
-                    <?php foreach ($tiles as $tile): ?>
-                    <?php $tileImagePath = homeSectionImagePath($tile->imageUrl); ?>
-                    <article class="hf-mini <?= $tileImagePath === '' ? 'plain' : '' ?>">
-                        <?php if ($tileImagePath !== ''): ?>
-                        <img src="<?= htmlspecialchars($tileImagePath, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars((string) ($tile->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                        <?php endif; ?>
-
-                        <span class="txt">
-                            <?php if (($tile->title ?? '') !== ''): ?>
-                            <strong><?= htmlspecialchars((string) $tile->title, ENT_QUOTES, 'UTF-8') ?></strong>
+                    <?php foreach ($vm->tiles as $tile): ?>
+                        <article class="hf-mini">
+                            <?php if ($tile->imagePath !== ''): ?>
+                                <img src="<?= htmlspecialchars($tile->imagePath, ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($tile->content, ENT_QUOTES, 'UTF-8') ?>">
                             <?php endif; ?>
 
-                            <?php if (($tile->content ?? '') !== ''): ?>
-                            <span><?= htmlspecialchars((string) $tile->content, ENT_QUOTES, 'UTF-8') ?></span>
-                            <?php endif; ?>
-                        </span>
-                    </article>
+                            <span class="txt">
+                                <?= htmlspecialchars($tile->content, ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             </div>

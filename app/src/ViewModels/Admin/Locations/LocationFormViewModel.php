@@ -8,14 +8,16 @@ use App\Models\Cms\CmsLocationFormInput;
 final class LocationFormViewModel
 {
     public function __construct(
-        public readonly ?int $id,
-        public readonly string $heading,
-        public readonly string $formAction,
-        public readonly string $name,
-        public readonly string $address,
-        public readonly string $city,
-        public readonly string $formError,
-        public readonly string $nameError,
+        public readonly ?int    $id,
+        public readonly string  $heading,
+        public readonly string  $formAction,
+        public readonly string  $name,
+        public readonly string  $address,
+        public readonly string  $city,
+        public readonly string  $lat,
+        public readonly string  $lng,
+        public readonly string  $formError,
+        public readonly string  $nameError,
     ) {}
 
     // Builds the create-location viewmodel from the typed CMS location form state.
@@ -46,14 +48,16 @@ final class LocationFormViewModel
     private static function build(?int $id, string $heading, string $formAction, CmsLocationFormInput $input, CmsLocationFormErrors $errors): self
     {
         return new self(
-            id: $id,
-            heading: $heading,
+            id:         $id,
+            heading:    $heading,
             formAction: $formAction,
-            name: $input->name,
-            address: $input->address,
-            city: $input->city,
-            formError: $errors->form,
-            nameError: $errors->name,
+            name:       $input->name,
+            address:    $input->address,
+            city:       $input->city,
+            lat:        $input->lat  ?? '',
+            lng:        $input->lng  ?? '',
+            formError:  $errors->form,
+            nameError:  $errors->name,
         );
     }
 }

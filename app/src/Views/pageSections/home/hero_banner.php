@@ -1,16 +1,17 @@
 <?php
+
 /** @var \App\Models\PageSection $section */
 
-require_once __DIR__ . '/_helpers.php';
+use App\ViewModels\Home\HomeHeroViewModel;
 
-$payload = homeSectionPayload($section);
-$eyebrow = homeSectionText($payload, 'eyebrow');
-$wordmark = homeSectionText($payload, 'wordmark');
-$ribbonText = homeSectionText($payload, 'ribbonText');
-$imageAlt = homeSectionText($payload, 'imageAlt');
-$imagePath = homeSectionImagePath($section->imageUrl);
-$heroLead = $wordmark !== '' ? mb_substr($wordmark, 0, 3) : '';
-$heroTail = $wordmark !== '' ? mb_substr($wordmark, mb_strlen($heroLead)) : '';
+$vm         = HomeHeroViewModel::fromSection($section);
+$eyebrow    = $vm->eyebrow;
+$wordmark   = $vm->wordmark;
+$heroLead   = $vm->heroLead;
+$heroTail   = $vm->heroTail;
+$ribbonText = $vm->ribbonText;
+$imageAlt   = $vm->imageAlt;
+$imagePath  = $vm->imagePath;
 ?>
 <section class="hf-hero hf-fullbleed">
     <?php if ($imagePath !== ''): ?>
@@ -28,17 +29,16 @@ $heroTail = $wordmark !== '' ? mb_substr($wordmark, mb_strlen($heroLead)) : '';
 
             <?php if ($wordmark !== ''): ?>
             <div class="hf-hero-wordmark" aria-label="<?= htmlspecialchars($wordmark, ENT_QUOTES, 'UTF-8') ?>">
-                <span class="hf-hero-wordmark__shadow"><?= htmlspecialchars($wordmark, ENT_QUOTES, 'UTF-8') ?></span>
                 <span class="hf-hero-wordmark__main">
                     <span><?= htmlspecialchars($heroLead, ENT_QUOTES, 'UTF-8') ?></span>
                     <span><?= htmlspecialchars($heroTail, ENT_QUOTES, 'UTF-8') ?></span>
                 </span>
             </div>
             <?php endif; ?>
-        </div>
 
-        <?php if ($ribbonText !== ''): ?>
-        <div class="hf-hero-ribbon"><?= htmlspecialchars($ribbonText, ENT_QUOTES, 'UTF-8') ?></div>
-        <?php endif; ?>
+            <?php if ($ribbonText !== ''): ?>
+            <p class="hf-hero-ribbon"><?= htmlspecialchars($ribbonText, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+        </div>
     </div>
 </section>

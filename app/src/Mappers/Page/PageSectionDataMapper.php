@@ -152,7 +152,7 @@ final class PageSectionDataMapper
         }
 
         $section->imageUrl = $this->assetPathMapper->normalizeStoredImagePath((string) ($section->imageUrl ?? ''));
-        $section->data = $this->resolveSectionData($page, $sectionType);
+        $section->data = $this->resolveSectionData($page, $sectionType, $section);
 
         if (is_object($section->data)) {
             $section->enrichWithDataModel($section->data);
@@ -171,7 +171,7 @@ final class PageSectionDataMapper
     }
 
     // Resolves the runtime view data for one page section.
-    private function resolveSectionData(Page $page, SectionType $type): mixed
+    private function resolveSectionData(Page $page, SectionType $type, PageSection $section): mixed
     {
         if ($this->isHomePage($page)) {
             return $this->homeSectionDataService->build($type);
@@ -238,7 +238,7 @@ final class PageSectionDataMapper
             SectionType::DanceCard => $this->eventCardSectionDataService->build('Dance'),
             SectionType::HistoryCards => $this->eventCardSectionDataService->build('History'),
             SectionType::HistoryLocations => $this->historySectionDataService->buildLocations(),
-            SectionType::HistoryTickets => $this->historySectionDataService->buildTickets(),
+            SectionType::HistoryTickets => $this->historySectionDataService->buildTickets($section),
             default => null,
         };
     }
