@@ -1,80 +1,97 @@
 <?php
-require_once __DIR__ . '/_helpers.php';
+/** @var \App\Models\PageSection $section */
 
-$jazzSection = homeFindFirstSection($sections, 'jazz_card');
-$danceSection = homeFindFirstSection($sections, 'dance_card');
+use App\ViewModels\Home\HomeNightlifeViewModel;
 
-if ($jazzSection === null && $danceSection === null) {
+$vm = HomeNightlifeViewModel::fromSections($page->sections);
+
+if ($vm->isEmpty()) {
     return;
 }
-
-$jazzImagePath = $jazzSection !== null ? homeSectionImagePath($jazzSection->imageUrl) : '';
-$danceImagePath = $danceSection !== null ? homeSectionImagePath($danceSection->imageUrl) : '';
 ?>
 <section class="hf-night py-4">
     <div class="hf-night-grid">
-        <?php if ($jazzSection !== null): ?>
+        <?php if ($vm->jazz !== null): ?>
         <article class="hf-night-card hf-night-card--jazz">
             <div class="hf-night-jazz-head">
-                <?php if (($jazzSection->labelText ?? '') !== ''): ?>
-                <span class="hf-night-tag"><?= htmlspecialchars((string) $jazzSection->labelText, ENT_QUOTES, 'UTF-8') ?></span>
+                <?php if ($vm->jazz->labelText !== ''): ?>
+                    <span class="hf-night-tag"><?= htmlspecialchars($vm->jazz->labelText, ENT_QUOTES, 'UTF-8') ?></span>
                 <?php endif; ?>
-            </div>
-
-            <div class="hf-night-jazz-copy">
-                <div>
-                    <?php if (($jazzSection->title ?? '') !== ''): ?>
-                    <h4><?= htmlspecialchars((string) $jazzSection->title, ENT_QUOTES, 'UTF-8') ?></h4>
-                    <?php endif; ?>
-
-                    <?php if (($jazzSection->content ?? '') !== ''): ?>
-                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $jazzSection->content) ?></div>
-                    <?php endif; ?>
-                </div>
-
-                <?php if (($jazzSection->buttonText ?? '') !== '' && ($jazzSection->buttonUrl ?? '') !== ''): ?>
-                <a class="btn btn-light hf-pillbtn" href="<?= htmlspecialchars((string) $jazzSection->buttonUrl, ENT_QUOTES, 'UTF-8') ?>">
-                    <?= htmlspecialchars((string) $jazzSection->buttonText, ENT_QUOTES, 'UTF-8') ?>
-                </a>
+                <?php if ($vm->jazz->title !== ''): ?>
+                    <h4><?php
+                        $t = htmlspecialchars($vm->jazz->title, ENT_QUOTES, 'UTF-8');
+                        $t = str_replace(
+                            'JAZZ Lead',
+                            '<span class="accent">JAZZ</span><br><span class="accent">Lead</span>',
+                            $t
+                        );
+                        echo $t;
+                    ?></h4>
                 <?php endif; ?>
             </div>
 
             <div class="hf-night-jazz-bottom">
-                <?php if ($jazzImagePath !== ''): ?>
-                <img src="<?= htmlspecialchars($jazzImagePath, ENT_QUOTES, 'UTF-8') ?>"
-                    alt="<?= htmlspecialchars((string) ($jazzSection->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                <?php if ($vm->jazz->imagePath !== ''): ?>
+                    <img src="<?= htmlspecialchars($vm->jazz->imagePath, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($vm->jazz->title, ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
+                <div class="hf-night-jazz-overlay">
+                    <?php if ($vm->jazz->content !== ''): ?>
+                        <p><?= htmlspecialchars($vm->jazz->content, ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <?php if ($vm->jazz->btnText !== '' && $vm->jazz->btnUrl !== ''): ?>
+                        <a class="hf-pillbtn hf-pillbtn--history" href="<?= htmlspecialchars($vm->jazz->btnUrl, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($vm->jazz->btnText, ENT_QUOTES, 'UTF-8') ?>
+                            <span class="hf-pillbtn__arrow">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 12h14M12 5l7 7-7 7" stroke="#24140C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
         </article>
         <?php endif; ?>
 
-        <?php if ($danceSection !== null): ?>
+        <?php if ($vm->dance !== null): ?>
         <article class="hf-night-card hf-night-card--late">
             <div class="hf-night-late-top">
-                <?php if ($danceImagePath !== ''): ?>
-                <img src="<?= htmlspecialchars($danceImagePath, ENT_QUOTES, 'UTF-8') ?>"
-                    alt="<?= htmlspecialchars((string) ($danceSection->title ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                <?php if ($vm->dance->imagePath !== ''): ?>
+                <img src="<?= htmlspecialchars($vm->dance->imagePath, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="<?= htmlspecialchars($vm->dance->title, ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
+                <div class="hf-night-late-head">
+                    <?php if ($vm->dance->labelText !== ''): ?>
+                        <span class="hf-night-tag"><?= htmlspecialchars($vm->dance->labelText, ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                    <?php if ($vm->dance->title !== ''): ?>
+                        <h4><?php
+                            $t = htmlspecialchars($vm->dance->title, ENT_QUOTES, 'UTF-8');
+                            $t = str_replace(
+                                'Late-Night Beats in Haarlem',
+                                'Late&#8209;<span class="accent"><em>Night</em></span> Beats in<br><span class="accent">Haarlem</span>',
+                                $t
+                            );
+                            echo $t;
+                        ?></h4>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <div class="hf-night-late-copy">
-                <div>
-                    <?php if (($danceSection->labelText ?? '') !== ''): ?>
-                    <span class="hf-night-tag"><?= htmlspecialchars((string) $danceSection->labelText, ENT_QUOTES, 'UTF-8') ?></span>
-                    <?php endif; ?>
+                <?php if ($vm->dance->content !== ''): ?>
+                <p><?= htmlspecialchars($vm->dance->content, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
 
-                    <?php if (($danceSection->title ?? '') !== ''): ?>
-                    <h4><?= htmlspecialchars((string) $danceSection->title, ENT_QUOTES, 'UTF-8') ?></h4>
-                    <?php endif; ?>
-
-                    <?php if (($danceSection->content ?? '') !== ''): ?>
-                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render((string) $danceSection->content) ?></div>
-                    <?php endif; ?>
-                </div>
-
-                <?php if (($danceSection->buttonText ?? '') !== '' && ($danceSection->buttonUrl ?? '') !== ''): ?>
-                <a class="btn btn-light hf-pillbtn" href="<?= htmlspecialchars((string) $danceSection->buttonUrl, ENT_QUOTES, 'UTF-8') ?>">
-                    <?= htmlspecialchars((string) $danceSection->buttonText, ENT_QUOTES, 'UTF-8') ?>
+                <?php if ($vm->dance->btnText !== '' && $vm->dance->btnUrl !== ''): ?>
+                <a class="hf-pillbtn hf-pillbtn--history" href="<?= htmlspecialchars($vm->dance->btnUrl, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($vm->dance->btnText, ENT_QUOTES, 'UTF-8') ?>
+                    <span class="hf-pillbtn__arrow">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 12h14M12 5l7 7-7 7" stroke="#24140C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
                 </a>
                 <?php endif; ?>
             </div>

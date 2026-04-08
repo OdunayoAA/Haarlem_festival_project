@@ -232,6 +232,110 @@
   color: rgba(255, 255, 255, 0.76);
 }
 
+/* ==========================================================================
+   Explore section figma variants
+   Four scoped tile variants matching the maroon explore grid design:
+   (0,0) image + bottom caption, (0,1) plain text, (1,0) radial glow text,
+   (1,1) image + centered caption. Scoped to .hf-maroon so other pages are
+   untouched.
+   ========================================================================== */
+.hf-maroon .hf-section-label {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #fff;
+}
+
+.hf-maroon .hf-mini-grid {
+  grid-template-rows: repeat(2, 280px);
+  gap: 18px;
+}
+
+/* Image tiles stay at original height — text-only tiles define row height */
+.hf-maroon .hf-mini-grid > .hf-mini:not(.plain) {
+  align-self: start;
+  height: 190px;
+}
+
+.hf-maroon .hf-mini {
+  border-radius: 16px;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(1) .txt {
+  inset: auto 0 0 0;
+  padding: 18px;
+  min-height: 0;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(2) {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(2)::after {
+  display: none;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(2) .txt {
+  position: absolute;
+  inset: 0;
+  padding: 28px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(3) {
+  background:
+    radial-gradient(circle at center,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.08) 55%,
+      rgba(255, 255, 255, 0) 100%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(3)::after {
+  display: none;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(3) .txt {
+  position: absolute;
+  inset: 0;
+  padding: 28px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.hf-maroon .hf-mini-grid > .hf-mini:nth-child(4) .txt {
+  position: absolute;
+  inset: 0;
+  padding: 22px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
 
 /* ==========================================================================
    Shared split section
@@ -321,10 +425,10 @@
 .hf-night-card h4 {
   margin: 10px 0 0;
   font-weight: 900;
-  line-height: 0.98;
+  line-height: 1.0;
   letter-spacing: -0.02em;
-  font-size: clamp(2rem, 3.6vw, 3.15rem);
-  max-width: 14ch;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  max-width: none;
 }
 
 .hf-night-card h4 .accent,
@@ -366,7 +470,8 @@
 
 .hf-night-jazz-bottom {
   position: relative;
-  height: 100px;
+  flex: 1;
+  min-height: 180px;
   margin-top: auto;
   border-radius: 12px;
   overflow: hidden;
@@ -378,15 +483,25 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.04);
-  filter: blur(2px) saturate(1.02);
+  filter: saturate(1.02) brightness(0.85);
 }
 
-.hf-night-jazz-bottom::after {
-  content: "";
+.hf-night-jazz-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(18, 18, 18, 0.18);
+  padding: 16px 18px;
+  background: linear-gradient(transparent 10%, rgba(0, 0, 0, 0.72));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.hf-night-jazz-overlay p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 
@@ -407,7 +522,7 @@
 
 .hf-night-late-top {
   position: relative;
-  height: 98px;
+  height: 200px;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -427,6 +542,11 @@
   border: 2px solid rgba(255, 255, 255, 0.72);
   border-radius: 10px;
   pointer-events: none;
+}
+
+.hf-night-late-head h4 {
+  white-space: nowrap;
+  max-width: none;
 }
 
 .hf-night-late-head {
@@ -579,6 +699,14 @@
   font-weight: 800;
 }
 
+.hf-food-subtitle {
+  margin: 6px 0 0;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #111;
+}
+
 .hf-food-body,
 .hf-food-body p {
   margin-top: 10px;
@@ -600,14 +728,15 @@
   overflow: visible;
 }
 
-.hf-locations .pad {
-  padding: 0;
+/* Border runs only from title down to "Filter by Event Type" */
+.hf-locations-header {
+  border-left: 5px solid #b23a3a;
+  padding-left: 14px;
+  margin-bottom: 8px;
 }
 
 .hf-locations-title {
   margin: 0;
-  padding-left: 12px;
-  border-left: 5px solid #b23a3a;
   font-size: clamp(2.15rem, 3.8vw, 3.55rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -623,7 +752,8 @@
 }
 
 .hf-filter-head {
-  margin-top: 18px;
+  margin-top: 20px;
+  margin-bottom: 0;
   font-size: 0.84rem;
   font-weight: 800;
   color: #1d2430;
@@ -631,42 +761,143 @@
 
 .hf-filter-help {
   margin-top: 4px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   color: #9aa0a8;
   font-size: 0.78rem;
   line-height: 1.45;
 }
 
-.hf-filter-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Show All Events button */
+.hf-filter-show-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  max-width: 360px;
-}
-
-.hf-filter-btn {
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 10px;
-  background: #fff;
-  color: #6f7680;
-  font-size: 0.76rem;
-  line-height: 1.15;
-  font-weight: 700;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-}
-
-.hf-filter-btn.is-active {
-  background: var(--hf-gold);
-  border-color: var(--hf-gold);
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #E17100 0%, #F54900 100%);
   color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  box-shadow: 0 4px 12px rgba(225, 113, 0, 0.35);
+  white-space: nowrap;
 }
 
-.hf-filter-btn:first-child {
-  grid-column: 1 / -1;
-  min-height: 38px;
-  border-radius: 999px;
+.hf-filter-show-all:hover {
+  opacity: 0.88;
+}
+
+.hf-filter-show-all__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 40%, rgba(255, 255, 255, 0.3) 70%, transparent 100%);
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+
+/* 3-column filter card grid */
+.hf-filter-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* Individual filter card */
+.hf-filter-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.hf-filter-card:hover {
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.hf-filter-card:has(input:checked) {
+  border-color: var(--hf-maroon);
+  box-shadow: 0 4px 14px rgba(111, 29, 27, 0.15);
+}
+
+/* Hidden checkbox */
+.hf-filter-card__checkbox {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Checkbox indicator — top right */
+.hf-filter-card__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #ccc;
+  background: #fff;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.hf-filter-card:has(input:checked) .hf-filter-card__check {
+  background: var(--hf-maroon);
+  border-color: var(--hf-maroon);
+}
+
+.hf-filter-card:has(input:checked) .hf-filter-card__check::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Card icon */
+.hf-filter-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.hf-filter-card__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Card label */
+.hf-filter-card__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.2;
+}
+
+@media (max-width: 575.98px) {
+  .hf-filter-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .hf-locations-copy,
@@ -690,6 +921,25 @@
   height: 280px;
   object-fit: cover;
   display: block;
+}
+
+#homeLocationsMap {
+  width: 100%;
+  height: 380px;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hf-home-map-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.hf-map-marker {
+  background: transparent;
+  border: none;
 }
 
 
@@ -947,6 +1197,51 @@
   box-shadow: var(--hf-shadow-soft);
 }
 
+.hf-home-split__media {
+  position: relative;
+  border-radius: var(--hf-radius-md);
+  overflow: hidden;
+  height: 100%;
+}
+
+.hf-home-split__media img {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hf-home-split__caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 20px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.68));
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hf-accent-maroon {
+  color: var(--hf-maroon);
+}
+
+.hf-pillbtn--history {
+  background: #FE9200;
+  align-self: flex-start;
+  box-shadow: 0 6px 14px rgba(254, 146, 0, 0.26);
+}
+
+.hf-pillbtn--history:hover {
+  background: #e58400;
+  color: #1b1b1b;
+  box-shadow: 0 10px 18px rgba(254, 146, 0, 0.3);
+}
+
 .hf-home-split__copy {
   padding: 8px 0;
 }
@@ -954,7 +1249,7 @@
 .hf-home-split__copy h3 {
   margin: 10px 0 0;
   font-weight: 900;
-  font-size: clamp(2.25rem, 4vw, 3.8rem);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   color: #111;

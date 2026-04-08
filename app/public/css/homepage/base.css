@@ -123,6 +123,27 @@ body {
 }
 
 /* ==========================================================================
+   Pill button arrow circle
+   Small chevron badge tucked at the end of a .hf-pillbtn, used across the
+   homepage CTA buttons to match the Figma design.
+   ========================================================================== */
+.hf-pillbtn__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.hf-pillbtn__arrow svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ==========================================================================
    Full bleed utility
    Used when a media block should stretch edge-to-edge across the viewport.
    ========================================================================== */
@@ -234,8 +255,8 @@ body {
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 /* ==========================================================================
@@ -244,11 +265,12 @@ body {
    ========================================================================== */
 .hf-hero-kicker {
   margin: 0;
-  font-size: clamp(0.82rem, 1.1vw, 1rem);
+  font-size: clamp(1rem, 1.8vw, 1.9rem);
   font-weight: 900;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hf-gold);
+  align-self: flex-start;
 }
 
 /* ==========================================================================
@@ -300,24 +322,13 @@ body {
    Floating pill on the lower-right area of the hero like the Figma design.
    ========================================================================== */
 .hf-hero-ribbon {
-  position: absolute;
-  right: clamp(20px, 8vw, 120px);
-  bottom: clamp(48px, 12vh, 124px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 10px 26px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
+  align-self: flex-end;
+  margin: 0;
   font-size: clamp(1rem, 1.8vw, 1.9rem);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #fff;
-  box-shadow: var(--hf-shadow-hero);
-  z-index: 2;
 }
 
 /* ==========================================================================
@@ -363,12 +374,6 @@ body {
   }
 
   .hf-hero-ribbon {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 28px;
-    min-height: 44px;
-    padding: 8px 20px;
     font-size: clamp(0.92rem, 2.8vw, 1.2rem);
   }
 }

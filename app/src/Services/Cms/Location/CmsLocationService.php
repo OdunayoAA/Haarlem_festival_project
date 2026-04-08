@@ -66,9 +66,11 @@ final class CmsLocationService implements ICmsLocationService
     public function buildLocationFormInputFromLocation(Location $location): CmsLocationFormInput
     {
         return new CmsLocationFormInput(
-            name: $location->name,
+            name:    $location->name,
             address: trim((string) ($location->address ?? '')),
-            city: trim((string) ($location->city ?? '')),
+            city:    trim((string) ($location->city    ?? '')),
+            lat:     $location->lat !== null ? (string) $location->lat : null,
+            lng:     $location->lng !== null ? (string) $location->lng : null,
         );
     }
 
@@ -131,10 +133,12 @@ final class CmsLocationService implements ICmsLocationService
     private function mapLocation(CmsLocationFormInput $input, ?int $id = null): Location
     {
         return new Location(
-            id: $id ?? 0,
-            name: $input->name,
+            id:      $id ?? 0,
+            name:    $input->name,
             address: $this->nullable($input->address),
-            city: $this->nullable($input->city),
+            city:    $this->nullable($input->city),
+            lat:     $input->lat !== null ? (float) $input->lat : null,
+            lng:     $input->lng !== null ? (float) $input->lng : null,
         );
     }
 

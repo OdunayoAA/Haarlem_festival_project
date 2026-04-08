@@ -9,6 +9,8 @@ class Location
         public readonly string  $name,
         public readonly ?string $address,
         public readonly ?string $city,
+        public readonly ?float  $lat = null,
+        public readonly ?float  $lng = null,
     ) {}
 
     public function fullAddress(): string
@@ -23,6 +25,8 @@ class Location
             name:    (string)$row['name'],
             address: $row['address'] ?? null,
             city:    $row['city']    ?? null,
+            lat:     isset($row['lat'])  && $row['lat']  !== null ? (float)$row['lat']  : null,
+            lng:     isset($row['lng'])  && $row['lng']  !== null ? (float)$row['lng']  : null,
         );
     }
 }

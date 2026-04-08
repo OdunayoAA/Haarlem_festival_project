@@ -11,7 +11,9 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         id,
         name,
         address,
-        city
+        city,
+        lat,
+        lng
     ';
 
     private function mapRowToLocation(array $row): Location
@@ -74,11 +76,13 @@ class LocationRepository extends BaseRepository implements ILocationRepository
     public function create(Location $location): int
     {
         $this->exec(
-            'INSERT INTO locations (name, address, city) VALUES (?, ?, ?)',
+            'INSERT INTO locations (name, address, city, lat, lng) VALUES (?, ?, ?, ?, ?)',
             [
                 $location->name,
                 $location->address,
                 $location->city,
+                $location->lat,
+                $location->lng,
             ]
         );
 
@@ -88,11 +92,13 @@ class LocationRepository extends BaseRepository implements ILocationRepository
     public function update(Location $location): bool
     {
         return $this->exec(
-            'UPDATE locations SET name = ?, address = ?, city = ? WHERE id = ?',
+            'UPDATE locations SET name = ?, address = ?, city = ?, lat = ?, lng = ? WHERE id = ?',
             [
                 $location->name,
                 $location->address,
                 $location->city,
+                $location->lat,
+                $location->lng,
                 $location->id,
             ]
         );
@@ -104,5 +110,38 @@ class LocationRepository extends BaseRepository implements ILocationRepository
             'DELETE FROM locations WHERE id = ?',
             [$id]
         );
+    }
+
+    /**
+     * Returns all locations with their associated event type names, deduped.
+     * @return array<int, array{location: Location, tags: string[]}>
+     */
+    public function findAllWithEventTypes(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT l.id, l.name, l.address, l.city, l.lat, l.lng, et.name AS event_type_name
+             FROM locations l
+             LEFT JOIN sessions s  ON s.location_id  = l.id
+             LEFT JOIN events   e  ON e.id            = s.event_id
+             LEFT JOIN event_types et ON et.id        = e.event_type_id
+             ORDER BY l.id ASC, et.name ASC'
+        );
+
+        $grouped = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            if (!isset($grouped[$id])) {
+                $grouped[$id] = [
+                    'location' => $this->mapRowToLocation($row),
+                    'tags'     => [],
+                ];
+            }
+            $tag = $row['event_type_name'] ?? null;
+            if ($tag !== null && !in_array($tag, $grouped[$id]['tags'], true)) {
+                $grouped[$id]['tags'][] = $tag;
+            }
+        }
+
+        return array_values($grouped);
     }
 }
