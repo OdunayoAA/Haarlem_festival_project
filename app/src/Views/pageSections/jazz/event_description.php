@@ -3,7 +3,9 @@
 /** @var \App\Models\Event|null $event */
 
 $event = $section->event ?? null;
+
 $titleText = $section->title ?? 'About this performance';
+
 $content = $section->content !== null && trim((string) $section->content) !== ''
     ? (string) $section->content
     : (string) ($event?->description ?? '');

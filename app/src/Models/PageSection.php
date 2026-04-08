@@ -36,6 +36,21 @@ class PageSection
     public int $venueCount = 0;
     public mixed $locations = null;
     public mixed $pricesBySessionId = null;
+    public mixed $displayAlbums = null;
+    public ?string $emptyText = null;
+    public ?string $titleText = null;
+    public mixed $filterLabels = null;
+    public mixed $displayCards = null;
+    public ?string $backgroundImageUrl = null;
+    public mixed $labels = null;
+    public mixed $displaySessions = null;
+    public ?string $resolvedTitle = null;
+    public ?string $resolvedContent = null;
+    public ?string $playableVideoUrl = null;
+    public ?string $videoMimeType = null;
+    public bool $hasPlayableVideo = false;
+    public ?int $eventId = null;
+    public ?string $returnTo = null;
 
     public function __construct(
         public ?int $id = null,
@@ -76,6 +91,21 @@ class PageSection
             'images' => 'images',
             'prices' => 'prices',
             'pricesBySessionId' => 'pricesBySessionId',
+            'displayAlbums' => 'displayAlbums',
+            'emptyText' => 'emptyText',
+            'titleText' => 'titleText',
+            'filterLabels' => 'filterLabels',
+            'displayCards' => 'displayCards',
+            'backgroundImageUrl' => 'backgroundImageUrl',
+            'labels' => 'labels',
+            'displaySessions' => 'displaySessions',
+            'resolvedTitle' => 'resolvedTitle',
+            'resolvedContent' => 'resolvedContent',
+            'playableVideoUrl' => 'playableVideoUrl',
+            'videoMimeType' => 'videoMimeType',
+            'hasPlayableVideo' => 'hasPlayableVideo',
+            'eventId' => 'eventId',
+            'returnTo' => 'returnTo',
             'restaurants' => 'restaurants',
             'filters' => 'filters',
             'artists' => 'artists',
