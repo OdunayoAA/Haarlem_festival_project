@@ -8,7 +8,6 @@ final class ArtistAlbumFormData
 {
     public function __construct(
         public readonly string $title = '',
-        public readonly string $releaseDate = '',
         public readonly string $description = '',
         public readonly string $coverImage = '',
         public readonly string $listenUrl = '',
@@ -17,18 +16,17 @@ final class ArtistAlbumFormData
         public readonly CmsUploadedFile $coverImageUpload = new CmsUploadedFile(),
     ) {}
 
-    // Builds one empty album card for the artist editor.
+    // Builds one empty album card for the artist editor. //
     public static function empty(int $sortOrder = 0): self
     {
         return new self(sortOrder: $sortOrder > 0 ? (string) $sortOrder : '');
     }
 
-    // Builds one album card from the submitted request.
+    // Builds one album card from the submitted request. //
     public static function fromRequest(array $request, CmsUploadedFile $coverImageUpload, int $fallbackSortOrder): self
     {
         return new self(
             title: trim((string) ($request['title'] ?? '')),
-            releaseDate: trim((string) ($request['release_date'] ?? '')),
             description: trim((string) ($request['description'] ?? '')),
             coverImage: trim((string) ($request['current_cover_image'] ?? '')),
             listenUrl: trim((string) ($request['listen_url'] ?? '')),
@@ -38,12 +36,11 @@ final class ArtistAlbumFormData
         );
     }
 
-    // Builds one album card from the stored album.
+    // Builds one album card from the stored album. //
     public static function fromAlbum(ArtistAlbum $album, string $coverImage): self
     {
         return new self(
             title: $album->title,
-            releaseDate: trim((string) ($album->releaseDate ?? '')),
             description: trim((string) ($album->description ?? '')),
             coverImage: $coverImage,
             listenUrl: trim((string) ($album->listenUrl ?? '')),
@@ -52,11 +49,10 @@ final class ArtistAlbumFormData
         );
     }
 
-    // Detects whether this album card contains real content.
+    // Detects whether this album card contains real content. //
     public function hasContent(): bool
     {
         return $this->title !== ''
-            || $this->releaseDate !== ''
             || $this->description !== ''
             || $this->coverImage !== ''
             || $this->listenUrl !== ''

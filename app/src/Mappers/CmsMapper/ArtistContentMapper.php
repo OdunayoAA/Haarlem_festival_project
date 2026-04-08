@@ -29,11 +29,11 @@ final class ArtistContentMapper
                 id: 0,
                 artistId: $form->id ?? 0,
                 title: $album->title,
-                releaseDate: $this->nullable($album->releaseDate),
-                description: $this->nullable($album->description),
+                releaseDate: null,
+                description: $this->albumDescription($album->description),
                 coverImage: $this->albumCover($album, $index),
                 listenUrl: $this->nullable($album->listenUrl),
-                sortOrder: $this->sortOrder($album->sortOrder, $index),
+                sortOrder: $index + 1,
                 buttonText: $this->nullable($album->buttonText),
                 artistName: null,
             );
@@ -83,10 +83,12 @@ final class ArtistContentMapper
         return $this->nullable($this->uploadMapper->resolveAlbumCoverPath($album, $index + 1));
     }
 
-    // Resolves the stored sort order for one submitted album card.
-    private function sortOrder(string $value, int $index): int
+    // Normalizes one album description so empty editor markup never renders publicly. //
+    private function albumDescription(string $value): ?string
     {
-        return is_numeric($value) ? (int) $value : ($index + 1);
+        $normalized = trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return $normalized !== '' ? $normalized : null;
     }
 
     /**

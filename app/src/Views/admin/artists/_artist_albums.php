@@ -23,17 +23,7 @@
                             <input id="album_<?= $albumIndex ?>_title" type="text" name="albums[<?= $albumIndex ?>][title]" value="<?= htmlspecialchars($album->title) ?>" class="form-control">
                         </div>
 
-                        <div class="col-12 col-lg-3">
-                            <label class="form-label" for="album_<?= $albumIndex ?>_release_date">Release Date</label>
-                            <input id="album_<?= $albumIndex ?>_release_date" type="date" name="albums[<?= $albumIndex ?>][release_date]" value="<?= htmlspecialchars($album->releaseDate) ?>" class="form-control">
-                        </div>
-
-                        <div class="col-12 col-lg-3">
-                            <label class="form-label" for="album_<?= $albumIndex ?>_sort_order">Sort Order</label>
-                            <input id="album_<?= $albumIndex ?>_sort_order" type="number" min="1" name="albums[<?= $albumIndex ?>][sort_order]" value="<?= htmlspecialchars($album->sortOrder) ?>" class="form-control">
-                        </div>
-
-                        <div class="col-12">
+                        <div class="col-12 col-lg-6">
                             <label class="form-label" for="album_<?= $albumIndex ?>_description">Description</label>
                             <textarea id="album_<?= $albumIndex ?>_description" name="albums[<?= $albumIndex ?>][description]" rows="3" class="form-control" data-cms-text><?= htmlspecialchars($album->description) ?></textarea>
                         </div>

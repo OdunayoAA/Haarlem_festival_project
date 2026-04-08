@@ -15,12 +15,13 @@ final class CmsPageService implements ICmsPageService
 {
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository());
+        return new self(new PageRepository(), new PageSectionRepository(), new CmsDetailPageDefaults());
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private ICmsDetailPageDefaults $detailPageDefaults,
     ) {}
 
     // Loads every CMS page with its sections for the admin page library. //
@@ -148,6 +149,12 @@ final class CmsPageService implements ICmsPageService
     // Defines the clean homepage section ownership used by the shared CMS. //
     private function defaultSectionTypesForPage(Page $page): array
     {
+        $detailSectionTypes = $this->detailSectionTypes($page);
+
+        if ($detailSectionTypes !== []) {
+            return $detailSectionTypes;
+        }
+
         return match ($page->pageDefinitionCode) {
             'fixed-home' => [
                 'hero_banner',
@@ -165,17 +172,28 @@ final class CmsPageService implements ICmsPageService
                 'locations',
             ],
             'landing-stories' => ['hero_banner', 'about_section', 'story_info', 'story_cards'],
-            'detail-stories-event' => ['hero', 'story_info_panels', 'story_highlights', 'story_media_schedule', 'gallery'],
             'landing-jazz' => ['hero_banner', 'about_section', 'artist_overview', 'festival_passes'],
-            'detail-jazz-event' => ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery'],
             'landing-yummy' => ['hero_banner', 'about_section', 'how_it_works', 'restaurant_cards'],
-            'detail-yummy-event' => ['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery', 'reservation'],
             'landing-dance' => ['hero_banner', 'about_section', 'artists_section', 'program_section', 'festival_passes'],
-            'detail-dance-artist' => ['artist_hero', 'artist_tracks', 'artist_career', 'artist_schedule', 'artist_gallery', 'artist_platforms'],
             'landing-history' => ['history_hero_banner', 'history_about', 'history_explore', 'history_stroll', 'history_locations', 'history_tickets'],
-            'detail-history-event' => ['history_detail_hero', 'history_detail_explore', 'history_detail_significance', 'history_detail_relevance', 'history_detail_location'],
             default => [],
         };
+    }
+
+    /**
+     * @return string[]
+     */
+    // Loads detail-page section types from the shared default provider when the page owns code-based defaults. //
+    private function detailSectionTypes(Page $page): array
+    {
+        if (!$this->detailPageDefaults->supports($page->pageDefinitionCode)) {
+            return [];
+        }
+
+        return array_map(
+            static fn(PageSection $section): string => $section->section_type,
+            $this->detailPageDefaults->build($page->pageDefinitionCode),
+        );
     }
 
     // Removes duplicates while keeping the first meaningful order. //

@@ -6,6 +6,7 @@ $modalId = 'reservationModal-' . ($event->id ?? uniqid());
 $isLoggedIn = isset($_SESSION['user']['id']) && (int) $_SESSION['user']['id'] > 0;
 $modalTitle = $section->subtitle ?? 'Reservation Information';
 $modalSubtitle = $section->labelText ?? 'Fill out the form below to reserve your table';
+$buttonText = trim((string) ($section->buttonText ?? '')) !== '' ? (string) $section->buttonText : 'Reserve your Table';
 
 $dates = [];
 foreach ($sessions as $session) {
@@ -23,12 +24,12 @@ $dates = array_values(array_unique($dates));
             <p class="cta-text mb-3"><?= htmlspecialchars((string) ($section->content ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
             <?php if ($isLoggedIn): ?>
             <button type="button" class="btn-cta" data-bs-toggle="modal" data-bs-target="#<?= htmlspecialchars($modalId); ?>">
-                <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                <?= htmlspecialchars($buttonText, ENT_QUOTES, 'UTF-8'); ?>
                 <i class="bi bi-arrow-right"></i>
             </button>
             <?php else: ?>
             <a class="btn-cta" href="/login?redirect=<?= urlencode($_SERVER['REQUEST_URI'] ?? '/'); ?>">
-                <?= htmlspecialchars((string) ($section->buttonText ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                <?= htmlspecialchars($buttonText, ENT_QUOTES, 'UTF-8'); ?>
                 <i class="bi bi-arrow-right"></i>
             </a>
             <?php endif; ?>

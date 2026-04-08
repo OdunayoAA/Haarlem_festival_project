@@ -3,8 +3,12 @@
 /** @var \App\Models\Event|null $event */
 
 $event = $section->event ?? null;
-$titleText = $event?->title ?? $page->title ?? 'Jazz Event';
-$content = $event?->description ?? '';
+$titleText = trim((string) ($section->title ?? '')) !== ''
+    ? (string) $section->title
+    : ($event?->title ?? $page->title ?? 'Jazz Event');
+$content = trim((string) ($section->content ?? '')) !== ''
+    ? (string) $section->content
+    : ($event?->description ?? '');
 $imageUrl = trim((string) ($section->detail_hero ?? ''));
 $buttonText = $section->buttonText ?? 'Back to main';
 $buttonUrl = trim((string) ($section->buttonUrl ?? ''));

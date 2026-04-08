@@ -4,20 +4,20 @@ namespace App\Services\Cms\Event;
 
 use App\Enum\EventType;
 use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Mappers\CmsMapper\CmsEventMapper;
 use App\Mappers\CmsMapper\CmsEventMediaMapper;
 use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
+use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
+use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
 use App\Models\Cms\CmsEventEditorState;
 use App\Models\Cms\CmsEventFormErrors;
 use App\Models\Cms\CmsEventFormInput;
 use App\Models\Cms\CmsEventFormOptions;
 use App\Models\Event;
-use App\Mappers\CmsMapper\CmsEventSessionFormMapper;
-use App\Mappers\CmsMapper\CmsEventSessionModelMapper;
 use App\Repositories\EventType\EventTypeRepository;
 use App\Repositories\EventType\IEventTypeRepository;
-use App\Repositories\FestivalPass\FestivalPassRepository;
-use App\Repositories\FestivalPass\IFestivalPassRepository;
 use App\Repositories\Hall\HallRepository;
 use App\Repositories\Hall\IHallRepository;
 use App\Repositories\Location\ILocationRepository;
@@ -61,7 +61,6 @@ final class CmsEventService implements ICmsEventService
         $pageSectionRepository = new PageSectionRepository();
         $sessionRepository = new SessionRepository();
         $ticketRepository = new TicketRepository();
-        $festivalPassRepository = new FestivalPassRepository();
         $ticketTypeRepository = new TicketTypeRepository();
         $artistService = ArtistService::createDefault();
         $imageService = new ImageService();
@@ -80,7 +79,6 @@ final class CmsEventService implements ICmsEventService
             pageSectionRepository: $pageSectionRepository,
             sessionRepository: $sessionRepository,
             ticketRepository: $ticketRepository,
-            festivalPassRepository: $festivalPassRepository,
             ticketTypeRepository: $ticketTypeRepository,
             artistService: $artistService,
             imageService: $imageService,
@@ -111,7 +109,6 @@ final class CmsEventService implements ICmsEventService
             sessionSyncService: new CmsEventSessionSyncService(
                 $sessionRepository,
                 $ticketRepository,
-                $festivalPassRepository,
                 $ticketTypeRepository,
                 $artistService,
                 $orderItemRepository,
@@ -130,7 +127,6 @@ final class CmsEventService implements ICmsEventService
         private IPageSectionRepository $pageSectionRepository,
         private ISessionRepository $sessionRepository,
         private ITicketRepository $ticketRepository,
-        private IFestivalPassRepository $festivalPassRepository,
         private ITicketTypeRepository $ticketTypeRepository,
         private IArtistService $artistService,
         private IImageService $imageService,
@@ -288,7 +284,6 @@ final class CmsEventService implements ICmsEventService
         $input = $this->eventMapper->mapFormInput(
             $event,
             $event->id !== null ? $this->sessionSyncService->mapSessionsForEvent($event->id) : [],
-            $this->sessionSyncService->mapPassesForEventType($event->event_type_id),
         );
 
         return new CmsEventFormInput(
@@ -299,7 +294,6 @@ final class CmsEventService implements ICmsEventService
             promoVideoUrl: $input->promoVideoUrl,
             promoVideoThumbnail: $input->promoVideoThumbnail,
             sessions: $input->sessions,
-            passes: $input->passes,
             mediaSlots: $event->id !== null
                 ? $this->mediaMapper->mapStoredMediaSlots($event->id, $this->mediaSchemaMapper->mapForEventTypeId($event->event_type_id))
                 : [],
@@ -371,13 +365,11 @@ final class CmsEventService implements ICmsEventService
         $this->mediaMapper->syncEventMediaSlots($event, $slotPaths);
     }
 
-    // Syncs the stored sessions and shared passes for one saved event. //
+    // Syncs the stored session rows for one saved event. //
     private function syncEventRelations(Event $event, CmsEventFormInput $input): void
     {
         $eventId = (int) ($event->id ?? 0);
         $this->sessionSyncService->syncSessions($eventId, $input->sessions);
-        $resolvedPasses = $this->mediaMapper->resolvePassInputs($input->passes, $this->sessionSyncService->mapPassesForEventType($event->event_type_id));
-        $this->sessionSyncService->syncPasses($event->event_type_id, $resolvedPasses);
     }
 
     /**
@@ -503,5 +495,6 @@ final class CmsEventService implements ICmsEventService
     }
 }
 
-use App\Exceptions\NotFoundException;
-use App\Exceptions\ValidationException;
+
+
+

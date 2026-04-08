@@ -16,7 +16,7 @@ final class CmsSectionValidationMapper
         $titleError = mb_strlen($input->title) > 255 ? 'Title cannot be longer than 255 characters.' : '';
         $subtitleError = mb_strlen($input->subtitle) > 255 ? 'Subtitle cannot be longer than 255 characters.' : '';
         $labelTextError = mb_strlen($input->labelText) > 255 ? 'Label text cannot be longer than 255 characters.' : '';
-        $buttonTextError = mb_strlen($input->buttonText) > 255 ? 'Button text cannot be longer than 255 characters.' : '';
+        $buttonTextError = $schema->showButton && mb_strlen($input->buttonText) > 255 ? 'Button text cannot be longer than 255 characters.' : '';
         $buttonUrlError = '';
         $structuredErrors = [];
 
@@ -26,7 +26,9 @@ final class CmsSectionValidationMapper
             $sectionTypeError = 'This section type is not available for the selected page.';
         }
 
-        if (mb_strlen($input->buttonUrl) > 255) {
+        if (!$schema->showButton || !$schema->showButtonUrl) {
+            $buttonUrlError = '';
+        } elseif (mb_strlen($input->buttonUrl) > 255) {
             $buttonUrlError = 'Button URL cannot be longer than 255 characters.';
         } elseif ($input->buttonUrl !== '' && !$this->isValidUrlPath($input->buttonUrl)) {
             $buttonUrlError = 'Button URL must be a valid relative path or full URL.';

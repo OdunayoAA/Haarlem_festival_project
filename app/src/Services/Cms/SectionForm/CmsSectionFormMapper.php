@@ -59,8 +59,8 @@ final class CmsSectionFormMapper
             subtitle: trim((string) ($section->subtitle ?? '')),
             labelText: trim((string) ($section->label_text ?? '')),
             content: $contentValue,
-            buttonText: trim((string) ($section->button_text ?? '')),
-            buttonUrl: trim((string) ($section->button_url ?? '')),
+            buttonText: $schema->showButton ? trim((string) ($section->button_text ?? '')) : '',
+            buttonUrl: $schema->showButton && $schema->showButtonUrl ? trim((string) ($section->button_url ?? '')) : '',
             imageUrl: trim((string) ($section->image_url ?? '')),
             sortOrder: (string) ($section->sort_order ?? 0),
             structuredValues: $structuredValues,
@@ -117,8 +117,8 @@ final class CmsSectionFormMapper
             subtitle: trim((string) ($request['subtitle'] ?? '')),
             labelText: trim((string) ($request['label_text'] ?? '')),
             content: trim((string) ($request['content'] ?? '')),
-            buttonText: trim((string) ($request['button_text'] ?? '')),
-            buttonUrl: trim((string) ($request['button_url'] ?? '')),
+            buttonText: $schema->showButton ? trim((string) ($request['button_text'] ?? '')) : '',
+            buttonUrl: $schema->showButton && $schema->showButtonUrl ? trim((string) ($request['button_url'] ?? '')) : '',
             imageUrl: $imageUrl,
             sortOrder: trim((string) ($request['sort_order'] ?? (string) ($existingSection?->sort_order ?? '0'))),
             structuredValues: $structuredValues,
@@ -130,6 +130,9 @@ final class CmsSectionFormMapper
     // Builds the stored shared page section from the typed generic section form input using the content mapper.
     public function mapSection(Page $page, ?PageSection $existingSection, CmsSectionFormInput $input, CmsSectionSchema $schema): PageSection
     {
+        $buttonText = $schema->showButton ? $this->contentMapper->nullable($input->buttonText) : null;
+        $buttonUrl = $schema->showButton && $schema->showButtonUrl ? $this->contentMapper->nullable($input->buttonUrl) : null;
+
         return new PageSection(
             id: $existingSection?->id,
             page_id: $page->id ?? 0,
@@ -139,8 +142,8 @@ final class CmsSectionFormMapper
             image_url: $this->contentMapper->nullable($input->imageUrl),
             sort_order: (int) $input->sortOrder,
             is_visible: true,
-            button_text: $this->contentMapper->nullable($input->buttonText),
-            button_url: $this->contentMapper->nullable($input->buttonUrl),
+            button_text: $buttonText,
+            button_url: $buttonUrl,
             subtitle: $this->contentMapper->nullable($input->subtitle),
             label_text: $this->contentMapper->nullable($input->labelText),
             data: $existingSection?->data ?? [],
