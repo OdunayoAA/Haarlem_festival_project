@@ -1,19 +1,22 @@
 <?php
 /** @var \App\Models\PageSection $section */
 
-$kickerText = $section->subtitle ?? 'WELCOME TO';
-$titleText  = $section->title ?? 'HAARLEM JAZZ';
-$tagline    = $section->content ?? 'CELEBRATING JAZZ SINCE 1949';
-$imageUrl   = $section->imageUrl ?? '';
-$buttonText = $section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS";
-$buttonUrl  = $section->buttonUrl ?? '';
+$kickerText = trim((string) ($section->subtitle ?? 'WELCOME TO'));
+$titleText = trim((string) ($section->title ?? 'HAARLEM JAZZ'));
+$tagline = (string) ($section->content ?? 'CELEBRATING JAZZ SINCE 1949');
+$imageUrl = trim((string) ($section->imageUrl ?? ''));
+$buttonText = trim((string) ($section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS"));
+$buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 ?>
 
 <section class="hero">
       <div class="hero-bg">
+            <?php if ($imageUrl !== ''): ?>
             <img class="hero-bg__image" src="<?= htmlspecialchars($imageUrl) ?>"
                   alt="<?= htmlspecialchars($titleText) ?>">
+            <?php endif; ?>
       </div>
+
 
       <div class="hero-overlay"></div>
 

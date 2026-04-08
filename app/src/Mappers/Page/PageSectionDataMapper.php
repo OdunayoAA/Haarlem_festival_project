@@ -55,6 +55,7 @@ final class PageSectionDataMapper
 
         return new self(
             assetPathMapper: $assetPathMapper,
+            jazzPreparedFieldsEnricher: new PageJazzPreparedFieldsEnricher($assetPathMapper),
             homeSectionDataService: new HomeSectionDataService(
                 $eventService,
                 $sessionRepository,
@@ -131,6 +132,7 @@ final class PageSectionDataMapper
 
     public function __construct(
         private PageAssetPathMapper $assetPathMapper,
+        private PageJazzPreparedFieldsEnricher $jazzPreparedFieldsEnricher,
         private IHomeSectionDataService $homeSectionDataService,
         private IEventDetailSectionDataService $eventDetailSectionDataService,
         private IEventMetadataSectionDataService $eventMetadataSectionDataService,
@@ -157,6 +159,8 @@ final class PageSectionDataMapper
         if (is_object($section->data)) {
             $section->enrichWithDataModel($section->data);
         }
+
+        $this->applyPreparedFieldsForJazz($page, $sectionType, $section);
 
         return $section;
     }
@@ -301,5 +305,11 @@ final class PageSectionDataMapper
             new PageStoryLandingSectionMapper($presentationMapper),
             new PageStoryScheduleSectionMapper($presentationMapper),
         );
+    }
+
+    // Prepares section-level fields so templates stay presentation-focused.
+    private function applyPreparedFieldsForJazz(Page $page, SectionType $type, PageSection $section): void
+    {
+        $this->jazzPreparedFieldsEnricher->apply($page, $type, $section);
     }
 }
