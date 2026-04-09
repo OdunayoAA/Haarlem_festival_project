@@ -33,14 +33,14 @@ final class StoryAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getLandingPageState());
+            $this->renderLandingPageEditor($this->service->getLandingPageState());
         } catch (NotFoundException | ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
     }
 
     // Post: Updates the fixed Story landing sections. //
-    public function saveLandingPage(): void
+    public function saveLandingPageChanges(): void
     {
         $this->requireAdmin();
 
@@ -50,12 +50,12 @@ final class StoryAdminController extends Controller
             $this->ok('/admin/story', 'Story landing page updated successfully.');
         } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
-            $this->renderState($state);
+            $this->renderLandingPageEditor($state);
         }
     }
 
     // Loads the fixed Story landing editor view. //
-    private function renderState(StoryLandingPageState $state): void
+    private function renderLandingPageEditor(StoryLandingPageState $state): void
     {
         $this->view('admin/story/landing', [
             'viewModel' => StoryLandingPageAdminViewModel::fromState($state),
@@ -70,14 +70,14 @@ final class StoryAdminController extends Controller
         $eventId = (int) ($vars['id'] ?? 0);
 
         try {
-            $this->renderEventState($this->service->getEventDetailPageState($eventId));
+            $this->renderEventDetailPageEditor($this->service->getEventDetailPageState($eventId));
         } catch (NotFoundException | ConflictException $exception) {
             $this->fail('/admin/story/events', $exception->getMessage());
         }
     }
 
     // Post: Updates the fixed Story event detail sections. //
-    public function saveEventDetailPage(array $vars = []): void
+    public function saveEventDetailPageChanges(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
@@ -88,12 +88,12 @@ final class StoryAdminController extends Controller
             $this->ok('/admin/story/events/' . $eventId . '/page', 'Story detail page updated successfully.');
         } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $state = $this->service->getEventDetailPageState($eventId)->withFormError($exception->getMessage());
-            $this->renderEventState($state);
+            $this->renderEventDetailPageEditor($state);
         }
     }
 
     // Loads the fixed Story event detail editor view. //
-    private function renderEventState(StoryDetailPageState $state): void
+    private function renderEventDetailPageEditor(StoryDetailPageState $state): void
     {
         $this->view('admin/story/detail', [
             'viewModel' => StoryDetailPageAdminViewModel::fromState($state),
@@ -112,24 +112,24 @@ final class StoryAdminController extends Controller
     public function showCreateEventEditor(): void
     {
         $this->requireAdmin();
-        $this->renderEventForm($this->service->getCreateEventFormState());
+        $this->renderEventEditor($this->service->getCreateEventFormState());
     }
 
     // Post: Stores one new Story event. //
-    public function createEvent(): void
+    public function createEventFromForm(): void
     {
         $this->requireAdmin();
         try {
             $this->requireCsrfToken();
             $state = $this->service->buildCreateEventFormStateFromRequest($_POST, $_FILES);
             if ($state->errors->hasAny()) {
-                $this->renderEventForm($state);
+                $this->renderEventEditor($state);
                 return;
             }
             $this->service->createStoryEvent($state, $this->sessionUserId());
             $this->ok('/admin/story/events', 'Story event created successfully.');
         } catch (ConflictException | NotFoundException | ForbiddenException $exception) {
-            $this->renderEventForm(($state ?? $this->service->getCreateEventFormState())->withFormError($exception->getMessage()));
+            $this->renderEventEditor(($state ?? $this->service->getCreateEventFormState())->withFormError($exception->getMessage()));
         }
     }
 
@@ -137,11 +137,11 @@ final class StoryAdminController extends Controller
     public function showEditEventEditor(array $vars = []): void
     {
         $this->requireAdmin();
-        $this->renderEventForm($this->service->getEditEventFormState((int) ($vars['id'] ?? 0)));
+        $this->renderEventEditor($this->service->getEditEventFormState((int) ($vars['id'] ?? 0)));
     }
 
     // Post: Updates one Story event. //
-    public function saveEvent(array $vars = []): void
+    public function saveEventChanges(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
@@ -149,13 +149,13 @@ final class StoryAdminController extends Controller
             $this->requireCsrfToken();
             $state = $this->service->buildEditEventFormStateFromRequest($eventId, $_POST, $_FILES);
             if ($state->errors->hasAny()) {
-                $this->renderEventForm($state);
+                $this->renderEventEditor($state);
                 return;
             }
             $this->service->updateStoryEvent($state);
             $this->ok('/admin/story/events', 'Story event updated successfully.');
         } catch (ConflictException | NotFoundException | ForbiddenException $exception) {
-            $this->renderEventForm(($state ?? $this->service->getEditEventFormState($eventId))->withFormError($exception->getMessage()));
+            $this->renderEventEditor(($state ?? $this->service->getEditEventFormState($eventId))->withFormError($exception->getMessage()));
         }
     }
 
@@ -169,7 +169,7 @@ final class StoryAdminController extends Controller
     }
 
     // Loads the Story event form view. //
-    private function renderEventForm(StoryEventFormState $state): void
+    private function renderEventEditor(StoryEventFormState $state): void
     {
         $this->view('admin/story/event_edit', ['viewModel' => StoryEventFormViewModel::fromState($state), 'csrfToken' => $this->csrfToken()]);
     }

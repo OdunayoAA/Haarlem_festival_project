@@ -10,9 +10,9 @@ use App\ViewModels\Admin\Orders\TicketScannerPageViewModel;
 
 final class TicketScannerAdminController extends Controller
 {
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(OrderFulfillmentService::createDefault());
+        return new self(OrderFulfillmentService::createWithDefaultDependencies());
     }
 
     public function __construct(private IOrderFulfillmentService $orderFulfillmentService) {}

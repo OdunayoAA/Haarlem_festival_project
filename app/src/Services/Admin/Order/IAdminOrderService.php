@@ -12,9 +12,9 @@ interface IAdminOrderService
     /**
      * @return AdminOrderSummary[]
      */
-    public function getOrders(): array;
+    public function getOrderSummaries(): array;
 
     public function getOrderDetail(int $orderId): AdminOrderDetail;
 
-    public function exportOrders(AdminOrderExportSelection $selection): AdminOrderExportFile;
+    public function exportOrdersAsFile(AdminOrderExportSelection $selection): AdminOrderExportFile;
 }

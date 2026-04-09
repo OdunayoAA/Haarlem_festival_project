@@ -12,9 +12,9 @@ use App\Services\Commerce\Order\OrderService;
 
 final class ReservationController extends Controller
 {
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(OrderService::createDefault());
+        return new self(OrderService::createWithDefaultDependencies());
     }
 
     public function __construct(

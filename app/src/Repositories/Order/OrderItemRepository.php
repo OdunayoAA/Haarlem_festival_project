@@ -24,7 +24,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     /**
      * Maps one order-item row into the typed shared order-item model.
      */
-    private function mapRowToOrderItem(array $row): OrderItem
+    private function hydrateOrderItemFromRow(array $row): OrderItem
     {
         return OrderItem::fromRow($row);
     }
@@ -45,7 +45,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         );
 
         return array_map(
-            fn(array $row): OrderItem => $this->mapRowToOrderItem($row),
+            fn(array $row): OrderItem => $this->hydrateOrderItemFromRow($row),
             $rows
         );
     }
@@ -73,7 +73,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         $grouped = [];
 
         foreach ($rows as $row) {
-            $orderItem = $this->mapRowToOrderItem($row);
+            $orderItem = $this->hydrateOrderItemFromRow($row);
             $grouped[$orderItem->orderId][] = $orderItem;
         }
 
@@ -93,7 +93,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
             [$id]
         );
 
-        return $row ? $this->mapRowToOrderItem($row) : null;
+        return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
     /**
@@ -109,7 +109,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
             [$orderId, $ticketPriceId]
         );
 
-        return $row ? $this->mapRowToOrderItem($row) : null;
+        return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
     /**
@@ -125,7 +125,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
             [$orderId, $festivalPassId]
         );
 
-        return $row ? $this->mapRowToOrderItem($row) : null;
+        return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
     /**
@@ -152,7 +152,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     /**
      * Creates one order-item row.
      */
-    public function create(OrderItem $orderItem): int
+    public function createOrderItem(OrderItem $orderItem): int
     {
         $this->exec(
             'INSERT INTO order_items (order_id, ticket_price_id, festival_pass_id, quantity, unit_price, reservation_date, reservation_session, adults, children, dietary)
@@ -177,7 +177,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     /**
      * Updates one existing order-item row.
      */
-    public function update(OrderItem $orderItem): bool
+    public function updateOrderItem(OrderItem $orderItem): bool
     {
         return $this->exec(
             'UPDATE order_items
@@ -202,7 +202,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     /**
      * Deletes one order-item row.
      */
-    public function delete(int $id): bool
+    public function deleteOrderItemById(int $id): bool
     {
         return $this->exec('DELETE FROM order_items WHERE id = ?', [$id]);
     }

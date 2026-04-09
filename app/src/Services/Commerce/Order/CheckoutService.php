@@ -26,7 +26,7 @@ use App\Repositories\User\UserRepository;
 final class CheckoutService implements ICheckoutService
 {
     // Builds the default checkout service dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new OrderRepository(),
@@ -34,7 +34,7 @@ final class CheckoutService implements ICheckoutService
             new PaymentRepository(),
             new TicketRecordRepository(),
             new UserRepository(),
-            OrderLineReader::createDefault(),
+            OrderLineReader::createWithDefaultDependencies(),
         );
     }
 
@@ -62,8 +62,8 @@ final class CheckoutService implements ICheckoutService
             customerEmail: $user->email,
             customerPhone: (string) ($user->phone ?? ''),
             customerAddress: (string) ($user->address ?? ''),
-            lines: $this->orderLineReader->map($orderItems),
-            itemCount: $this->itemCount($orderItems),
+            lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
+            itemCount: $this->countLineQuantities($orderItems),
             totalAmount: $order->totalAmount,
         );
     }
@@ -82,7 +82,7 @@ final class CheckoutService implements ICheckoutService
             status: $order->status,
             createdAt: (string) ($order->createdAt ?? ''),
             totalAmount: $order->totalAmount,
-            lines: $this->orderLineReader->map($orderItems),
+            lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
             paymentMethod: $latestPayment?->paymentMethod,
             paymentStatus: $latestPayment?->status,
             paymentDueAt: $this->paymentDueAt($order, $firstPayment),
@@ -194,7 +194,7 @@ final class CheckoutService implements ICheckoutService
     }
 
     // Counts the total visible quantity for one order summary. //
-    private function itemCount(array $orderItems): int
+    private function countLineQuantities(array $orderItems): int
     {
         return array_sum(array_map(static fn(OrderItem $orderItem): int => $orderItem->quantity, $orderItems));
     }

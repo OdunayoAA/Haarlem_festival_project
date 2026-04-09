@@ -430,7 +430,13 @@ final class DanceArtistCrudService
     // Maps the fixed stat inputs into stored stat models. //
     private function mapStatsToModels(AdminArtistFormInput $input): array
     {
-        return array_values(array_filter(array_map(static fn(AdminArtistStatInput $item): ArtistStat => new ArtistStat($item->id, 0, $item->statKey, $item->statValue, $item->statLabel, $item->sortOrder), $input->stats), static fn(ArtistStat $item): bool => trim($item->statValue) !== '' || trim($item->statLabel) !== ''));
+        return array_values(array_filter(array_map(fn(AdminArtistStatInput $item): ArtistStat => new ArtistStat($item->id, 0, $this->resolveStatKey($item), $item->statValue, $item->statLabel, $item->sortOrder), $input->stats), static fn(ArtistStat $item): bool => trim($item->statValue) !== '' || trim($item->statLabel) !== ''));
+    }
+
+    private function resolveStatKey(AdminArtistStatInput $item): string
+    {
+        $key = trim($item->statKey);
+        return $key !== '' ? $key : 'stat_' . $item->sortOrder;
     }
 
     /**

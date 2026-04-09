@@ -28,19 +28,19 @@ final class YummyAdminController extends Controller
     public function __construct(private IYummyAdminService $service) {}
 
     // Get: Loads the fixed Yummy landing editor. //
-    public function edit(): void
+    public function showLandingPageEditor(): void
     {
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getLandingPageState());
+            $this->renderLandingPageEditor($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
     }
 
     // Post: Updates the fixed Yummy landing sections. //
-    public function update(): void
+    public function saveLandingPageChanges(): void
     {
         $this->requireAdmin();
 
@@ -50,12 +50,12 @@ final class YummyAdminController extends Controller
             $this->ok('/admin/yummy', 'Yummy landing page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
-            $this->renderState($state);
+            $this->renderLandingPageEditor($state);
         }
     }
 
     // Loads the fixed Yummy landing editor view. //
-    private function renderState(YummyLandingPageState $state): void
+    private function renderLandingPageEditor(YummyLandingPageState $state): void
     {
         $this->view('admin/yummy/landing', [
             'viewModel' => YummyLandingPageAdminViewModel::fromState($state),
@@ -64,20 +64,20 @@ final class YummyAdminController extends Controller
     }
 
     // Get: Loads the fixed Yummy event detail editor. //
-    public function editEventPage(array $vars = []): void
+    public function showEventDetailPageEditor(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
 
         try {
-            $this->renderEventState($this->service->getDetailPageState($eventId), $eventId);
+            $this->renderEventDetailPageEditor($this->service->getDetailPageState($eventId), $eventId);
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/yummy/events', $exception->getMessage());
         }
     }
 
     // Post: Updates the fixed Yummy event detail sections. //
-    public function updateEventPage(array $vars = []): void
+    public function saveEventDetailPageChanges(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
@@ -88,12 +88,12 @@ final class YummyAdminController extends Controller
             $this->ok('/admin/yummy/events/' . $eventId . '/page', 'Yummy detail page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $state = $this->service->getDetailPageState($eventId)->withFormError($exception->getMessage());
-            $this->renderEventState($state, $eventId);
+            $this->renderEventDetailPageEditor($state, $eventId);
         }
     }
 
     // Loads the fixed Yummy event detail editor view. //
-    private function renderEventState(YummyDetailPageState $state, int $eventId): void
+    private function renderEventDetailPageEditor(YummyDetailPageState $state, int $eventId): void
     {
         $this->view('admin/yummy/detail', [
             'viewModel' => YummyDetailPageAdminViewModel::fromState($state),
@@ -102,43 +102,43 @@ final class YummyAdminController extends Controller
     }
 
     // Get: Loads the Yummy event library. //
-    public function showEvents(): void
+    public function showEventList(): void
     {
         $this->requireAdmin();
         $this->view('admin/events/index', ['viewModel' => EventIndexViewModel::fromSummaries($this->service->getEvents(), EventType::Yummy), 'csrfToken' => $this->csrfToken()]);
     }
 
     // Get: Loads the Yummy create-event form. //
-    public function showCreateEventForm(): void
+    public function showCreateEventEditor(): void
     {
         $this->requireAdmin();
-        $this->renderEventForm($this->service->getCreateEventState());
+        $this->renderEventEditor($this->service->getCreateEventState());
     }
 
     // Post: Stores one new Yummy event. //
-    public function storeEvent(): void
+    public function createEventFromForm(): void
     {
         $this->requireAdmin();
-        $this->saveEvent(fn(): AdminEventFormState => $this->service->getSubmittedCreateEventState($_POST, $_FILES), fn(AdminEventFormState $state): int => $this->service->createEvent($state, $this->sessionUserId()), '/admin/yummy/events', 'Yummy event created successfully.');
+        $this->persistEventForm(fn(): AdminEventFormState => $this->service->getSubmittedCreateEventState($_POST, $_FILES), fn(AdminEventFormState $state): int => $this->service->createEvent($state, $this->sessionUserId()), '/admin/yummy/events', 'Yummy event created successfully.');
     }
 
     // Get: Loads one Yummy event into the edit form. //
-    public function editEvent(array $vars = []): void
+    public function showEditEventEditor(array $vars = []): void
     {
         $this->requireAdmin();
-        $this->renderEventForm($this->service->getEditEventState((int) ($vars['id'] ?? 0)));
+        $this->renderEventEditor($this->service->getEditEventState((int) ($vars['id'] ?? 0)));
     }
 
     // Post: Updates one Yummy event. //
-    public function updateEvent(array $vars = []): void
+    public function saveEventChanges(array $vars = []): void
     {
         $this->requireAdmin();
         $eventId = (int) ($vars['id'] ?? 0);
-        $this->saveEvent(fn(): AdminEventFormState => $this->service->getSubmittedEditEventState($eventId, $_POST, $_FILES), fn(AdminEventFormState $state): bool => $this->service->updateEvent($state), '/admin/yummy/events', 'Yummy event updated successfully.');
+        $this->persistEventForm(fn(): AdminEventFormState => $this->service->getSubmittedEditEventState($eventId, $_POST, $_FILES), fn(AdminEventFormState $state): bool => $this->service->updateEvent($state), '/admin/yummy/events', 'Yummy event updated successfully.');
     }
 
     // Post: Deletes one Yummy event. //
-    public function deleteEvent(array $vars = []): void
+    public function removeEvent(array $vars = []): void
     {
         $this->requireAdmin();
         $this->requireCsrfToken();
@@ -147,22 +147,22 @@ final class YummyAdminController extends Controller
     }
 
     // Loads the Yummy event form view. //
-    private function renderEventForm(AdminEventFormState $state): void
+    private function renderEventEditor(AdminEventFormState $state): void
     {
         $this->view('admin/events/edit', ['viewModel' => EventFormViewModel::fromFormState($state), 'csrfToken' => $this->csrfToken()]);
     }
 
     // Saves one submitted Yummy event form or re-renders it with errors. //
-    private function saveEvent(callable $stateLoader, callable $saveAction, string $redirect, string $successMessage): void
+    private function persistEventForm(callable $stateLoader, callable $saveAction, string $redirect, string $successMessage): void
     {
         try {
             $this->requireCsrfToken();
             $state = $stateLoader();
-            if ($state->errors->hasAny()) { $this->renderEventForm($state); return; }
+            if ($state->errors->hasAny()) { $this->renderEventEditor($state); return; }
             $saveAction($state);
             $this->ok($redirect, $successMessage);
         } catch (ConflictException|NotFoundException|ForbiddenException $exception) {
-            $this->renderEventForm(($state ?? $this->service->getCreateEventState())->withFormError($exception->getMessage()));
+            $this->renderEventEditor(($state ?? $this->service->getCreateEventState())->withFormError($exception->getMessage()));
         }
     }
 }

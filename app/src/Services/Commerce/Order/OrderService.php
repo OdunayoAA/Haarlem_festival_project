@@ -36,7 +36,7 @@ use App\Repositories\Ticket\TicketRepository;
 final class OrderService implements IOrderService
 {
     // Builds the default order service dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new OrderRepository(),
@@ -48,7 +48,7 @@ final class OrderService implements IOrderService
             new LocationRepository(),
             new HallRepository(),
             new OrderCatalogMapper(),
-            OrderLineReader::createDefault(),
+            OrderLineReader::createWithDefaultDependencies(),
         );
     }
 
@@ -82,8 +82,8 @@ final class OrderService implements IOrderService
             return new OrderCart(null, 'cart', [], 0, 0.0);
         }
 
-        $lines = $this->orderLineReader->map($this->orderItemRepository->findByOrderId($order->id ?? 0));
-        return new OrderCart($order->id, $order->status, $lines, $this->itemCount($lines), $order->totalAmount);
+        $lines = $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findByOrderId($order->id ?? 0));
+        return new OrderCart($order->id, $order->status, $lines, $this->countLineQuantities($lines), $order->totalAmount);
     }
 
     // Loads the add-to-cart catalog for one event page. //
@@ -95,7 +95,7 @@ final class OrderService implements IOrderService
         $locationIds = array_values(array_unique(array_map(static fn(Session $session): int => $session->locationId, $sessions)));
         $hallIds = array_values(array_unique(array_filter(array_map(static fn(Session $session): ?int => $session->hallId, $sessions))));
 
-        return $this->orderCatalogMapper->map(
+        return $this->orderCatalogMapper->mapEventDataToOrderCatalog(
             event: $event,
             sessions: $sessions,
             ticketPricesBySessionId: $this->ticketRepository->findPricingBySessionIds($sessionIds),
@@ -114,7 +114,7 @@ final class OrderService implements IOrderService
         $session = $this->requireSession($ticketPrice->sessionId);
         $this->assertPaidTicketPrice($ticketPrice);
 
-        $this->transaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
+        $this->runInTransaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
             $order = $this->ensureActiveCart($userId);
             $existing = $this->orderItemRepository->findByOrderAndTicketPriceId($order->id ?? 0, $ticketPrice->id);
             $targetQuantity = ($existing?->quantity ?? 0) + $quantity;
@@ -131,7 +131,7 @@ final class OrderService implements IOrderService
         $quantity = $this->normalizeQuantity($quantity);
         $festivalPass = $this->requireFestivalPass($festivalPassId);
 
-        $this->transaction(function () use ($userId, $festivalPass, $quantity): void {
+        $this->runInTransaction(function () use ($userId, $festivalPass, $quantity): void {
             $order = $this->ensureActiveCart($userId);
             $existing = $this->orderItemRepository->findByOrderAndFestivalPassId($order->id ?? 0, $festivalPass->id);
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
@@ -147,16 +147,16 @@ final class OrderService implements IOrderService
         $order = $this->requireActiveCart($userId);
         $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
-        $this->transaction(function () use ($order, $item, $quantity): void {
+        $this->runInTransaction(function () use ($order, $item, $quantity): void {
             if ($quantity <= 0) {
-                $this->orderItemRepository->delete($item->id ?? 0);
+                $this->orderItemRepository->deleteOrderItemById($item->id ?? 0);
                 $this->refreshOrderTotal($order->id ?? 0);
                 return;
             }
 
             $this->assertUpdatedQuantityFits($order, $item, $quantity);
             $item->quantity = $quantity;
-            $this->orderItemRepository->update($item);
+            $this->orderItemRepository->updateOrderItem($item);
             $this->refreshOrderTotal($order->id ?? 0);
         });
     }
@@ -168,8 +168,8 @@ final class OrderService implements IOrderService
         $order = $this->requireActiveCart($userId);
         $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
 
-        $this->transaction(function () use ($order, $item): void {
-            $this->orderItemRepository->delete($item->id ?? 0);
+        $this->runInTransaction(function () use ($order, $item): void {
+            $this->orderItemRepository->deleteOrderItemById($item->id ?? 0);
             $this->refreshOrderTotal($order->id ?? 0);
         });
     }
@@ -205,10 +205,10 @@ final class OrderService implements IOrderService
             throw new ConflictException('Reservation price does not match the selected session.');
         }
 
-        $this->transaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity): void {
+        $this->runInTransaction(function () use ($userId, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity): void {
             $order = $this->ensureActiveCart($userId);
             $this->assertSessionCapacity($session->id ?? 0, $order->id ?? 0, $quantity);
-            $this->orderItemRepository->create($this->newReservationItem($order, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity));
+            $this->orderItemRepository->createOrderItem($this->newReservationItem($order, $ticketPrice, $session, $adults, $children, $dietary, $reservationDate, $quantity));
             $this->refreshOrderTotal($order->id ?? 0);
         });
     }
@@ -221,13 +221,13 @@ final class OrderService implements IOrderService
         $item = $this->requireOrderItem($order->id ?? 0, $orderItemId);
         $newQuantity = max(1, $adults) + max(0, $children);
 
-        $this->transaction(function () use ($order, $item, $adults, $children, $dietary, $newQuantity): void {
+        $this->runInTransaction(function () use ($order, $item, $adults, $children, $dietary, $newQuantity): void {
             $this->assertUpdatedQuantityFits($order, $item, $newQuantity);
             $item->adults = max(1, $adults);
             $item->children = max(0, $children);
             $item->dietary = $dietary;
             $item->quantity = $newQuantity;
-            $this->orderItemRepository->update($item);
+            $this->orderItemRepository->updateOrderItem($item);
             $this->refreshOrderTotal($order->id ?? 0);
         });
     }
@@ -243,7 +243,7 @@ final class OrderService implements IOrderService
         }
 
         $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
-        return array_map(fn(Order $order): UserOrder => $this->mapUserOrder($order, $itemsByOrderId), $orders);
+        return array_map(fn(Order $order): UserOrder => $this->mapOrderToUserSummary($order, $itemsByOrderId), $orders);
     }
 
     // Loads or creates the current editable cart for one user. //
@@ -255,7 +255,7 @@ final class OrderService implements IOrderService
             return $existingOrder;
         }
 
-        $orderId = $this->orderRepository->create(new Order(userId: $userId, totalAmount: 0.0, status: 'cart'));
+        $orderId = $this->orderRepository->createOrder(new Order(userId: $userId, totalAmount: 0.0, status: 'cart'));
         return $this->requireOrder($orderId);
     }
 
@@ -276,11 +276,11 @@ final class OrderService implements IOrderService
     {
         if ($existing !== null) {
             $existing->quantity = $quantity;
-            $this->orderItemRepository->update($existing);
+            $this->orderItemRepository->updateOrderItem($existing);
             return;
         }
 
-        $this->orderItemRepository->create(new OrderItem(
+        $this->orderItemRepository->createOrderItem(new OrderItem(
             orderId: $order->id ?? 0,
             ticketPriceId: $ticketPrice->id,
             quantity: $quantity,
@@ -294,11 +294,11 @@ final class OrderService implements IOrderService
     {
         if ($existing !== null) {
             $existing->quantity = $quantity;
-            $this->orderItemRepository->update($existing);
+            $this->orderItemRepository->updateOrderItem($existing);
             return;
         }
 
-        $this->orderItemRepository->create(new OrderItem(
+        $this->orderItemRepository->createOrderItem(new OrderItem(
             orderId: $order->id ?? 0,
             festivalPassId: $festivalPassId,
             quantity: $quantity,
@@ -328,7 +328,7 @@ final class OrderService implements IOrderService
         $order = $this->requireOrder($orderId);
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
         $totalAmount = array_reduce($orderItems, fn(float $carry, OrderItem $item): float => $carry + ($item->unitPrice * $item->quantity), 0.0);
-        $this->orderRepository->update(new Order($order->id, $order->userId, $totalAmount, $order->status, $order->createdAt));
+        $this->orderRepository->updateOrder(new Order($order->id, $order->userId, $totalAmount, $order->status, $order->createdAt));
     }
 
     // Verifies that the requested line quantity still fits the live paid-only availability. //
@@ -370,19 +370,19 @@ final class OrderService implements IOrderService
     }
 
     // Builds one user-order model from the stored order and its lines. //
-    private function mapUserOrder(Order $order, array $itemsByOrderId): UserOrder
+    private function mapOrderToUserSummary(Order $order, array $itemsByOrderId): UserOrder
     {
         return new UserOrder(
             orderId: $order->id ?? 0,
             status: $order->status,
             createdAt: (string) ($order->createdAt ?? ''),
             totalAmount: $order->totalAmount,
-            lines: $this->orderLineReader->map($itemsByOrderId[$order->id ?? 0] ?? []),
+            lines: $this->orderLineReader->mapOrderItemsToLines($itemsByOrderId[$order->id ?? 0] ?? []),
         );
     }
 
     // Counts the visible quantity in one mapped cart. //
-    private function itemCount(array $lines): int
+    private function countLineQuantities(array $lines): int
     {
         return array_sum(array_map(static fn($line): int => $line->quantity, $lines));
     }
@@ -479,7 +479,7 @@ final class OrderService implements IOrderService
     }
 
     // Runs one cart write operation inside a DB transaction. //
-    private function transaction(callable $callback): void
+    private function runInTransaction(callable $callback): void
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -504,3 +504,4 @@ final class OrderService implements IOrderService
         }
     }
 }
+

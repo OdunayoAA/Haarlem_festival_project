@@ -13,9 +13,9 @@ use App\Services\Commerce\Order\OnlinePaymentService;
 final class PaymentController extends Controller
 {
     /** Builds the default payment controller dependencies. */
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(OnlinePaymentService::createDefault());
+        return new self(OnlinePaymentService::createWithDefaultDependencies());
     }
 
     /** Stores the shared payment service dependency. */
@@ -26,7 +26,7 @@ final class PaymentController extends Controller
     /**
      * POST: starts a new Stripe payment or retries payment for one pending order.
      *
-     * @param array<string, string> $vars Route vars — optional `id` for retry flow.
+     * @param array<string, string> $vars Route vars â€” optional `id` for retry flow.
      */
     public function pay(array $vars = []): void
     {

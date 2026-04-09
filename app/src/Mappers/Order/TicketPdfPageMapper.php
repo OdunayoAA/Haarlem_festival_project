@@ -16,7 +16,7 @@ final class TicketPdfPageMapper
      * @return PdfTicketPage[]
      */
     // Maps the paid order ticket data into printable PDF ticket pages. //
-    public function map(User $user, Order $order, array $lines, array $ticketsByOrderItem): array
+    public function mapOrderLinesToTicketPages(User $user, Order $order, array $lines, array $ticketsByOrderItem): array
     {
         $pages = [];
 
@@ -40,21 +40,22 @@ final class TicketPdfPageMapper
     private function ticketLines(User $user, Order $order, OrderLine $line, Ticket $ticket): array
     {
         return [
-            'Customer: ' . $this->displayValue($user->name),
-            'Email: ' . $this->displayValue($user->email),
+            'Customer: ' . $this->normalizeDisplayValue($user->name),
+            'Email: ' . $this->normalizeDisplayValue($user->email),
             'Order number: ' . ($order->id ?? 0),
             'Event: ' . $line->eventTitle,
             'Ticket: ' . $line->lineTitle,
-            'Details: ' . $this->displayValue($line->lineSubtitle),
+            'Details: ' . $this->normalizeDisplayValue($line->lineSubtitle),
             'Status: ' . strtoupper($ticket->status),
             'Present this QR code at the entrance.',
         ];
     }
 
     // Formats one printable value for the ticket PDF. //
-    private function displayValue(?string $value): string
+    private function normalizeDisplayValue(?string $value): string
     {
         $trimmedValue = trim((string) $value);
         return $trimmedValue !== '' ? $trimmedValue : '-';
     }
 }
+

@@ -9,5 +9,6 @@ interface ITicketPdfDocumentBuilder
     /**
      * @param PdfTicketPage[] $pages
      */
-    public function build(string $title, array $pages): string;
+    public function buildTicketPdfDocument(string $title, array $pages): string;
 }
+

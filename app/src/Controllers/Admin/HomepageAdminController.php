@@ -22,19 +22,19 @@ final class HomepageAdminController extends Controller
     public function __construct(private IHomepageAdminService $service) {}
 
     // Get: Loads the fixed homepage landing editor. //
-    public function edit(): void
+    public function showLandingPageEditor(): void
     {
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getLandingPageState());
+            $this->renderLandingPageEditor($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
     }
 
     // Post: Updates the fixed homepage landing sections. //
-    public function update(): void
+    public function saveLandingPageChanges(): void
     {
         $this->requireAdmin();
 
@@ -44,12 +44,12 @@ final class HomepageAdminController extends Controller
             $this->ok('/admin/homepage', 'Homepage updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
             $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
-            $this->renderState($state);
+            $this->renderLandingPageEditor($state);
         }
     }
 
     // Loads the fixed homepage editor view. //
-    private function renderState(HomepageLandingPageState $state): void
+    private function renderLandingPageEditor(HomepageLandingPageState $state): void
     {
         $this->view('admin/homepage/landing', [
             'viewModel' => HomepageLandingPageAdminViewModel::fromState($state),

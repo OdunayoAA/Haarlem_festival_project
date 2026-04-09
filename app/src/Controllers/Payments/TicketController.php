@@ -12,9 +12,9 @@ use App\ViewModels\Order\TicketPageViewModel;
 
 final class TicketController extends Controller
 {
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(OrderFulfillmentService::createDefault(), new TicketQrCodeBuilder());
+        return new self(OrderFulfillmentService::createWithDefaultDependencies(), new TicketQrCodeBuilder());
     }
 
     public function __construct(
@@ -31,7 +31,7 @@ final class TicketController extends Controller
 
         try {
             $ticket = $this->orderFulfillmentService->getUserTicket($userId, $ticketCode);
-            $qrSvg = $this->ticketQrCodeBuilder->svg($ticket->ticketCode);
+            $qrSvg = $this->ticketQrCodeBuilder->buildQrCodeSvg($ticket->ticketCode);
 
             $this->view('orders/ticket', [
                 'viewModel' => TicketPageViewModel::fromTicket($ticket, $qrSvg),
@@ -41,3 +41,4 @@ final class TicketController extends Controller
         }
     }
 }
+

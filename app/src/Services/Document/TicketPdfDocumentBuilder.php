@@ -10,7 +10,7 @@ use Endroid\QrCode\Writer\PdfWriter;
 final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
 {
     // Builds the ticket PDF with one QR ticket page per generated ticket. //
-    public function build(string $title, array $pages): string
+    public function buildTicketPdfDocument(string $title, array $pages): string
     {
         $this->requireFpdf();
 
@@ -36,10 +36,10 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $pdf->AddPage();
         $pdf->SetFont('Arial', 'B', 18);
         $pdf->SetXY(20, 18);
-        $pdf->Cell(170, 10, $this->normalize($title), 0, 1);
+        $pdf->Cell(170, 10, $this->normalizePdfText($title), 0, 1);
         $pdf->SetFont('Arial', '', 12);
         $pdf->SetXY(20, 40);
-        $pdf->MultiCell(170, 8, $this->normalize('No tickets were generated for this order.'), 0, 'L');
+        $pdf->MultiCell(170, 8, $this->normalizePdfText('No tickets were generated for this order.'), 0, 'L');
     }
 
     // Adds one ticket page with its QR code and readable details. //
@@ -48,7 +48,7 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $pdf->AddPage();
         $pdf->SetFont('Arial', 'B', 18);
         $pdf->SetXY(20, 18);
-        $pdf->Cell(170, 10, $this->normalize($page->title), 0, 1);
+        $pdf->Cell(170, 10, $this->normalizePdfText($page->title), 0, 1);
 
         (new PdfWriter())->write(
             new QrCode(
@@ -69,17 +69,17 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $pdf->SetXY(88, 36);
 
         foreach ($page->lines as $line) {
-            $pdf->MultiCell(100, 7, $this->normalize($line), 0, 'L');
+            $pdf->MultiCell(100, 7, $this->normalizePdfText($line), 0, 'L');
         }
 
         $pdf->Ln(4);
         $pdf->SetFont('Arial', 'B', 12);
         $pdf->SetX(88);
-        $pdf->MultiCell(100, 7, $this->normalize('Ticket code: ' . $page->ticketCode), 0, 'L');
+        $pdf->MultiCell(100, 7, $this->normalizePdfText('Ticket code: ' . $page->ticketCode), 0, 'L');
     }
 
     // Normalizes one printable ticket value into a PDF-safe ASCII string. //
-    private function normalize(string $value): string
+    private function normalizePdfText(string $value): string
     {
         $trimmedValue = trim($value);
         $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $trimmedValue);
@@ -106,4 +106,5 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         throw new ConflictException('Ticket PDF generation is not available because FPDF is not installed.');
     }
 }
+
 

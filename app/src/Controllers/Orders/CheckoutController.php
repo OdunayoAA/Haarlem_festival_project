@@ -13,9 +13,9 @@ use App\ViewModels\Order\OrderDetailPageViewModel;
 final class CheckoutController extends Controller
 {
     // Builds the default checkout controller dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(CheckoutService::createDefault());
+        return new self(CheckoutService::createWithDefaultDependencies());
     }
 
     // Stores the shared checkout service dependency. //

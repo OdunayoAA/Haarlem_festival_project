@@ -25,7 +25,7 @@ final class OrderCatalogMapper
      * @param array<int, Location> $locationsById
      * @param array<int, Hall> $hallsById
      */
-    public function map(
+    public function mapEventDataToOrderCatalog(
         Event $event,
         array $sessions,
         array $ticketPricesBySessionId,

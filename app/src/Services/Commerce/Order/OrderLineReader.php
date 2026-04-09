@@ -20,7 +20,7 @@ use App\Repositories\Ticket\TicketRepository;
 
 final class OrderLineReader
 {
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new TicketRepository(),
@@ -50,7 +50,7 @@ final class OrderLineReader
      * @param OrderItem[] $orderItems
      * @return array<int, \App\Models\Commerce\Order\OrderLine>
      */
-    public function map(array $orderItems): array
+    public function mapOrderItemsToLines(array $orderItems): array
     {
         if ($orderItems === []) {
             return [];
@@ -62,7 +62,7 @@ final class OrderLineReader
         $locationsById = $this->locationRepository->findByIds($this->locationIds($sessionsById));
         $festivalPassesById = $this->festivalPassRepository->findByIds($this->festivalPassIds($orderItems));
 
-        return $this->orderLineMapper->map(
+        return $this->orderLineMapper->mapOrderItemsToOrderLines(
             orderItems: $orderItems,
             ticketPricesById: $ticketPricesById,
             sessionsById: $sessionsById,

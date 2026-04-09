@@ -37,7 +37,7 @@ final class OrderIndexViewModel
             totalOrders: count($summaries),
             paidOrders: count($paidOrders),
             paidAmountLabel: 'EUR ' . number_format($paidAmount, 2),
-            exportForm: OrderExportFormViewModel::createDefault(),
+            exportForm: OrderExportFormViewModel::createDefaultExportForm(),
         );
     }
 }

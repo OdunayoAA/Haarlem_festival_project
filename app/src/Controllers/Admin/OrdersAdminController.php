@@ -18,11 +18,11 @@ use App\ViewModels\Admin\Orders\OrderIndexViewModel;
 final class OrdersAdminController extends Controller
 {
     // Builds the default admin-order controller dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
-            AdminOrderService::createDefault(),
-            OrderFulfillmentService::createDefault(),
+            AdminOrderService::createWithDefaultDependencies(),
+            OrderFulfillmentService::createWithDefaultDependencies(),
         );
     }
 
@@ -33,17 +33,17 @@ final class OrdersAdminController extends Controller
     ) {}
 
     // Get: loads the admin order library. //
-    public function showOrders(array $vars = []): void
+    public function showOrderList(array $vars = []): void
     {
         $this->requireAdmin();
 
         $this->view('admin/orders/index', [
-            'viewModel' => OrderIndexViewModel::fromSummaries($this->adminOrderService->getOrders()),
+            'viewModel' => OrderIndexViewModel::fromSummaries($this->adminOrderService->getOrderSummaries()),
         ]);
     }
 
     // Get: loads one order detail page for admin review and printing. //
-    public function showOrderDetails(array $vars = []): void
+    public function showOrderDetail(array $vars = []): void
     {
         $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
@@ -59,7 +59,7 @@ final class OrdersAdminController extends Controller
     }
 
     // Post: marks one pending order as paid so the shared fulfillment flow can generate tickets. //
-    public function markOrderAsPaid(array $vars = []): void
+    public function markPaidOrder(array $vars = []): void
     {
         $this->requireAdmin();
         $orderId = (int) ($vars['id'] ?? 0);
@@ -92,12 +92,12 @@ final class OrdersAdminController extends Controller
     }
 
     // Get: streams the admin order export in the selected format and column set. //
-    public function exportOrders(array $vars = []): void
+    public function downloadOrderExport(array $vars = []): void
     {
         $this->requireAdmin();
 
         try {
-            $file = $this->adminOrderService->exportOrders(AdminOrderExportSelection::fromRequest($_GET));
+            $file = $this->adminOrderService->exportOrdersAsFile(AdminOrderExportSelection::fromRequest($_GET));
             header('Content-Type: ' . $file->contentType);
             header('Content-Disposition: attachment; filename="' . $file->fileName . '"');
             echo $file->content;

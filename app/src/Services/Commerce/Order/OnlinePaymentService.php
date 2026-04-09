@@ -26,7 +26,7 @@ use App\Repositories\User\UserRepository;
 final class OnlinePaymentService implements IOnlinePaymentService
 {
     /** Builds the default online-payment service dependencies. */
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new OrderRepository(),
@@ -35,8 +35,8 @@ final class OnlinePaymentService implements IOnlinePaymentService
             new UserRepository(),
             new StripeApiClient(),
             new StripeWebhookVerifier(),
-            OrderLineReader::createDefault(),
-            OrderFulfillmentService::createDefault(),
+            OrderLineReader::createWithDefaultDependencies(),
+            OrderFulfillmentService::createWithDefaultDependencies(),
         );
     }
 
@@ -163,7 +163,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Moves the current cart into the payment flow and stores the first attempt. */
     private function placeCartForPayment(int $userId): Order
     {
-        return $this->transaction(function () use ($userId): Order {
+        return $this->runInTransaction(function () use ($userId): Order {
             $order = $this->requireCart($userId);
             $this->requireOrderItems($order->id ?? 0);
             $this->markOrderPending($order);
@@ -175,7 +175,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Stores another payment attempt for one pending order inside the retry window. */
     private function startRetryPayment(int $userId, int $orderId): Order
     {
-        return $this->transaction(function () use ($userId, $orderId): Order {
+        return $this->runInTransaction(function () use ($userId, $orderId): Order {
             $order = $this->requireOwnedOrder($userId, $orderId);
 
             if ($order->status !== 'pending') {
@@ -200,7 +200,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
             $session = $this->stripeApiClient->createCheckoutSession(
                 order: $order,
                 user: $user,
-                orderLines: $this->orderLineReader->map($this->orderItemRepository->findByOrderId($order->id ?? 0)),
+                orderLines: $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findByOrderId($order->id ?? 0)),
                 successUrl: $this->successUrl($order->id ?? 0),
                 cancelUrl: $this->cancelUrl($order->id ?? 0),
             );
@@ -280,7 +280,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Marks one cart order as pending so it becomes a placed order. */
     private function markOrderPending(Order $order): void
     {
-        $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'pending', $order->createdAt));
+        $this->orderRepository->updateOrder(new Order($order->id, $order->userId, $order->totalAmount, 'pending', $order->createdAt));
     }
 
     /** Stores one pending payment attempt for the selected order. */
@@ -347,7 +347,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     }
 
     /** Runs one payment write operation inside a DB transaction with automatic rollback. */
-    private function transaction(callable $callback): mixed
+    private function runInTransaction(callable $callback): mixed
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();

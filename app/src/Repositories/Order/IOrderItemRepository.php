@@ -28,11 +28,11 @@ interface IOrderItemRepository
      */
     public function existsForTicketPriceIds(array $ticketPriceIds): bool;
 
-    public function create(OrderItem $orderItem): int;
+    public function createOrderItem(OrderItem $orderItem): int;
 
-    public function update(OrderItem $orderItem): bool;
+    public function updateOrderItem(OrderItem $orderItem): bool;
 
-    public function delete(int $id): bool;
+    public function deleteOrderItemById(int $id): bool;
 
     public function deleteByOrderId(int $orderId): bool;
 }

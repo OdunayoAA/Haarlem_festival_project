@@ -14,11 +14,11 @@ interface IOrderRepository
     public function findByUserId(int $userId): array;
 
     // Loads every placed order for the admin library. //
-    public function findAll(): array;
+    public function findAllOrders(): array;
 
-    public function create(Order $order): int;
+    public function createOrder(Order $order): int;
 
-    public function update(Order $order): bool;
+    public function updateOrder(Order $order): bool;
 
     public function countActiveCartItemsByUserId(int $userId): int;
 }

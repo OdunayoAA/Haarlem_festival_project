@@ -16,7 +16,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     ';
 
     // Maps one order row into the typed shared order model. //
-    private function mapRowToOrder(array $row): Order
+    private function hydrateOrderFromRow(array $row): Order
     {
         return Order::fromRow($row);
     }
@@ -25,7 +25,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     public function findById(int $id): ?Order
     {
         $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1', [$id]);
-        return $row ? $this->mapRowToOrder($row) : null;
+        return $row ? $this->hydrateOrderFromRow($row) : null;
     }
 
     // Loads the current editable cart order for one user. //
@@ -41,7 +41,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
             [$userId]
         );
 
-        return $row ? $this->mapRowToOrder($row) : null;
+        return $row ? $this->hydrateOrderFromRow($row) : null;
     }
 
     // Loads every placed order for one user, newest first. //
@@ -56,11 +56,11 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
             [$userId, 'cart']
         );
 
-        return array_map(fn(array $row): Order => $this->mapRowToOrder($row), $rows);
+        return array_map(fn(array $row): Order => $this->hydrateOrderFromRow($row), $rows);
     }
 
     // Loads every placed order for the admin order library. //
-    public function findAll(): array
+    public function findAllOrders(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -70,11 +70,11 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
             ['cart']
         );
 
-        return array_map(fn(array $row): Order => $this->mapRowToOrder($row), $rows);
+        return array_map(fn(array $row): Order => $this->hydrateOrderFromRow($row), $rows);
     }
 
     // Creates one order row. //
-    public function create(Order $order): int
+    public function createOrder(Order $order): int
     {
         $this->exec(
             'INSERT INTO orders (user_id, total_amount, status) VALUES (?, ?, ?)',
@@ -85,7 +85,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     }
 
     // Updates one existing order row. //
-    public function update(Order $order): bool
+    public function updateOrder(Order $order): bool
     {
         return $this->exec(
             'UPDATE orders

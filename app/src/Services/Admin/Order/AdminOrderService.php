@@ -26,14 +26,14 @@ use App\Services\Commerce\Order\OrderLineReader;
 final class AdminOrderService implements IAdminOrderService
 {
     // Builds the default admin-order service dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new OrderRepository(),
             new OrderItemRepository(),
             new UserRepository(),
             new PaymentRepository(),
-            OrderLineReader::createDefault(),
+            OrderLineReader::createWithDefaultDependencies(),
             new AdminOrderExportRowMapper(),
         );
     }
@@ -49,9 +49,9 @@ final class AdminOrderService implements IAdminOrderService
     ) {}
 
     // Loads the admin order library summary from the shared order pipeline. //
-    public function getOrders(): array
+    public function getOrderSummaries(): array
     {
-        $orders = $this->orderRepository->findAll();
+        $orders = $this->orderRepository->findAllOrders();
 
         if ($orders === []) {
             return [];
@@ -59,7 +59,7 @@ final class AdminOrderService implements IAdminOrderService
 
         $usersById = $this->userRepository->findByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
         $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
-        return array_map(fn(Order $order): AdminOrderSummary => $this->mapSummary($order, $usersById, $itemsByOrderId), $orders);
+        return array_map(fn(Order $order): AdminOrderSummary => $this->mapOrderToSummary($order, $usersById, $itemsByOrderId), $orders);
     }
 
     // Loads the full admin order detail with readable lines and payments. //
@@ -68,33 +68,33 @@ final class AdminOrderService implements IAdminOrderService
         $order = $this->requireOrder($orderId);
         $user = $this->userRepository->find($order->userId);
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
-        $summary = new AdminOrderSummary($order->id ?? 0, $order->userId, (string) ($user?->name ?? 'Unknown user'), (string) ($user?->email ?? ''), $order->status, (string) ($order->createdAt ?? ''), $order->totalAmount, $this->itemCount($orderItems));
-        return new AdminOrderDetail($summary, $this->orderLineReader->map($orderItems), $this->paymentRepository->findByOrderId($orderId));
+        $summary = new AdminOrderSummary($order->id ?? 0, $order->userId, (string) ($user?->name ?? 'Unknown user'), (string) ($user?->email ?? ''), $order->status, (string) ($order->createdAt ?? ''), $order->totalAmount, $this->countOrderItems($orderItems));
+        return new AdminOrderDetail($summary, $this->orderLineReader->mapOrderItemsToLines($orderItems), $this->paymentRepository->findByOrderId($orderId));
     }
 
     // Exports the current admin order library into the selected file format. //
-    public function exportOrders(AdminOrderExportSelection $selection): AdminOrderExportFile
+    public function exportOrdersAsFile(AdminOrderExportSelection $selection): AdminOrderExportFile
     {
         if (!$selection->hasSelectedColumns()) {
             throw new ValidationException('Select at least one export column.');
         }
 
-        $rows = $this->exportRows();
-        return $selection->format === AdminOrderExportSelection::FORMAT_EXCEL ? $this->excelExport($selection, $rows) : $this->csvExport($selection, $rows);
+        $rows = $this->loadAndMapExportRows();
+        return $selection->format === AdminOrderExportSelection::FORMAT_EXCEL ? $this->buildExcelFileFromRows($selection, $rows) : $this->buildCsvFileFromRows($selection, $rows);
     }
 
     // Maps one admin summary row from the stored order data. //
-    private function mapSummary(Order $order, array $usersById, array $itemsByOrderId): AdminOrderSummary
+    private function mapOrderToSummary(Order $order, array $usersById, array $itemsByOrderId): AdminOrderSummary
     {
         $user = $usersById[$order->userId] ?? null;
-        $itemCount = $this->itemCount($itemsByOrderId[$order->id ?? 0] ?? []);
+        $itemCount = $this->countOrderItems($itemsByOrderId[$order->id ?? 0] ?? []);
         return new AdminOrderSummary($order->id ?? 0, $order->userId, (string) ($user?->name ?? 'Unknown user'), (string) ($user?->email ?? ''), $order->status, (string) ($order->createdAt ?? ''), $order->totalAmount, $itemCount);
     }
 
     // Loads the export sources and maps them into typed export rows. //
-    private function exportRows(): array
+    private function loadAndMapExportRows(): array
     {
-        $orders = $this->orderRepository->findAll();
+        $orders = $this->orderRepository->findAllOrders();
         $orderIds = array_values(array_filter(array_map(static fn(Order $order): ?int => $order->id, $orders)));
         $usersById = $this->userRepository->findByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
         $latestPayments = $this->paymentRepository->findLatestByOrderIds($orderIds);
@@ -103,20 +103,20 @@ final class AdminOrderService implements IAdminOrderService
 
         foreach ($orders as $order) {
             $orderId = $order->id ?? 0;
-            $sources[] = new AdminOrderExportSource($order, $usersById[$order->userId] ?? null, $latestPayments[$orderId] ?? null, $this->orderLineReader->map($orderItemsByOrderId[$orderId] ?? []));
+            $sources[] = new AdminOrderExportSource($order, $usersById[$order->userId] ?? null, $latestPayments[$orderId] ?? null, $this->orderLineReader->mapOrderItemsToLines($orderItemsByOrderId[$orderId] ?? []));
         }
 
-        return $this->adminOrderExportRowMapper->map($sources);
+        return $this->adminOrderExportRowMapper->mapSourcesToExportRows($sources);
     }
 
     // Builds the selected admin order export as CSV text. //
-    private function csvExport(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
+    private function buildCsvFileFromRows(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
     {
         $handle = fopen('php://temp', 'r+');
-        fputcsv($handle, $this->headers($selection), ',', '"', '\\');
+        fputcsv($handle, $this->buildSelectedColumnHeaders($selection), ',', '"', '\\');
 
         foreach ($rows as $row) {
-            fputcsv($handle, $this->row($selection, $row), ',', '"', '\\');
+            fputcsv($handle, $this->buildSelectedColumnRowValues($selection, $row), ',', '"', '\\');
         }
 
         rewind($handle);
@@ -126,17 +126,17 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     // Builds the selected admin order export as an Excel-readable HTML table. //
-    private function excelExport(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
+    private function buildExcelFileFromRows(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
     {
         $columns = $selection->selectedColumns();
-        $headerCells = array_map(fn(string $column): string => '<th style="' . $this->excelCellStyle($column, true) . '">' . htmlspecialchars(AdminOrderExportSelection::columns()[$column] ?? $column, ENT_QUOTES, 'UTF-8') . '</th>', $columns);
+        $headerCells = array_map(fn(string $column): string => '<th style="' . $this->buildExcelCellStyle($column, true) . '">' . htmlspecialchars(AdminOrderExportSelection::columns()[$column] ?? $column, ENT_QUOTES, 'UTF-8') . '</th>', $columns);
         $tableRows = [];
 
         foreach ($rows as $row) {
             $cells = [];
 
             foreach ($columns as $column) {
-                $cells[] = '<td style="' . $this->excelCellStyle($column, false) . '">' . htmlspecialchars($this->columnValue($column, $row), ENT_QUOTES, 'UTF-8') . '</td>';
+                $cells[] = '<td style="' . $this->buildExcelCellStyle($column, false) . '">' . htmlspecialchars($this->resolveExportColumnValue($column, $row), ENT_QUOTES, 'UTF-8') . '</td>';
             }
 
             $tableRows[] = '<tr>' . implode('', $cells) . '</tr>';
@@ -146,7 +146,7 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     // Builds the export header row from the selected column list. //
-    private function headers(AdminOrderExportSelection $selection): array
+    private function buildSelectedColumnHeaders(AdminOrderExportSelection $selection): array
     {
         $headers = [];
 
@@ -158,19 +158,19 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     // Builds one export data row from the selected typed export row. //
-    private function row(AdminOrderExportSelection $selection, AdminOrderExportRow $row): array
+    private function buildSelectedColumnRowValues(AdminOrderExportSelection $selection, AdminOrderExportRow $row): array
     {
         $values = [];
 
         foreach ($selection->selectedColumns() as $column) {
-            $values[] = $this->columnValue($column, $row);
+            $values[] = $this->resolveExportColumnValue($column, $row);
         }
 
         return $values;
     }
 
     // Resolves one export cell value from the typed export row. //
-    private function columnValue(string $column, AdminOrderExportRow $row): string
+    private function resolveExportColumnValue(string $column, AdminOrderExportRow $row): string
     {
         return match ($column) {
             AdminOrderExportSelection::COLUMN_ORDER_ID => $row->orderId,
@@ -201,7 +201,7 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     // Applies simple Excel-friendly styling so exported dates stay readable. //
-    private function excelCellStyle(string $column, bool $header): string
+    private function buildExcelCellStyle(string $column, bool $header): string
     {
         $style = 'padding:6px;border:1px solid #d9d9d9;';
         $style .= $header ? 'font-weight:bold;background:#f3f4f6;' : '';
@@ -221,7 +221,7 @@ final class AdminOrderService implements IAdminOrderService
     }
 
     // Counts the total visible quantity for one order summary. //
-    private function itemCount(array $orderItems): int
+    private function countOrderItems(array $orderItems): int
     {
         return array_sum(array_map(static fn(OrderItem $orderItem): int => $orderItem->quantity, $orderItems));
     }

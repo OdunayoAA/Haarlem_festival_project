@@ -27,7 +27,7 @@ final class OrderLineMapper
      * @param array<int, EventType> $eventTypesById
      * @return OrderLine[]
      */
-    public function map(
+    public function mapOrderItemsToOrderLines(
         array $orderItems,
         array $ticketPricesById,
         array $sessionsById,
@@ -141,11 +141,11 @@ final class OrderLineMapper
         $locationName = $locationsById[$session->locationId]->name ?? 'Venue';
 
         return $date->format('D d M Y')
-            . ' · '
+            . ' Â· '
             . substr($session->startTime, 0, 5)
             . ' - '
             . substr($session->endTime, 0, 5)
-            . ' · '
+            . ' Â· '
             . $locationName;
     }
 }

@@ -5,9 +5,9 @@ namespace App\Services\Document;
 final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
 {
     // This method builds one simple multi-page PDF from a title and plain text lines.
-    public function build(string $title, array $lines): string
+    public function buildTextPdfDocument(string $title, array $lines): string
     {
-        return $this->document($this->pageStreams($title, $lines));
+        return $this->buildPdfDocument($this->pageStreams($title, $lines));
     }
 
     // This method splits the plain text content into printable PDF text streams.
@@ -42,11 +42,11 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
 
 
     // This method renders the final PDF document with a shared font and one stream per page.
-    private function document(array $pageStreams): string
+    private function buildPdfDocument(array $pageStreams): string
     {
         $objects = [
             1 => '<< /Type /Catalog /Pages 2 0 R >>',
-            2 => $this->pagesObject($pageStreams),
+            2 => $this->buildPagesObject($pageStreams),
             3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
         ];
 
@@ -54,15 +54,15 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
             $pageObjectId = 4 + ($index * 2);
             $contentObjectId = $pageObjectId + 1;
             $objects[$pageObjectId] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ' . $contentObjectId . ' 0 R >>';
-            $objects[$contentObjectId] = $this->contentObject($pageStream);
+            $objects[$contentObjectId] = $this->buildContentObject($pageStream);
         }
 
         ksort($objects);
-        return $this->pdfFromObjects($objects);
+        return $this->assemblePdfFromObjects($objects);
     }
 
     // This method builds the shared pages object that references every page object in order.
-    private function pagesObject(array $pageStreams): string
+    private function buildPagesObject(array $pageStreams): string
     {
         $pageIds = [];
 
@@ -74,13 +74,13 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
     }
 
     // This method wraps one page stream into a PDF content object.
-    private function contentObject(string $stream): string
+    private function buildContentObject(string $stream): string
     {
         return "<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream";
     }
 
     // This method builds the final PDF bytes including the xref table and trailer.
-    private function pdfFromObjects(array $objects): string
+    private function assemblePdfFromObjects(array $objects): string
     {
         $pdf = "%PDF-1.4\n";
         $offsets = [0];
@@ -122,3 +122,4 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $this->normalizeLine($value));
     }
 }
+

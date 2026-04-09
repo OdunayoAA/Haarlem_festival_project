@@ -37,7 +37,7 @@ use App\Services\Mail\MailService;
 final class OrderFulfillmentService implements IOrderFulfillmentService
 {
     // Builds the default fulfillment service dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
         return new self(
             new OrderRepository(),
@@ -49,7 +49,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             new SessionRepository(),
             MailService::createDefault(),
             new OrderPdfAttachmentBuilder(),
-            OrderLineReader::createDefault(),
+            OrderLineReader::createWithDefaultDependencies(),
         );
     }
 
@@ -77,7 +77,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             return new PaymentCompletionResult($orderId, $this->ticketCount($orderId), true);
         }
 
-        $ticketCount = $this->transaction(function () use ($orderId, $paymentMethod): int {
+        $ticketCount = $this->runInTransaction(function () use ($orderId, $paymentMethod): int {
             $order = $this->requireOrder($orderId);
             $this->assertAvailabilityForOrder($orderId);
             $this->markLatestPaymentSuccessful($order, $paymentMethod);
@@ -142,8 +142,8 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             return;
         }
 
-        $this->transaction(function () use ($order): void {
-            $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'cancelled', $order->createdAt));
+        $this->runInTransaction(function () use ($order): void {
+            $this->orderRepository->updateOrder(new Order($order->id, $order->userId, $order->totalAmount, 'cancelled', $order->createdAt));
             $this->reconcileOrderSessionSeats($order->id ?? 0);
         });
     }
@@ -196,7 +196,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Marks the stored order row as paid. //
     private function markOrderPaid(Order $order): void
     {
-        $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'paid', $order->createdAt));
+        $this->orderRepository->updateOrder(new Order($order->id, $order->userId, $order->totalAmount, 'paid', $order->createdAt));
     }
 
     // Verifies that the order is in a payable state. //
@@ -258,7 +258,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
                 user: $user,
                 order: $order,
                 payment: $this->paymentRepository->findLatestByOrderId($order->id ?? 0),
-                lines: $this->orderLineReader->map($orderItems),
+                lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
                 ticketsByOrderItem: $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($orderItems)),
             );
 
@@ -287,7 +287,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Loads one mapped order line for the selected order item. //
     private function requireLine(OrderItem $orderItem): OrderLine
     {
-        $lines = $this->orderLineReader->map([$orderItem]);
+        $lines = $this->orderLineReader->mapOrderItemsToLines([$orderItem]);
 
         if ($lines === []) {
             throw new NotFoundException('Order line not found.');
@@ -386,7 +386,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     }
 
     // Runs one fulfillment write operation inside a DB transaction. //
-    private function transaction(callable $callback): mixed
+    private function runInTransaction(callable $callback): mixed
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();

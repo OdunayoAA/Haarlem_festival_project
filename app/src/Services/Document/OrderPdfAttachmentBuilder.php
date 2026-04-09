@@ -41,7 +41,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         return new MailAttachment(
             fileName: 'invoice-order-' . ($order->id ?? 0) . '.pdf',
             mimeType: 'application/pdf',
-            content: $this->textPdfDocumentBuilder->build('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $lines)),
+            content: $this->textPdfDocumentBuilder->buildTextPdfDocument('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $lines)),
         );
     }
 
@@ -52,8 +52,8 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
     // This method builds the ticket PDF attachment with one QR ticket page per generated ticket.
     private function ticketsAttachment(User $user, Order $order, array $lines, array $ticketsByOrderItem): MailAttachment
     {
-        $pages = $this->ticketPdfPageMapper->map($user, $order, $lines, $ticketsByOrderItem);
-        $content = $this->ticketPdfDocumentBuilder->build('Haarlem Festival Tickets', $pages);
+        $pages = $this->ticketPdfPageMapper->mapOrderLinesToTicketPages($user, $order, $lines, $ticketsByOrderItem);
+        $content = $this->ticketPdfDocumentBuilder->buildTicketPdfDocument('Haarlem Festival Tickets', $pages);
 
         return new MailAttachment(
             fileName: 'tickets-order-' . ($order->id ?? 0) . '.pdf',
@@ -74,10 +74,10 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
             'Invoice date: ' . $this->displayDate($payment?->createdAt ?? $order->createdAt),
             'Payment date: ' . $this->displayDate($payment?->createdAt),
             'Order date: ' . $this->displayDate($order->createdAt),
-            'Customer: ' . $this->displayValue($user->name),
-            'Email: ' . $this->displayValue($user->email),
-            'Phone: ' . $this->displayValue($user->phone),
-            'Address: ' . $this->displayValue($user->address),
+            'Customer: ' . $this->normalizeDisplayValue($user->name),
+            'Email: ' . $this->normalizeDisplayValue($user->email),
+            'Phone: ' . $this->normalizeDisplayValue($user->phone),
+            'Address: ' . $this->normalizeDisplayValue($user->address),
             'Status: PAID',
             '',
             'Order lines:',
@@ -100,7 +100,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         return [
             $line->eventTitle,
             'Item: ' . $line->lineTitle,
-            'Details: ' . $this->displayValue($line->lineSubtitle),
+            'Details: ' . $this->normalizeDisplayValue($line->lineSubtitle),
             'Quantity: ' . $line->quantity . ' x EUR ' . number_format($line->unitPrice, 2),
             'Subtotal excl. VAT: EUR ' . number_format($subtotal, 2),
             'VAT ' . $this->vatLabel($vatRate) . ': EUR ' . number_format($vatAmount, 2),
@@ -164,9 +164,10 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
     }
 
     // This method formats one printable text value so null or empty content stays readable.
-    private function displayValue(?string $value): string
+    private function normalizeDisplayValue(?string $value): string
     {
         $trimmedValue = trim((string) $value);
         return $trimmedValue !== '' ? $trimmedValue : '-';
     }
 }
+

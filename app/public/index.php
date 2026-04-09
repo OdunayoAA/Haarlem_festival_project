@@ -132,10 +132,10 @@ try {
         // -----------------------------------------------------------------
         // Admin: Orders
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'showOrders']);
-        $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'exportOrders']);
-        $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'showOrderDetails']);
-        $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markOrderAsPaid']);
+        $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'showOrderList']);
+        $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'downloadOrderExport']);
+        $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'showOrderDetail']);
+        $r->addRoute('POST', '/admin/orders/{id:\d+}/mark-paid', ['App\Controllers\Admin\OrdersAdminController', 'markPaidOrder']);
         $r->addRoute('POST', '/admin/orders/{id:\d+}/cancel', ['App\Controllers\Admin\OrdersAdminController', 'cancelOrder']);
         $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'showTicketScanner']);
         $r->addRoute('POST', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'scanTicket']);
@@ -144,62 +144,62 @@ try {
         // Admin: Pages CMS
         // -----------------------------------------------------------------
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'showDashboard']);
-        $r->addRoute('GET', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'update']);
-        $r->addRoute('GET', '/admin/jazz', ['App\Controllers\Admin\JazzAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/jazz', ['App\Controllers\Admin\JazzAdminController', 'update']);
-        $r->addRoute('GET', '/admin/jazz/events', ['App\Controllers\Admin\JazzAdminController', 'showEvents']);
-        $r->addRoute('GET', '/admin/jazz/events/create', ['App\Controllers\Admin\JazzAdminController', 'showCreateEventForm']);
-        $r->addRoute('POST', '/admin/jazz/events/store', ['App\Controllers\Admin\JazzAdminController', 'storeEvent']);
-        $r->addRoute('GET', '/admin/jazz/events/{id:\d+}/edit', ['App\Controllers\Admin\JazzAdminController', 'editEvent']);
-        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/update', ['App\Controllers\Admin\JazzAdminController', 'updateEvent']);
-        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/delete', ['App\Controllers\Admin\JazzAdminController', 'deleteEvent']);
-        $r->addRoute('GET', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'editEventPage']);
-        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'updateEventPage']);
+        $r->addRoute('GET', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'saveLandingPageChanges']);
+        $r->addRoute('GET', '/admin/jazz', ['App\Controllers\Admin\JazzAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/jazz', ['App\Controllers\Admin\JazzAdminController', 'saveLandingPageChanges']);
+        $r->addRoute('GET', '/admin/jazz/events', ['App\Controllers\Admin\JazzAdminController', 'showEventList']);
+        $r->addRoute('GET', '/admin/jazz/events/create', ['App\Controllers\Admin\JazzAdminController', 'showCreateEventEditor']);
+        $r->addRoute('POST', '/admin/jazz/events/store', ['App\Controllers\Admin\JazzAdminController', 'createEventFromForm']);
+        $r->addRoute('GET', '/admin/jazz/events/{id:\d+}/edit', ['App\Controllers\Admin\JazzAdminController', 'showEditEventEditor']);
+        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/update', ['App\Controllers\Admin\JazzAdminController', 'saveEventChanges']);
+        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/delete', ['App\Controllers\Admin\JazzAdminController', 'removeEvent']);
+        $r->addRoute('GET', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'showEventDetailPageEditor']);
+        $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'saveEventDetailPageChanges']);
         $r->addRoute('GET', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'showLandingPageEditor']);
-        $r->addRoute('POST', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'saveLandingPage']);
+        $r->addRoute('POST', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'saveLandingPageChanges']);
         $r->addRoute('GET', '/admin/story/events', ['App\Controllers\Admin\StoryAdminController', 'showEventList']);
         $r->addRoute('GET', '/admin/story/events/create', ['App\Controllers\Admin\StoryAdminController', 'showCreateEventEditor']);
-        $r->addRoute('POST', '/admin/story/events/store', ['App\Controllers\Admin\StoryAdminController', 'createEvent']);
+        $r->addRoute('POST', '/admin/story/events/store', ['App\Controllers\Admin\StoryAdminController', 'createEventFromForm']);
         $r->addRoute('GET', '/admin/story/events/{id:\d+}/edit', ['App\Controllers\Admin\StoryAdminController', 'showEditEventEditor']);
-        $r->addRoute('POST', '/admin/story/events/{id:\d+}/update', ['App\Controllers\Admin\StoryAdminController', 'saveEvent']);
+        $r->addRoute('POST', '/admin/story/events/{id:\d+}/update', ['App\Controllers\Admin\StoryAdminController', 'saveEventChanges']);
         $r->addRoute('POST', '/admin/story/events/{id:\d+}/delete', ['App\Controllers\Admin\StoryAdminController', 'removeEvent']);
         $r->addRoute('GET', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'showEventDetailPageEditor']);
-        $r->addRoute('POST', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'saveEventDetailPage']);
-        $r->addRoute('GET', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'update']);
-        $r->addRoute('GET', '/admin/yummy/events', ['App\Controllers\Admin\YummyAdminController', 'showEvents']);
-        $r->addRoute('GET', '/admin/yummy/events/create', ['App\Controllers\Admin\YummyAdminController', 'showCreateEventForm']);
-        $r->addRoute('POST', '/admin/yummy/events/store', ['App\Controllers\Admin\YummyAdminController', 'storeEvent']);
-        $r->addRoute('GET', '/admin/yummy/events/{id:\d+}/edit', ['App\Controllers\Admin\YummyAdminController', 'editEvent']);
-        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/update', ['App\Controllers\Admin\YummyAdminController', 'updateEvent']);
-        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/delete', ['App\Controllers\Admin\YummyAdminController', 'deleteEvent']);
-        $r->addRoute('GET', '/admin/yummy/events/{id:\d+}/page', ['App\Controllers\Admin\YummyAdminController', 'editEventPage']);
-        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/page', ['App\Controllers\Admin\YummyAdminController', 'updateEventPage']);
-        $r->addRoute('GET', '/admin/history', ['App\Controllers\Admin\HistoryAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/history', ['App\Controllers\Admin\HistoryAdminController', 'update']);
-        $r->addRoute('GET', '/admin/history/events', ['App\Controllers\Admin\HistoryAdminController', 'showEvents']);
-        $r->addRoute('GET', '/admin/history/events/create', ['App\Controllers\Admin\HistoryAdminController', 'showCreateEventForm']);
-        $r->addRoute('POST', '/admin/history/events/store', ['App\Controllers\Admin\HistoryAdminController', 'storeEvent']);
-        $r->addRoute('GET', '/admin/history/events/{id:\d+}/edit', ['App\Controllers\Admin\HistoryAdminController', 'editEvent']);
-        $r->addRoute('POST', '/admin/history/events/{id:\d+}/update', ['App\Controllers\Admin\HistoryAdminController', 'updateEvent']);
-        $r->addRoute('POST', '/admin/history/events/{id:\d+}/delete', ['App\Controllers\Admin\HistoryAdminController', 'deleteEvent']);
-        $r->addRoute('GET', '/admin/history/events/{id:\d+}/page', ['App\Controllers\Admin\HistoryAdminController', 'editEventPage']);
-        $r->addRoute('POST', '/admin/history/events/{id:\d+}/page', ['App\Controllers\Admin\HistoryAdminController', 'updateEventPage']);
-        $r->addRoute('GET', '/admin/dance', ['App\Controllers\Admin\DanceAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/dance', ['App\Controllers\Admin\DanceAdminController', 'update']);
-        $r->addRoute('GET', '/admin/dance/events', ['App\Controllers\Admin\DanceAdminController', 'showEvents']);
-        $r->addRoute('GET', '/admin/dance/events/create', ['App\Controllers\Admin\DanceAdminController', 'showCreateEventForm']);
-        $r->addRoute('POST', '/admin/dance/events/store', ['App\Controllers\Admin\DanceAdminController', 'storeEvent']);
-        $r->addRoute('GET', '/admin/dance/events/{id:\d+}/edit', ['App\Controllers\Admin\DanceAdminController', 'editEvent']);
-        $r->addRoute('POST', '/admin/dance/events/{id:\d+}/update', ['App\Controllers\Admin\DanceAdminController', 'updateEvent']);
-        $r->addRoute('POST', '/admin/dance/events/{id:\d+}/delete', ['App\Controllers\Admin\DanceAdminController', 'deleteEvent']);
+        $r->addRoute('POST', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'saveEventDetailPageChanges']);
+        $r->addRoute('GET', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'saveLandingPageChanges']);
+        $r->addRoute('GET', '/admin/yummy/events', ['App\Controllers\Admin\YummyAdminController', 'showEventList']);
+        $r->addRoute('GET', '/admin/yummy/events/create', ['App\Controllers\Admin\YummyAdminController', 'showCreateEventEditor']);
+        $r->addRoute('POST', '/admin/yummy/events/store', ['App\Controllers\Admin\YummyAdminController', 'createEventFromForm']);
+        $r->addRoute('GET', '/admin/yummy/events/{id:\d+}/edit', ['App\Controllers\Admin\YummyAdminController', 'showEditEventEditor']);
+        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/update', ['App\Controllers\Admin\YummyAdminController', 'saveEventChanges']);
+        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/delete', ['App\Controllers\Admin\YummyAdminController', 'removeEvent']);
+        $r->addRoute('GET', '/admin/yummy/events/{id:\d+}/page', ['App\Controllers\Admin\YummyAdminController', 'showEventDetailPageEditor']);
+        $r->addRoute('POST', '/admin/yummy/events/{id:\d+}/page', ['App\Controllers\Admin\YummyAdminController', 'saveEventDetailPageChanges']);
+        $r->addRoute('GET', '/admin/history', ['App\Controllers\Admin\HistoryAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/history', ['App\Controllers\Admin\HistoryAdminController', 'saveLandingPageChanges']);
+        $r->addRoute('GET', '/admin/history/events', ['App\Controllers\Admin\HistoryAdminController', 'showEventList']);
+        $r->addRoute('GET', '/admin/history/events/create', ['App\Controllers\Admin\HistoryAdminController', 'showCreateEventEditor']);
+        $r->addRoute('POST', '/admin/history/events/store', ['App\Controllers\Admin\HistoryAdminController', 'createEventFromForm']);
+        $r->addRoute('GET', '/admin/history/events/{id:\d+}/edit', ['App\Controllers\Admin\HistoryAdminController', 'showEditEventEditor']);
+        $r->addRoute('POST', '/admin/history/events/{id:\d+}/update', ['App\Controllers\Admin\HistoryAdminController', 'saveEventChanges']);
+        $r->addRoute('POST', '/admin/history/events/{id:\d+}/delete', ['App\Controllers\Admin\HistoryAdminController', 'removeEvent']);
+        $r->addRoute('GET', '/admin/history/events/{id:\d+}/page', ['App\Controllers\Admin\HistoryAdminController', 'showEventDetailPageEditor']);
+        $r->addRoute('POST', '/admin/history/events/{id:\d+}/page', ['App\Controllers\Admin\HistoryAdminController', 'saveEventDetailPageChanges']);
+        $r->addRoute('GET', '/admin/dance', ['App\Controllers\Admin\DanceAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/dance', ['App\Controllers\Admin\DanceAdminController', 'saveLandingPageChanges']);
+        $r->addRoute('GET', '/admin/dance/events', ['App\Controllers\Admin\DanceAdminController', 'showEventList']);
+        $r->addRoute('GET', '/admin/dance/events/create', ['App\Controllers\Admin\DanceAdminController', 'showCreateEventEditor']);
+        $r->addRoute('POST', '/admin/dance/events/store', ['App\Controllers\Admin\DanceAdminController', 'createEventFromForm']);
+        $r->addRoute('GET', '/admin/dance/events/{id:\d+}/edit', ['App\Controllers\Admin\DanceAdminController', 'showEditEventEditor']);
+        $r->addRoute('POST', '/admin/dance/events/{id:\d+}/update', ['App\Controllers\Admin\DanceAdminController', 'saveEventChanges']);
+        $r->addRoute('POST', '/admin/dance/events/{id:\d+}/delete', ['App\Controllers\Admin\DanceAdminController', 'removeEvent']);
         $r->addRoute('GET', '/admin/dance/artists', ['App\Controllers\Admin\DanceAdminController', 'showArtists']);
-        $r->addRoute('GET', '/admin/dance/artists/create', ['App\Controllers\Admin\DanceAdminController', 'showCreateArtistForm']);
-        $r->addRoute('POST', '/admin/dance/artists/store', ['App\Controllers\Admin\DanceAdminController', 'storeArtist']);
-        $r->addRoute('GET', '/admin/dance/artists/{id:\d+}/edit', ['App\Controllers\Admin\DanceAdminController', 'editArtist']);
-        $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/update', ['App\Controllers\Admin\DanceAdminController', 'updateArtist']);
-        $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/delete', ['App\Controllers\Admin\DanceAdminController', 'deleteArtist']);
+        $r->addRoute('GET', '/admin/dance/artists/create', ['App\Controllers\Admin\DanceAdminController', 'showCreateArtistEditor']);
+        $r->addRoute('POST', '/admin/dance/artists/store', ['App\Controllers\Admin\DanceAdminController', 'createArtistFromForm']);
+        $r->addRoute('GET', '/admin/dance/artists/{id:\d+}/edit', ['App\Controllers\Admin\DanceAdminController', 'showEditArtistEditor']);
+        $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/update', ['App\Controllers\Admin\DanceAdminController', 'saveArtistChanges']);
+        $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/delete', ['App\Controllers\Admin\DanceAdminController', 'removeArtist']);
         $r->addRoute('GET', '/admin/dance/artists/{id:\d+}/page', ['App\Controllers\Admin\DanceAdminController', 'editArtistPage']);
         $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/page', ['App\Controllers\Admin\DanceAdminController', 'updateArtistPage']);
 
@@ -236,9 +236,9 @@ try {
                 $vars['slug'] = 'stories';
             }
 
-            $controller = method_exists($class, 'createDefault')
-                ? $class::createDefault()
-                : new $class();
+            $controller = method_exists($class, 'createWithDefaultDependencies')
+                ? $class::createWithDefaultDependencies()
+                : (method_exists($class, 'createDefault') ? $class::createDefault() : new $class());
             $controller->$method($vars);
             exit;
     }

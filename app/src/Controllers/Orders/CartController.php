@@ -16,9 +16,9 @@ use App\ViewModels\Order\ProgramPageViewModel;
 final class CartController extends Controller
 {
     // Builds the default cart controller dependencies. //
-    public static function createDefault(): self
+    public static function createWithDefaultDependencies(): self
     {
-        return new self(OrderService::createDefault());
+        return new self(OrderService::createWithDefaultDependencies());
     }
 
     // Stores the shared cart service dependency. //

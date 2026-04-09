@@ -79,15 +79,6 @@ require_once __DIR__ . '/../../shared/alerts.php';
             </div>
         </section>
 
-        <section class="card shadow-sm mb-4">
-            <div class="card-body">
-                <h2 class="h5 mb-3">Platforms</h2>
-                <div class="row g-3">
-                    <div class="col-12"><label class="form-label">Platform List</label><textarea name="platforms_list" rows="4" class="form-control" data-cms-text><?= htmlspecialchars($input->platforms->platformList) ?></textarea></div>
-                </div>
-            </div>
-        </section>
-
         <div class="d-flex gap-2 mt-4">
             <button type="submit" class="btn btn-primary">Save Dance Artist Page</button>
             <a href="<?= htmlspecialchars($viewModel->backUrl) ?>" class="btn btn-outline-secondary">Cancel</a>

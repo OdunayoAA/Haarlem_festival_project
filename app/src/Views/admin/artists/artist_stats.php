@@ -17,11 +17,7 @@
                 <div class="border rounded p-3 h-100">
                     <h3 class="h6 mb-3">Stat <?= $statIndex + 1 ?></h3>
                     <input type="hidden" name="stats[<?= $statIndex ?>][id]" value="<?= (int) $stat->id ?>">
-
-                    <div class="mb-3">
-                        <label class="form-label" for="stat_<?= $statIndex ?>_key">Technical Key</label>
-                        <input id="stat_<?= $statIndex ?>_key" type="text" name="stats[<?= $statIndex ?>][stat_key]" value="<?= htmlspecialchars($stat->statKey) ?>" class="form-control">
-                    </div>
+                    <input type="hidden" name="stats[<?= $statIndex ?>][stat_key]" value="<?= htmlspecialchars($stat->statKey) ?>">
 
                     <div class="mb-3">
                         <label class="form-label" for="stat_<?= $statIndex ?>_value">Value</label>

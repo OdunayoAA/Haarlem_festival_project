@@ -13,12 +13,12 @@ final class AdminOrderExportRowMapper
      * @return AdminOrderExportRow[]
      */
     // Maps the loaded admin order export sources into typed export rows. //
-    public function map(array $sources): array
+    public function mapSourcesToExportRows(array $sources): array
     {
         $rows = [];
 
         foreach ($sources as $source) {
-            foreach ($this->mapOrder($source) as $row) {
+            foreach ($this->mapSingleOrderSourceToRows($source) as $row) {
                 $rows[] = $row;
             }
         }
@@ -30,10 +30,10 @@ final class AdminOrderExportRowMapper
      * @return AdminOrderExportRow[]
      */
     // Maps one loaded admin order into one or more export rows. //
-    private function mapOrder(AdminOrderExportSource $source): array
+    private function mapSingleOrderSourceToRows(AdminOrderExportSource $source): array
     {
         if ($source->lines === []) {
-            return [$this->emptyRow($source)];
+            return [$this->buildFallbackRowWithoutLines($source)];
         }
 
         $rows = [];
@@ -41,14 +41,14 @@ final class AdminOrderExportRowMapper
         $lines = $source->lines;
 
         foreach ($lines as $line) {
-            $rows[] = $this->lineRow($source, $line);
+            $rows[] = $this->mapOrderLineToExportRow($source, $line);
         }
 
         return $rows;
     }
 
     // Maps one order without stored lines into a single export row. //
-    private function emptyRow(AdminOrderExportSource $source): AdminOrderExportRow
+    private function buildFallbackRowWithoutLines(AdminOrderExportSource $source): AdminOrderExportRow
     {
         return new AdminOrderExportRow(
             orderId: (string) ($source->order->id ?? 0),
@@ -57,10 +57,10 @@ final class AdminOrderExportRowMapper
             orderDate: $this->displayDate($source->order->createdAt),
             customerName: (string) ($source->user?->name ?? 'Unknown user'),
             customerEmail: (string) ($source->user?->email ?? ''),
-            customerPhone: $this->displayValue($source->user?->phone),
-            customerAddress: $this->displayValue($source->user?->address),
+            customerPhone: $this->normalizeDisplayValue($source->user?->phone),
+            customerAddress: $this->normalizeDisplayValue($source->user?->address),
             status: strtoupper($source->order->status),
-            paymentMethod: $this->displayValue($source->payment?->paymentMethod),
+            paymentMethod: $this->normalizeDisplayValue($source->payment?->paymentMethod),
             paymentStatus: strtoupper((string) ($source->payment?->status ?? '')),
             paymentDate: $this->displayDate($source->payment?->createdAt),
             paidAmount: $this->paidAmount($source),
@@ -76,7 +76,7 @@ final class AdminOrderExportRowMapper
     }
 
     // Maps one stored order line into one export row. //
-    private function lineRow(AdminOrderExportSource $source, OrderLine $line): AdminOrderExportRow
+    private function mapOrderLineToExportRow(AdminOrderExportSource $source, OrderLine $line): AdminOrderExportRow
     {
         $vatRate = $this->vatRate($line);
         $subtotal = $this->subtotalExcludingVat($line->lineTotal, $vatRate);
@@ -89,15 +89,15 @@ final class AdminOrderExportRowMapper
             orderDate: $this->displayDate($source->order->createdAt),
             customerName: (string) ($source->user?->name ?? 'Unknown user'),
             customerEmail: (string) ($source->user?->email ?? ''),
-            customerPhone: $this->displayValue($source->user?->phone),
-            customerAddress: $this->displayValue($source->user?->address),
+            customerPhone: $this->normalizeDisplayValue($source->user?->phone),
+            customerAddress: $this->normalizeDisplayValue($source->user?->address),
             status: strtoupper($source->order->status),
-            paymentMethod: $this->displayValue($source->payment?->paymentMethod),
+            paymentMethod: $this->normalizeDisplayValue($source->payment?->paymentMethod),
             paymentStatus: strtoupper((string) ($source->payment?->status ?? '')),
             paymentDate: $this->displayDate($source->payment?->createdAt),
             paidAmount: $this->paidAmount($source),
             itemTitle: $line->lineTitle,
-            itemDetails: $this->displayValue($line->lineSubtitle),
+            itemDetails: $this->normalizeDisplayValue($line->lineSubtitle),
             quantity: (string) $line->quantity,
             subtotalExVat: number_format($subtotal, 2, '.', ''),
             vatRate: (string) (int) round($vatRate * 100) . '%',
@@ -146,9 +146,10 @@ final class AdminOrderExportRowMapper
     }
 
     // Formats one optional export value into a safe string. //
-    private function displayValue(?string $value): string
+    private function normalizeDisplayValue(?string $value): string
     {
         $trimmedValue = trim((string) $value);
         return $trimmedValue !== '' ? $trimmedValue : '';
     }
 }
+
