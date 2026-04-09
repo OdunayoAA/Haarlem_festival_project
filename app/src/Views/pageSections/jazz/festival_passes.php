@@ -9,7 +9,7 @@ $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
 
 $eventId = (int) ($section->eventId ?? 0);
-$returnTo = trim((string) ($section->returnTo ?? '/jazz'));
+$returnTo = $eventId > 0 ? '/cart?event=' . $eventId : '/cart';
 ?>
 
 <section class="jazz-section jazz-pass">
@@ -35,7 +35,7 @@ $returnTo = trim((string) ($section->returnTo ?? '/jazz'));
                     $passTitle = trim((string) ($pass->title ?? ''));
                     $title = $passTitle !== '' ? $passTitle : 'Pass';
                     $subtitle = $pass->subtitle;
-                    $price = (string) ($pass->displayPrice ?? '€0.00');
+                    $price = (string) ($pass->displayPrice ?? 'EUR 0.00');
                     $badge = $pass->badgeText;
                     $disclaimer = $pass->disclaimer;
                     $buttonText = $pass->buttonText ?? 'BUY A PASS';

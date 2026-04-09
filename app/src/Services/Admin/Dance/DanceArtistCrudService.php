@@ -26,6 +26,7 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Support\AdminUploadStorage;
 use App\Services\Admin\Support\PublicAssetPath;
 
 final class DanceArtistCrudService
@@ -38,6 +39,7 @@ final class DanceArtistCrudService
             new PageRepository(),
             new PageSectionRepository(),
             DanceArtistFormValidator::createDefault(),
+            new AdminUploadStorage(),
         );
     }
 
@@ -47,6 +49,7 @@ final class DanceArtistCrudService
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private DanceArtistFormValidator $validator,
+        private AdminUploadStorage $uploadStorage,
     ) {}
 
     /**
@@ -398,9 +401,9 @@ final class DanceArtistCrudService
     // Stores the uploaded files and returns the persisted artist input. //
     private function storeUploadedAssets(AdminArtistFormInput $input, AdminArtistFormInput $fallback): AdminArtistFormInput
     {
-        $media = array_map(fn(AdminArtistMediaInput $slot): AdminArtistMediaInput => new AdminArtistMediaInput($slot->imageType, $slot->label, $slot->helpText, $slot->upload->isUploaded() ? $this->storeUploadedFile($slot->upload) : $slot->currentValue, $slot->upload), $input->mediaSlots);
-        $albums = array_map(fn(AdminArtistAlbumInput $album): AdminArtistAlbumInput => new AdminArtistAlbumInput($album->title, $album->description, $album->listenUrl, $album->buttonText, $album->coverUpload->isUploaded() ? $this->storeUploadedFile($album->coverUpload) : $album->coverImage, $album->coverUpload), $input->albums);
-        return new AdminArtistFormInput(name: $input->name, type: $input->type, imageUrl: $input->imageUpload->isUploaded() ? $this->storeUploadedFile($input->imageUpload) : $fallback->imageUrl, imageUpload: $input->imageUpload, mediaSlots: $media, albums: $albums, stats: $input->stats);
+        $media = array_map(fn(AdminArtistMediaInput $slot): AdminArtistMediaInput => new AdminArtistMediaInput($slot->imageType, $slot->label, $slot->helpText, $slot->upload->isUploaded() ? $this->uploadStorage->storeUploadedFile($slot->upload) : $slot->currentValue, $slot->upload), $input->mediaSlots);
+        $albums = array_map(fn(AdminArtistAlbumInput $album): AdminArtistAlbumInput => new AdminArtistAlbumInput($album->title, $album->description, $album->listenUrl, $album->buttonText, $album->coverUpload->isUploaded() ? $this->uploadStorage->storeUploadedFile($album->coverUpload) : $album->coverImage, $album->coverUpload), $input->albums);
+        return new AdminArtistFormInput(name: $input->name, type: $input->type, imageUrl: $input->imageUpload->isUploaded() ? $this->uploadStorage->storeUploadedFile($input->imageUpload) : $fallback->imageUrl, imageUpload: $input->imageUpload, mediaSlots: $media, albums: $albums, stats: $input->stats);
     }
 
     /**
@@ -506,22 +509,4 @@ final class DanceArtistCrudService
         return new AdminUploadedFile((string) $name, (string) $type, (string) $tmp, (int) $error, (int) $size);
     }
 
-    // Stores one uploaded file in the public uploads folder. //
-    private function storeUploadedFile(AdminUploadedFile $file): string
-    {
-        $extension = strtolower(pathinfo($file->name, PATHINFO_EXTENSION));
-        $name = preg_replace('/[^a-z0-9]+/', '-', strtolower(pathinfo($file->name, PATHINFO_FILENAME))) ?? 'upload';
-        $target = $name . '-' . date('YmdHis') . '-' . substr(md5(uniqid('', true)), 0, 12) . ($extension !== '' ? '.' . $extension : '');
-        $targetDir = dirname(__DIR__, 3) . '/public/uploads';
-
-        if (!is_dir($targetDir) && !mkdir($targetDir, 0777, true) && !is_dir($targetDir)) {
-            throw new \App\Exceptions\ConflictException('The uploads folder could not be created.');
-        }
-
-        if (!move_uploaded_file($file->temporaryPath, $targetDir . '/' . $target)) {
-            throw new \App\Exceptions\ConflictException('The uploaded file could not be stored.');
-        }
-
-        return '/uploads/' . $target;
-    }
 }

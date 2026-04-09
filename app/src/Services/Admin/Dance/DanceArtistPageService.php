@@ -16,18 +16,20 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Support\AdminUploadStorage;
 
 final class DanceArtistPageService
 {
     public static function createDefault(): self
     {
-        return new self(new ArtistRepository(), new PageRepository(), new PageSectionRepository());
+        return new self(new ArtistRepository(), new PageRepository(), new PageSectionRepository(), new AdminUploadStorage());
     }
 
     public function __construct(
         private IArtistRepository $artistRepository,
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private AdminUploadStorage $uploadStorage,
     ) {}
 
     // Get: Loads one linked dance artist detail page and its stored sections. //
@@ -169,33 +171,8 @@ final class DanceArtistPageService
     private function storedImageUrl(EditableSectionInput $input): ?string
     {
         return $input->imageUpload->isUploaded()
-            ? $this->moveUpload($input->imageUpload)
+            ? $this->uploadStorage->storeUploadedFile($input->imageUpload)
             : $this->nullableText($input->imageUrl);
-    }
-
-    // Stores one uploaded linked detail image in the public uploads folder. //
-    private function moveUpload(AdminUploadedFile $file): string
-    {
-        $extension = strtolower(pathinfo($file->name, PATHINFO_EXTENSION));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
-
-        if (!in_array($extension, $allowedExtensions, true)) {
-            throw new ValidationException('Only JPG, PNG, GIF, WEBP, and SVG uploads are allowed.');
-        }
-
-        $targetDirectory = dirname(__DIR__, 3) . '/public/uploads';
-        $targetFile = 'cms-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
-        $targetPath = $targetDirectory . '/' . $targetFile;
-
-        if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0777, true) && !is_dir($targetDirectory)) {
-            throw new ValidationException('The uploads folder could not be created.');
-        }
-
-        if (!move_uploaded_file($file->temporaryPath, $targetPath)) {
-            throw new ValidationException('The uploaded image could not be saved.');
-        }
-
-        return '/uploads/' . $targetFile;
     }
 
     // Converts one form value into a nullable stored column value. //

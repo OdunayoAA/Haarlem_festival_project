@@ -9,8 +9,6 @@ use App\Models\Admin\Event\AdminEventFormInput;
 use App\Models\Admin\Event\AdminEventFormOptions;
 use App\Models\Admin\Event\AdminEventSessionInput;
 use App\Models\Admin\Event\AdminEventTicketPriceInput;
-use App\Repositories\Artist\ArtistRepository;
-use App\Repositories\Artist\IArtistRepository;
 use App\Repositories\Event\IEventRepository;
 use App\Repositories\Event\EventRepository;
 use App\Repositories\Page\IPageRepository;
@@ -20,12 +18,11 @@ final class EventCrudValidator
 {
     public static function createDefault(): self
     {
-        return new self(new EventRepository(), new ArtistRepository(), new PageRepository());
+        return new self(new EventRepository(), new PageRepository());
     }
 
     public function __construct(
         private IEventRepository $eventRepository,
-        private IArtistRepository $artistRepository,
         private IPageRepository $pageRepository,
     ) {}
 
@@ -65,17 +62,19 @@ final class EventCrudValidator
             return 'An event with this title already exists. Please choose a different title.';
         }
 
-        if ($this->artistRepository->findBySlug($slug) !== null) {
-            return 'This event title generates a slug already used by an artist. Please choose a different title.';
-        }
-
         $page = $this->pageRepository->findBySlug($slug);
 
-        if ($page !== null && $page->event_id !== $eventId) {
+        if ($page !== null && $page->event_id !== $eventId && !$this->isArtistDetailPage($page)) {
             return 'This event title generates a slug already used by another page. Please choose a different title.';
         }
 
         return '';
+    }
+
+    // Detects the separate Dance artist detail route that should not block event slugs. //
+    private function isArtistDetailPage(object $page): bool
+    {
+        return trim((string) ($page->pageDefinitionCode ?? '')) === 'detail-dance-artist';
     }
 
     // Validates one uploaded image file. //

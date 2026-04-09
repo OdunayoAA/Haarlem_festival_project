@@ -52,7 +52,7 @@ final class AdminUploadStorage
     // Loads the fixed-page upload directory path. //
     private function uploadDirectory(): string
     {
-        return dirname(__DIR__, 3) . '/public/uploads';
+        return dirname(__DIR__, 4) . '/public/uploads';
     }
 
     // Builds one unique fixed-page upload filename. //

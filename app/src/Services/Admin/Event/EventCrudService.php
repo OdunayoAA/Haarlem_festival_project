@@ -509,7 +509,7 @@ final class EventCrudService
         $extension = strtolower(pathinfo($file->name, PATHINFO_EXTENSION));
         $name = strtolower(pathinfo($file->name, PATHINFO_FILENAME));
         $targetName = preg_replace('/[^a-z0-9]+/', '-', $name) . '-' . date('YmdHis') . '-' . substr(md5(uniqid('', true)), 0, 12) . ($extension !== '' ? '.' . $extension : '');
-        $targetDir = dirname(__DIR__, 3) . '/public/uploads';
+        $targetDir = dirname(__DIR__, 4) . '/public/uploads';
 
         if (!is_dir($targetDir) && !mkdir($targetDir, 0777, true) && !is_dir($targetDir)) {
             throw new ConflictException('The uploads folder could not be created.');

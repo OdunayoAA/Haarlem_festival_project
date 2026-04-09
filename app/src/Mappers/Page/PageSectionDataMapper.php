@@ -310,6 +310,17 @@ final class PageSectionDataMapper
     // Prepares section-level fields so templates stay presentation-focused.
     private function applyPreparedFieldsForJazz(Page $page, SectionType $type, PageSection $section): void
     {
+        if (!$this->isJazzPage($page)) {
+            return;
+        }
+
         $this->jazzPreparedFieldsEnricher->apply($page, $type, $section);
+    }
+
+    // Checks whether the current page belongs to the Jazz public flow. //
+    private function isJazzPage(Page $page): bool
+    {
+        return trim((string) $page->eventType) === 'Jazz'
+            || str_contains(trim((string) $page->pageDefinitionCode), 'jazz');
     }
 }

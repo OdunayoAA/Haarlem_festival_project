@@ -7,7 +7,7 @@ $titleText = $section->title ?? '/ All-Access pass';
 $introText = $section->content ?? '';
 $emptyText = $section->subtitle ?? 'Passes will appear here once they are added in the CMS.';
 $eventId = (int) ($section->event?->id ?? $page->eventId ?? 0);
-$returnTo = trim((string) ($_SERVER['REQUEST_URI'] ?? '/dance'));
+$returnTo = $eventId > 0 ? '/cart?event=' . $eventId : '/cart';
 ?>
 
 <section class="dance-pass">
@@ -32,7 +32,7 @@ $returnTo = trim((string) ($_SERVER['REQUEST_URI'] ?? '/dance'));
             <?php
             $title = $pass->title ?: 'All-Access pass';
             $subtitle = $pass->subtitle;
-            $price = '€' . number_format($pass->price, 2);
+            $price = 'EUR ' . number_format((float) ($pass->price ?? 0), 2);
             $badge = $pass->badgeText;
             $disclaimer = $pass->disclaimer;
             $imageUrl = trim((string) ($pass->imageUrl ?? ''));
@@ -81,4 +81,3 @@ $returnTo = trim((string) ($_SERVER['REQUEST_URI'] ?? '/dance'));
         </div>
     </div>
 </section>
-
