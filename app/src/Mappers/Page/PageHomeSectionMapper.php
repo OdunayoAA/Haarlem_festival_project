@@ -36,6 +36,8 @@ final class PageHomeSectionMapper
                     id: (int) $location->id,
                     name: trim((string) $location->name),
                     address: trim((string) $location->fullAddress()),
+                    lat: $location->lat !== null ? (float) $location->lat : null,
+                    lng: $location->lng !== null ? (float) $location->lng : null,
                     tags: $this->orderedFilters(array_values($locationEventTypes[$location->id] ?? [])),
                 ),
                 $usedLocations,
