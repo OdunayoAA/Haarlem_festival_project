@@ -72,7 +72,7 @@ final class HistoryAdminService implements IHistoryAdminService
     // Post: Updates one History detail page state. //
     public function updateDetailPage(int $eventId, array $post, array $files): HistoryDetailPageState
     {
-        return $this->detailPages->update($eventId, $post);
+        return $this->detailPages->update($eventId, $post, $files);
     }
 
     // Get: Loads the History event list. //

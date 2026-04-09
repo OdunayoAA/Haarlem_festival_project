@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
     <?php if ($viewModel->state->formError !== ''): ?><div class="alert alert-danger">
         <?= htmlspecialchars($viewModel->state->formError) ?></div><?php endif; ?>
 
-    <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>">
+    <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
         <section class="card shadow-sm mb-4">
             <div class="card-body">
@@ -40,9 +40,9 @@ require_once __DIR__ . '/../../shared/alerts.php';
                     <div class="col-12 col-lg-6"><label class="form-label">Title Line Two</label><input type="text"
                             name="hero_line_two" value="<?= htmlspecialchars($input->heroLineTwo) ?>"
                             class="form-control"></div>
-                    <div class="col-12 col-lg-6"><label class="form-label">Background Image URL</label><input
-                            type="text" name="hero_image_url" value="<?= htmlspecialchars($input->heroImageUrl) ?>"
-                            class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Upload Background Image</label><input
+                            type="file" name="hero_image_upload" class="form-control"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></div>
                     <div class="col-12 col-lg-3"><label class="form-label">Button Text</label><input type="text"
                             name="hero_button_text" value="<?= htmlspecialchars($input->heroButtonText) ?>"
                             class="form-control"></div>
@@ -66,9 +66,9 @@ require_once __DIR__ . '/../../shared/alerts.php';
                     <?php if ($section[0] === 'explore'): ?><div class="col-12"><label
                             class="form-label">Badge</label><input type="text" name="explore_badge"
                             value="<?= htmlspecialchars($section[3]) ?>" class="form-control"></div><?php endif; ?><div
-                        class="col-12 col-lg-6"><label class="form-label">Image URL</label><input type="text"
-                            name="<?= htmlspecialchars($section[0]) ?>_image_url"
-                            value="<?= htmlspecialchars($section[4]) ?>" class="form-control"></div>
+                        class="col-12 col-lg-6"><label class="form-label">Upload Image</label><input type="file"
+                            name="<?= htmlspecialchars($section[0]) ?>_image_upload" class="form-control"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></div>
                     <div class="col-12 col-lg-6"><label class="form-label">Image Caption</label><input type="text"
                             name="<?= htmlspecialchars($section[0]) ?>_image_caption"
                             value="<?= htmlspecialchars($section[5]) ?>" class="form-control"></div>

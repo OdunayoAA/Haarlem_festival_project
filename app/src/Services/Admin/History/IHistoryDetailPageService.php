@@ -10,5 +10,5 @@ interface IHistoryDetailPageService
     public function getState(int $eventId): HistoryDetailPageState;
 
     // Post: Updates one History detail page state. //
-    public function update(int $eventId, array $post): HistoryDetailPageState;
+    public function update(int $eventId, array $post, array $files): HistoryDetailPageState;
 }
