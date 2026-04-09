@@ -4,23 +4,26 @@ namespace App\Mappers\Jazz;
 
 use App\Models\Admin\Jazz\JazzLandingAboutInput;
 use App\Models\Admin\Jazz\JazzLandingArtistOverviewInput;
+use App\Models\Admin\Jazz\JazzFestivalPassInput;
 use App\Models\Admin\Jazz\JazzLandingHeroInput;
 use App\Models\Admin\Jazz\JazzLandingPageInput;
 use App\Models\Admin\Jazz\JazzLandingPassesInput;
 use App\Models\Database\Content\PageSection;
+use App\Models\Database\Commerce\FestivalPass;
 
 final class JazzLandingSectionMapper
 {
     /**
      * @param array<string, PageSection> $sections
+     * @param FestivalPass[] $festivalPasses
      */
-    public function toInput(array $sections): JazzLandingPageInput
+    public function toInput(array $sections, array $festivalPasses = []): JazzLandingPageInput
     {
         return new JazzLandingPageInput(
             $this->hero($sections['hero_banner']),
             $this->about($sections['about_section']),
             $this->artistOverview($sections['artist_overview']),
-            $this->passes($sections['festival_passes']),
+            $this->passes($sections['festival_passes'], $festivalPasses),
         );
     }
 
@@ -72,12 +75,30 @@ final class JazzLandingSectionMapper
         );
     }
 
-    private function passes(PageSection $section): JazzLandingPassesInput
+    /**
+     * @param FestivalPass[] $festivalPasses
+     */
+    private function passes(PageSection $section, array $festivalPasses = []): JazzLandingPassesInput
     {
         return new JazzLandingPassesInput(
             trim((string) ($section->title ?? '')),
             trim((string) ($section->content ?? '')),
             trim((string) ($section->subtitle ?? '')),
+            array_map(
+                fn(FestivalPass $pass): JazzFestivalPassInput => new JazzFestivalPassInput(
+                    $pass->id,
+                    trim($pass->title),
+                    trim((string) ($pass->subtitle ?? '')),
+                    number_format($pass->price, 2, '.', ''),
+                    trim((string) ($pass->badgeText ?? '')),
+                    trim((string) ($pass->disclaimer ?? '')),
+                    trim((string) ($pass->imageUrl ?? '')),
+                    null,
+                    trim((string) ($pass->buttonText ?? '')),
+                    $pass->sortOrder,
+                ),
+                $festivalPasses
+            ),
         );
     }
 

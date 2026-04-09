@@ -94,6 +94,24 @@ require_once __DIR__ . '/../../shared/alerts.php';
                     <div class="col-12"><label class="form-label">Intro Text</label><textarea name="passes_intro_text" rows="5" class="form-control" data-cms-text><?= htmlspecialchars($input->passes->introText) ?></textarea></div>
                     <div class="col-12"><label class="form-label">Empty State Text</label><input type="text" name="passes_empty_text" value="<?= htmlspecialchars($input->passes->emptyText) ?>" class="form-control"></div>
                 </div>
+
+                <?php foreach ($input->passes->items as $pass): ?>
+                <?php $prefix = 'pass_' . $pass->id; ?>
+                <div class="border rounded p-3 mt-4">
+                    <h3 class="h6 mb-3">Pass <?= (int) $pass->sortOrder ?></h3>
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-6"><label class="form-label">Title</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_title" value="<?= htmlspecialchars($pass->title) ?>" class="form-control"></div>
+                        <div class="col-12 col-lg-6"><label class="form-label">Subtitle</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_subtitle" value="<?= htmlspecialchars($pass->subtitle) ?>" class="form-control"></div>
+                        <div class="col-12 col-lg-4"><label class="form-label">Price</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_price" value="<?= htmlspecialchars($pass->price) ?>" class="form-control"></div>
+                        <div class="col-12 col-lg-4"><label class="form-label">Badge</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_badge_text" value="<?= htmlspecialchars($pass->badgeText) ?>" class="form-control"></div>
+                        <div class="col-12 col-lg-4"><label class="form-label">Button Label</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_button_text" value="<?= htmlspecialchars($pass->buttonText) ?>" class="form-control"></div>
+                        <div class="col-12"><label class="form-label">Disclaimer</label><textarea name="<?= htmlspecialchars($prefix) ?>_disclaimer" rows="3" class="form-control"><?= htmlspecialchars($pass->disclaimer) ?></textarea></div>
+                        <div class="col-12 col-lg-6"><label class="form-label">Image URL</label><input type="text" name="<?= htmlspecialchars($prefix) ?>_image_url" value="<?= htmlspecialchars($pass->imageUrl) ?>" class="form-control"></div>
+                        <div class="col-12 col-lg-6"><label class="form-label">Upload New Image</label><input type="file" name="<?= htmlspecialchars($prefix) ?>_image_upload" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></div>
+                        <?php if ($pass->imageUrl !== ''): ?><div class="col-12"><img src="<?= htmlspecialchars($viewModel->preview($pass->imageUrl)) ?>" alt="Dance pass preview" class="img-fluid rounded border admin-cms-preview-image"></div><?php endif; ?>
+                    </div>
+                </div>
+                <?php endforeach; ?>
             </div>
         </section>
 

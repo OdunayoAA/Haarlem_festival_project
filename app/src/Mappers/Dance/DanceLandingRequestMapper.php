@@ -4,6 +4,7 @@ namespace App\Mappers\Dance;
 
 use App\Models\Admin\Dance\DanceLandingAboutInput;
 use App\Models\Admin\Dance\DanceLandingArtistsInput;
+use App\Models\Admin\Dance\DanceFestivalPassInput;
 use App\Models\Admin\Dance\DanceLandingHeroInput;
 use App\Models\Admin\Dance\DanceLandingPageInput;
 use App\Models\Admin\Dance\DanceLandingPassesInput;
@@ -75,6 +76,7 @@ final class DanceLandingRequestMapper
             $this->text($post, 'passes_title', $stored->passes->title),
             $this->text($post, 'passes_intro_text', $stored->passes->introText),
             $this->text($post, 'passes_empty_text', $stored->passes->emptyText),
+            $stored->passes->items,
         );
     }
 

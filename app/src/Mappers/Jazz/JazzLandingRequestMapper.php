@@ -4,6 +4,7 @@ namespace App\Mappers\Jazz;
 
 use App\Models\Admin\Jazz\JazzLandingAboutInput;
 use App\Models\Admin\Jazz\JazzLandingArtistOverviewInput;
+use App\Models\Admin\Jazz\JazzFestivalPassInput;
 use App\Models\Admin\Jazz\JazzLandingHeroInput;
 use App\Models\Admin\Jazz\JazzLandingPageInput;
 use App\Models\Admin\Jazz\JazzLandingPassesInput;
@@ -66,6 +67,7 @@ final class JazzLandingRequestMapper
             $this->text($post, 'passes_title', $stored->passes->title),
             $this->text($post, 'passes_intro_text', $stored->passes->introText),
             $this->text($post, 'passes_empty_text', $stored->passes->emptyText),
+            $stored->passes->items,
         );
     }
 

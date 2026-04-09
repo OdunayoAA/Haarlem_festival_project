@@ -4,22 +4,27 @@ namespace App\Mappers\Dance;
 
 use App\Models\Admin\Dance\DanceLandingAboutInput;
 use App\Models\Admin\Dance\DanceLandingArtistsInput;
+use App\Models\Admin\Dance\DanceFestivalPassInput;
 use App\Models\Admin\Dance\DanceLandingHeroInput;
 use App\Models\Admin\Dance\DanceLandingPageInput;
 use App\Models\Admin\Dance\DanceLandingPassesInput;
 use App\Models\Admin\Dance\DanceLandingProgramInput;
 use App\Models\Database\Content\PageSection;
+use App\Models\Database\Commerce\FestivalPass;
 
 final class DanceLandingSectionMapper
 {
-    public function toInput(array $sections): DanceLandingPageInput
+    /**
+     * @param FestivalPass[] $festivalPasses
+     */
+    public function toInput(array $sections, array $festivalPasses = []): DanceLandingPageInput
     {
         return new DanceLandingPageInput(
             $this->hero($sections['hero_banner']),
             $this->about($sections['about_section']),
             $this->artists($sections['artists_section']),
             $this->program($sections['program_section']),
-            $this->passes($sections['festival_passes']),
+            $this->passes($sections['festival_passes'], $festivalPasses),
         );
     }
 
@@ -75,12 +80,30 @@ final class DanceLandingSectionMapper
         );
     }
 
-    private function passes(PageSection $section): DanceLandingPassesInput
+    /**
+     * @param FestivalPass[] $festivalPasses
+     */
+    private function passes(PageSection $section, array $festivalPasses = []): DanceLandingPassesInput
     {
         return new DanceLandingPassesInput(
             trim((string) ($section->title ?? '')),
             trim((string) ($section->content ?? '')),
             trim((string) ($section->subtitle ?? '')),
+            array_map(
+                fn(FestivalPass $pass): DanceFestivalPassInput => new DanceFestivalPassInput(
+                    $pass->id,
+                    trim($pass->title),
+                    trim((string) ($pass->subtitle ?? '')),
+                    number_format($pass->price, 2, '.', ''),
+                    trim((string) ($pass->badgeText ?? '')),
+                    trim((string) ($pass->disclaimer ?? '')),
+                    trim((string) ($pass->imageUrl ?? '')),
+                    null,
+                    trim((string) ($pass->buttonText ?? '')),
+                    $pass->sortOrder,
+                ),
+                $festivalPasses
+            ),
         );
     }
 

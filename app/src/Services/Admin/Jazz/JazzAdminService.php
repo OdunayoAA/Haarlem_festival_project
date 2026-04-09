@@ -7,9 +7,13 @@ use App\Exceptions\NotFoundException;
 use App\Mappers\Jazz\JazzLandingRequestMapper;
 use App\Mappers\Jazz\JazzLandingSectionMapper;
 use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Jazz\JazzFestivalPassInput;
 use App\Models\Admin\Jazz\JazzDetailPageState;
 use App\Models\Admin\Jazz\JazzLandingPageState;
 use App\Models\Database\Content\Page;
+use App\Models\Database\Commerce\FestivalPass;
+use App\Repositories\FestivalPass\FestivalPassRepository;
+use App\Repositories\FestivalPass\IFestivalPassRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
@@ -27,6 +31,7 @@ final class JazzAdminService implements IJazzAdminService
         return new self(
             new PageRepository(),
             new PageSectionRepository(),
+            new FestivalPassRepository(),
             new JazzLandingSectionMapper(),
             new JazzLandingRequestMapper($uploads),
             $uploads,
@@ -38,6 +43,7 @@ final class JazzAdminService implements IJazzAdminService
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
+        private IFestivalPassRepository $festivalPassRepository,
         private JazzLandingSectionMapper $landingSections,
         private JazzLandingRequestMapper $landingRequests,
         private AdminUploadStorage $uploads,
@@ -52,7 +58,7 @@ final class JazzAdminService implements IJazzAdminService
         return new JazzLandingPageState(
             trim((string) ($page->title ?? '')),
             trim((string) ($page->slug ?? '')),
-            $this->landingSections->toInput($this->loadLandingSections((int) $page->id)),
+            $this->landingSections->toInput($this->loadLandingSections((int) $page->id), $this->loadFestivalPasses()),
         );
     }
 
@@ -61,10 +67,11 @@ final class JazzAdminService implements IJazzAdminService
     {
         $page = $this->loadLandingPage();
         $sections = $this->loadLandingSections((int) $page->id);
-        $stored = $this->landingSections->toInput($sections);
+        $stored = $this->landingSections->toInput($sections, $this->loadFestivalPasses());
         $input = $this->landingRequests->fromRequest($post, $files, $stored);
         $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
         $this->saveSections($sections);
+        $this->saveFestivalPasses($this->mapFestivalPasses($post, $files, $stored->passes->items));
         return $this->getLandingPageState();
     }
 
@@ -163,6 +170,73 @@ final class JazzAdminService implements IJazzAdminService
         foreach ($sections as $section) {
             $this->pageSectionRepository->update($section);
         }
+    }
+
+    /**
+     * @return FestivalPass[]
+     */
+    private function loadFestivalPasses(): array
+    {
+        return $this->festivalPassRepository->findByEventTypeId(EventType::Jazz->id());
+    }
+
+    /**
+     * @param JazzFestivalPassInput[] $stored
+     * @return JazzFestivalPassInput[]
+     */
+    private function mapFestivalPasses(array $post, array $files, array $stored): array
+    {
+        return array_map(fn(JazzFestivalPassInput $item): JazzFestivalPassInput => $this->mapFestivalPass($post, $files, $item), $stored);
+    }
+
+    private function mapFestivalPass(array $post, array $files, JazzFestivalPassInput $item): JazzFestivalPassInput
+    {
+        $prefix = 'pass_' . $item->id;
+        return new JazzFestivalPassInput(
+            $item->id,
+            $this->text($post, $prefix . '_title', $item->title),
+            $this->text($post, $prefix . '_subtitle', $item->subtitle),
+            $this->text($post, $prefix . '_price', $item->price),
+            $this->text($post, $prefix . '_badge_text', $item->badgeText),
+            $this->text($post, $prefix . '_disclaimer', $item->disclaimer),
+            $this->text($post, $prefix . '_image_url', $item->imageUrl),
+            $this->uploads->mapUpload($files, $prefix . '_image_upload'),
+            $this->text($post, $prefix . '_button_text', $item->buttonText),
+            $item->sortOrder,
+        );
+    }
+
+    /**
+     * @param JazzFestivalPassInput[] $items
+     */
+    private function saveFestivalPasses(array $items): void
+    {
+        foreach ($items as $item) {
+            $this->festivalPassRepository->update($this->festivalPass($item));
+        }
+    }
+
+    private function festivalPass(JazzFestivalPassInput $item): FestivalPass
+    {
+        return new FestivalPass(
+            $item->id,
+            EventType::Jazz->id(),
+            $item->title,
+            $this->nullable($item->subtitle),
+            null,
+            (float) $item->price,
+            $this->nullable($item->badgeText),
+            $this->nullable($item->disclaimer),
+            $this->storePath($item->imageUrl, $item->imageUpload),
+            $this->nullable($item->buttonText),
+            $item->sortOrder,
+        );
+    }
+
+    private function text(array $post, string $key, string $fallback = ''): string
+    {
+        $value = $post[$key] ?? $fallback;
+        return is_string($value) ? trim($value) : $fallback;
     }
 
     // Converts one form value into a nullable DB string. //
