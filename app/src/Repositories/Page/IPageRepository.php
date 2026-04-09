@@ -15,6 +15,9 @@ interface IPageRepository
     // Loads one page by its database id.
     public function findById(int $id): ?Page;
 
+    // Loads one standalone CMS page by its fixed page-definition code.
+    public function findStandaloneByDefinitionCode(string $code): ?Page;
+
     // Loads the detail page that is linked to one event.
     public function findByEventId(int $eventId): ?Page;
 

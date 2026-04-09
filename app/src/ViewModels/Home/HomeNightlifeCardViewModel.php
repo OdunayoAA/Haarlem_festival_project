@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for a single nightlife card (Jazz or Dance).
@@ -27,7 +27,7 @@ final class HomeNightlifeCardViewModel
         return new self(
             labelText: trim((string) ($section->label_text ?? '')),
             title:     trim((string) ($section->title ?? '')),
-            imagePath: (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? '')),
+            imagePath: PublicAssetPath::resolve((string) ($section->image_url ?? '')),
             content:   trim((string) ($section->content ?? '')),
             btnText:   trim((string) ($section->button_text ?? '')),
             btnUrl:    trim((string) ($section->button_url ?? '')),

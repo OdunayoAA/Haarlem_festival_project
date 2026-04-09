@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\Cms\ManagedArtist;
+use App\Models\AdminArtist\AdminArtistSummary;
 
 final class ArtistListItemViewModel
 {
@@ -13,15 +13,16 @@ final class ArtistListItemViewModel
         public readonly string $slug,
         public readonly string $imageUrl,
         public readonly int $sessionsCount,
-        public readonly string $eventTypesLabel,
         public readonly string $editUrl,
+        public readonly string $detailEditUrl,
         public readonly int $sectionsCount,
+        public readonly string $deleteAction,
     ) {}
 
-    // Builds one artist library row from the typed managed artist model.
-    public static function fromManagedArtist(ManagedArtist $managedArtist): self
+    // Builds one artist library row from the new artist summary. //
+    public static function fromSummary(AdminArtistSummary $summary): self
     {
-        $artist = $managedArtist->artist;
+        $artist = $summary->artist;
 
         return new self(
             id: (int) ($artist->id ?? 0),
@@ -29,11 +30,11 @@ final class ArtistListItemViewModel
             type: trim((string) ($artist->type ?? '')) !== '' ? (string) ($artist->type ?? '') : 'No type',
             slug: trim((string) ($artist->slug ?? '')),
             imageUrl: trim((string) ($artist->imageUrl ?? '')),
-            sessionsCount: $managedArtist->sessionsCount,
-            eventTypesLabel: $managedArtist->eventTypeNames === [] ? 'Not linked to sessions yet' : implode(' | ', $managedArtist->eventTypeNames),
-            editUrl: '/admin/artists/' . (int) ($artist->id ?? 0) . '/edit',
-            sectionsCount: $managedArtist->sectionsCount,
+            sessionsCount: $summary->sessionsCount,
+            editUrl: '/admin/dance/artists/' . (int) ($artist->id ?? 0) . '/edit',
+            detailEditUrl: '/admin/dance/artists/' . (int) ($artist->id ?? 0) . '/page',
+            sectionsCount: $summary->sectionsCount,
+            deleteAction: '/admin/dance/artists/' . (int) ($artist->id ?? 0) . '/delete',
         );
     }
 }
-

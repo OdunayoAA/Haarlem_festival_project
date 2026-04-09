@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for the homepage about / stats section.
@@ -32,12 +32,11 @@ final class HomeAboutViewModel
     public static function fromSection(PageSection $section): self
     {
         $payload    = self::decodePayload($section->content);
-        $mapper     = new CmsSectionUploadMapper();
         $venueCount = (int) ($section->venueCount ?? 0);
 
         return new self(
-            primaryImage:      $mapper->resolvePublicImagePath((string) ($section->image_url ?? '')),
-            secondaryImage:    $mapper->resolvePublicImagePath(self::text($payload, 'secondaryImage')),
+            primaryImage:      PublicAssetPath::resolve((string) ($section->image_url ?? '')),
+            secondaryImage:    PublicAssetPath::resolve(self::text($payload, 'secondaryImage')),
             daysLabel:         self::text($payload, 'statsDaysLabel'),
             eventsLabel:       self::text($payload, 'statsEventsLabel'),
             venuesLabel:       self::text($payload, 'statsVenuesLabel'),

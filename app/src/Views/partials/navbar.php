@@ -153,7 +153,6 @@ $roleText = strtoupper((string) $authRole);
                                     <a class="dropdown__item" href="/admin/cms">CMS dashboard</a>
                                     <a class="dropdown__item" href="/admin/orders">Manage orders</a>
                                     <a class="dropdown__item" href="/admin/tickets/scanner">Scan tickets</a>
-                                    <a class="dropdown__item" href="/admin/pages">All pages</a>
                                 <?php endif; ?>
 
                                 <?php if (isRole($authRole, UserRole::Employee)): ?>

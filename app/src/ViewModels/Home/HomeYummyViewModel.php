@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for the homepage Yummy (food) section.
@@ -26,7 +26,7 @@ final class HomeYummyViewModel
     public static function fromSection(PageSection $section): self
     {
         return new self(
-            imagePath: (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? '')),
+            imagePath: PublicAssetPath::resolve((string) ($section->image_url ?? '')),
             labelText: trim((string) ($section->label_text ?? '')),
             title:     trim((string) ($section->title ?? '')),
             subtitle:  trim((string) ($section->subtitle ?? '')),

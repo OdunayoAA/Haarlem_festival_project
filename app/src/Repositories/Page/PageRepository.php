@@ -78,6 +78,24 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->mapRowToPage($row) : null;
     }
 
+    // Loads one standalone CMS page by its fixed page-definition code. //
+    public function findStandaloneByDefinitionCode(string $code): ?Page
+    {
+        $row = $this->fetch(
+            'SELECT ' . self::SELECT_FIELDS . '
+             FROM pages p
+             LEFT JOIN events e ON e.id = p.event_id
+             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
+             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
+             WHERE p.event_id IS NULL
+               AND COALESCE(pd.code, \'\') = ?
+             LIMIT 1',
+            [$code]
+        );
+
+        return $row ? $this->mapRowToPage($row) : null;
+    }
+
     // Loads the event detail page for one linked event.
     public function findByEventId(int $eventId): ?Page
     {

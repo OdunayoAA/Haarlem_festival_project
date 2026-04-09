@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel shared by the History card and Stories card homepage sections.
@@ -27,7 +27,7 @@ final class HomeSplitCardViewModel
     public static function fromSection(PageSection $section): self
     {
         return new self(
-            imagePath:    (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? '')),
+            imagePath:    PublicAssetPath::resolve((string) ($section->image_url ?? '')),
             imageCaption: trim((string) ($section->subtitle ?? '')),
             labelText:    trim((string) ($section->label_text ?? '')),
             title:        trim((string) ($section->title ?? '')),

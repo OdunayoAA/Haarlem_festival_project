@@ -3,7 +3,7 @@
 namespace App\ViewModels\History;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for the reusable history detail section partial.
@@ -28,7 +28,7 @@ final class HistoryDetailSectionViewModel
         $badge = trim((string) ($section->label_text ?? ''));
 
         return new self(
-            image:        (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? '')),
+            image:        PublicAssetPath::resolve((string) ($section->image_url ?? '')),
             imageCaption: trim((string) ($section->subtitle ?? '')),
             title:        trim((string) ($section->title ?? '')),
             badge:        $badge !== '' ? $badge : null,

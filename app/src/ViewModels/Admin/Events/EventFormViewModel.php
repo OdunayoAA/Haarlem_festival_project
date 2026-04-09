@@ -2,20 +2,16 @@
 
 namespace App\ViewModels\Admin\Events;
 
-use App\Enum\EventType as EventTypeEnum;
-use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
-use App\Models\Cms\CmsEventEditorState;
-use App\Models\Cms\CmsEventFormErrors;
-use App\Models\Cms\CmsEventFormInput;
-use App\Models\Cms\CmsEventSessionFormInput;
-use App\Models\Cms\CmsEventTicketPriceFormInput;
-use App\Models\Cms\CmsEventTypeTemplate;
-use App\Models\Cms\CmsSectionFormState;
-use App\Models\EventType;
+use App\Enum\EventType;
+use App\Models\AdminEvent\AdminEventFormErrors;
+use App\Models\AdminEvent\AdminEventFormInput;
+use App\Models\AdminEvent\AdminEventFormState;
+use App\Models\AdminEvent\AdminEventSessionInput;
+use App\Models\AdminEvent\AdminEventTicketPriceInput;
 use App\Models\Hall;
 use App\Models\Location;
+use App\Services\AdminSupport\PublicAssetPath;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
-use App\ViewModels\Admin\Pages\PageSectionBlockViewModel;
 
 final class EventFormViewModel
 {
@@ -26,7 +22,6 @@ final class EventFormViewModel
      * @param AdminSelectOptionViewModel[] $hallOptions
      * @param EventSessionViewModel[] $sessions
      * @param EventMediaGroupViewModel[] $mediaGroups
-     * @param PageSectionBlockViewModel[] $detailPageBlocks
      */
     public function __construct(
         public readonly ?int $id,
@@ -48,6 +43,9 @@ final class EventFormViewModel
         public readonly string $promoVideoThumbnailHelp,
         public readonly bool $showEventTypeSelector,
         public readonly bool $showDanceArtistPicker,
+        public readonly string $detailEditUrl,
+        public readonly string $indexUrl,
+        public readonly string $deleteAction,
         public readonly string $formError,
         public readonly string $eventTypeError,
         public readonly string $titleError,
@@ -62,214 +60,109 @@ final class EventFormViewModel
         public readonly array $sessions,
         public readonly EventSessionViewModel $emptySession,
         public readonly array $mediaGroups,
-        public readonly array $detailPageBlocks,
     ) {}
 
-    // Builds the event form viewmodel from one typed CMS editor state. //
-    public static function fromFormState(CmsEventEditorState $state): self
+    // Builds the event form viewmodel from the new typed admin state. //
+    public static function fromFormState(AdminEventFormState $state): self
     {
         $id = $state->id;
-        $heading = $id === null
-            ? 'Create Event'
-            : (trim($state->input->title) !== '' ? 'Edit ' . $state->input->title : 'Edit Event ' . $id);
-        $formAction = $id === null ? '/admin/events/store' : '/admin/events/' . $id . '/update';
-
-        return self::build(
-            id: $id,
-            heading: $heading,
-            formAction: $formAction,
-            input: $state->input,
-            options: $state->options,
-            errors: $state->errors,
-            detailBlocks: $state->detailBlocks,
-        );
-    }
-
-    // Builds the shared event form payload used by create and edit. //
-    private static function build(
-        ?int $id,
-        string $heading,
-        string $formAction,
-        CmsEventFormInput $input,
-        $options,
-        CmsEventFormErrors $errors,
-        array $detailBlocks,
-    ): self {
-        $selectedEventType = self::selectedEventType($input->eventTypeId);
-        $showDanceArtistPicker = $selectedEventType === EventTypeEnum::Dance;
+        $heading = $id === null ? 'Create ' . $state->eventType->value . ' Event' : 'Edit ' . $state->input->title;
+        $formAction = $id === null ? self::routeBase($state->eventType) . '/store' : self::routeBase($state->eventType) . '/' . $id . '/update';
 
         return new self(
             id: $id,
             heading: $heading,
             formAction: $formAction,
-            eventTypeId: $input->eventTypeId !== null ? (string) $input->eventTypeId : '',
-            title: $input->title,
-            description: $input->description,
-            heroImage: $input->heroImage,
-            promoVideoUrl: $input->promoVideoUrl,
-            promoVideoThumbnail: $input->promoVideoThumbnail,
-            derivedSlug: $input->derivedSlug(),
-            eventTypeLabel: self::resolveEventTypeLabel($input, $options->eventTypes),
-            descriptionHelp: self::descriptionHelp($selectedEventType),
-            cardImageLabel: self::cardImageLabel($selectedEventType),
-            cardImageHelp: self::cardImageHelp($selectedEventType),
-            showPromoVideoFields: self::showPromoVideoFields($selectedEventType),
+            eventTypeId: (string) $state->eventType->id(),
+            title: $state->input->title,
+            description: $state->input->description,
+            heroImage: $state->input->heroImage,
+            promoVideoUrl: $state->input->promoVideoUrl,
+            promoVideoThumbnail: $state->input->promoVideoThumbnail,
+            derivedSlug: $state->input->derivedSlug(),
+            eventTypeLabel: $state->eventType->value,
+            descriptionHelp: self::descriptionHelp($state->eventType),
+            cardImageLabel: self::cardImageLabel($state->eventType),
+            cardImageHelp: self::cardImageHelp($state->eventType),
+            showPromoVideoFields: $state->eventType === EventType::Jazz,
             promoVideoHelp: 'This video appears in the Jazz detail hero.',
             promoVideoThumbnailHelp: 'This thumbnail appears before the Jazz promo video starts playing.',
-            showEventTypeSelector: $id === null,
-            showDanceArtistPicker: $showDanceArtistPicker,
-            formError: $errors->form,
-            eventTypeError: $errors->eventTypeId,
-            titleError: $errors->title,
-            descriptionError: $errors->description,
-            heroImageError: $errors->heroImage,
-            promoVideoUrlError: $errors->promoVideoUrl,
-            promoVideoThumbnailError: $errors->promoVideoThumbnail,
-            eventTypeOptions: self::buildEventTypeOptions($input, $options->eventTypes),
-            eventTypeTemplates: self::buildTemplateViewModels($options->templates),
-            locationOptions: self::buildLocationOptions($options->locations),
-            hallOptions: self::buildHallOptions($options->halls, $options->locations),
-            sessions: self::buildSessionViewModels($input, $options, $errors, $showDanceArtistPicker),
-            emptySession: self::buildEmptySessionViewModel($options, $showDanceArtistPicker),
-            mediaGroups: self::buildMediaGroups($input, $options->templates, $errors),
-            detailPageBlocks: self::buildDetailPageBlocks($detailBlocks),
+            showEventTypeSelector: false,
+            showDanceArtistPicker: $state->eventType === EventType::Dance,
+            detailEditUrl: self::detailEditUrl($state->eventType, $id),
+            indexUrl: self::routeBase($state->eventType),
+            deleteAction: $id === null ? '' : self::routeBase($state->eventType) . '/' . $id . '/delete',
+            formError: $state->errors->form,
+            eventTypeError: '',
+            titleError: $state->errors->title,
+            descriptionError: $state->errors->description,
+            heroImageError: $state->errors->heroImage,
+            promoVideoUrlError: $state->errors->promoVideoUrl,
+            promoVideoThumbnailError: $state->errors->promoVideoThumbnail,
+            eventTypeOptions: [],
+            eventTypeTemplates: [],
+            locationOptions: self::locationOptions($state->options->locations),
+            hallOptions: self::hallOptions($state->options->halls, $state->options->locations),
+            sessions: self::sessions($state),
+            emptySession: self::emptySession($state),
+            mediaGroups: self::mediaGroups($state),
         );
     }
 
-    // Resolves the selected enum-backed event type used by the CMS form. //
-    private static function selectedEventType(?int $eventTypeId): ?EventTypeEnum
+    // Resolves the domain route base for one event type. //
+    private static function routeBase(EventType $eventType): string
     {
-        return $eventTypeId !== null ? EventTypeEnum::fromId($eventTypeId) : null;
+        return '/admin/' . ($eventType === EventType::Stories ? 'story' : strtolower($eventType->value)) . '/events';
     }
 
-    // Resolves the description guidance shown for the selected event type. //
-    private static function descriptionHelp(?EventTypeEnum $eventType): string
+    // Resolves the description help for the selected domain event type. //
+    private static function descriptionHelp(EventType $eventType): string
     {
         return match ($eventType) {
-            EventTypeEnum::Jazz => 'This description appears in the Jazz detail hero and the Jazz landing cards.',
-            EventTypeEnum::Stories => 'This description appears on Story landing cards and in the Story schedule.',
-            EventTypeEnum::Yummy => 'This description supports the restaurant card summary and the public event overview.',
-            EventTypeEnum::History => 'This description feeds the History landing cards and overview copy.',
-            EventTypeEnum::Dance => 'This description supports the dance program card. Dance artist detail content stays in the Dance artist CMS.',
-            default => 'This description supports the public event cards and detail page summary.',
+            EventType::Jazz => 'This description appears in the Jazz detail hero and the Jazz landing cards.',
+            EventType::Stories => 'This description appears on Story landing cards and in the Story schedule.',
+            EventType::Yummy => 'This description supports the restaurant card summary and the public event overview.',
+            EventType::History => 'This description feeds the History landing cards and overview copy.',
+            EventType::Dance => 'This description supports the dance program card. Dance artist detail content stays in the Dance artist CMS.',
         };
     }
 
-    // Resolves the main event image label shown for the selected event type. //
-    private static function cardImageLabel(?EventTypeEnum $eventType): string
+    // Resolves the main image label for the selected event type. //
+    private static function cardImageLabel(EventType $eventType): string
     {
         return match ($eventType) {
-            EventTypeEnum::Stories => 'Story Card Image',
-            EventTypeEnum::Yummy => 'Restaurant Card Image',
-            EventTypeEnum::History => 'History Card Image',
+            EventType::Stories => 'Story Card Image',
+            EventType::Yummy => 'Restaurant Card Image',
+            EventType::History => 'History Card Image',
             default => 'Card Image',
         };
     }
 
-    // Resolves the main event image help text shown for the selected event type. //
-    private static function cardImageHelp(?EventTypeEnum $eventType): string
+    // Resolves the main image help text for the selected event type. //
+    private static function cardImageHelp(EventType $eventType): string
     {
         return match ($eventType) {
-            EventTypeEnum::Jazz => 'This image feeds the Jazz landing cards and acts as the fallback when no Jazz detail hero image is uploaded.',
-            EventTypeEnum::Stories => 'This image feeds the Story landing cards and the Story schedule cards.',
-            EventTypeEnum::Yummy => 'This image feeds the Yummy restaurant cards on the public landing page.',
-            EventTypeEnum::History => 'This image feeds the History landing cards and the map location previews.',
+            EventType::Jazz => 'This image feeds the Jazz landing cards and acts as the fallback when no Jazz detail hero image is uploaded.',
+            EventType::Stories => 'This image feeds the Story landing cards and the Story schedule cards.',
+            EventType::Yummy => 'This image feeds the Yummy restaurant cards on the public landing page.',
+            EventType::History => 'This image feeds the History landing cards and the map location previews.',
             default => 'This image feeds the public landing and card views for this event.',
         };
-    }
-
-    // Tells the form whether the selected event type uses the Jazz promo video fields. //
-    private static function showPromoVideoFields(?EventTypeEnum $eventType): bool
-    {
-        return $eventType === EventTypeEnum::Jazz;
-    }
-
-    /**
-     * @param EventType[] $eventTypes
-     */
-    // Resolves the selected event type label for the shared CMS event form. //
-    private static function resolveEventTypeLabel(CmsEventFormInput $input, array $eventTypes): string
-    {
-        if ($input->eventTypeId === null) {
-            return '';
-        }
-
-        foreach ($eventTypes as $eventType) {
-            if ($eventType->id === $input->eventTypeId) {
-                return $eventType->name;
-            }
-        }
-
-        return '';
-    }
-
-    /**
-     * @param EventType[] $eventTypes
-     * @return AdminSelectOptionViewModel[]
-     */
-    // Builds the DB-backed event type dropdown for the shared CMS event form. //
-    private static function buildEventTypeOptions(CmsEventFormInput $input, array $eventTypes): array
-    {
-        $options = [
-            new AdminSelectOptionViewModel('', 'Choose event type', $input->eventTypeId === null),
-        ];
-
-        foreach ($eventTypes as $eventType) {
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) ($eventType->id ?? 0),
-                label: $eventType->name,
-                selected: $input->eventTypeId === $eventType->id,
-            );
-        }
-
-        return $options;
-    }
-
-    /**
-     * @param CmsEventTypeTemplate[] $templates
-     * @return EventTypeTemplateViewModel[]
-     */
-    // Builds the event-type template hints shown below the dropdown. //
-    private static function buildTemplateViewModels(array $templates): array
-    {
-        return array_map(
-            static fn(CmsEventTypeTemplate $template): EventTypeTemplateViewModel => new EventTypeTemplateViewModel(
-                eventTypeId: (string) ($template->eventType->id ?? 0),
-                eventTypeLabel: $template->eventType->name,
-                defaultSectionLabels: array_map(
-                    static fn(string $sectionType): string => ucwords(str_replace('_', ' ', $sectionType)),
-                    $template->defaultSectionTypes,
-                ),
-                mediaSlotLabels: array_map(
-                    static fn($mediaSlot): string => $mediaSlot->label,
-                    $template->mediaSlots,
-                ),
-            ),
-            $templates
-        );
     }
 
     /**
      * @param Location[] $locations
      * @return AdminSelectOptionViewModel[]
      */
-    // Builds the location options used by the generic CMS session editor. //
-    private static function buildLocationOptions(array $locations): array
+    // Builds the location dropdown options. //
+    private static function locationOptions(array $locations): array
     {
         $options = [new AdminSelectOptionViewModel('', 'Choose location')];
 
         foreach ($locations as $location) {
             $label = $location->name;
             $address = trim($location->fullAddress());
-
-            if ($address !== '') {
-                $label .= ' - ' . $address;
-            }
-
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) $location->id,
-                label: $label,
-            );
+            $options[] = new AdminSelectOptionViewModel((string) $location->id, $address === '' ? $label : $label . ' - ' . $address);
         }
 
         return $options;
@@ -280,25 +173,20 @@ final class EventFormViewModel
      * @param Location[] $locations
      * @return AdminSelectOptionViewModel[]
      */
-    // Builds the hall options used by the generic CMS session editor. //
-    private static function buildHallOptions(array $halls, array $locations): array
+    // Builds the hall dropdown options. //
+    private static function hallOptions(array $halls, array $locations): array
     {
         $locationsById = [];
 
         foreach ($locations as $location) {
-            $locationsById[$location->id] = $location;
+            $locationsById[$location->id] = $location->name;
         }
 
         $options = [new AdminSelectOptionViewModel('', 'Choose hall (optional)')];
 
         foreach ($halls as $hall) {
-            $locationName = $locationsById[$hall->location_id]->name ?? 'Location';
-            $capacityLabel = $hall->capacity > 0 ? ' (capacity ' . $hall->capacity . ')' : '';
-
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) ($hall->id ?? 0),
-                label: $locationName . ' - ' . $hall->name . $capacityLabel,
-            );
+            $label = ($locationsById[$hall->location_id] ?? 'Location') . ' - ' . $hall->name;
+            $options[] = new AdminSelectOptionViewModel((string) ($hall->id ?? 0), $hall->capacity > 0 ? $label . ' (capacity ' . $hall->capacity . ')' : $label);
         }
 
         return $options;
@@ -307,181 +195,121 @@ final class EventFormViewModel
     /**
      * @return EventSessionViewModel[]
      */
-    // Builds the nested CMS session rows used by the shared event form. //
-    private static function buildSessionViewModels(CmsEventFormInput $input, $options, CmsEventFormErrors $errors, bool $showDanceArtistPicker): array
+    // Builds the session cards for the form. //
+    private static function sessions(AdminEventFormState $state): array
     {
-        $sourceSessions = $input->sessions;
-
-        if ($sourceSessions === []) {
-            $sourceSessions[] = CmsEventSessionFormInput::empty($options->ticketTypes);
-        }
-
-        $sessions = [];
-
-        foreach ($sourceSessions as $sessionIndex => $session) {
-            $sessions[] = new EventSessionViewModel(
-                id: $session->id !== null ? (string) $session->id : '',
-                locationId: $session->locationId,
-                hallId: $session->hallId,
-                sessionDate: $session->sessionDate,
-                startTime: $session->startTime,
-                endTime: $session->endTime,
-                language: $session->language,
-                totalSeats: $session->totalSeats,
-                availableSeats: $session->availableSeats,
-                remarks: $session->remarks,
-                danceArtistOptions: $showDanceArtistPicker ? self::buildDanceArtistOptions($options->danceArtists, $session->artistIds) : [],
-                locationError: $errors->sessionError($sessionIndex . '.location_id'),
-                hallError: $errors->sessionError($sessionIndex . '.hall_id'),
-                sessionDateError: $errors->sessionError($sessionIndex . '.session_date'),
-                startTimeError: $errors->sessionError($sessionIndex . '.start_time'),
-                endTimeError: $errors->sessionError($sessionIndex . '.end_time'),
-                totalSeatsError: $errors->sessionError($sessionIndex . '.total_seats'),
-                availableSeatsError: $errors->sessionError($sessionIndex . '.available_seats'),
-                remarksError: $errors->sessionError($sessionIndex . '.remarks'),
-                danceArtistsError: $errors->sessionError($sessionIndex . '.artist_ids'),
-                ticketPricesError: $errors->sessionError($sessionIndex . '.ticket_prices'),
-                ticketPrices: self::buildTicketPriceViewModels($sessionIndex, $session->ticketPrices, $errors),
-            );
-        }
-
-        return $sessions;
+        $items = $state->input->sessions === [] ? [self::blankSession($state)] : $state->input->sessions;
+        return array_map(fn(AdminEventSessionInput $item, int $index): EventSessionViewModel => self::sessionViewModel($state, $item, $index), $items, array_keys($items));
     }
 
-    // Builds the empty session card template used by the event CMS add-session action. //
-    private static function buildEmptySessionViewModel($options, bool $showDanceArtistPicker): EventSessionViewModel
+    // Builds the empty session card template. //
+    private static function emptySession(AdminEventFormState $state): EventSessionViewModel
     {
-        $session = CmsEventSessionFormInput::empty($options->ticketTypes);
+        return self::sessionViewModel($state, self::blankSession($state), -1);
+    }
 
+    // Builds one blank session row from the DB-backed ticket types. //
+    private static function blankSession(AdminEventFormState $state): AdminEventSessionInput
+    {
+        $prices = array_map(static fn($type): AdminEventTicketPriceInput => new AdminEventTicketPriceInput((int) ($type->id ?? 0), $type->name, '', ''), $state->options->ticketTypes);
+        return new AdminEventSessionInput(null, '', '', '', '', '', '', '', '', '', $prices, []);
+    }
+
+    // Builds one session card viewmodel. //
+    private static function sessionViewModel(AdminEventFormState $state, AdminEventSessionInput $item, int $index): EventSessionViewModel
+    {
+        $errors = $state->errors;
         return new EventSessionViewModel(
-            id: '',
-            locationId: '',
-            hallId: '',
-            sessionDate: '',
-            startTime: '',
-            endTime: '',
-            language: '',
-            totalSeats: '',
-            availableSeats: '',
-            remarks: '',
-            danceArtistOptions: $showDanceArtistPicker ? self::buildDanceArtistOptions($options->danceArtists, []) : [],
-            locationError: '',
-            hallError: '',
-            sessionDateError: '',
-            startTimeError: '',
-            endTimeError: '',
-            totalSeatsError: '',
-            availableSeatsError: '',
+            id: $item->id !== null ? (string) $item->id : '',
+            locationId: $item->locationId,
+            hallId: $item->hallId,
+            sessionDate: $item->sessionDate,
+            startTime: $item->startTime,
+            endTime: $item->endTime,
+            language: $item->language,
+            totalSeats: $item->totalSeats,
+            availableSeats: $item->availableSeats,
+            remarks: $item->remarks,
+            danceArtistOptions: self::artistOptions($state, $item->artistIds),
+            locationError: $errors->sessionError($index . '.location_id'),
+            hallError: $errors->sessionError($index . '.hall_id'),
+            sessionDateError: $errors->sessionError($index . '.session_date'),
+            startTimeError: $errors->sessionError($index . '.start_time'),
+            endTimeError: $errors->sessionError($index . '.end_time'),
+            totalSeatsError: $errors->sessionError($index . '.total_seats'),
+            availableSeatsError: $errors->sessionError($index . '.available_seats'),
             remarksError: '',
-            danceArtistsError: '',
-            ticketPricesError: '',
-            ticketPrices: self::buildTicketPriceViewModels(-1, $session->ticketPrices, CmsEventFormErrors::empty()),
+            danceArtistsError: $errors->sessionError($index . '.artist_ids'),
+            ticketPricesError: $errors->sessionError($index . '.ticket_prices'),
+            ticketPrices: self::ticketPrices($item->ticketPrices, $errors, $index),
         );
     }
 
     /**
      * @return AdminSelectOptionViewModel[]
      */
-    // Builds the selectable dance-artist list shown inside each dance session row. //
-    private static function buildDanceArtistOptions(array $danceArtists, array $selectedArtistIds): array
+    // Builds the dance artist checkbox options. //
+    private static function artistOptions(AdminEventFormState $state, array $selectedIds): array
     {
-        $options = [];
-
-        foreach ($danceArtists as $danceArtist) {
-            $artistId = (int) ($danceArtist->id ?? 0);
-
-            if ($artistId <= 0) {
-                continue;
-            }
-
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) $artistId,
-                label: trim((string) ($danceArtist->name ?? 'Dance artist')),
-                selected: in_array($artistId, $selectedArtistIds, true),
-            );
-        }
-
-        return $options;
+        return array_map(
+            static fn($artist): AdminSelectOptionViewModel => new AdminSelectOptionViewModel((string) ($artist->id ?? 0), $artist->name, in_array((int) ($artist->id ?? 0), $selectedIds, true)),
+            $state->options->danceArtists,
+        );
     }
 
     /**
-     * @param CmsEventTicketPriceFormInput[] $ticketPrices
+     * @param AdminEventTicketPriceInput[] $items
      * @return EventTicketPriceViewModel[]
      */
-    // Builds the nested ticket-price rows used inside one CMS session card. //
-    private static function buildTicketPriceViewModels(int $sessionIndex, array $ticketPrices, CmsEventFormErrors $errors): array
+    // Builds the ticket price rows for one session. //
+    private static function ticketPrices(array $items, AdminEventFormErrors $errors, int $sessionIndex): array
     {
-        $items = [];
-
-        foreach ($ticketPrices as $priceIndex => $ticketPrice) {
-            $basePath = $sessionIndex . '.ticket_prices.' . $priceIndex;
-
-            $items[] = new EventTicketPriceViewModel(
-                ticketTypeId: $ticketPrice->ticketTypeId !== null ? (string) $ticketPrice->ticketTypeId : '',
-                ticketTypeLabel: $ticketPrice->ticketTypeName,
-                price: $ticketPrice->price,
-                discount: $ticketPrice->discount,
-                priceError: $errors->sessionError($basePath . '.price'),
-                discountError: $errors->sessionError($basePath . '.discount'),
-            );
-        }
-
-        return $items;
+        return array_map(
+            static fn(AdminEventTicketPriceInput $item, int $priceIndex): EventTicketPriceViewModel => new EventTicketPriceViewModel(
+                ticketTypeId: (string) $item->ticketTypeId,
+                ticketTypeLabel: $item->ticketTypeName,
+                price: $item->price,
+                discount: $item->discount,
+                priceError: $errors->sessionError($sessionIndex . '.ticket_prices.' . $priceIndex . '.price'),
+                discountError: $errors->sessionError($sessionIndex . '.ticket_prices.' . $priceIndex . '.discount'),
+            ),
+            $items,
+            array_keys($items),
+        );
     }
 
     /**
-     * @param CmsEventTypeTemplate[] $templates
      * @return EventMediaGroupViewModel[]
      */
-    // Builds the template-aware event media groups shown by the shared event CMS form. //
-    private static function buildMediaGroups(CmsEventFormInput $input, array $templates, CmsEventFormErrors $errors): array
+    // Builds the fixed media upload groups for the selected event type. //
+    private static function mediaGroups(AdminEventFormState $state): array
     {
-        $groups = [];
-        $schemaMapper = new CmsEventMediaSchemaMapper();
-        $slotsByType = [];
-
-        foreach ($input->mediaSlots as $mediaSlot) {
-            $slotsByType[$mediaSlot->imageType] = $mediaSlot;
+        if ($state->input->media === []) {
+            return [];
         }
 
-        foreach ($templates as $template) {
-            if ($template->mediaSlots === []) {
-                continue;
-            }
+        $slots = array_map(
+            static fn($slot): EventMediaSlotViewModel => new EventMediaSlotViewModel(
+                imageType: $slot->imageType,
+                label: $slot->label,
+                helpText: $slot->helpText,
+                currentValue: $slot->currentValue,
+                currentPreviewUrl: PublicAssetPath::resolve($slot->currentValue),
+                error: $state->errors->mediaError($slot->imageType),
+            ),
+            $state->input->media,
+        );
 
-            $slotViewModels = [];
-
-            foreach ($template->mediaSlots as $mediaSlotDefinition) {
-                $mediaSlot = $slotsByType[$mediaSlotDefinition->imageType] ?? null;
-                $currentValue = $mediaSlot?->currentValue ?? '';
-
-                $slotViewModels[] = new EventMediaSlotViewModel(
-                    imageType: $mediaSlotDefinition->imageType,
-                    label: $mediaSlotDefinition->label,
-                    helpText: $mediaSlotDefinition->helpText,
-                    currentValue: $currentValue,
-                    currentPreviewUrl: $schemaMapper->resolvePreviewPath($template->eventType->id, $mediaSlotDefinition->imageType, $currentValue),
-                    error: $errors->mediaSlotError($mediaSlotDefinition->imageType),
-                );
-            }
-
-            $groups[] = new EventMediaGroupViewModel(
-                eventTypeId: (string) ($template->eventType->id ?? 0),
-                eventTypeLabel: $template->eventType->name,
-                slots: $slotViewModels,
-            );
-        }
-
-        return $groups;
+        return [new EventMediaGroupViewModel((string) $state->eventType->id(), $state->eventType->value, $slots)];
     }
 
-    /**
-     * @param CmsSectionFormState[] $detailBlocks
-     * @return PageSectionBlockViewModel[]
-     */
-    // Builds the render-ready detail-page content blocks shown inside the event editor. //
-    private static function buildDetailPageBlocks(array $detailBlocks): array
+    // Resolves the fixed detail-page editor URL for one stored event. //
+    private static function detailEditUrl(EventType $eventType, ?int $id): string
     {
-        return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
+        if ($id === null || $eventType === EventType::Dance) {
+            return '';
+        }
+
+        return self::routeBase($eventType) . '/' . $id . '/page';
     }
 }

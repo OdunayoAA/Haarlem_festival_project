@@ -19,22 +19,14 @@ require __DIR__ . '/../../partials/navbar.php';
                     <p class="cms-dashboard-eyebrow">Admin CMS</p>
                     <h1>Festival content dashboard</h1>
                     <p class="cms-dashboard-intro">
-                        Manage homepage content, landing pages, shared event records, and Dance artist detail pages from one cleaner CMS flow.
+                        Manage fixed landing content and domain data from one simpler CMS flow. Landing pages stay fixed, and event or artist detail pages follow their domain layout automatically.
                     </p>
                 </div>
 
                 <div class="cms-dashboard-actions">
-                    <a href="/admin/events/create" class="btn btn-light btn-lg">Create Event</a>
-                    <a href="/admin/events" class="btn btn-outline-light btn-lg">Open Events</a>
-                    <a href="/admin/artists" class="btn btn-outline-light btn-lg">Manage Dance Artists</a>
-                    <a href="<?= htmlspecialchars($viewModel->createRestaurantUrl) ?>" class="btn btn-outline-light btn-lg">Create Restaurant</a>
-                    <a href="<?= htmlspecialchars($viewModel->restaurantsUrl) ?>" class="btn btn-outline-light btn-lg">Manage Restaurants</a>
-                    <a href="/admin/locations" class="btn btn-outline-light btn-lg">Manage Locations</a>
-                    <a href="/admin/halls" class="btn btn-outline-light btn-lg">Manage Halls</a>
-                    <a href="/admin/cuisines" class="btn btn-outline-light btn-lg">Manage Cuisines</a>
-                    <a href="/admin/orders" class="btn btn-outline-light btn-lg">Manage Orders</a>
-                    <a href="/admin/pages" class="btn btn-outline-light btn-lg">Manage Pages</a>
-                    <a href="/users" class="btn btn-outline-light btn-lg">Manage Users</a>
+                    <a href="#landing-pages" class="btn btn-light btn-lg">Landing Pages</a>
+                    <a href="#event-cms" class="btn btn-outline-light btn-lg">Event CMS</a>
+                    <a href="#support-data" class="btn btn-outline-light btn-lg">Support Data</a>
                 </div>
             </div>
 
@@ -63,100 +55,192 @@ require __DIR__ . '/../../partials/navbar.php';
         </div>
     </section>
 
-    <section class="container py-4">
-        <form method="get" action="/admin/cms" class="cms-dashboard-filters">
-            <div class="cms-dashboard-filter">
-                <label for="event_type">Event Type</label>
-                <select id="event_type" name="event_type" class="form-select">
-                    <?php foreach ($viewModel->eventTypeOptions as $option): ?>
-                    <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($option->label) ?>
-                    </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="cms-dashboard-filter cms-dashboard-filter--actions">
-                <button type="submit" class="btn btn-dark">Apply Filters</button>
-                <a href="/admin/cms" class="btn btn-outline-secondary">Reset</a>
-            </div>
-        </form>
-    </section>
-
-    <section class="container pb-5">
+    <section id="landing-pages" class="container pb-5">
         <div class="cms-dashboard-section-head">
             <div>
                 <p class="cms-dashboard-section-kicker">Fixed content</p>
-                <h2>Homepage and landing pages</h2>
+                <h2>Landing pages</h2>
             </div>
-            <a href="/admin/pages" class="btn btn-outline-dark">Browse pages</a>
         </div>
 
-        <?php if ($viewModel->landingPages === []): ?>
-        <div class="cms-dashboard-empty">No landing pages match the current filters.</div>
-        <?php else: ?>
         <div class="cms-dashboard-grid">
-            <?php foreach ($viewModel->landingPages as $page): ?>
             <article class="cms-page-card">
-                <div class="cms-page-card__top">
-                    <span class="cms-page-card__kind"><?= htmlspecialchars($page->pageKindLabel) ?></span>
-                    <span class="cms-page-card__badge"><?= htmlspecialchars($page->eventType !== '' ? $page->eventType : 'Generic') ?></span>
-                </div>
-
-                <h3><?= htmlspecialchars($page->title) ?></h3>
-                <p class="cms-page-card__slug">/<?= htmlspecialchars($page->slug) ?></p>
-                <p class="cms-page-card__meta"><?= htmlspecialchars($page->eventLabel) ?></p>
-
-                <div class="cms-page-card__stats">
-                    <span><?= (int) $page->sectionsCount ?> sections</span>
-                    <span><?= htmlspecialchars($page->sectionSummary) ?></span>
-                </div>
-
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Homepage</span><span class="cms-page-card__badge">Fixed</span></div>
+                <h3>Homepage</h3>
+                <p class="cms-page-card__slug">/</p>
+                <p class="cms-page-card__meta">Edit the real homepage sections shown on the public site.</p>
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->pageContentUrl) ?>" class="btn btn-dark"><?= htmlspecialchars($page->contentLabel) ?></a>
+                    <a href="/admin/homepage" class="btn btn-dark">Edit Homepage</a>
                 </div>
             </article>
-            <?php endforeach; ?>
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Jazz</span><span class="cms-page-card__badge">Landing</span></div>
+                <h3>Jazz</h3>
+                <p class="cms-page-card__slug">/jazz</p>
+                <p class="cms-page-card__meta">Edit the real Jazz landing sections shown on the public site.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/jazz" class="btn btn-dark">Edit Landing</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Story</span><span class="cms-page-card__badge">Landing</span></div>
+                <h3>Story</h3>
+                <p class="cms-page-card__slug">/stories</p>
+                <p class="cms-page-card__meta">Edit the real Story landing sections shown on the public site.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/story" class="btn btn-dark">Edit Landing</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Yummy</span><span class="cms-page-card__badge">Landing</span></div>
+                <h3>Yummy</h3>
+                <p class="cms-page-card__slug">/yummy</p>
+                <p class="cms-page-card__meta">Edit the real Yummy landing sections shown on the public site.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/yummy" class="btn btn-dark">Edit Landing</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">History</span><span class="cms-page-card__badge">Landing</span></div>
+                <h3>History</h3>
+                <p class="cms-page-card__slug">/history</p>
+                <p class="cms-page-card__meta">Edit the real History landing sections shown on the public site.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/history" class="btn btn-dark">Edit Landing</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Dance</span><span class="cms-page-card__badge">Landing</span></div>
+                <h3>Dance</h3>
+                <p class="cms-page-card__slug">/dance</p>
+                <p class="cms-page-card__meta">Edit the real Dance landing sections shown on the public site.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/dance" class="btn btn-dark">Edit Landing</a>
+                </div>
+            </article>
         </div>
-        <?php endif; ?>
     </section>
 
-    <section class="container pb-5">
+    <section id="event-cms" class="container pb-5">
         <div class="cms-dashboard-section-head">
             <div>
-                <p class="cms-dashboard-section-kicker">Event content</p>
-                <h2>Event detail pages</h2>
+                <p class="cms-dashboard-section-kicker">Domain data</p>
+                <h2>Event CMS</h2>
             </div>
-            <a href="/admin/events" class="btn btn-outline-dark">Browse events</a>
         </div>
 
-        <?php if ($viewModel->eventPages === []): ?>
-        <div class="cms-dashboard-empty">No event detail pages match the current filters.</div>
-        <?php else: ?>
         <div class="cms-dashboard-grid">
-            <?php foreach ($viewModel->eventPages as $page): ?>
             <article class="cms-page-card cms-page-card--detail">
-                <div class="cms-page-card__top">
-                    <span class="cms-page-card__kind"><?= htmlspecialchars($page->pageKindLabel) ?></span>
-                    <span class="cms-page-card__badge"><?= htmlspecialchars($page->eventType !== '' ? $page->eventType : 'Event') ?></span>
-                </div>
-
-                <h3><?= htmlspecialchars($page->title) ?></h3>
-                <p class="cms-page-card__slug">/<?= htmlspecialchars($page->slug) ?></p>
-                <p class="cms-page-card__meta"><?= htmlspecialchars($page->eventLabel) ?></p>
-
-                <div class="cms-page-card__stats">
-                    <span><?= (int) $page->sectionsCount ?> sections</span>
-                    <span><?= htmlspecialchars($page->sectionSummary) ?></span>
-                </div>
-
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Jazz</span><span class="cms-page-card__badge">Events</span></div>
+                <h3>Jazz Events</h3>
+                <p class="cms-page-card__slug">/admin/jazz/events</p>
+                <p class="cms-page-card__meta">Create Jazz events and edit the fixed Jazz detail pages they own.</p>
                 <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($page->editUrl) ?>" class="btn btn-dark"><?= htmlspecialchars($page->editLabel) ?></a>
+                    <a href="/admin/jazz/events" class="btn btn-dark">Manage Jazz Events</a>
                 </div>
             </article>
-            <?php endforeach; ?>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Story</span><span class="cms-page-card__badge">Events</span></div>
+                <h3>Story Events</h3>
+                <p class="cms-page-card__slug">/admin/story/events</p>
+                <p class="cms-page-card__meta">Create Story events and edit the real Story detail content shown on the public page.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/story/events" class="btn btn-dark">Manage Story Events</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Yummy</span><span class="cms-page-card__badge">Events</span></div>
+                <h3>Yummy Events</h3>
+                <p class="cms-page-card__slug">/admin/yummy/events</p>
+                <p class="cms-page-card__meta">Create Yummy events and edit the fixed Yummy detail pages they own.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/yummy/events" class="btn btn-dark">Manage Yummy Events</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">History</span><span class="cms-page-card__badge">Events</span></div>
+                <h3>History Events</h3>
+                <p class="cms-page-card__slug">/admin/history/events</p>
+                <p class="cms-page-card__meta">Create History events and edit the fixed History detail pages they own.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/history/events" class="btn btn-dark">Manage History Events</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card cms-page-card--detail">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Dance</span><span class="cms-page-card__badge">Events</span></div>
+                <h3>Dance</h3>
+                <p class="cms-page-card__slug">/admin/dance/events</p>
+                <p class="cms-page-card__meta">Manage Dance events and the separate Dance artist library from one place.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/dance/events" class="btn btn-dark">Manage Dance Events</a>
+                    <a href="/admin/dance/artists" class="btn btn-outline-dark">Manage Dance Artists</a>
+                </div>
+            </article>
         </div>
-        <?php endif; ?>
+    </section>
+
+    <section id="support-data" class="container pb-5">
+        <div class="cms-dashboard-section-head">
+            <div>
+                <p class="cms-dashboard-section-kicker">Support data</p>
+                <h2>Shared admin areas</h2>
+            </div>
+        </div>
+
+        <div class="cms-dashboard-grid">
+            <article class="cms-page-card">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Locations</span><span class="cms-page-card__badge">Shared</span></div>
+                <h3>Locations</h3>
+                <p class="cms-page-card__meta">Manage the stored location records used across the festival.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/locations" class="btn btn-dark">Manage Locations</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Halls</span><span class="cms-page-card__badge">Shared</span></div>
+                <h3>Halls</h3>
+                <p class="cms-page-card__meta">Manage hall data without going through the event CMS.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/halls" class="btn btn-dark">Manage Halls</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Cuisines</span><span class="cms-page-card__badge">Shared</span></div>
+                <h3>Cuisines</h3>
+                <p class="cms-page-card__meta">Manage cuisine records used by Yummy events.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/cuisines" class="btn btn-dark">Manage Cuisines</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Orders</span><span class="cms-page-card__badge">Operations</span></div>
+                <h3>Orders</h3>
+                <p class="cms-page-card__meta">Review orders without mixing them into the content CMS.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/admin/orders" class="btn btn-dark">Manage Orders</a>
+                </div>
+            </article>
+
+            <article class="cms-page-card">
+                <div class="cms-page-card__top"><span class="cms-page-card__kind">Users</span><span class="cms-page-card__badge">Operations</span></div>
+                <h3>Users</h3>
+                <p class="cms-page-card__meta">Manage users from the normal admin area.</p>
+                <div class="cms-page-card__actions">
+                    <a href="/users" class="btn btn-dark">Manage Users</a>
+                </div>
+            </article>
+        </div>
     </section>
 </main>
 

@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for the homepage hero banner section.
@@ -35,7 +35,7 @@ final class HomeHeroViewModel
             heroTail:   $wordmark !== '' ? mb_substr($wordmark, 3) : '',
             ribbonText: self::text($payload, 'ribbonText'),
             imageAlt:   self::text($payload, 'imageAlt'),
-            imagePath:  (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? '')),
+            imagePath:  PublicAssetPath::resolve((string) ($section->image_url ?? '')),
         );
     }
 

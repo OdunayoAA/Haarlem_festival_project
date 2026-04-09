@@ -2,23 +2,19 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Mappers\CmsMapper\CmsEventMediaSchemaMapper;
-use App\Models\Cms\ArtistFormState;
-use App\Models\Cms\ArtistFormData;
-use App\Models\Cms\ArtistFormOptions;
-use App\Models\Cms\CmsSectionFormState;
+use App\Models\AdminArtist\AdminArtistFormInput;
+use App\Models\AdminArtist\AdminArtistFormState;
+use App\Services\AdminSupport\PublicAssetPath;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Events\EventMediaSlotViewModel;
-use App\ViewModels\Admin\Pages\PageSectionBlockViewModel;
 
 final class ArtistFormViewModel
 {
     /**
      * @param AdminSelectOptionViewModel[] $typeOptions
      * @param EventMediaSlotViewModel[] $mediaSlots
-     * @param \App\Models\Cms\ArtistAlbumFormData[] $albums
-     * @param \App\Models\Dance\ArtistStat[] $stats
-     * @param PageSectionBlockViewModel[] $detailPageBlocks
+     * @param \App\Models\AdminArtist\AdminArtistAlbumInput[] $albums
+     * @param \App\Models\AdminArtist\AdminArtistStatInput[] $stats
      */
     public function __construct(
         public readonly ?int $id,
@@ -27,6 +23,9 @@ final class ArtistFormViewModel
         public readonly string $name,
         public readonly string $type,
         public readonly string $imageUrl,
+        public readonly string $detailEditUrl,
+        public readonly string $indexUrl,
+        public readonly string $deleteAction,
         public readonly string $formError,
         public readonly string $nameError,
         public readonly string $typeError,
@@ -35,98 +34,61 @@ final class ArtistFormViewModel
         public readonly array $mediaSlots,
         public readonly array $albums,
         public readonly array $stats,
-        public readonly array $detailPageBlocks,
     ) {}
 
-    // Builds the artist form viewmodel from one typed form state.
-    public static function fromFormState(ArtistFormState $state): self
+    // Builds the artist form viewmodel from the new typed form state. //
+    public static function fromFormState(AdminArtistFormState $state): self
     {
         $id = $state->id;
-        $heading = $id === null
-            ? 'Create Dance Artist'
-            : (trim($state->form->name) !== '' ? 'Edit ' . $state->form->name : 'Edit Dance Artist ' . $id);
-        $formAction = $id === null ? '/admin/artists/store' : '/admin/artists/' . $id . '/update';
+        $heading = $id === null ? 'Create Dance Artist' : 'Edit ' . $state->input->name;
+        $formAction = $id === null ? '/admin/dance/artists/store' : '/admin/dance/artists/' . $id . '/update';
 
         return new self(
             id: $id,
             heading: $heading,
             formAction: $formAction,
-            name: $state->form->name,
-            type: $state->form->type,
-            imageUrl: $state->form->imageUrl,
+            name: $state->input->name,
+            type: $state->input->type,
+            imageUrl: $state->input->imageUrl,
+            detailEditUrl: $id !== null ? '/admin/dance/artists/' . $id . '/page' : '',
+            indexUrl: '/admin/dance/artists',
+            deleteAction: $id !== null ? '/admin/dance/artists/' . $id . '/delete' : '',
             formError: $state->errors->form,
             nameError: $state->errors->name,
             typeError: $state->errors->type,
             imageError: $state->errors->image,
-            typeOptions: self::buildTypeOptions($state->form, $state->options),
-            mediaSlots: self::buildMediaSlots($state->form),
-            albums: $state->form->albums,
-            stats: $state->form->stats,
-            detailPageBlocks: self::buildDetailPageBlocks($state->detailBlocks),
+            typeOptions: self::typeOptions($state->input, $state->artistTypes),
+            mediaSlots: self::mediaSlots($state),
+            albums: $state->input->albums,
+            stats: $state->input->stats,
         );
     }
 
     /**
+     * @param string[] $artistTypes
      * @return AdminSelectOptionViewModel[]
      */
-    // Builds the artist type choices for the shared CMS artist form.
-    private static function buildTypeOptions(ArtistFormData $form, ArtistFormOptions $options): array
+    // Builds the dance artist type options. //
+    private static function typeOptions(AdminArtistFormInput $input, array $artistTypes): array
     {
-        $typeOptions = [new AdminSelectOptionViewModel('', 'Choose artist type', $form->type === '')];
+        $options = [new AdminSelectOptionViewModel('', 'Choose artist type', $input->type === '')];
 
-        foreach ($options->artistTypes as $artistType) {
-            $typeOptions[] = new AdminSelectOptionViewModel(
-                value: $artistType,
-                label: $artistType,
-                selected: strcasecmp($form->type, $artistType) === 0,
-            );
+        foreach ($artistTypes as $artistType) {
+            $options[] = new AdminSelectOptionViewModel($artistType, $artistType, strcasecmp($input->type, $artistType) === 0);
         }
 
-        return $typeOptions;
+        return $options;
     }
 
     /**
      * @return EventMediaSlotViewModel[]
      */
-    // Builds the render-ready media slots shown inside the artist form.
-    private static function buildMediaSlots(ArtistFormData $form): array
+    // Builds the render-ready dance artist media slots. //
+    private static function mediaSlots(AdminArtistFormState $state): array
     {
-        $schemaMapper = new CmsEventMediaSchemaMapper();
-        $definitionsByType = [];
-
-        foreach ($schemaMapper->mapForDanceArtistDetail() as $definition) {
-            $definitionsByType[$definition->imageType] = $definition;
-        }
-
-        $slots = [];
-
-        foreach ($form->mediaSlots as $slot) {
-            $definition = $definitionsByType[$slot->imageType] ?? null;
-
-            if ($definition === null) {
-                continue;
-            }
-
-            $slots[] = new EventMediaSlotViewModel(
-                imageType: $slot->imageType,
-                label: $definition->label,
-                helpText: $definition->helpText,
-                currentValue: $slot->currentValue,
-                currentPreviewUrl: $schemaMapper->resolvePreviewPath(null, $slot->imageType, $slot->currentValue),
-                error: '',
-            );
-        }
-
-        return $slots;
-    }
-
-    /**
-     * @param CmsSectionFormState[] $detailBlocks
-     * @return PageSectionBlockViewModel[]
-     */
-    // Builds the render-ready artist detail blocks shown inside the artist form.
-    private static function buildDetailPageBlocks(array $detailBlocks): array
-    {
-        return PageSectionBlockViewModel::fromBlockStates($detailBlocks);
+        return array_map(
+            static fn($slot): EventMediaSlotViewModel => new EventMediaSlotViewModel($slot->imageType, $slot->label, $slot->helpText, $slot->currentValue, PublicAssetPath::resolve($slot->currentValue), ''),
+            $state->input->mediaSlots,
+        );
     }
 }

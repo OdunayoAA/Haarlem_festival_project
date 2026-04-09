@@ -3,7 +3,7 @@
 namespace App\ViewModels\Home;
 
 use App\Models\PageSection;
-use App\Services\Cms\SectionForm\CmsSectionUploadMapper;
+use App\Services\AdminSupport\PublicAssetPath;
 
 /**
  * ViewModel for a single tile within the homepage explore grid.
@@ -22,7 +22,7 @@ final class HomeExploreTileViewModel
      */
     public static function fromSection(PageSection $section): self
     {
-        $imagePath = (new CmsSectionUploadMapper())->resolvePublicImagePath((string) ($section->image_url ?? ''));
+        $imagePath = PublicAssetPath::resolve((string) ($section->image_url ?? ''));
 
         return new self(
             imagePath: $imagePath,

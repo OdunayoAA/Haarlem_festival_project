@@ -4,8 +4,6 @@
         const eventTypeSelect = document.querySelector('[data-event-type-select]');
         const panels = Array.from(document.querySelectorAll('[data-event-type-panel]'));
         const mediaGroups = Array.from(document.querySelectorAll('[data-event-media-group]'));
-        const isCreateScreen = window.location.pathname === '/admin/events/create';
-
         if (!eventTypeSelect) {
             return;
         }
@@ -22,19 +20,7 @@
             });
         };
 
-        eventTypeSelect.addEventListener('change', () => {
-            if (isCreateScreen) {
-                const selectedType = eventTypeSelect.value.trim();
-                const nextUrl = selectedType === ''
-                    ? '/admin/events/create'
-                    : '/admin/events/create?event_type_id=' + encodeURIComponent(selectedType);
-
-                window.location.assign(nextUrl);
-                return;
-            }
-
-            applyState();
-        });
+        eventTypeSelect.addEventListener('change', applyState);
 
         applyState();
     };

@@ -2,15 +2,13 @@
 
 namespace App\ViewModels\Admin\Events;
 
-use App\Models\Cms\CmsManagedEvent;
-use App\Models\EventType;
-use App\ViewModels\Admin\AdminSelectOptionViewModel;
+use App\Enum\EventType;
+use App\Models\AdminEvent\AdminEventSummary;
 
 final class EventIndexViewModel
 {
     /**
      * @param EventListItemViewModel[] $items
-     * @param AdminSelectOptionViewModel[] $eventTypeOptions
      */
     public function __construct(
         public readonly array $items,
@@ -18,84 +16,46 @@ final class EventIndexViewModel
         public readonly string $selectedEventTypeId,
         public readonly int $totalEvents,
         public readonly int $eventsWithPages,
-        public readonly string $title = 'Events - Haarlem Festival CMS',
+        public readonly string $heading,
+        public readonly string $intro,
+        public readonly string $routeBase,
+        public readonly bool $showArtistsLink,
+        public readonly string $title,
         public readonly string $css = '/css/admin/cms-dashboard.css',
     ) {}
 
     /**
-     * @param CmsManagedEvent[] $managedEvents
-     * @param EventType[] $eventTypes
+     * @param AdminEventSummary[] $summaries
      */
-    // Builds the event library viewmodel from the shared managed-event records and the current filter.
-    public static function fromManagedEvents(array $managedEvents, array $eventTypes, string $selectedEventTypeId): self
+    // Builds the domain event library viewmodel. //
+    public static function fromSummaries(array $summaries, EventType $eventType): self
     {
-        $items = array_map(
-            static fn(CmsManagedEvent $managedEvent): EventListItemViewModel => EventListItemViewModel::fromManagedEvent($managedEvent),
-            $managedEvents
-        );
-
-        if ($selectedEventTypeId !== '') {
-            $items = array_values(array_filter(
-                $items,
-                static fn(EventListItemViewModel $item): bool => self::matchesSelectedEventType($managedEvents, $item->id, $selectedEventTypeId)
-            ));
-        }
-
+        $items = array_map(static fn(AdminEventSummary $summary): EventListItemViewModel => EventListItemViewModel::fromSummary($summary), $summaries);
         return new self(
             items: $items,
-            eventTypeOptions: self::buildEventTypeOptions($eventTypes, $selectedEventTypeId),
-            selectedEventTypeId: $selectedEventTypeId,
+            eventTypeOptions: [],
+            selectedEventTypeId: '',
             totalEvents: count($items),
             eventsWithPages: count(array_filter($items, static fn(EventListItemViewModel $item): bool => $item->hasDetailPage)),
+            heading: $eventType->value . ' Events',
+            intro: self::intro($eventType),
+            routeBase: self::routeBase($eventType),
+            showArtistsLink: $eventType === EventType::Dance,
+            title: $eventType->value . ' Events - Haarlem Festival CMS',
         );
     }
 
-    // Builds the empty event library state used when the event CMS query fails.
-    public static function empty(string $selectedEventTypeId): self
+    // Resolves the event library intro copy for one domain. //
+    private static function intro(EventType $eventType): string
     {
-        return new self(
-            items: [],
-            eventTypeOptions: [new AdminSelectOptionViewModel('', 'All event types', true)],
-            selectedEventTypeId: $selectedEventTypeId,
-            totalEvents: 0,
-            eventsWithPages: 0,
-        );
+        return $eventType === EventType::Dance
+            ? 'Create, edit, upload media, and delete the real dance program events. Dance artist detail pages stay in the Dance artist library.'
+            : 'Create, edit, upload media, and delete the real ' . strtolower($eventType->value) . ' events that feed the public site.';
     }
 
-    /**
-     * @param EventType[] $eventTypes
-     * @return AdminSelectOptionViewModel[]
-     */
-    // Builds the DB-backed event type filter choices for the event library.
-    private static function buildEventTypeOptions(array $eventTypes, string $selectedEventTypeId): array
+    // Resolves the route base for one domain event library. //
+    private static function routeBase(EventType $eventType): string
     {
-        $options = [
-            new AdminSelectOptionViewModel('', 'All event types', $selectedEventTypeId === ''),
-        ];
-
-        foreach ($eventTypes as $eventType) {
-            $options[] = new AdminSelectOptionViewModel(
-                value: (string) ($eventType->id ?? 0),
-                label: $eventType->name,
-                selected: $selectedEventTypeId === (string) ($eventType->id ?? 0),
-            );
-        }
-
-        return $options;
-    }
-
-    /**
-     * @param CmsManagedEvent[] $managedEvents
-     */
-    // Checks whether one event card belongs to the currently selected event type.
-    private static function matchesSelectedEventType(array $managedEvents, int $eventId, string $selectedEventTypeId): bool
-    {
-        foreach ($managedEvents as $managedEvent) {
-            if (($managedEvent->event->id ?? 0) === $eventId) {
-                return (string) $managedEvent->event->event_type_id === $selectedEventTypeId;
-            }
-        }
-
-        return false;
+        return '/admin/' . ($eventType === EventType::Stories ? 'story' : strtolower($eventType->value)) . '/events';
     }
 }
