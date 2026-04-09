@@ -2,17 +2,17 @@
 
 namespace App\Services\Admin\Jazz;
 
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Jazz\JazzDetailPageState;
+use App\Models\Admin\Jazz\JazzLandingPageState;
 
 interface IJazzAdminService
 {
     // Get: Loads the Jazz landing page state. //
-    public function getPageState(): EditablePageState;
+    public function getLandingPageState(): JazzLandingPageState;
 
     // Post: Updates the Jazz landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState;
+    public function updateLandingPage(array $post, array $files): JazzLandingPageState;
 
     // Get: Loads one Jazz detail page state. //
     public function getDetailPageState(int $eventId): JazzDetailPageState;

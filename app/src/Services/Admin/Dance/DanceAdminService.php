@@ -4,18 +4,18 @@ namespace App\Services\Admin\Dance;
 
 use App\Enum\EventType;
 use App\Exceptions\NotFoundException;
+use App\Mappers\Dance\DanceLandingRequestMapper;
+use App\Mappers\Dance\DanceLandingSectionMapper;
 use App\Models\Admin\Artist\AdminArtistFormState;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
+use App\Models\Admin\Dance\DanceArtistPageState;
+use App\Models\Admin\Dance\DanceLandingPageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Database\Content\Page;
-use App\Models\Database\Content\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Services\Admin\Event\EventCrudService;
-use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
 
 final class DanceAdminService implements IDanceAdminService
@@ -24,29 +24,51 @@ final class DanceAdminService implements IDanceAdminService
 
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::Dance), DanceArtistCrudService::createDefault(), DanceArtistPageService::createDefault());
+        $uploads = new AdminUploadStorage();
+        return new self(
+            new PageRepository(),
+            new PageSectionRepository(),
+            new DanceLandingSectionMapper(),
+            new DanceLandingRequestMapper($uploads),
+            $uploads,
+            EventCrudService::createDefault(EventType::Dance),
+            DanceArtistCrudService::createDefault(),
+            DanceArtistPageService::createDefault(),
+        );
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminSectionUpdater $sectionUpdater,
+        private DanceLandingSectionMapper $landingSections,
+        private DanceLandingRequestMapper $landingRequests,
+        private AdminUploadStorage $uploads,
         private EventCrudService $events,
         private DanceArtistCrudService $artists,
-        private DanceArtistPageService $artistPages,
+        private IDanceArtistPageService $artistPages,
     ) {}
 
     // Get: Loads the Dance landing page state. //
-    public function getPageState(): EditablePageState
+    public function getLandingPageState(): DanceLandingPageState
     {
-        return $this->buildEditablePageState($this->loadLandingPage());
+        $page = $this->loadLandingPage();
+        return new DanceLandingPageState(
+            trim((string) ($page->title ?? '')),
+            trim((string) ($page->slug ?? '')),
+            $this->landingSections->toInput($this->loadLandingSections((int) $page->id)),
+        );
     }
 
     // Post: Updates the Dance landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState
+    public function updateLandingPage(array $post, array $files): DanceLandingPageState
     {
-        $this->updateLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
-        return $this->getPageState();
+        $page = $this->loadLandingPage();
+        $sections = $this->loadLandingSections((int) $page->id);
+        $stored = $this->landingSections->toInput($sections);
+        $input = $this->landingRequests->fromRequest($post, $files, $stored);
+        $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
+        $this->saveSections($sections);
+        return $this->getLandingPageState();
     }
 
     // Get: Loads the Dance event list. //
@@ -146,21 +168,15 @@ final class DanceAdminService implements IDanceAdminService
     }
 
     // Get: Loads one Dance artist detail page state. //
-    public function getArtistPageState(int $artistId): EditablePageState
+    public function getArtistPageState(int $artistId): DanceArtistPageState
     {
-        return $this->artistPages->getState($artistId);
+        return $this->artistPages->getArtistPageState($artistId);
     }
 
     // Post: Updates one Dance artist detail page state. //
-    public function updateArtistPage(int $artistId, array $post, array $files): EditablePageState
+    public function updateArtistPage(int $artistId, array $post, array $files): DanceArtistPageState
     {
-        return $this->artistPages->update($artistId, $post, $files);
-    }
-
-    // Builds one editable page state. //
-    private function buildEditablePageState(Page $page): EditablePageState
-    {
-        return new EditablePageState($page, $this->mapSectionsToEditableInputs((int) $page->id));
+        return $this->artistPages->updateArtistPage($artistId, $post);
     }
 
     // Loads the Dance landing page row. //
@@ -173,29 +189,37 @@ final class DanceAdminService implements IDanceAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the editable Dance page sections. //
-    private function mapSectionsToEditableInputs(int $pageId): array
+    // Loads the stored Dance landing sections by type. //
+    private function loadLandingSections(int $pageId): array
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->loadStoredSections($pageId));
+        $items = [];
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            $items[$section->sectionType] = $section;
+        }
+        return $items;
     }
 
-    // Saves one fixed Dance section set. //
-    private function updateLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Stores the uploaded Dance landing image path safely. //
+    private function storePath(string $value, mixed $file): ?string
     {
-        $stored = $this->loadStoredSections($pageId);
-        $this->sectionUpdater->syncSubmittedSections($stored, $this->sectionUpdater->mapSubmittedSections($sections, $uploads));
-        $this->persistUpdatedSections($stored);
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullable($value);
     }
 
-    // Loads the stored Dance page sections. //
-    private function loadStoredSections(int $pageId): array
+    // Stores the updated Dance landing sections. //
+    private function saveSections(array $sections): void
     {
-        return $this->pageSectionRepository->findByPageId($pageId);
+        foreach ($sections as $section) {
+            $this->pageSectionRepository->update($section);
+        }
     }
 
-    // Stores the synced Dance page sections. //
-    private function persistUpdatedSections(array $sections): void
+    // Converts one form value into a nullable DB string. //
+    private function nullable(string $value): ?string
     {
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $trimmed = trim($value);
+        return $trimmed === '' ? null : $trimmed;
     }
 }

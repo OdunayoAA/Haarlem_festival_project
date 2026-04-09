@@ -2,17 +2,17 @@
 
 namespace App\Services\Admin\Yummy;
 
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Yummy\YummyDetailPageState;
+use App\Models\Admin\Yummy\YummyLandingPageState;
 
 interface IYummyAdminService
 {
     // Get: Loads the Yummy landing page state. //
-    public function getPageState(): EditablePageState;
+    public function getLandingPageState(): YummyLandingPageState;
 
     // Post: Updates the Yummy landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState;
+    public function updateLandingPage(array $post, array $files): YummyLandingPageState;
 
     // Get: Loads one Yummy detail page state. //
     public function getDetailPageState(int $eventId): YummyDetailPageState;

@@ -8,15 +8,15 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\History\HistoryDetailPageState;
+use App\Models\Admin\History\HistoryLandingPageState;
 use App\Services\Admin\History\HistoryAdminService;
 use App\Services\Admin\History\IHistoryAdminService;
 use App\ViewModels\Admin\Events\EventFormViewModel;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
-use App\ViewModels\Admin\History\HistoryAdminViewModel;
 use App\ViewModels\Admin\History\HistoryDetailPageAdminViewModel;
+use App\ViewModels\Admin\History\HistoryLandingPageAdminViewModel;
 
 final class HistoryAdminController extends Controller
 {
@@ -33,7 +33,7 @@ final class HistoryAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getPageState());
+            $this->renderState($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
@@ -46,19 +46,19 @@ final class HistoryAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $this->service->updatePage($_POST, $_FILES);
+            $this->service->updateLandingPage($_POST, $_FILES);
             $this->ok('/admin/history', 'History landing page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
-            $state = $this->service->getPageState()->withFormError($exception->getMessage());
+            $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
             $this->renderState($state);
         }
     }
 
     // Loads the fixed History landing editor view. //
-    private function renderState(EditablePageState $state): void
+    private function renderState(HistoryLandingPageState $state): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => HistoryAdminViewModel::fromState($state, 'Edit History Landing Page', '/admin/history', '/admin/cms', 'Back to Dashboard'),
+        $this->view('admin/history/landing', [
+            'viewModel' => HistoryLandingPageAdminViewModel::fromState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

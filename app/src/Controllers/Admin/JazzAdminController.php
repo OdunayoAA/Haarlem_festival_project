@@ -8,15 +8,15 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Jazz\JazzDetailPageState;
+use App\Models\Admin\Jazz\JazzLandingPageState;
 use App\Services\Admin\Jazz\IJazzAdminService;
 use App\Services\Admin\Jazz\JazzAdminService;
 use App\ViewModels\Admin\Events\EventFormViewModel;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
-use App\ViewModels\Admin\Jazz\JazzAdminViewModel;
 use App\ViewModels\Admin\Jazz\JazzDetailPageAdminViewModel;
+use App\ViewModels\Admin\Jazz\JazzLandingPageAdminViewModel;
 
 final class JazzAdminController extends Controller
 {
@@ -33,7 +33,7 @@ final class JazzAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getPageState());
+            $this->renderState($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
@@ -46,19 +46,19 @@ final class JazzAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $this->service->updatePage($_POST, $_FILES);
+            $this->service->updateLandingPage($_POST, $_FILES);
             $this->ok('/admin/jazz', 'Jazz landing page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
-            $state = $this->service->getPageState()->withFormError($exception->getMessage());
+            $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
             $this->renderState($state);
         }
     }
 
     // Loads the fixed Jazz landing editor view. //
-    private function renderState(EditablePageState $state): void
+    private function renderState(JazzLandingPageState $state): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => JazzAdminViewModel::fromState($state, 'Edit Jazz Landing Page', '/admin/jazz', '/admin/cms', 'Back to Dashboard'),
+        $this->view('admin/jazz/landing', [
+            'viewModel' => JazzLandingPageAdminViewModel::fromState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

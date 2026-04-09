@@ -4,51 +4,59 @@ namespace App\Services\Admin\Dance;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
-use App\Exceptions\ValidationException;
-use App\Models\Admin\Content\AdminUploadedFile;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
+use App\Mappers\Dance\DanceArtistPageRequestMapper;
+use App\Mappers\Dance\DanceArtistPageSectionMapper;
+use App\Models\Admin\Dance\DanceArtistPageState;
 use App\Models\Database\Artist\Artist;
-use App\Models\Database\Content\PageSection;
 use App\Repositories\Artist\ArtistRepository;
 use App\Repositories\Artist\IArtistRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
-use App\Services\Admin\Support\AdminUploadStorage;
 
-final class DanceArtistPageService
+final class DanceArtistPageService implements IDanceArtistPageService
 {
     public static function createDefault(): self
     {
-        return new self(new ArtistRepository(), new PageRepository(), new PageSectionRepository(), new AdminUploadStorage());
+        return new self(
+            new ArtistRepository(),
+            new PageRepository(),
+            new PageSectionRepository(),
+            new DanceArtistPageSectionMapper(),
+            new DanceArtistPageRequestMapper(),
+        );
     }
 
     public function __construct(
         private IArtistRepository $artistRepository,
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminUploadStorage $uploadStorage,
+        private DanceArtistPageSectionMapper $sections,
+        private DanceArtistPageRequestMapper $requests,
     ) {}
 
     // Get: Loads one linked dance artist detail page and its stored sections. //
-    public function getState(int $artistId): EditablePageState
+    public function getArtistPageState(int $artistId): DanceArtistPageState
     {
         $page = $this->loadRequiredArtistPage($artistId);
-
-        return new EditablePageState($page, $this->loadSections((int) $page->id));
+        return new DanceArtistPageState(
+            trim((string) ($page->title ?? '')),
+            trim((string) ($page->slug ?? '')),
+            $this->sections->toInput($this->loadSections((int) $page->id)),
+        );
     }
 
     // Post: Updates the stored section rows for one linked dance artist detail page. //
-    public function update(int $artistId, array $request, array $files): EditablePageState
+    public function updateArtistPage(int $artistId, array $post): DanceArtistPageState
     {
         $page = $this->loadRequiredArtistPage($artistId);
-        $storedSections = $this->pageSectionRepository->findByPageId((int) $page->id);
-        $submittedSections = $this->mapSubmittedSections($request['sections'] ?? [], $files['sections'] ?? null);
-        $this->syncSubmittedSections($storedSections, $submittedSections);
-
-        return $this->getState($artistId);
+        $sections = $this->loadSections((int) $page->id);
+        $stored = $this->sections->toInput($sections);
+        $input = $this->requests->fromRequest($post, $stored);
+        $this->sections->apply($sections, $input);
+        $this->saveSections($sections);
+        return $this->getArtistPageState($artistId);
     }
 
     // Loads the linked artist row used by the detail editor. //
@@ -80,106 +88,20 @@ final class DanceArtistPageService
         return $page;
     }
 
-    // Loads the stored sections for one linked dance artist page. //
+    // Loads the stored sections for one linked dance artist page by type. //
     private function loadSections(int $pageId): array
     {
-        return array_map(
-            static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section),
-            $this->pageSectionRepository->findByPageId($pageId),
-        );
-    }
-
-    /**
-     * @return EditableSectionInput[]
-     */
-    // Maps the submitted linked-page rows into typed editor rows. //
-    private function mapSubmittedSections(mixed $sections, mixed $uploads): array
-    {
-        if (!is_array($sections)) {
-            throw new ValidationException('The submitted page content is invalid.');
-        }
-
         $items = [];
-
-        foreach ($sections as $index => $section) {
-            if (!is_array($section)) {
-                continue;
-            }
-
-            $items[] = EditableSectionInput::fromRequest($section, $this->nestedUpload($uploads, (string) $index));
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            $items[$section->sectionType] = $section;
         }
-
         return $items;
     }
 
-    // Extracts one nested image upload from the linked-page form. //
-    private function nestedUpload(mixed $uploads, string $index): AdminUploadedFile
+    private function saveSections(array $sections): void
     {
-        if (!is_array($uploads)) {
-            return new AdminUploadedFile();
+        foreach ($sections as $section) {
+            $this->pageSectionRepository->update($section);
         }
-
-        return new AdminUploadedFile(
-            name: (string) ($uploads['name'][$index]['image_file'] ?? ''),
-            type: (string) ($uploads['type'][$index]['image_file'] ?? ''),
-            temporaryPath: (string) ($uploads['tmp_name'][$index]['image_file'] ?? ''),
-            error: (int) ($uploads['error'][$index]['image_file'] ?? UPLOAD_ERR_NO_FILE),
-            size: (int) ($uploads['size'][$index]['image_file'] ?? 0),
-        );
-    }
-
-    /**
-     * @param PageSection[] $storedSections
-     * @param EditableSectionInput[] $submittedSections
-     */
-    // Saves the submitted rows back onto the stored linked detail-page rows. //
-    private function syncSubmittedSections(array $storedSections, array $submittedSections): void
-    {
-        if (count($storedSections) !== count($submittedSections)) {
-            throw new ConflictException('The fixed section set changed. Please refresh and try again.');
-        }
-
-        foreach ($storedSections as $index => $storedSection) {
-            $this->applySectionInput($storedSection, $submittedSections[$index]);
-        }
-    }
-
-    // Saves one submitted row onto one stored linked detail-page row. //
-    private function applySectionInput(PageSection $storedSection, EditableSectionInput $input): void
-    {
-        $this->guardSectionIdentity($storedSection, $input);
-        $storedSection->title = $this->nullableText($input->title);
-        $storedSection->content = $this->nullableText($input->content);
-        $storedSection->image_url = $this->storedImageUrl($input);
-        $storedSection->button_text = $this->nullableText($input->buttonText);
-        $storedSection->button_url = $this->nullableText($input->buttonUrl);
-        $storedSection->subtitle = $this->nullableText($input->subtitle);
-        $storedSection->label_text = $this->nullableText($input->labelText);
-        $storedSection->sort_order = $input->sortOrder;
-        $this->pageSectionRepository->update($storedSection);
-    }
-
-    // Guards one posted section so the linked detail structure cannot drift. //
-    private function guardSectionIdentity(PageSection $storedSection, EditableSectionInput $input): void
-    {
-        if ((int) ($storedSection->id ?? 0) !== $input->id || $storedSection->section_type !== $input->sectionType) {
-            throw new ConflictException('The fixed section structure cannot be changed from the form.');
-        }
-    }
-
-    // Resolves the final stored image path for one linked detail section. //
-    private function storedImageUrl(EditableSectionInput $input): ?string
-    {
-        return $input->imageUpload->isUploaded()
-            ? $this->uploadStorage->storeUploadedFile($input->imageUpload)
-            : $this->nullableText($input->imageUrl);
-    }
-
-    // Converts one form value into a nullable stored column value. //
-    private function nullableText(string $value): ?string
-    {
-        $trimmed = trim($value);
-
-        return $trimmed === '' ? null : $trimmed;
     }
 }

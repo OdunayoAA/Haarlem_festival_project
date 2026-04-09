@@ -13,15 +13,6 @@ final class AdminUploadStorage
         return new AdminUploadedFile((string) ($files[$field]['name'] ?? ''), (string) ($files[$field]['type'] ?? ''), (string) ($files[$field]['tmp_name'] ?? ''), (int) ($files[$field]['error'] ?? UPLOAD_ERR_NO_FILE), (int) ($files[$field]['size'] ?? 0));
     }
 
-    // Loads one nested uploaded file from the fixed-page form. //
-    public function mapNestedUpload(mixed $uploads, string $index): AdminUploadedFile
-    {
-        if (!is_array($uploads)) {
-            return new AdminUploadedFile();
-        }
-        return new AdminUploadedFile((string) ($uploads['name'][$index]['image_file'] ?? ''), (string) ($uploads['type'][$index]['image_file'] ?? ''), (string) ($uploads['tmp_name'][$index]['image_file'] ?? ''), (int) ($uploads['error'][$index]['image_file'] ?? UPLOAD_ERR_NO_FILE), (int) ($uploads['size'][$index]['image_file'] ?? 0));
-    }
-
     // Stores one uploaded fixed-page image. //
     public function storeUploadedFile(AdminUploadedFile $file): string
     {

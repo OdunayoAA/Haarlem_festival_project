@@ -3,15 +3,14 @@
 namespace App\Services\Admin\Homepage;
 
 use App\Exceptions\NotFoundException;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
+use App\Mappers\Homepage\HomepageLandingRequestMapper;
+use App\Mappers\Homepage\HomepageLandingSectionMapper;
+use App\Models\Admin\Homepage\HomepageLandingPageState;
 use App\Models\Database\Content\Page;
-use App\Models\Database\Content\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
-use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
 
 final class HomepageAdminService implements IHomepageAdminService
@@ -20,28 +19,45 @@ final class HomepageAdminService implements IHomepageAdminService
 
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()));
+        $uploads = new AdminUploadStorage();
+        return new self(
+            new PageRepository(),
+            new PageSectionRepository(),
+            new HomepageLandingSectionMapper(),
+            new HomepageLandingRequestMapper($uploads),
+            $uploads,
+        );
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminSectionUpdater $sectionUpdater,
+        private HomepageLandingSectionMapper $landingSections,
+        private HomepageLandingRequestMapper $landingRequests,
+        private AdminUploadStorage $uploads,
     ) {}
 
-    // Get: Loads the homepage CMS state. //
-    public function getPageState(): EditablePageState
+    // Get: Loads the homepage landing page state. //
+    public function getLandingPageState(): HomepageLandingPageState
     {
         $page = $this->loadLandingPage();
-        return new EditablePageState($page, $this->mapSectionsToEditableInputs((int) $page->id));
+        return new HomepageLandingPageState(
+            trim((string) ($page->title ?? '')),
+            trim((string) ($page->slug ?? '')),
+            $this->landingSections->toInput($this->loadLandingSections((int) $page->id)),
+        );
     }
 
-    // Post: Updates the homepage CMS state. //
-    public function updatePage(array $post, array $files): EditablePageState
+    // Post: Updates the homepage landing page state. //
+    public function updateLandingPage(array $post, array $files): HomepageLandingPageState
     {
         $page = $this->loadLandingPage();
-        $this->updateLandingSections((int) $page->id, $post['sections'] ?? [], $files['sections'] ?? null);
-        return $this->getPageState();
+        $sections = $this->loadLandingSections((int) $page->id);
+        $stored = $this->landingSections->toInput($sections);
+        $input = $this->landingRequests->fromRequest($post, $files, $stored);
+        $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
+        $this->saveSections($sections);
+        return $this->getLandingPageState();
     }
 
     // Loads the fixed homepage page row. //
@@ -54,29 +70,37 @@ final class HomepageAdminService implements IHomepageAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the editable homepage section rows. //
-    private function mapSectionsToEditableInputs(int $pageId): array
+    // Loads the stored homepage sections by type. //
+    private function loadLandingSections(int $pageId): array
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->loadStoredSections($pageId));
+        $items = [];
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            $items[$section->sectionType] = $section;
+        }
+        return $items;
     }
 
-    // Saves the posted homepage section rows. //
-    private function updateLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Stores one uploaded homepage image path safely. //
+    private function storePath(string $value, mixed $file): ?string
     {
-        $stored = $this->loadStoredSections($pageId);
-        $this->sectionUpdater->syncSubmittedSections($stored, $this->sectionUpdater->mapSubmittedSections($sections, $uploads));
-        $this->persistUpdatedSections($stored);
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullable($value);
     }
 
-    // Loads the stored homepage section rows. //
-    private function loadStoredSections(int $pageId): array
+    // Stores the updated homepage sections. //
+    private function saveSections(array $sections): void
     {
-        return $this->pageSectionRepository->findByPageId($pageId);
+        foreach ($sections as $section) {
+            $this->pageSectionRepository->update($section);
+        }
     }
 
-    // Stores the synced homepage section rows. //
-    private function persistUpdatedSections(array $sections): void
+    // Converts one form value into a nullable DB string. //
+    private function nullable(string $value): ?string
     {
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $trimmed = trim($value);
+        return $trimmed === '' ? null : $trimmed;
     }
 }

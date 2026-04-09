@@ -2,17 +2,17 @@
 
 namespace App\Services\Admin\History;
 
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\History\HistoryDetailPageState;
+use App\Models\Admin\History\HistoryLandingPageState;
 
 interface IHistoryAdminService
 {
     // Get: Loads the History landing page state. //
-    public function getPageState(): EditablePageState;
+    public function getLandingPageState(): HistoryLandingPageState;
 
     // Post: Updates the History landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState;
+    public function updateLandingPage(array $post, array $files): HistoryLandingPageState;
 
     // Get: Loads one History detail page state. //
     public function getDetailPageState(int $eventId): HistoryDetailPageState;

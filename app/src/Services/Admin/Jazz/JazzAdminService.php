@@ -4,47 +4,68 @@ namespace App\Services\Admin\Jazz;
 
 use App\Enum\EventType;
 use App\Exceptions\NotFoundException;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
+use App\Mappers\Jazz\JazzLandingRequestMapper;
+use App\Mappers\Jazz\JazzLandingSectionMapper;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Jazz\JazzDetailPageState;
+use App\Models\Admin\Jazz\JazzLandingPageState;
 use App\Models\Database\Content\Page;
-use App\Models\Database\Content\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Services\Admin\Event\EventCrudService;
-use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
 
 final class JazzAdminService implements IJazzAdminService
 {
     private const LANDING_CODE = 'landing-jazz';
+
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::Jazz), JazzDetailPageService::createDefault());
+        $uploads = new AdminUploadStorage();
+        return new self(
+            new PageRepository(),
+            new PageSectionRepository(),
+            new JazzLandingSectionMapper(),
+            new JazzLandingRequestMapper($uploads),
+            $uploads,
+            EventCrudService::createDefault(EventType::Jazz),
+            JazzDetailPageService::createDefault(),
+        );
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminSectionUpdater $sectionUpdater,
+        private JazzLandingSectionMapper $landingSections,
+        private JazzLandingRequestMapper $landingRequests,
+        private AdminUploadStorage $uploads,
         private EventCrudService $events,
         private IJazzDetailPageService $detailPages,
     ) {}
 
     // Get: Loads the Jazz landing page state. //
-    public function getPageState(): EditablePageState
+    public function getLandingPageState(): JazzLandingPageState
     {
-        return $this->buildEditablePageState($this->loadLandingPage());
+        $page = $this->loadLandingPage();
+        return new JazzLandingPageState(
+            trim((string) ($page->title ?? '')),
+            trim((string) ($page->slug ?? '')),
+            $this->landingSections->toInput($this->loadLandingSections((int) $page->id)),
+        );
     }
 
     // Post: Updates the Jazz landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState
+    public function updateLandingPage(array $post, array $files): JazzLandingPageState
     {
-        $this->updateLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
-        return $this->getPageState();
+        $page = $this->loadLandingPage();
+        $sections = $this->loadLandingSections((int) $page->id);
+        $stored = $this->landingSections->toInput($sections);
+        $input = $this->landingRequests->fromRequest($post, $files, $stored);
+        $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
+        $this->saveSections($sections);
+        return $this->getLandingPageState();
     }
 
     // Get: Loads one Jazz detail page state. //
@@ -107,12 +128,6 @@ final class JazzAdminService implements IJazzAdminService
         $this->events->delete($eventId);
     }
 
-    // Builds one editable page state. //
-    private function buildEditablePageState(Page $page): EditablePageState
-    {
-        return new EditablePageState($page, $this->mapSectionsToEditableInputs((int) $page->id));
-    }
-
     // Loads the Jazz landing page row. //
     private function loadLandingPage(): Page
     {
@@ -123,29 +138,37 @@ final class JazzAdminService implements IJazzAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the editable page sections. //
-    private function mapSectionsToEditableInputs(int $pageId): array
+    // Loads the stored Jazz landing sections by type. //
+    private function loadLandingSections(int $pageId): array
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->loadStoredSections($pageId));
+        $items = [];
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            $items[$section->sectionType] = $section;
+        }
+        return $items;
     }
 
-    // Saves one fixed Jazz section set. //
-    private function updateLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Stores one uploaded Jazz landing image path safely. //
+    private function storePath(string $value, mixed $file): ?string
     {
-        $stored = $this->loadStoredSections($pageId);
-        $this->sectionUpdater->syncSubmittedSections($stored, $this->sectionUpdater->mapSubmittedSections($sections, $uploads));
-        $this->persistUpdatedSections($stored);
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullable($value);
     }
 
-    // Loads the stored page sections. //
-    private function loadStoredSections(int $pageId): array
+    // Stores the updated Jazz landing sections. //
+    private function saveSections(array $sections): void
     {
-        return $this->pageSectionRepository->findByPageId($pageId);
+        foreach ($sections as $section) {
+            $this->pageSectionRepository->update($section);
+        }
     }
 
-    // Stores the synced page sections. //
-    private function persistUpdatedSections(array $sections): void
+    // Converts one form value into a nullable DB string. //
+    private function nullable(string $value): ?string
     {
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $trimmed = trim($value);
+        return $trimmed === '' ? null : $trimmed;
     }
 }

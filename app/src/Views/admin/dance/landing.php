@@ -1,0 +1,108 @@
+<?php
+
+/** @var \App\ViewModels\Admin\Dance\DanceLandingPageAdminViewModel $viewModel */
+/** @var string $csrfToken */
+
+$css = '/css/admin/cms-text-editor.css';
+$input = $viewModel->state->input;
+
+require_once __DIR__ . '/../../partials/head.php';
+require_once __DIR__ . '/../../partials/navbar.php';
+require_once __DIR__ . '/../../shared/alerts.php';
+?>
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Edit Dance Landing Page</h1>
+            <div class="text-muted"><?= htmlspecialchars($viewModel->pageTitle) ?> /<?= htmlspecialchars($viewModel->slug) ?></div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="<?= htmlspecialchars($viewModel->backUrl) ?>" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <?php if ($viewModel->formError !== ''): ?>
+    <div class="alert alert-danger"><?= htmlspecialchars($viewModel->formError) ?></div>
+    <?php endif; ?>
+
+    <form method="post" action="<?= htmlspecialchars($viewModel->formAction) ?>" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Hero Banner</h2>
+                <div class="row g-3">
+                    <div class="col-12 col-lg-4"><label class="form-label">Eyebrow</label><input type="text" name="hero_eyebrow" value="<?= htmlspecialchars($input->hero->eyebrow) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-8"><label class="form-label">Title</label><input type="text" name="hero_title" value="<?= htmlspecialchars($input->hero->title) ?>" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">Subtitle</label><textarea name="hero_subtitle" rows="4" class="form-control" data-cms-text><?= htmlspecialchars($input->hero->subtitle) ?></textarea></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Button Label</label><input type="text" name="hero_button_label" value="<?= htmlspecialchars($input->hero->buttonLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Button Target</label><input type="text" value="#dance-events" class="form-control" disabled></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Background Image</label><input type="text" name="hero_background_image" value="<?= htmlspecialchars($input->hero->backgroundImage) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Upload New Background Image</label><input type="file" name="hero_background_upload" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></div>
+                    <?php if ($input->hero->backgroundImage !== ''): ?><div class="col-12"><img src="<?= htmlspecialchars($viewModel->preview($input->hero->backgroundImage)) ?>" alt="Dance hero preview" class="img-fluid rounded border admin-cms-preview-image"></div><?php endif; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">About Section</h2>
+                <div class="row g-3">
+                    <div class="col-12 col-lg-4"><label class="form-label">Eyebrow</label><input type="text" name="about_eyebrow" value="<?= htmlspecialchars($input->about->eyebrow) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-8"><label class="form-label">Title</label><input type="text" name="about_title" value="<?= htmlspecialchars($input->about->title) ?>" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">Body</label><textarea name="about_body" rows="6" class="form-control" data-cms-text><?= htmlspecialchars($input->about->body) ?></textarea></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Image Card Label</label><input type="text" name="about_image_card_label" value="<?= htmlspecialchars($input->about->imageCardLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Image Card Title</label><input type="text" name="about_image_card_title" value="<?= htmlspecialchars($input->about->imageCardTitle) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Section Image</label><input type="text" name="about_image_url" value="<?= htmlspecialchars($input->about->imageUrl) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Upload New Section Image</label><input type="file" name="about_image_upload" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></div>
+                    <?php if ($input->about->imageUrl !== ''): ?><div class="col-12"><img src="<?= htmlspecialchars($viewModel->preview($input->about->imageUrl)) ?>" alt="Dance about preview" class="img-fluid rounded border admin-cms-preview-image"></div><?php endif; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Artists Section</h2>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label">Section Title</label><input type="text" name="artists_title" value="<?= htmlspecialchars($input->artists->title) ?>" class="form-control"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Program Section</h2>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label">Section Title</label><input type="text" name="program_title" value="<?= htmlspecialchars($input->program->title) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">All Days Label</label><input type="text" name="program_all_days_label" value="<?= htmlspecialchars($input->program->allDaysLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Friday Label</label><input type="text" name="program_friday_label" value="<?= htmlspecialchars($input->program->fridayLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Saturday Label</label><input type="text" name="program_saturday_label" value="<?= htmlspecialchars($input->program->saturdayLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Sunday Label</label><input type="text" name="program_sunday_label" value="<?= htmlspecialchars($input->program->sundayLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Artist Button Label</label><input type="text" name="program_view_artist_label" value="<?= htmlspecialchars($input->program->viewArtistLabel) ?>" class="form-control"></div>
+                    <div class="col-12 col-lg-6"><label class="form-label">Cart Button Label</label><input type="text" name="program_add_to_cart_label" value="<?= htmlspecialchars($input->program->addToCartLabel) ?>" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">Artist Popup Title</label><input type="text" name="program_artist_popup_title" value="<?= htmlspecialchars($input->program->artistPopupTitle) ?>" class="form-control"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Festival Passes</h2>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label">Section Heading</label><input type="text" name="passes_title" value="<?= htmlspecialchars($input->passes->title) ?>" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">Intro Text</label><textarea name="passes_intro_text" rows="5" class="form-control" data-cms-text><?= htmlspecialchars($input->passes->introText) ?></textarea></div>
+                    <div class="col-12"><label class="form-label">Empty State Text</label><input type="text" name="passes_empty_text" value="<?= htmlspecialchars($input->passes->emptyText) ?>" class="form-control"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Save Dance Landing Page</button>
+            <a href="<?= htmlspecialchars($viewModel->backUrl) ?>" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script src="/js/cms-text-editor.js"></script>
+<?php require __DIR__ . '/../../partials/footer.php'; ?>

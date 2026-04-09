@@ -2,13 +2,13 @@
 
 namespace App\Services\Admin\Homepage;
 
-use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Homepage\HomepageLandingPageState;
 
 interface IHomepageAdminService
 {
-    // Get: Loads the homepage CMS state. //
-    public function getPageState(): EditablePageState;
+    // Get: Loads the homepage landing page state. //
+    public function getLandingPageState(): HomepageLandingPageState;
 
-    // Post: Updates the homepage CMS state. //
-    public function updatePage(array $post, array $files): EditablePageState;
+    // Post: Updates the homepage landing page state. //
+    public function updateLandingPage(array $post, array $files): HomepageLandingPageState;
 }

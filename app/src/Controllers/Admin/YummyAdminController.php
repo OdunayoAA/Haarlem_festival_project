@@ -8,15 +8,15 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Yummy\YummyDetailPageState;
+use App\Models\Admin\Yummy\YummyLandingPageState;
 use App\Services\Admin\Yummy\IYummyAdminService;
 use App\Services\Admin\Yummy\YummyAdminService;
 use App\ViewModels\Admin\Events\EventFormViewModel;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
-use App\ViewModels\Admin\Yummy\YummyAdminViewModel;
 use App\ViewModels\Admin\Yummy\YummyDetailPageAdminViewModel;
+use App\ViewModels\Admin\Yummy\YummyLandingPageAdminViewModel;
 
 final class YummyAdminController extends Controller
 {
@@ -33,7 +33,7 @@ final class YummyAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getPageState());
+            $this->renderState($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
@@ -46,19 +46,19 @@ final class YummyAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $this->service->updatePage($_POST, $_FILES);
+            $this->service->updateLandingPage($_POST, $_FILES);
             $this->ok('/admin/yummy', 'Yummy landing page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
-            $state = $this->service->getPageState()->withFormError($exception->getMessage());
+            $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
             $this->renderState($state);
         }
     }
 
     // Loads the fixed Yummy landing editor view. //
-    private function renderState(EditablePageState $state): void
+    private function renderState(YummyLandingPageState $state): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => YummyAdminViewModel::fromState($state, 'Edit Yummy Landing Page', '/admin/yummy', '/admin/cms', 'Back to Dashboard'),
+        $this->view('admin/yummy/landing', [
+            'viewModel' => YummyLandingPageAdminViewModel::fromState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

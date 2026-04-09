@@ -8,14 +8,16 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Artist\AdminArtistFormState;
+use App\Models\Admin\Dance\DanceArtistPageState;
+use App\Models\Admin\Dance\DanceLandingPageState;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Services\Admin\Dance\DanceAdminService;
 use App\Services\Admin\Dance\IDanceAdminService;
-use App\ViewModels\Admin\Dance\DanceAdminViewModel;
 use App\ViewModels\Admin\Dance\DanceArtistFormViewModel;
 use App\ViewModels\Admin\Dance\DanceArtistIndexViewModel;
+use App\ViewModels\Admin\Dance\DanceArtistPageAdminViewModel;
+use App\ViewModels\Admin\Dance\DanceLandingPageAdminViewModel;
 use App\ViewModels\Admin\Events\EventFormViewModel;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
 
@@ -34,7 +36,7 @@ final class DanceAdminController extends Controller
         $this->requireAdmin();
 
         try {
-            $this->renderState($this->service->getPageState());
+            $this->renderState($this->service->getLandingPageState());
         } catch (NotFoundException|ConflictException $exception) {
             $this->fail('/admin/cms', $exception->getMessage());
         }
@@ -47,19 +49,19 @@ final class DanceAdminController extends Controller
 
         try {
             $this->requireCsrfToken();
-            $this->service->updatePage($_POST, $_FILES);
+            $this->service->updateLandingPage($_POST, $_FILES);
             $this->ok('/admin/dance', 'Dance landing page updated successfully.');
         } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
-            $state = $this->service->getPageState()->withFormError($exception->getMessage());
+            $state = $this->service->getLandingPageState()->withFormError($exception->getMessage());
             $this->renderState($state);
         }
     }
 
     // Loads the fixed Dance landing editor view. //
-    private function renderState(EditablePageState $state): void
+    private function renderState(DanceLandingPageState $state): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => DanceAdminViewModel::fromState($state, 'Edit Dance Landing Page', '/admin/dance', '/admin/cms', 'Back to Dashboard'),
+        $this->view('admin/dance/landing', [
+            'viewModel' => DanceLandingPageAdminViewModel::fromState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }
@@ -94,10 +96,10 @@ final class DanceAdminController extends Controller
     }
 
     // Loads the fixed dance artist detail editor view. //
-    private function renderArtistState(EditablePageState $state, int $artistId): void
+    private function renderArtistState(DanceArtistPageState $state, int $artistId): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => DanceAdminViewModel::fromState($state, 'Edit Dance Artist Detail Page: ' . trim((string) ($state->page->title ?? '')), '/admin/dance/artists/' . $artistId . '/page', '/admin/dance/artists', 'Back to Artists'),
+        $this->view('admin/dance/artist_page', [
+            'viewModel' => DanceArtistPageAdminViewModel::fromState($state, $artistId),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

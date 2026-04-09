@@ -3,16 +3,17 @@
 namespace App\Services\Admin\Dance;
 
 use App\Models\Admin\Artist\AdminArtistFormState;
-use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Dance\DanceArtistPageState;
+use App\Models\Admin\Dance\DanceLandingPageState;
 use App\Models\Admin\Event\AdminEventFormState;
 
 interface IDanceAdminService
 {
     // Get: Loads the Dance landing page state. //
-    public function getPageState(): EditablePageState;
+    public function getLandingPageState(): DanceLandingPageState;
 
     // Post: Updates the Dance landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState;
+    public function updateLandingPage(array $post, array $files): DanceLandingPageState;
 
     // Get: Loads the Dance event list. //
     public function getEvents(): array;
@@ -63,8 +64,8 @@ interface IDanceAdminService
     public function deleteArtist(int $artistId): void;
 
     // Get: Loads one Dance artist detail page state. //
-    public function getArtistPageState(int $artistId): EditablePageState;
+    public function getArtistPageState(int $artistId): DanceArtistPageState;
 
     // Post: Updates one Dance artist detail page state. //
-    public function updateArtistPage(int $artistId, array $post, array $files): EditablePageState;
+    public function updateArtistPage(int $artistId, array $post, array $files): DanceArtistPageState;
 }

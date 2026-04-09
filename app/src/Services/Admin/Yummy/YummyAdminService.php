@@ -4,18 +4,17 @@ namespace App\Services\Admin\Yummy;
 
 use App\Enum\EventType;
 use App\Exceptions\NotFoundException;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
 use App\Models\Admin\Event\AdminEventFormState;
 use App\Models\Admin\Yummy\YummyDetailPageState;
+use App\Mappers\Yummy\YummyLandingRequestMapper;
+use App\Mappers\Yummy\YummyLandingSectionMapper;
+use App\Models\Admin\Yummy\YummyLandingPageState;
 use App\Models\Database\Content\Page;
-use App\Models\Database\Content\PageSection;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Services\Admin\Event\EventCrudService;
-use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
 
 final class YummyAdminService implements IYummyAdminService
@@ -23,28 +22,45 @@ final class YummyAdminService implements IYummyAdminService
     private const LANDING_CODE = 'landing-yummy';
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::Yummy), YummyDetailPageService::createDefault());
+        $uploads = new AdminUploadStorage();
+        return new self(
+            new PageRepository(),
+            new PageSectionRepository(),
+            new YummyLandingSectionMapper(),
+            new YummyLandingRequestMapper($uploads),
+            $uploads,
+            EventCrudService::createDefault(EventType::Yummy),
+            YummyDetailPageService::createDefault(),
+        );
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminSectionUpdater $sectionUpdater,
+        private YummyLandingSectionMapper $landingSections,
+        private YummyLandingRequestMapper $landingRequests,
+        private AdminUploadStorage $uploads,
         private EventCrudService $events,
         private IYummyDetailPageService $detailPages,
     ) {}
 
     // Get: Loads the Yummy landing page state. //
-    public function getPageState(): EditablePageState
+    public function getLandingPageState(): YummyLandingPageState
     {
-        return $this->buildEditablePageState($this->loadLandingPage());
+        $page = $this->loadLandingPage();
+        return new YummyLandingPageState(trim((string) ($page->title ?? '')), trim((string) ($page->slug ?? '')), $this->landingSections->toInput($this->loadLandingSections((int) $page->id)));
     }
 
     // Post: Updates the Yummy landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState
+    public function updateLandingPage(array $post, array $files): YummyLandingPageState
     {
-        $this->updateLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
-        return $this->getPageState();
+        $page = $this->loadLandingPage();
+        $sections = $this->loadLandingSections((int) $page->id);
+        $stored = $this->landingSections->toInput($sections);
+        $input = $this->landingRequests->fromRequest($post, $files, $stored);
+        $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
+        $this->saveSections($sections);
+        return $this->getLandingPageState();
     }
 
     // Get: Loads one Yummy detail page state. //
@@ -107,10 +123,18 @@ final class YummyAdminService implements IYummyAdminService
         $this->events->delete($eventId);
     }
 
-    // Builds one editable page state. //
-    private function buildEditablePageState(Page $page): EditablePageState
+    // Loads the stored Yummy landing sections. //
+    private function loadLandingSections(int $pageId): array
     {
-        return new EditablePageState($page, $this->mapSectionsToEditableInputs((int) $page->id));
+        $items = ['how_it_works' => []];
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            if ($section->sectionType === 'how_it_works') {
+                $items['how_it_works'][] = $section;
+                continue;
+            }
+            $items[$section->sectionType] = $section;
+        }
+        return $items;
     }
 
     // Loads the Yummy landing page row. //
@@ -123,29 +147,33 @@ final class YummyAdminService implements IYummyAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the editable page sections. //
-    private function mapSectionsToEditableInputs(int $pageId): array
+    // Stores one uploaded Yummy image path safely. //
+    private function storePath(string $value, mixed $file): ?string
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->loadStoredSections($pageId));
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullable($value);
     }
 
-    // Saves one fixed Yummy section set. //
-    private function updateLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Stores the updated Yummy landing sections. //
+    private function saveSections(array $sections): void
     {
-        $stored = $this->loadStoredSections($pageId);
-        $this->sectionUpdater->syncSubmittedSections($stored, $this->sectionUpdater->mapSubmittedSections($sections, $uploads));
-        $this->persistUpdatedSections($stored);
+        foreach ($sections as $section) {
+            if (is_array($section)) {
+                foreach ($section as $item) {
+                    $this->pageSectionRepository->update($item);
+                }
+                continue;
+            }
+            $this->pageSectionRepository->update($section);
+        }
     }
 
-    // Loads the stored page sections. //
-    private function loadStoredSections(int $pageId): array
+    // Converts one form value into a nullable DB string. //
+    private function nullable(string $value): ?string
     {
-        return $this->pageSectionRepository->findByPageId($pageId);
-    }
-
-    // Stores the synced page sections. //
-    private function persistUpdatedSections(array $sections): void
-    {
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $trimmed = trim($value);
+        return $trimmed === '' ? null : $trimmed;
     }
 }
