@@ -128,7 +128,7 @@ $dates = array_values(array_unique($dates));
                     </div>
 
                     <div class="notice-box">
-                        <strong>Please note:</strong> A ï¿½10 fee per person applies and will be deducted from the final bill.
+                        <strong>Please note:</strong> A &euro;10 fee per person applies and will be deducted from the final bill.
                     </div>
 
                     <div class="modal-footer">

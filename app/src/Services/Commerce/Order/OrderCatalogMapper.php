@@ -64,7 +64,7 @@ final class OrderCatalogMapper
 
             $options[] = new OrderCatalogSessionOption(
                 sessionId: $session->id,
-                label: $date->format('D d M Y') . ' Ã‚Â· ' . $timeLabel . ' Ã‚Â· ' . $locationLabel,
+                label: $date->format('D d M Y') . ' · ' . $timeLabel . ' · ' . $locationLabel,
                 dateLabel: $date->format('D d M Y'),
                 timeLabel: $timeLabel,
                 locationLabel: $locationLabel,
@@ -92,7 +92,7 @@ final class OrderCatalogMapper
         foreach ($sessions as $session) {
             $locationLabel = $this->locationLabel($session, $locationsById, $hallsById);
             $date = new \DateTimeImmutable($session->sessionDate);
-            $sessionLabel = $date->format('D d M Y') . ' Ã‚Â· ' . substr($session->startTime, 0, 5) . ' Ã‚Â· ' . $locationLabel;
+            $sessionLabel = $date->format('D d M Y') . ' · ' . substr($session->startTime, 0, 5) . ' · ' . $locationLabel;
 
             foreach ($ticketPricesBySessionId[$session->id] ?? [] as $ticketPrice) {
                 if ($ticketPrice->finalPrice() <= 0.0) {
@@ -102,7 +102,7 @@ final class OrderCatalogMapper
                 $options[] = new OrderCatalogTicketOption(
                     ticketPriceId: $ticketPrice->id,
                     sessionId: $session->id,
-                    label: $ticketPrice->ticketType . ' Ã‚Â· ' . $sessionLabel,
+                    label: $ticketPrice->ticketType . ' · ' . $sessionLabel,
                     ticketTypeLabel: (string) ($ticketPrice->ticketType ?? 'Ticket'),
                     price: $ticketPrice->finalPrice(),
                 );

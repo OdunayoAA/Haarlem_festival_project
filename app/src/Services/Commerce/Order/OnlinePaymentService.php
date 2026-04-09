@@ -25,7 +25,7 @@ use App\Repositories\User\UserRepository;
 
 final class OnlinePaymentService implements IOnlinePaymentService
 {
-    // Builds the default online-payment service dependencies. //
+    /** Builds the default online-payment service dependencies. */
     public static function createDefault(): self
     {
         return new self(
@@ -40,7 +40,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         );
     }
 
-    // Stores the shared online-payment dependencies. //
+    /** Stores the shared online-payment dependencies. */
     public function __construct(
         private IOrderRepository $orderRepository,
         private IOrderItemRepository $orderItemRepository,
@@ -52,7 +52,14 @@ final class OnlinePaymentService implements IOnlinePaymentService
         private IOrderFulfillmentService $orderFulfillmentService,
     ) {}
 
-    // Places the current cart as a pending order and starts Stripe checkout. //
+    /**
+     * Places the current cart as a pending order and starts Stripe checkout.
+     *
+     * @param int $userId The logged-in user's ID.
+     * @return PaymentRedirect Stripe URL and order context for the redirect.
+     * @throws UnauthorizedException if the user is not logged in.
+     * @throws ConflictException if the cart is empty.
+     */
     public function startPaymentFromCart(int $userId): PaymentRedirect
     {
         $this->assertLoggedIn($userId);
@@ -60,7 +67,16 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $this->buildPaymentRedirect($this->requireUser($userId), $order);
     }
 
-    // Starts another Stripe payment attempt for one retryable pending order. //
+    /**
+     * Starts another Stripe payment attempt for one retryable pending order.
+     *
+     * @param int $userId  The logged-in user's ID.
+     * @param int $orderId The ID of the pending order to retry.
+     * @return PaymentRedirect Stripe URL and order context for the redirect.
+     * @throws UnauthorizedException if the user is not logged in.
+     * @throws NotFoundException if the order does not exist or is not pending.
+     * @throws ConflictException if the payment window has closed.
+     */
     public function startPaymentForOrder(int $userId, int $orderId): PaymentRedirect
     {
         $this->assertLoggedIn($userId);
@@ -68,7 +84,17 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $this->buildPaymentRedirect($this->requireUser($userId), $order);
     }
 
-    // Completes the order when Stripe returns a paid checkout session. //
+    /**
+     * Completes the order when Stripe returns a paid checkout session.
+     *
+     * @param int    $userId    The logged-in user's ID.
+     * @param int    $orderId   The order ID from the return URL.
+     * @param string $sessionId The Stripe checkout session ID from the return URL.
+     * @return PaymentCompletionResult Ticket count and email status for the success view.
+     * @throws UnauthorizedException if the user is not logged in.
+     * @throws NotFoundException if the order does not exist or is not owned by the user.
+     * @throws ConflictException if the Stripe session is not paid or belongs to a different order.
+     */
     public function handleSuccessReturn(int $userId, int $orderId, string $sessionId): PaymentCompletionResult
     {
         $this->assertLoggedIn($userId);
@@ -78,7 +104,14 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $this->orderFulfillmentService->completeOrderPayment($order->id ?? 0, 'stripe_checkout');
     }
 
-    // Marks the newest Stripe payment attempt as failed after a cancel return. //
+    /**
+     * Marks the newest Stripe payment attempt as failed after a cancel return.
+     *
+     * @param int $userId  The logged-in user's ID.
+     * @param int $orderId The order ID from the cancel return URL.
+     * @throws UnauthorizedException if the user is not logged in.
+     * @throws NotFoundException if the order does not exist or is not owned by the user.
+     */
     public function handleCancelReturn(int $userId, int $orderId): void
     {
         $this->assertLoggedIn($userId);
@@ -91,7 +124,14 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $this->markLatestPendingAttemptFailed($orderId);
     }
 
-    // Verifies the Stripe webhook and completes paid sessions idempotently. //
+    /**
+     * Verifies the Stripe webhook signature and completes paid sessions idempotently.
+     *
+     * @param string $payload         The raw request body from Stripe.
+     * @param string $signatureHeader The value of the Stripe-Signature HTTP header.
+     * @throws ForbiddenException  if the webhook signature is invalid.
+     * @throws ValidationException if the payload is malformed or the session ID is missing.
+     */
     public function handleWebhook(string $payload, string $signatureHeader): void
     {
         $this->stripeWebhookVerifier->verify($payload, $signatureHeader);
@@ -120,7 +160,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         }
     }
 
-    // Moves the current cart into the payment flow and stores the first attempt. //
+    /** Moves the current cart into the payment flow and stores the first attempt. */
     private function placeCartForPayment(int $userId): Order
     {
         return $this->transaction(function () use ($userId): Order {
@@ -132,7 +172,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         });
     }
 
-    // Stores another payment attempt for one pending order inside the retry window. //
+    /** Stores another payment attempt for one pending order inside the retry window. */
     private function startRetryPayment(int $userId, int $orderId): Order
     {
         return $this->transaction(function () use ($userId, $orderId): Order {
@@ -153,7 +193,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         });
     }
 
-    // Creates the Stripe Checkout Session or falls back to the order page. //
+    /** Creates the Stripe Checkout Session or falls back to the order page on failure. */
     private function buildPaymentRedirect(User $user, Order $order): PaymentRedirect
     {
         try {
@@ -172,7 +212,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         }
     }
 
-    // Loads one editable cart and ensures it belongs to the selected user. //
+    /** Loads one editable cart and ensures it belongs to the selected user. */
     private function requireCart(int $userId): Order
     {
         $order = $this->orderRepository->findActiveCartByUserId($userId);
@@ -184,7 +224,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $order;
     }
 
-    // Loads one order and ensures it belongs to the logged-in user. //
+    /** Loads one order and ensures it belongs to the logged-in user. */
     private function requireOwnedOrder(int $userId, int $orderId): Order
     {
         $order = $this->requireOrder($orderId);
@@ -196,7 +236,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $order;
     }
 
-    // Loads one order by id or throws a business error. //
+    /** Loads one order by id or throws a business error. */
     private function requireOrder(int $orderId): Order
     {
         $order = $this->orderRepository->findById($orderId);
@@ -208,7 +248,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $order;
     }
 
-    // Loads one user by id or throws a business error. //
+    /** Loads one user by id or throws a business error. */
     private function requireUser(int $userId): User
     {
         $user = $this->userRepository->find($userId);
@@ -220,7 +260,12 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $user;
     }
 
-    // Ensures that the selected order still has order items. //
+    /**
+     * Ensures that the selected order still has order items.
+     *
+     * @return array<int, \App\Models\Database\Commerce\OrderItem>
+     * @throws ConflictException if the cart has no items.
+     */
     private function requireOrderItems(int $orderId): array
     {
         $orderItems = $this->orderItemRepository->findByOrderId($orderId);
@@ -232,19 +277,19 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $orderItems;
     }
 
-    // Marks one cart order as pending so it becomes a placed order. //
+    /** Marks one cart order as pending so it becomes a placed order. */
     private function markOrderPending(Order $order): void
     {
         $this->orderRepository->update(new Order($order->id, $order->userId, $order->totalAmount, 'pending', $order->createdAt));
     }
 
-    // Stores one pending payment attempt for the selected order. //
+    /** Stores one pending payment attempt for the selected order. */
     private function createPendingPayment(int $orderId, float $amount): void
     {
         $this->paymentRepository->create(new Payment(orderId: $orderId, paymentMethod: 'stripe_checkout', amount: $amount, status: 'pending'));
     }
 
-    // Marks the newest pending payment attempt as failed when checkout did not finish. //
+    /** Marks the newest pending payment attempt as failed when checkout did not finish. */
     private function markLatestPendingAttemptFailed(int $orderId): void
     {
         $payment = $this->paymentRepository->findLatestByOrderId($orderId);
@@ -256,14 +301,14 @@ final class OnlinePaymentService implements IOnlinePaymentService
         $this->paymentRepository->update(new Payment($payment->id, $payment->orderId, $payment->paymentMethod, $payment->amount, 'failed', $payment->createdAt));
     }
 
-    // Builds the retry-window deadline from the first payment attempt. //
+    /** Builds the retry-window deadline from the first payment attempt. */
     private function paymentWindowClosesAt(int $orderId): ?\DateTimeImmutable
     {
         $payment = $this->paymentRepository->findFirstByOrderId($orderId);
         return $payment?->createdAt !== null ? (new \DateTimeImmutable($payment->createdAt))->modify('+24 hours') : null;
     }
 
-    // Verifies that the returned Stripe session belongs to the requested order and is paid. //
+    /** Verifies that the returned Stripe session belongs to the requested order and is paid. */
     private function assertPaidSession(StripeCheckoutSessionData $session, int $orderId): void
     {
         if ($session->orderId !== $orderId) {
@@ -275,19 +320,19 @@ final class OnlinePaymentService implements IOnlinePaymentService
         }
     }
 
-    // Builds the success return URL used when Stripe redirects back to the app. //
+    /** Builds the success return URL used when Stripe redirects back to the app. */
     private function successUrl(int $orderId): string
     {
         return $this->baseUrl() . '/payments/success?order_id=' . $orderId . '&session_id={CHECKOUT_SESSION_ID}';
     }
 
-    // Builds the cancel return URL used when Stripe redirects back after a cancelled payment. //
+    /** Builds the cancel return URL used when Stripe redirects back after a cancelled payment. */
     private function cancelUrl(int $orderId): string
     {
         return $this->baseUrl() . '/payments/cancel?order_id=' . $orderId;
     }
 
-    // Resolves the public base URL used for Stripe return URLs. //
+    /** Resolves the public base URL used for Stripe return URLs. */
     private function baseUrl(): string
     {
         $requestHost = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
@@ -301,7 +346,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8085';
     }
 
-    // Runs one payment write operation inside a DB transaction. //
+    /** Runs one payment write operation inside a DB transaction with automatic rollback. */
     private function transaction(callable $callback): mixed
     {
         $pdo = Database::pdo();
@@ -320,7 +365,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         }
     }
 
-    // Ensures that the user is logged in before online payment access. //
+    /** Ensures that the user is logged in before online payment access. */
     private function assertLoggedIn(int $userId): void
     {
         if ($userId <= 0) {
