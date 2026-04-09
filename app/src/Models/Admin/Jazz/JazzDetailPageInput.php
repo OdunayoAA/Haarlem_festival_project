@@ -2,6 +2,8 @@
 
 namespace App\Models\Admin\Jazz;
 
+use App\Models\Admin\Content\AdminUploadedFile;
+
 final class JazzDetailPageInput
 {
     public function __construct(
@@ -39,5 +41,8 @@ final class JazzDetailPageInput
         public readonly string $albumThreeCoverImage,
         public readonly string $galleryTitle,
         public readonly string $galleryEmptyText,
+        public readonly AdminUploadedFile $albumOneCoverUpload = new AdminUploadedFile(),
+        public readonly AdminUploadedFile $albumTwoCoverUpload = new AdminUploadedFile(),
+        public readonly AdminUploadedFile $albumThreeCoverUpload = new AdminUploadedFile(),
     ) {}
 }

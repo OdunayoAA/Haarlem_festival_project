@@ -15,18 +15,20 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Support\AdminUploadStorage;
 
 final class JazzDetailPageService implements IJazzDetailPageService
 {
     public static function createDefault(): self
     {
-        return new self(new EventRepository(), new PageRepository(), new PageSectionRepository());
+        return new self(new EventRepository(), new PageRepository(), new PageSectionRepository(), new AdminUploadStorage());
     }
 
     public function __construct(
         private IEventRepository $events,
         private IPageRepository $pages,
         private IPageSectionRepository $sections,
+        private AdminUploadStorage $uploads,
     ) {}
 
     // Get: Loads one Jazz detail page state. //
@@ -37,10 +39,10 @@ final class JazzDetailPageService implements IJazzDetailPageService
     }
 
     // Post: Updates one Jazz detail page state. //
-    public function update(int $eventId, array $post): JazzDetailPageState
+    public function update(int $eventId, array $post, array $files): JazzDetailPageState
     {
         [,, $sections] = $this->loadDetailContext($eventId);
-        $this->persistDetailSections($sections, $this->mapPostToInput($post, $this->mapStoredSectionsToInput($sections)));
+        $this->persistDetailSections($sections, $this->mapPostToInput($post, $files, $this->mapStoredSectionsToInput($sections)));
         return $this->getState($eventId);
     }
 
@@ -131,7 +133,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     }
 
     // Maps the posted Jazz detail form into typed admin input. //
-    private function mapPostToInput(array $post, JazzDetailPageInput $fallback): JazzDetailPageInput
+    private function mapPostToInput(array $post, array $files, JazzDetailPageInput $fallback): JazzDetailPageInput
     {
         return new JazzDetailPageInput(
             heroTitle: trim((string) ($post['hero_title'] ?? '')),
@@ -154,18 +156,21 @@ final class JazzDetailPageService implements IJazzDetailPageService
             albumOneListenUrl: trim((string) ($post['album_1_listen_url'] ?? '')),
             albumOneButtonText: trim((string) ($post['album_1_button_text'] ?? '')),
             albumOneCoverImage: trim((string) ($post['album_1_cover_image'] ?? $fallback->albumOneCoverImage)),
+            albumOneCoverUpload: $this->uploads->mapUpload($files, 'album_1_cover_upload'),
             albumTwoTitle: trim((string) ($post['album_2_title'] ?? '')),
             albumTwoReleaseDate: trim((string) ($post['album_2_release_date'] ?? '')),
             albumTwoDescription: trim((string) ($post['album_2_description'] ?? '')),
             albumTwoListenUrl: trim((string) ($post['album_2_listen_url'] ?? '')),
             albumTwoButtonText: trim((string) ($post['album_2_button_text'] ?? '')),
             albumTwoCoverImage: trim((string) ($post['album_2_cover_image'] ?? $fallback->albumTwoCoverImage)),
+            albumTwoCoverUpload: $this->uploads->mapUpload($files, 'album_2_cover_upload'),
             albumThreeTitle: trim((string) ($post['album_3_title'] ?? '')),
             albumThreeReleaseDate: trim((string) ($post['album_3_release_date'] ?? '')),
             albumThreeDescription: trim((string) ($post['album_3_description'] ?? '')),
             albumThreeListenUrl: trim((string) ($post['album_3_listen_url'] ?? '')),
             albumThreeButtonText: trim((string) ($post['album_3_button_text'] ?? '')),
             albumThreeCoverImage: trim((string) ($post['album_3_cover_image'] ?? $fallback->albumThreeCoverImage)),
+            albumThreeCoverUpload: $this->uploads->mapUpload($files, 'album_3_cover_upload'),
             galleryTitle: trim((string) ($post['gallery_title'] ?? '')),
             galleryEmptyText: trim((string) ($post['gallery_empty_text'] ?? '')),
         );
@@ -211,7 +216,27 @@ final class JazzDetailPageService implements IJazzDetailPageService
     private function saveAlbums(PageSection $section, JazzDetailPageInput $input): void
     {
         $section->title = $this->nullIfBlank($input->albumsTitle);
-        $section->content = $this->json(['body' => $input->albumsBody, 'album_1_title' => $input->albumOneTitle, 'album_1_release_date' => $input->albumOneReleaseDate, 'album_1_description' => $input->albumOneDescription, 'album_1_listen_url' => $input->albumOneListenUrl, 'album_1_button_text' => $input->albumOneButtonText, 'album_1_cover_image' => $input->albumOneCoverImage, 'album_2_title' => $input->albumTwoTitle, 'album_2_release_date' => $input->albumTwoReleaseDate, 'album_2_description' => $input->albumTwoDescription, 'album_2_listen_url' => $input->albumTwoListenUrl, 'album_2_button_text' => $input->albumTwoButtonText, 'album_2_cover_image' => $input->albumTwoCoverImage, 'album_3_title' => $input->albumThreeTitle, 'album_3_release_date' => $input->albumThreeReleaseDate, 'album_3_description' => $input->albumThreeDescription, 'album_3_listen_url' => $input->albumThreeListenUrl, 'album_3_button_text' => $input->albumThreeButtonText, 'album_3_cover_image' => $input->albumThreeCoverImage]);
+        $section->content = $this->json([
+            'body' => $input->albumsBody,
+            'album_1_title' => $input->albumOneTitle,
+            'album_1_release_date' => $input->albumOneReleaseDate,
+            'album_1_description' => $input->albumOneDescription,
+            'album_1_listen_url' => $input->albumOneListenUrl,
+            'album_1_button_text' => $input->albumOneButtonText,
+            'album_1_cover_image' => $this->storePath($input->albumOneCoverImage, $input->albumOneCoverUpload),
+            'album_2_title' => $input->albumTwoTitle,
+            'album_2_release_date' => $input->albumTwoReleaseDate,
+            'album_2_description' => $input->albumTwoDescription,
+            'album_2_listen_url' => $input->albumTwoListenUrl,
+            'album_2_button_text' => $input->albumTwoButtonText,
+            'album_2_cover_image' => $this->storePath($input->albumTwoCoverImage, $input->albumTwoCoverUpload),
+            'album_3_title' => $input->albumThreeTitle,
+            'album_3_release_date' => $input->albumThreeReleaseDate,
+            'album_3_description' => $input->albumThreeDescription,
+            'album_3_listen_url' => $input->albumThreeListenUrl,
+            'album_3_button_text' => $input->albumThreeButtonText,
+            'album_3_cover_image' => $this->storePath($input->albumThreeCoverImage, $input->albumThreeCoverUpload),
+        ]);
         $this->sections->update($section);
     }
 
@@ -241,5 +266,14 @@ final class JazzDetailPageService implements IJazzDetailPageService
     {
         $trimmed = trim($value);
         return $trimmed === '' ? null : $trimmed;
+    }
+
+    // Stores one uploaded album cover path safely. //
+    private function storePath(string $value, mixed $file): ?string
+    {
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullIfBlank($value);
     }
 }

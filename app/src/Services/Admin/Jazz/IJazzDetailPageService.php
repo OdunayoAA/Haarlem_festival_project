@@ -10,5 +10,5 @@ interface IJazzDetailPageService
     public function getState(int $eventId): JazzDetailPageState;
 
     // Post: Updates one Jazz detail page state. //
-    public function update(int $eventId, array $post): JazzDetailPageState;
+    public function update(int $eventId, array $post, array $files): JazzDetailPageState;
 }

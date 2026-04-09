@@ -56,7 +56,7 @@ final class JazzAdminService implements IJazzAdminService
     // Post: Updates one Jazz detail page state. //
     public function updateDetailPage(int $eventId, array $post, array $files): JazzDetailPageState
     {
-        return $this->detailPages->update($eventId, $post);
+        return $this->detailPages->update($eventId, $post, $files);
     }
 
     // Get: Loads the Jazz event list. //

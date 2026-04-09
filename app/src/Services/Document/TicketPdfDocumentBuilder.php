@@ -12,9 +12,7 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
     // Builds the ticket PDF with one QR ticket page per generated ticket. //
     public function build(string $title, array $pages): string
     {
-        if (!class_exists('FPDF')) {
-            throw new ConflictException('Ticket PDF generation is not available because FPDF is not installed.');
-        }
+        $this->requireFpdf();
 
         $pdf = new \FPDF('P', 'mm', 'A4');
         $pdf->SetAutoPageBreak(false);
@@ -87,6 +85,25 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $trimmedValue);
         $normalized = is_string($ascii) ? $ascii : $trimmedValue;
         return preg_replace('/[^\x20-\x7E]/', '?', $normalized) ?? '';
+    }
+
+    // Loads FPDF from the installed vendor path without noisy autoload warnings. //
+    private function requireFpdf(): void
+    {
+        if (class_exists('FPDF', false)) {
+            return;
+        }
+
+        $path = dirname(__DIR__, 3) . '/vendor/setasign/fpdf/fpdf.php';
+        if (is_file($path)) {
+            require_once $path;
+        }
+
+        if (class_exists('FPDF', false)) {
+            return;
+        }
+
+        throw new ConflictException('Ticket PDF generation is not available because FPDF is not installed.');
     }
 }
 
