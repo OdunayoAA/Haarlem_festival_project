@@ -3,7 +3,7 @@
 namespace App\Repositories\TicketType;
 
 use App\Framework\BaseRepository;
-use App\Models\TicketType;
+use App\Models\Database\Commerce\TicketType;
 
 final class TicketTypeRepository extends BaseRepository implements ITicketTypeRepository
 {

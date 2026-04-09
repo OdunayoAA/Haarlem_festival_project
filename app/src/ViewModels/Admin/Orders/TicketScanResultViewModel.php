@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Orders;
 
-use App\Models\Order\TicketScanResult;
+use App\Models\Commerce\Order\TicketScanResult;
 
 final class TicketScanResultViewModel
 {

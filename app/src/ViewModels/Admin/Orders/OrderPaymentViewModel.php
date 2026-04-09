@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Orders;
 
-use App\Models\Payment;
+use App\Models\Database\Commerce\Payment;
 
 final class OrderPaymentViewModel
 {

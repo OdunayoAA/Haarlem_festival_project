@@ -2,9 +2,9 @@
 
 namespace App\Services\Admin\Dance;
 
-use App\Models\AdminArtist\AdminArtistFormState;
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminEvent\AdminEventFormState;
+use App\Models\Admin\Artist\AdminArtistFormState;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Event\AdminEventFormState;
 
 interface IDanceAdminService
 {

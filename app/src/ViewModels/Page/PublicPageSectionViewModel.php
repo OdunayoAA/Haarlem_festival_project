@@ -2,19 +2,19 @@
 
 namespace App\ViewModels\Page;
 
-use App\Models\Page;
-use App\Models\PageSection;
-use App\Models\Page\StoryDetailGalleryContent;
-use App\Models\Page\StoryDetailHeroContent;
-use App\Models\Page\StoryDetailHighlightsContent;
-use App\Models\Page\StoryDetailInfoPanelsContent;
-use App\Models\Page\StoryDetailMediaScheduleContent;
-use App\Models\Page\StoryLandingAboutContent;
-use App\Models\Page\StoryLandingCardData;
-use App\Models\Page\StoryLandingCardsContent;
-use App\Models\Page\StoryLandingHeroContent;
-use App\Models\Page\StoryLandingInfoContent;
-use App\Models\TicketPrice;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
+use App\Models\Public\Page\StoryDetailGalleryContent;
+use App\Models\Public\Page\StoryDetailHeroContent;
+use App\Models\Public\Page\StoryDetailHighlightsContent;
+use App\Models\Public\Page\StoryDetailInfoPanelsContent;
+use App\Models\Public\Page\StoryDetailMediaScheduleContent;
+use App\Models\Public\Page\StoryLandingAboutContent;
+use App\Models\Public\Page\StoryLandingCardData;
+use App\Models\Public\Page\StoryLandingCardsContent;
+use App\Models\Public\Page\StoryLandingHeroContent;
+use App\Models\Public\Page\StoryLandingInfoContent;
+use App\Models\Database\Commerce\TicketPrice;
 use App\ViewModels\Story\StoryCardViewModel;
 use App\ViewModels\Story\StoryFilterViewModel;
 use App\ViewModels\Story\StoryGalleryImageViewModel;
@@ -455,8 +455,8 @@ final class PublicPageSectionViewModel
     }
 
     /**
-     * @param array<int, \App\Models\TicketPrice> $prices
-     * @return array<int, array<int, \App\Models\TicketPrice>>
+     * @param array<int, \App\Models\Database\Commerce\TicketPrice> $prices
+     * @return array<int, array<int, \App\Models\Database\Commerce\TicketPrice>>
      */
     private static function groupPricesBySessionId(array $prices): array
     {

@@ -3,7 +3,7 @@
 namespace App\Repositories\Cuisine;
 
 use App\Framework\BaseRepository;
-use App\Models\Cuisine;
+use App\Models\Database\Venue\Cuisine;
 
 final class CuisineRepository extends BaseRepository implements ICuisineRepository
 {

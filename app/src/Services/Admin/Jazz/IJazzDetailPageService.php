@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\Jazz;
 
-use App\Models\AdminJazz\JazzDetailPageState;
+use App\Models\Admin\Jazz\JazzDetailPageState;
 
 interface IJazzDetailPageService
 {

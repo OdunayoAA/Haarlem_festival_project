@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderCatalogTicketOption;
+use App\Models\Commerce\Order\OrderCatalogTicketOption;
 
 final class CartTicketOptionViewModel
 {

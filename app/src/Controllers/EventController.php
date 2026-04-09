@@ -4,8 +4,8 @@ namespace App\Controllers;
 
 use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
-use App\Services\Page\IPageService;
-use App\Services\Page\PageService;
+use App\Services\Public\Page\IPageService;
+use App\Services\Public\Page\PageService;
 use App\ViewModels\Page\PublicPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 use InvalidArgumentException;

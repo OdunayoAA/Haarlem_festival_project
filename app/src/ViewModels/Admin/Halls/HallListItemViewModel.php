@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Halls;
 
-use App\Models\Hall;
+use App\Models\Database\Venue\Hall;
 
 final class HallListItemViewModel
 {

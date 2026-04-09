@@ -1,6 +1,6 @@
 <?php
 // Displays all how_it_works steps in one row with heading
-/** @var \App\Models\PageSection[] $steps */
+/** @var \App\Models\Database\Content\PageSection[] $steps */
 ?>
 <section class="py-5 bg-white">
   <div class="container">

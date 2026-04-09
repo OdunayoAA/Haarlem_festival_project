@@ -3,7 +3,7 @@
 namespace App\Repositories\Order;
 
 use App\Framework\BaseRepository;
-use App\Models\OrderItem;
+use App\Models\Database\Commerce\OrderItem;
 
 final class OrderItemRepository extends BaseRepository implements IOrderItemRepository
 {

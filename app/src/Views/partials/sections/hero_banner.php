@@ -1,6 +1,6 @@
 <?php
-// Views/partials/sections/hero_banner.php  ← shared, used by landing pages (page_sections data)
-/** @var \App\Models\PageSection $section */
+// Views/partials/sections/hero_banner.php  â† shared, used by landing pages (page_sections data)
+/** @var \App\Models\Database\Content\PageSection $section */
 $eventFolder = strtolower($page->eventType); 
 ?>
 <header class="hero-section py-4">

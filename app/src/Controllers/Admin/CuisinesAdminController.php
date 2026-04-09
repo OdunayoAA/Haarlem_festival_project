@@ -6,10 +6,10 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
 use App\Exceptions\NotFoundException;
-use App\Models\Cms\CmsCuisineFormErrors;
-use App\Models\Cms\CmsCuisineFormInput;
-use App\Services\Cms\Cuisine\CmsCuisineService;
-use App\Services\Cms\Cuisine\ICmsCuisineService;
+use App\Models\Admin\Cms\CmsCuisineFormErrors;
+use App\Models\Admin\Cms\CmsCuisineFormInput;
+use App\Services\Admin\Cms\Cuisine\CmsCuisineService;
+use App\Services\Admin\Cms\Cuisine\ICmsCuisineService;
 use App\ViewModels\Admin\Cuisines\CuisineFormViewModel;
 use App\ViewModels\Admin\Cuisines\CuisineIndexViewModel;
 final class CuisinesAdminController extends Controller

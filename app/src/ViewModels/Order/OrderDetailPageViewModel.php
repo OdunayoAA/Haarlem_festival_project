@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\UserOrderDetail;
+use App\Models\Commerce\Order\UserOrderDetail;
 
 final class OrderDetailPageViewModel
 {

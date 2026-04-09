@@ -2,9 +2,9 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\AdminArtist\AdminArtistFormInput;
-use App\Models\AdminArtist\AdminArtistFormState;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\Artist\AdminArtistFormInput;
+use App\Models\Admin\Artist\AdminArtistFormState;
+use App\Services\Admin\Support\PublicAssetPath;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 use App\ViewModels\Admin\Events\EventMediaSlotViewModel;
 
@@ -13,8 +13,8 @@ final class ArtistFormViewModel
     /**
      * @param AdminSelectOptionViewModel[] $typeOptions
      * @param EventMediaSlotViewModel[] $mediaSlots
-     * @param \App\Models\AdminArtist\AdminArtistAlbumInput[] $albums
-     * @param \App\Models\AdminArtist\AdminArtistStatInput[] $stats
+     * @param \App\Models\Admin\Artist\AdminArtistAlbumInput[] $albums
+     * @param \App\Models\Admin\Artist\AdminArtistStatInput[] $stats
      */
     public function __construct(
         public readonly ?int $id,

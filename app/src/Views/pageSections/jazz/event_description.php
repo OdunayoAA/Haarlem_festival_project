@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\Event|null $event */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Event\Event|null $event */
 
 $event = $section->event ?? null;
 
@@ -16,7 +16,7 @@ $content = $section->content !== null && trim((string) $section->content) !== ''
             <h2><?= htmlspecialchars($titleText) ?></h2>
 
             <div class="jazz-event-description__content">
-                  <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content) ?>
+                  <?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content) ?>
             </div>
       </div>
 </section>

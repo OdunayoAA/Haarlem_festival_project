@@ -3,8 +3,8 @@
 namespace App\Repositories\Event;
 
 use App\Framework\BaseRepository;
-use App\Models\Event;
-use App\Models\Yummy\YummyHero;
+use App\Models\Database\Event\Event;
+use App\Models\Public\Yummy\YummyHero;
 
 class EventRepository extends BaseRepository implements IEventRepository
 {

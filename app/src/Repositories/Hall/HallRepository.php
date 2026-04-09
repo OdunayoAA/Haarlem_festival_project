@@ -3,7 +3,7 @@
 namespace App\Repositories\Hall;
 
 use App\Framework\BaseRepository;
-use App\Models\Hall;
+use App\Models\Database\Venue\Hall;
 
 class HallRepository extends BaseRepository implements IHallRepository
 {

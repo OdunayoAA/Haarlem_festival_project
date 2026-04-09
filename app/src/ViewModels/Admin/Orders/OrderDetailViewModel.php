@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Orders;
 
-use App\Models\Order\AdminOrderDetail;
+use App\Models\Admin\Order\AdminOrderDetail;
 use App\ViewModels\Order\CartLineViewModel;
 
 final class OrderDetailViewModel

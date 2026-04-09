@@ -3,7 +3,7 @@
 namespace App\Repositories\Session;
 
 use App\Framework\BaseRepository;
-use App\Models\Session;
+use App\Models\Database\Event\Session;
 
 class SessionRepository extends BaseRepository implements ISessionRepository
 {

@@ -11,7 +11,7 @@ use App\Framework\Validator;
 use App\Models\Auth\RegisterUserInput;
 use App\Models\Auth\RegistrationCaptchaChallenge;
 use App\Models\Auth\ValidatedRegistrationInput;
-use App\Models\User\User;
+use App\Models\Database\User\User;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
 use App\Services\Captcha\GoogleRecaptchaService;

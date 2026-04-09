@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\History;
 
-use App\Models\Page\HistoryLocationCard;
-use App\Models\Page\HistoryLocationsSectionData;
+use App\Models\Public\Page\HistoryLocationCard;
+use App\Models\Public\Page\HistoryLocationsSectionData;
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
 /**

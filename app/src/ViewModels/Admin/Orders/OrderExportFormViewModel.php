@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Orders;
 
-use App\Models\Order\AdminOrderExportSelection;
+use App\Models\Admin\Order\AdminOrderExportSelection;
 
 final class OrderExportFormViewModel
 {

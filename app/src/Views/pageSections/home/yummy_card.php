@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 use App\ViewModels\Home\HomeYummyViewModel;
 
@@ -30,7 +30,7 @@ $vm = HomeYummyViewModel::fromSection($section);
             <?php endif; ?>
 
             <?php if ($vm->bodyHtml !== ''): ?>
-            <div class="hf-food-body"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?></div>
+            <div class="hf-food-body"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?></div>
             <?php endif; ?>
 
             <?php if ($vm->btnText !== '' && $vm->btnUrl !== ''): ?>

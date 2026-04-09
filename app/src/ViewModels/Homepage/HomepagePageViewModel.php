@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Homepage;
 
-use App\Models\Page;
+use App\Models\Database\Content\Page;
 
 final class HomepagePageViewModel
 {

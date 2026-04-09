@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\Event[] $events */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Event\Event[] $events */
 
 $displayCards = is_array($section->displayCards) ? $section->displayCards : [];
 $filterLabels = is_array($section->filterLabels) ? $section->filterLabels : [];

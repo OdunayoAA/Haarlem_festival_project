@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Dance;
 
-use App\Models\Dance\DanceArtistDetailPageData;
+use App\Models\Public\Dance\DanceArtistDetailPageData;
 
 final class DanceArtistDetailPageViewModel
 {

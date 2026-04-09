@@ -2,15 +2,15 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\ArtistAlbum;
-use App\Models\Event;
-use App\Models\Image;
-use App\Models\Page\AlbumCollectionSectionData;
-use App\Models\Page\JazzArtistOverviewCard;
-use App\Models\Page\JazzArtistOverviewSectionData;
-use App\Models\Page\JazzCardSession;
-use App\Models\Page\JazzSessionRow;
-use App\Services\Cms\Text\CmsTextSanitizer;
+use App\Models\Database\Artist\ArtistAlbum;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Content\Image;
+use App\Models\Public\Page\AlbumCollectionSectionData;
+use App\Models\Public\Page\JazzArtistOverviewCard;
+use App\Models\Public\Page\JazzArtistOverviewSectionData;
+use App\Models\Public\Page\JazzCardSession;
+use App\Models\Public\Page\JazzSessionRow;
+use App\Services\Admin\Cms\Text\CmsTextSanitizer;
 
 final class PageJazzSectionMapper
 {

@@ -7,11 +7,11 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Order\AdminOrderExportSelection;
-use App\Services\Order\AdminOrderService;
-use App\Services\Order\IAdminOrderService;
-use App\Services\Order\IOrderFulfillmentService;
-use App\Services\Order\OrderFulfillmentService;
+use App\Models\Admin\Order\AdminOrderExportSelection;
+use App\Services\Admin\Order\AdminOrderService;
+use App\Services\Admin\Order\IAdminOrderService;
+use App\Services\Commerce\Order\IOrderFulfillmentService;
+use App\Services\Commerce\Order\OrderFulfillmentService;
 use App\ViewModels\Admin\Orders\OrderDetailViewModel;
 use App\ViewModels\Admin\Orders\OrderIndexViewModel;
 

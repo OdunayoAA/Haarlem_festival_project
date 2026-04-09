@@ -46,12 +46,13 @@ $hasButton = ($section->buttonText ?? '') !== '' && ($section->buttonUrl ?? '') 
             <?php endif; ?>
 
             <?php if (($content?->body ?? '') !== ''): ?>
-            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->body) ?></div>
+            <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->body) ?></div>
             <?php endif; ?>
 
             <?php if ($hasButton): ?>
             <div class="story-about__actions">
-                <a class="story-button" href="<?= htmlspecialchars((string) $section->buttonUrl, ENT_QUOTES, 'UTF-8') ?>">
+                <a class="story-button"
+                    href="<?= htmlspecialchars((string) $section->buttonUrl, ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars((string) $section->buttonText, ENT_QUOTES, 'UTF-8') ?>
                 </a>
             </div>

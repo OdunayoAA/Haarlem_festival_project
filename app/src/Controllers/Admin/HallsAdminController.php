@@ -6,10 +6,10 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
 use App\Exceptions\NotFoundException;
-use App\Models\Cms\CmsHallFormErrors;
-use App\Models\Cms\CmsHallFormInput;
-use App\Services\Cms\Hall\CmsHallService;
-use App\Services\Cms\Hall\ICmsHallService;
+use App\Models\Admin\Cms\CmsHallFormErrors;
+use App\Models\Admin\Cms\CmsHallFormInput;
+use App\Services\Admin\Cms\Hall\CmsHallService;
+use App\Services\Admin\Cms\Hall\ICmsHallService;
 use App\ViewModels\Admin\Halls\HallFormViewModel;
 use App\ViewModels\Admin\Halls\HallIndexViewModel;
 final class HallsAdminController extends Controller

@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 $data = json_decode($section->content ?? '{}', true) ?: [];
 $imageUrl = trim((string) ($data['image'] ?? ''));

@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Order;
 
-use App\Models\Order;
+use App\Models\Database\Commerce\Order;
 
 interface IOrderRepository
 {

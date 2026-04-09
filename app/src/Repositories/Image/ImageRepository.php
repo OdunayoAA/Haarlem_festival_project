@@ -3,7 +3,7 @@
 namespace App\Repositories\Image;
 
 use App\Framework\BaseRepository;
-use App\Models\Image;
+use App\Models\Database\Content\Image;
 
 class ImageRepository extends BaseRepository implements IImageRepository
 {

@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Page;
 
-use App\Models\Page;
+use App\Models\Database\Content\Page;
 
 interface IPageRepository
 {

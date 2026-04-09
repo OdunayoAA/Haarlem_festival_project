@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin;
 
-use App\Models\AdminDashboard\AdminDashboardState;
+use App\Models\Admin\Dashboard\AdminDashboardState;
 
 final class CmsDashboardViewModel
 {

@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Orders;
 
-use App\Models\Order\AdminOrderSummary;
+use App\Models\Admin\Order\AdminOrderSummary;
 
 final class OrderIndexViewModel
 {

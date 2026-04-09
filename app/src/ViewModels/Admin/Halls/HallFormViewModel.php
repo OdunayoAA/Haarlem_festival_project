@@ -2,9 +2,9 @@
 
 namespace App\ViewModels\Admin\Halls;
 
-use App\Models\Cms\CmsHallFormErrors;
-use App\Models\Cms\CmsHallFormInput;
-use App\Models\Location;
+use App\Models\Admin\Cms\CmsHallFormErrors;
+use App\Models\Admin\Cms\CmsHallFormInput;
+use App\Models\Database\Venue\Location;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class HallFormViewModel

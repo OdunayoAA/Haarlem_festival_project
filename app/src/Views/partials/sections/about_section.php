@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 $imageUrl = trim((string) ($section->imageUrl ?? ''));
 $labelText = trim((string) ($section->labelText ?? ''));
 $content = trim((string) ($section->content ?? ''));

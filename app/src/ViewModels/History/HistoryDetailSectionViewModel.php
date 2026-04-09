@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\History;
 
-use App\Models\PageSection;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Database\Content\PageSection;
+use App\Services\Admin\Support\PublicAssetPath;
 
 /**
  * ViewModel for the reusable history detail section partial.

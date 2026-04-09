@@ -2,9 +2,9 @@
 
 namespace App\Services\Admin\Story;
 
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminEvent\AdminEventFormState;
-use App\Models\AdminStory\StoryDetailPageState;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Story\StoryDetailPageState;
 
 interface IStoryAdminService
 {

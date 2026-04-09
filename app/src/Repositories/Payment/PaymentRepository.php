@@ -3,7 +3,7 @@
 namespace App\Repositories\Payment;
 
 use App\Framework\BaseRepository;
-use App\Models\Payment;
+use App\Models\Database\Commerce\Payment;
 
 final class PaymentRepository extends BaseRepository implements IPaymentRepository
 {

@@ -1,9 +1,9 @@
 <?php
 namespace App\Repositories\User;
 
-use App\Models\User\User;
-use App\Models\User\UserAdminFilter;
-use App\Models\User\UserAdminFilterCatalog;
+use App\Models\Database\User\User;
+use App\Models\Admin\User\UserAdminFilter;
+use App\Models\Admin\User\UserAdminFilterCatalog;
 
 interface IUserRepository
 {

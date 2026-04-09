@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Dance;
 
-use App\Models\AdminArtist\AdminArtistFormState;
+use App\Models\Admin\Artist\AdminArtistFormState;
 use App\ViewModels\Admin\Artists\ArtistFormViewModel;
 
 final class DanceArtistFormViewModel

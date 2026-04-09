@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\History;
 
-use App\Models\AdminHistory\HistoryDetailPageState;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\History\HistoryDetailPageState;
+use App\Services\Admin\Support\PublicAssetPath;
 
 final class HistoryDetailPageAdminViewModel
 {

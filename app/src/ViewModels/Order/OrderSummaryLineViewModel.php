@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderLine;
+use App\Models\Commerce\Order\OrderLine;
 
 final class OrderSummaryLineViewModel
 {

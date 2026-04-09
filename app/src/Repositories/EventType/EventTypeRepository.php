@@ -3,7 +3,7 @@
 namespace App\Repositories\EventType;
 
 use App\Framework\BaseRepository;
-use App\Models\EventType;
+use App\Models\Database\Event\EventType;
 
 final class EventTypeRepository extends BaseRepository implements IEventTypeRepository
 {

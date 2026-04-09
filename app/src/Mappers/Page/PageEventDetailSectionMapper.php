@@ -2,14 +2,14 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Event;
-use App\Models\Image;
-use App\Models\Page\EventGallerySectionData;
-use App\Models\Page\EventHeroSectionData;
-use App\Models\Page\EventPricingSectionData;
-use App\Models\Page\EventReservationSectionData;
-use App\Models\Page\EventSessionsSectionData;
-use App\Models\Yummy\YummyHero;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Content\Image;
+use App\Models\Public\Page\EventGallerySectionData;
+use App\Models\Public\Page\EventHeroSectionData;
+use App\Models\Public\Page\EventPricingSectionData;
+use App\Models\Public\Page\EventReservationSectionData;
+use App\Models\Public\Page\EventSessionsSectionData;
+use App\Models\Public\Yummy\YummyHero;
 
 final class PageEventDetailSectionMapper
 {

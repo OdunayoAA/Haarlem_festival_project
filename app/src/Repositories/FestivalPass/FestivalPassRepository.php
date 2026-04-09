@@ -3,7 +3,7 @@
 namespace App\Repositories\FestivalPass;
 
 use App\Framework\BaseRepository;
-use App\Models\FestivalPass;
+use App\Models\Database\Commerce\FestivalPass;
 
 class FestivalPassRepository extends BaseRepository implements IFestivalPassRepository
 {

@@ -7,7 +7,7 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\AdminContent\EditablePageState;
+use App\Models\Admin\Content\EditablePageState;
 use App\Services\Admin\Homepage\HomepageAdminService;
 use App\Services\Admin\Homepage\IHomepageAdminService;
 use App\ViewModels\Admin\Homepage\HomepageAdminViewModel;

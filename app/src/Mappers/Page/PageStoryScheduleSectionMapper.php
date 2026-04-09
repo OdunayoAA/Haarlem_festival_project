@@ -2,10 +2,10 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\SessionWithLocation;
-use App\Models\Page\StoryEventAggregate;
-use App\Models\Page\StoryScheduleDayGroup;
-use App\Models\Page\StoryScheduleEntry;
+use App\Models\Database\Event\SessionWithLocation;
+use App\Models\Public\Page\StoryEventAggregate;
+use App\Models\Public\Page\StoryScheduleDayGroup;
+use App\Models\Public\Page\StoryScheduleEntry;
 
 final class PageStoryScheduleSectionMapper
 {

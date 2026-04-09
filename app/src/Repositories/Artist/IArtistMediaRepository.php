@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Artist;
 
-use App\Models\Dance\ArtistMedia;
+use App\Models\Public\Dance\ArtistMedia;
 
 interface IArtistMediaRepository
 {

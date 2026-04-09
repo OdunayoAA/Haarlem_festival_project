@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderCart;
+use App\Models\Commerce\Order\OrderCart;
 
 final class CartPageViewModel
 {

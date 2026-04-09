@@ -1,7 +1,7 @@
 <?php
 namespace App\Models\ViewModels\Jazz;
 
-use App\Models\PageSection;
+use App\Models\Database\Content\PageSection;
 
 final class JazzIndexVM
 {

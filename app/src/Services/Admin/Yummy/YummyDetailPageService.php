@@ -4,11 +4,11 @@ namespace App\Services\Admin\Yummy;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
-use App\Models\AdminYummy\YummyDetailPageInput;
-use App\Models\AdminYummy\YummyDetailPageState;
-use App\Models\Event;
-use App\Models\Page;
-use App\Models\PageSection;
+use App\Models\Admin\Yummy\YummyDetailPageInput;
+use App\Models\Admin\Yummy\YummyDetailPageState;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
 use App\Repositories\Event\EventRepository;
 use App\Repositories\Event\IEventRepository;
 use App\Repositories\Page\IPageRepository;
@@ -32,55 +32,63 @@ final class YummyDetailPageService implements IYummyDetailPageService
     // Get: Loads one Yummy detail page state. //
     public function getState(int $eventId): YummyDetailPageState
     {
-        [$event, $page, $sections] = $this->context($eventId);
-        return new YummyDetailPageState($eventId, $event->title, (string) $page->slug, $this->input($sections));
+        [$event, $page, $sections] = $this->loadDetailContext($eventId);
+        return new YummyDetailPageState($eventId, $event->title, (string) $page->slug, $this->mapStoredSectionsToInput($sections));
     }
 
     // Post: Updates one Yummy detail page state. //
     public function update(int $eventId, array $post): YummyDetailPageState
     {
-        [, , $sections] = $this->context($eventId);
-        $this->save($sections, $this->request($post));
+        [,, $sections] = $this->loadDetailContext($eventId);
+        $this->persistDetailSections($sections, $this->mapPostToInput($post));
         return $this->getState($eventId);
     }
 
     // Loads the Yummy event, page, and fixed section map. //
-    private function context(int $eventId): array
+    private function loadDetailContext(int $eventId): array
     {
-        $event = $this->event($eventId);
-        $page = $this->page($eventId);
-        return [$event, $page, $this->sectionMap((int) $page->id)];
+        $event = $this->loadEventOrFail($eventId);
+        $page = $this->loadDetailPageOrFail($eventId);
+        return [$event, $page, $this->loadRequiredSectionsByType((int) $page->id)];
     }
 
     // Loads one Yummy event or fails. //
-    private function event(int $eventId): Event
+    private function loadEventOrFail(int $eventId): Event
     {
         $event = $this->events->findById($eventId);
-        if ($event !== null) { return $event; }
+        if ($event !== null) {
+            return $event;
+        }
         throw new NotFoundException('The selected Yummy event could not be found.');
     }
 
     // Loads one linked Yummy detail page or fails. //
-    private function page(int $eventId): Page
+    private function loadDetailPageOrFail(int $eventId): Page
     {
         $page = $this->pages->findByEventId($eventId);
-        if ($page !== null && $page->pageDefinitionCode === 'detail-yummy-event') { return $page; }
+        if ($page !== null && $page->pageDefinitionCode === 'detail-yummy-event') {
+            return $page;
+        }
         throw new ConflictException('The selected Yummy event is missing its fixed detail page.');
     }
 
     // Loads the fixed Yummy detail sections by type. //
-    private function sectionMap(int $pageId): array
+    private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->sections->findByPageId($pageId) as $section) { $map[$section->sectionType] = $section; }
+        foreach ($this->sections->findByPageId($pageId) as $section) {
+            $map[$section->sectionType] = $section;
+        }
         foreach (['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery', 'reservation'] as $type) {
-            if (!isset($map[$type])) { throw new ConflictException('The Yummy detail page is missing the ' . $type . ' section.'); }
+            if (!isset($map[$type])) {
+                throw new ConflictException('The Yummy detail page is missing the ' . $type . ' section.');
+            }
         }
         return $map;
     }
 
     // Maps the stored Yummy sections into the typed admin input. //
-    private function input(array $sections): YummyDetailPageInput
+    private function mapStoredSectionsToInput(array $sections): YummyDetailPageInput
     {
         $sessions = $this->payload($sections['sessions_timing']->content);
         $chef = $this->payload($sections['chef']->content);
@@ -88,13 +96,13 @@ final class YummyDetailPageService implements IYummyDetailPageService
     }
 
     // Maps the posted Yummy detail form into typed admin input. //
-    private function request(array $post): YummyDetailPageInput
+    private function mapPostToInput(array $post): YummyDetailPageInput
     {
         return new YummyDetailPageInput(trim((string) ($post['hero_eyebrow'] ?? '')), trim((string) ($post['hero_button_text'] ?? '')), trim((string) ($post['hero_button_url'] ?? '')), trim((string) ($post['about_title'] ?? '')), trim((string) ($post['about_badge'] ?? '')), trim((string) ($post['about_body'] ?? '')), trim((string) ($post['sessions_title'] ?? '')), trim((string) ($post['sessions_body'] ?? '')), trim((string) ($post['availability_label'] ?? '')), trim((string) ($post['empty_state_label'] ?? '')), trim((string) ($post['session_prefix'] ?? '')), trim((string) ($post['pricing_title'] ?? '')), trim((string) ($post['pricing_body'] ?? '')), trim((string) ($post['chef_title'] ?? '')), trim((string) ($post['chef_body'] ?? '')), trim((string) ($post['chef_image_url'] ?? '')), trim((string) ($post['chef_arc_text'] ?? '')), trim((string) ($post['gallery_title'] ?? '')), trim((string) ($post['gallery_empty_text'] ?? '')), trim((string) ($post['reservation_title'] ?? '')), trim((string) ($post['reservation_body'] ?? '')), trim((string) ($post['reservation_button_text'] ?? '')), trim((string) ($post['reservation_modal_title'] ?? '')), trim((string) ($post['reservation_modal_subtitle'] ?? '')));
     }
 
     // Saves the typed Yummy detail input onto the fixed section rows. //
-    private function save(array $sections, YummyDetailPageInput $input): void
+    private function persistDetailSections(array $sections, YummyDetailPageInput $input): void
     {
         $this->saveHero($sections['hero'], $input);
         $this->saveText($sections['about_us'], $input->aboutTitle, $input->aboutBody, '', '', '', $input->aboutBadge);
@@ -108,28 +116,28 @@ final class YummyDetailPageService implements IYummyDetailPageService
     // Saves the Yummy hero section. //
     private function saveHero(PageSection $section, YummyDetailPageInput $input): void
     {
-        $section->label_text = $this->null($input->heroEyebrow);
-        $section->button_text = $this->null($input->heroButtonText);
-        $section->button_url = $this->null($input->heroButtonUrl);
+        $section->label_text = $this->nullIfBlank($input->heroEyebrow);
+        $section->button_text = $this->nullIfBlank($input->heroButtonText);
+        $section->button_url = $this->nullIfBlank($input->heroButtonUrl);
         $this->sections->update($section);
     }
 
     // Saves one plain Yummy text section. //
     private function saveText(PageSection $section, string $title, string $content, string $buttonText, string $buttonUrl, string $subtitle, string $label): void
     {
-        $section->title = $this->null($title);
-        $section->content = $this->null($content);
-        $section->button_text = $this->null($buttonText);
-        $section->button_url = $this->null($buttonUrl);
-        $section->subtitle = $this->null($subtitle);
-        $section->label_text = $this->null($label);
+        $section->title = $this->nullIfBlank($title);
+        $section->content = $this->nullIfBlank($content);
+        $section->button_text = $this->nullIfBlank($buttonText);
+        $section->button_url = $this->nullIfBlank($buttonUrl);
+        $section->subtitle = $this->nullIfBlank($subtitle);
+        $section->label_text = $this->nullIfBlank($label);
         $this->sections->update($section);
     }
 
     // Saves the Yummy sessions section. //
     private function saveSessions(PageSection $section, YummyDetailPageInput $input): void
     {
-        $section->title = $this->null($input->sessionsTitle);
+        $section->title = $this->nullIfBlank($input->sessionsTitle);
         $section->content = $this->json(['body' => $input->sessionsBody, 'availabilityLabel' => $input->availabilityLabel, 'emptyStateLabel' => $input->emptyStateLabel, 'sessionPrefix' => $input->sessionPrefix]);
         $this->sections->update($section);
     }
@@ -137,8 +145,8 @@ final class YummyDetailPageService implements IYummyDetailPageService
     // Saves the Yummy chef section. //
     private function saveChef(PageSection $section, YummyDetailPageInput $input): void
     {
-        $section->title = $this->null($input->chefTitle);
-        $section->image_url = $this->null($input->chefImageUrl);
+        $section->title = $this->nullIfBlank($input->chefTitle);
+        $section->image_url = $this->nullIfBlank($input->chefImageUrl);
         $section->content = $this->json(['body' => $input->chefBody, 'arcText' => $input->chefArcText]);
         $this->sections->update($section);
     }
@@ -157,7 +165,7 @@ final class YummyDetailPageService implements IYummyDetailPageService
     }
 
     // Converts one form value into a nullable value. //
-    private function null(string $value): ?string
+    private function nullIfBlank(string $value): ?string
     {
         $trimmed = trim($value);
         return $trimmed === '' ? null : $trimmed;

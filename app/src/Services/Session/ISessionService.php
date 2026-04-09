@@ -2,7 +2,7 @@
 
 namespace App\Services\Session;
 
-use App\Models\Session;
+use App\Models\Database\Event\Session;
 interface ISessionService
 {
     /**

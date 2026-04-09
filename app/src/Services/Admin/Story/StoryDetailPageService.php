@@ -5,24 +5,24 @@ namespace App\Services\Admin\Story;
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
-use App\Models\AdminContent\AdminUploadedFile;
-use App\Models\AdminStory\StoryDetailPageInput;
-use App\Models\AdminStory\StoryDetailPageState;
-use App\Models\AdminStory\StoryGalleryImageInput;
-use App\Models\AdminStory\StoryGallerySectionInput;
-use App\Models\AdminStory\StoryHeroSectionInput;
-use App\Models\AdminStory\StoryHighlightCardInput;
-use App\Models\AdminStory\StoryHighlightsSectionInput;
-use App\Models\AdminStory\StoryInfoPanelsSectionInput;
-use App\Models\AdminStory\StoryMediaScheduleSectionInput;
-use App\Models\Event;
-use App\Models\Page;
-use App\Models\Page\StoryDetailGalleryContent;
-use App\Models\Page\StoryDetailHeroContent;
-use App\Models\Page\StoryDetailHighlightsContent;
-use App\Models\Page\StoryDetailInfoPanelsContent;
-use App\Models\Page\StoryDetailMediaScheduleContent;
-use App\Models\PageSection;
+use App\Models\Admin\Content\AdminUploadedFile;
+use App\Models\Admin\Story\StoryDetailPageInput;
+use App\Models\Admin\Story\StoryDetailPageState;
+use App\Models\Admin\Story\StoryGalleryImageInput;
+use App\Models\Admin\Story\StoryGallerySectionInput;
+use App\Models\Admin\Story\StoryHeroSectionInput;
+use App\Models\Admin\Story\StoryHighlightCardInput;
+use App\Models\Admin\Story\StoryHighlightsSectionInput;
+use App\Models\Admin\Story\StoryInfoPanelsSectionInput;
+use App\Models\Admin\Story\StoryMediaScheduleSectionInput;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Content\Page;
+use App\Models\Public\Page\StoryDetailGalleryContent;
+use App\Models\Public\Page\StoryDetailHeroContent;
+use App\Models\Public\Page\StoryDetailHighlightsContent;
+use App\Models\Public\Page\StoryDetailInfoPanelsContent;
+use App\Models\Public\Page\StoryDetailMediaScheduleContent;
+use App\Models\Database\Content\PageSection;
 use App\Repositories\Event\EventRepository;
 use App\Repositories\Event\IEventRepository;
 use App\Repositories\Page\IPageRepository;
@@ -46,67 +46,75 @@ final class StoryDetailPageService implements IStoryDetailPageService
     // Get: Loads one Story detail page using the real public payload fields. //
     public function getState(int $eventId): StoryDetailPageState
     {
-        [$event, $page, $sections] = $this->context($eventId);
-        return new StoryDetailPageState($eventId, $event->title, (string) ($page->slug ?? ''), $this->input($sections));
+        [$event, $page, $sections] = $this->loadDetailContext($eventId);
+        return new StoryDetailPageState($eventId, $event->title, (string) ($page->slug ?? ''), $this->mapStoredSectionsToInput($sections));
     }
 
     // Post: Updates one Story detail page using the real public payload fields. //
     public function update(int $eventId, array $post, array $files): StoryDetailPageState
     {
-        [, , $sections] = $this->context($eventId);
-        $this->save($sections, $this->requestInput($post, $files, $this->input($sections)));
+        [,, $sections] = $this->loadDetailContext($eventId);
+        $this->persistDetailSections($sections, $this->mapRequestToInput($post, $files, $this->mapStoredSectionsToInput($sections)));
         return $this->getState($eventId);
     }
 
     // Loads the event, page, and fixed Story detail sections. //
-    private function context(int $eventId): array
+    private function loadDetailContext(int $eventId): array
     {
-        $event = $this->event($eventId);
-        $page = $this->page($eventId);
-        return [$event, $page, $this->sections((int) $page->id)];
+        $event = $this->loadEventOrFail($eventId);
+        $page = $this->loadDetailPageOrFail($eventId);
+        return [$event, $page, $this->loadRequiredSectionsByType((int) $page->id)];
     }
 
     // Loads one Story event or fails. //
-    private function event(int $eventId): Event
+    private function loadEventOrFail(int $eventId): Event
     {
         $event = $this->eventRepository->findById($eventId);
-        if ($event === null) { throw new NotFoundException('The selected Story event could not be found.'); }
+        if ($event === null) {
+            throw new NotFoundException('The selected Story event could not be found.');
+        }
         return $event;
     }
 
     // Loads the linked Story detail page or fails. //
-    private function page(int $eventId): Page
+    private function loadDetailPageOrFail(int $eventId): Page
     {
         $page = $this->pageRepository->findByEventId($eventId);
-        if ($page === null || $page->pageDefinitionCode !== 'detail-stories-event') { throw new ConflictException('The selected Story event is missing its fixed detail page.'); }
+        if ($page === null || $page->pageDefinitionCode !== 'detail-stories-event') {
+            throw new ConflictException('The selected Story event is missing its fixed detail page.');
+        }
         return $page;
     }
 
     // Loads the fixed Story detail section map or fails. //
-    private function sections(int $pageId): array
+    private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) { $map[$section->sectionType] = $section; }
+        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+            $map[$section->sectionType] = $section;
+        }
         foreach (['hero', 'story_info_panels', 'story_highlights', 'story_media_schedule', 'gallery'] as $type) {
-            if (!isset($map[$type])) { throw new ConflictException('The Story detail page is missing the ' . $type . ' section.'); }
+            if (!isset($map[$type])) {
+                throw new ConflictException('The Story detail page is missing the ' . $type . ' section.');
+            }
         }
         return $map;
     }
 
     // Maps the stored Story sections into the typed editor input. //
-    private function input(array $sections): StoryDetailPageInput
+    private function mapStoredSectionsToInput(array $sections): StoryDetailPageInput
     {
         return new StoryDetailPageInput($this->hero($sections['hero']), $this->infoPanels($sections['story_info_panels']), $this->highlights($sections['story_highlights']), $this->mediaSchedule($sections['story_media_schedule']), $this->gallery($sections['gallery']));
     }
 
     // Maps the submitted request into the typed Story detail input. //
-    private function requestInput(array $post, array $files, StoryDetailPageInput $fallback): StoryDetailPageInput
+    private function mapRequestToInput(array $post, array $files, StoryDetailPageInput $fallback): StoryDetailPageInput
     {
         return new StoryDetailPageInput($this->requestHero($post, $files, $fallback->hero), $this->requestInfoPanels($post, $fallback->infoPanels), $this->requestHighlights($post, $files, $fallback->highlights), $this->requestMediaSchedule($post, $files, $fallback->mediaSchedule), $this->requestGallery($post, $files, $fallback->gallery));
     }
 
     // Stores the submitted Story detail input back onto the fixed section rows. //
-    private function save(array $sections, StoryDetailPageInput $input): void
+    private function persistDetailSections(array $sections, StoryDetailPageInput $input): void
     {
         $this->saveHero($sections['hero'], $input->hero);
         $this->saveInfoPanels($sections['story_info_panels'], $input->infoPanels);
@@ -252,11 +260,17 @@ final class StoryDetailPageService implements IStoryDetailPageService
     private function moveUpload(AdminUploadedFile $file): string
     {
         $extension = strtolower(pathinfo($file->name, PATHINFO_EXTENSION));
-        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true)) { throw new ValidationException('Only JPG, PNG, GIF, WEBP, and SVG uploads are allowed.'); }
+        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true)) {
+            throw new ValidationException('Only JPG, PNG, GIF, WEBP, and SVG uploads are allowed.');
+        }
         $directory = dirname(__DIR__, 3) . '/public/uploads';
         $target = 'story-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
-        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) { throw new ValidationException('The uploads folder could not be created.'); }
-        if (!move_uploaded_file($file->temporaryPath, $directory . '/' . $target)) { throw new ValidationException('The uploaded image could not be saved.'); }
+        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+            throw new ValidationException('The uploads folder could not be created.');
+        }
+        if (!move_uploaded_file($file->temporaryPath, $directory . '/' . $target)) {
+            throw new ValidationException('The uploaded image could not be saved.');
+        }
         return '/uploads/' . $target;
     }
 

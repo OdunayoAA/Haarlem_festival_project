@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\Yummy;
 
-use App\Models\AdminYummy\YummyDetailPageState;
+use App\Models\Admin\Yummy\YummyDetailPageState;
 
 interface IYummyDetailPageService
 {

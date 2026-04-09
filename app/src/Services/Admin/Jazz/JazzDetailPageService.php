@@ -4,11 +4,11 @@ namespace App\Services\Admin\Jazz;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
-use App\Models\AdminJazz\JazzDetailPageInput;
-use App\Models\AdminJazz\JazzDetailPageState;
-use App\Models\Event;
-use App\Models\Page;
-use App\Models\PageSection;
+use App\Models\Admin\Jazz\JazzDetailPageInput;
+use App\Models\Admin\Jazz\JazzDetailPageState;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
 use App\Repositories\Event\EventRepository;
 use App\Repositories\Event\IEventRepository;
 use App\Repositories\Page\IPageRepository;
@@ -32,55 +32,63 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Get: Loads one Jazz detail page state. //
     public function getState(int $eventId): JazzDetailPageState
     {
-        [$event, $page, $sections] = $this->context($eventId);
-        return new JazzDetailPageState($eventId, $event->title, (string) $page->slug, $this->input($sections));
+        [$event, $page, $sections] = $this->loadDetailContext($eventId);
+        return new JazzDetailPageState($eventId, $event->title, (string) $page->slug, $this->mapStoredSectionsToInput($sections));
     }
 
     // Post: Updates one Jazz detail page state. //
     public function update(int $eventId, array $post): JazzDetailPageState
     {
-        [, , $sections] = $this->context($eventId);
-        $this->save($sections, $this->request($post, $this->input($sections)));
+        [,, $sections] = $this->loadDetailContext($eventId);
+        $this->persistDetailSections($sections, $this->mapPostToInput($post, $this->mapStoredSectionsToInput($sections)));
         return $this->getState($eventId);
     }
 
     // Loads the Jazz event, page, and fixed section map. //
-    private function context(int $eventId): array
+    private function loadDetailContext(int $eventId): array
     {
-        $event = $this->event($eventId);
-        $page = $this->page($eventId);
-        return [$event, $page, $this->sectionMap((int) $page->id)];
+        $event = $this->loadEventOrFail($eventId);
+        $page = $this->loadDetailPageOrFail($eventId);
+        return [$event, $page, $this->loadRequiredSectionsByType((int) $page->id)];
     }
 
     // Loads one Jazz event or fails. //
-    private function event(int $eventId): Event
+    private function loadEventOrFail(int $eventId): Event
     {
         $event = $this->events->findById($eventId);
-        if ($event !== null) { return $event; }
+        if ($event !== null) {
+            return $event;
+        }
         throw new NotFoundException('The selected Jazz event could not be found.');
     }
 
     // Loads one linked Jazz detail page or fails. //
-    private function page(int $eventId): Page
+    private function loadDetailPageOrFail(int $eventId): Page
     {
         $page = $this->pages->findByEventId($eventId);
-        if ($page !== null && $page->pageDefinitionCode === 'detail-jazz-event') { return $page; }
+        if ($page !== null && $page->pageDefinitionCode === 'detail-jazz-event') {
+            return $page;
+        }
         throw new ConflictException('The selected Jazz event is missing its fixed detail page.');
     }
 
     // Loads the fixed Jazz detail sections by type. //
-    private function sectionMap(int $pageId): array
+    private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->sections->findByPageId($pageId) as $section) { $map[$section->sectionType] = $section; }
+        foreach ($this->sections->findByPageId($pageId) as $section) {
+            $map[$section->sectionType] = $section;
+        }
         foreach (['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery'] as $type) {
-            if (!isset($map[$type])) { throw new ConflictException('The Jazz detail page is missing the ' . $type . ' section.'); }
+            if (!isset($map[$type])) {
+                throw new ConflictException('The Jazz detail page is missing the ' . $type . ' section.');
+            }
         }
         return $map;
     }
 
     // Maps the stored Jazz sections into the typed admin input. //
-    private function input(array $sections): JazzDetailPageInput
+    private function mapStoredSectionsToInput(array $sections): JazzDetailPageInput
     {
         $meta = $this->payload($sections['event_meta']->content);
         $albums = $this->payload($sections['albums_highlights']->content);
@@ -123,7 +131,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     }
 
     // Maps the posted Jazz detail form into typed admin input. //
-    private function request(array $post, JazzDetailPageInput $fallback): JazzDetailPageInput
+    private function mapPostToInput(array $post, JazzDetailPageInput $fallback): JazzDetailPageInput
     {
         return new JazzDetailPageInput(
             heroTitle: trim((string) ($post['hero_title'] ?? '')),
@@ -164,7 +172,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     }
 
     // Saves the typed Jazz detail input onto the fixed section rows. //
-    private function save(array $sections, JazzDetailPageInput $input): void
+    private function persistDetailSections(array $sections, JazzDetailPageInput $input): void
     {
         $this->saveHero($sections['event_hero'], $input);
         $this->saveMeta($sections['event_meta'], $input);
@@ -176,17 +184,17 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Saves the Jazz hero section. //
     private function saveHero(PageSection $section, JazzDetailPageInput $input): void
     {
-        $section->title = $this->null($input->heroTitle);
-        $section->content = $this->null($input->heroBody);
-        $section->button_text = $this->null($input->heroButtonText);
+        $section->title = $this->nullIfBlank($input->heroTitle);
+        $section->content = $this->nullIfBlank($input->heroBody);
+        $section->button_text = $this->nullIfBlank($input->heroButtonText);
         $this->sections->update($section);
     }
 
     // Saves the Jazz meta section. //
     private function saveMeta(PageSection $section, JazzDetailPageInput $input): void
     {
-        $section->button_text = $this->null($input->metaButtonText);
-        $section->button_url = $this->null($input->metaButtonUrl);
+        $section->button_text = $this->nullIfBlank($input->metaButtonText);
+        $section->button_url = $this->nullIfBlank($input->metaButtonUrl);
         $section->content = $this->json(['body' => $input->metaBody, 'startsLabel' => $input->startsLabel, 'endsLabel' => $input->endsLabel, 'priceLabel' => $input->priceLabel, 'locationLabel' => $input->locationLabel]);
         $this->sections->update($section);
     }
@@ -194,15 +202,15 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Saves the Jazz description section. //
     private function saveDescription(PageSection $section, JazzDetailPageInput $input): void
     {
-        $section->title = $this->null($input->descriptionTitle);
-        $section->content = $this->null($input->descriptionBody);
+        $section->title = $this->nullIfBlank($input->descriptionTitle);
+        $section->content = $this->nullIfBlank($input->descriptionBody);
         $this->sections->update($section);
     }
 
     // Saves the Jazz albums section. //
     private function saveAlbums(PageSection $section, JazzDetailPageInput $input): void
     {
-        $section->title = $this->null($input->albumsTitle);
+        $section->title = $this->nullIfBlank($input->albumsTitle);
         $section->content = $this->json(['body' => $input->albumsBody, 'album_1_title' => $input->albumOneTitle, 'album_1_release_date' => $input->albumOneReleaseDate, 'album_1_description' => $input->albumOneDescription, 'album_1_listen_url' => $input->albumOneListenUrl, 'album_1_button_text' => $input->albumOneButtonText, 'album_1_cover_image' => $input->albumOneCoverImage, 'album_2_title' => $input->albumTwoTitle, 'album_2_release_date' => $input->albumTwoReleaseDate, 'album_2_description' => $input->albumTwoDescription, 'album_2_listen_url' => $input->albumTwoListenUrl, 'album_2_button_text' => $input->albumTwoButtonText, 'album_2_cover_image' => $input->albumTwoCoverImage, 'album_3_title' => $input->albumThreeTitle, 'album_3_release_date' => $input->albumThreeReleaseDate, 'album_3_description' => $input->albumThreeDescription, 'album_3_listen_url' => $input->albumThreeListenUrl, 'album_3_button_text' => $input->albumThreeButtonText, 'album_3_cover_image' => $input->albumThreeCoverImage]);
         $this->sections->update($section);
     }
@@ -210,8 +218,8 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Saves the Jazz gallery section. //
     private function saveGallery(PageSection $section, JazzDetailPageInput $input): void
     {
-        $section->title = $this->null($input->galleryTitle);
-        $section->content = $this->null($input->galleryEmptyText);
+        $section->title = $this->nullIfBlank($input->galleryTitle);
+        $section->content = $this->nullIfBlank($input->galleryEmptyText);
         $this->sections->update($section);
     }
 
@@ -229,7 +237,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     }
 
     // Converts one form value into a nullable value. //
-    private function null(string $value): ?string
+    private function nullIfBlank(string $value): ?string
     {
         $trimmed = trim($value);
         return $trimmed === '' ? null : $trimmed;

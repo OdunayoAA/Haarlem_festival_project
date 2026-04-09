@@ -3,7 +3,7 @@
 namespace App\Repositories\Page;
 
 use App\Framework\BaseRepository;
-use App\Models\Page;
+use App\Models\Database\Content\Page;
 
 class PageRepository extends BaseRepository implements IPageRepository
 {

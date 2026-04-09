@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\UserTicketDetail;
+use App\Models\Commerce\Order\UserTicketDetail;
 
 final class TicketPageViewModel
 {

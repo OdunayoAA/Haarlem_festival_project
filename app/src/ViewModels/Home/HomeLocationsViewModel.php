@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Home;
 
-use App\Models\EventType;
-use App\Models\PageSection;
+use App\Models\Database\Event\EventType;
+use App\Models\Database\Content\PageSection;
 
 /**
  * ViewModel for the homepage locations / map section.
@@ -13,7 +13,7 @@ final class HomeLocationsViewModel
 {
     /**
      * @param array<string, array{label:string, color:string, slug:string, icon:string}> $eventTypeConfig
-     * @param array<int, array{location:\App\Models\Location, tags:string[]}>            $locationsWithTags
+     * @param array<int, array{location:\App\Models\Database\Venue\Location, tags:string[]}>            $locationsWithTags
      */
     public function __construct(
         public readonly string $title,
@@ -24,7 +24,7 @@ final class HomeLocationsViewModel
     /**
      * Builds the locations ViewModel from pre-fetched repository data and the CMS section.
      *
-     * @param array<int, array{location:\App\Models\Location, tags:string[]}> $locationsWithTags
+     * @param array<int, array{location:\App\Models\Database\Venue\Location, tags:string[]}> $locationsWithTags
      * @param EventType[]                                                      $eventTypes
      */
     public static function fromData(array $locationsWithTags, array $eventTypes, PageSection $section): self
@@ -41,7 +41,7 @@ final class HomeLocationsViewModel
 
     /**
      * Returns the hardcoded visual config keyed by event type name.
-     * Icons are 24×24 Material Design SVG path strings.
+     * Icons are 24Ã—24 Material Design SVG path strings.
      *
      * @return array<string, array{label:string, color:string, slug:string, icon:string}>
      */

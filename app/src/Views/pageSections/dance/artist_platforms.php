@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 $platforms = array_values(array_filter(array_map(
     static fn(string $line): string => trim($line),

@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderTicketReference;
+use App\Models\Commerce\Order\OrderTicketReference;
 
 final class OrderTicketReferenceViewModel
 {

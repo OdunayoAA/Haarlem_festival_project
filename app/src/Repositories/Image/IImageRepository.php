@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Image;
 
-use App\Models\Image;
+use App\Models\Database\Content\Image;
 
 interface IImageRepository
 {

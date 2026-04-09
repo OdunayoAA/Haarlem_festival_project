@@ -3,10 +3,10 @@
 namespace App\Mappers\Order;
 
 use App\Models\Document\PdfTicketPage;
-use App\Models\Order;
-use App\Models\Order\OrderLine;
-use App\Models\Ticket;
-use App\Models\User\User;
+use App\Models\Database\Commerce\Order;
+use App\Models\Commerce\Order\OrderLine;
+use App\Models\Database\Commerce\Ticket;
+use App\Models\Database\User\User;
 
 final class TicketPdfPageMapper
 {

@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 $payload = json_decode($section->content ?? '{}', true) ?: [];
 $body    = trim((string) ($payload['body'] ?? $section->content ?? ''));
 $arcText = trim((string) ($payload['arcText'] ?? 'Meet the Chef!'));

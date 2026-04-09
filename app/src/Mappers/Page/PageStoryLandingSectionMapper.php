@@ -2,8 +2,8 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Page\StoryEventAggregate;
-use App\Models\Page\StoryLandingCardData;
+use App\Models\Public\Page\StoryEventAggregate;
+use App\Models\Public\Page\StoryLandingCardData;
 
 final class PageStoryLandingSectionMapper
 {

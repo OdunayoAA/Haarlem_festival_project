@@ -3,8 +3,8 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Services\Order\IOrderFulfillmentService;
-use App\Services\Order\OrderFulfillmentService;
+use App\Services\Commerce\Order\IOrderFulfillmentService;
+use App\Services\Commerce\Order\OrderFulfillmentService;
 use App\ViewModels\Admin\Orders\TicketScanResultViewModel;
 use App\ViewModels\Admin\Orders\TicketScannerPageViewModel;
 

@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\Story;
 
-use App\Models\AdminStory\StoryDetailPageState;
+use App\Models\Admin\Story\StoryDetailPageState;
 
 interface IStoryDetailPageService
 {

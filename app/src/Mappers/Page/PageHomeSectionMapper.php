@@ -2,9 +2,9 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Page\HomeLocationCard;
-use App\Models\Page\HomeLocationsSectionData;
-use App\Models\Page\HomeStatsSectionData;
+use App\Models\Public\Page\HomeLocationCard;
+use App\Models\Public\Page\HomeLocationsSectionData;
+use App\Models\Public\Page\HomeStatsSectionData;
 
 final class PageHomeSectionMapper
 {

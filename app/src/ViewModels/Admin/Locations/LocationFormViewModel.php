@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Locations;
 
-use App\Models\Cms\CmsLocationFormErrors;
-use App\Models\Cms\CmsLocationFormInput;
+use App\Models\Admin\Cms\CmsLocationFormErrors;
+use App\Models\Admin\Cms\CmsLocationFormInput;
 
 final class LocationFormViewModel
 {

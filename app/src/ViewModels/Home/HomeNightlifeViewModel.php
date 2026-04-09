@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Home;
 
-use App\Models\PageSection;
+use App\Models\Database\Content\PageSection;
 
 /**
  * ViewModel for the homepage nightlife section.

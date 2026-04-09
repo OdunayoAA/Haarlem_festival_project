@@ -49,7 +49,7 @@ if (!$hasInfoSection) {
             <?php endif; ?>
 
             <?php if (($content?->expectBody ?? '') !== ''): ?>
-            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->expectBody) ?></div>
+            <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->expectBody) ?></div>
             <?php endif; ?>
         </div>
         <?php endif; ?>
@@ -61,7 +61,7 @@ if (!$hasInfoSection) {
             <?php endif; ?>
 
             <?php if (($content?->budgetBody ?? '') !== ''): ?>
-            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->budgetBody) ?></div>
+            <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->budgetBody) ?></div>
             <?php endif; ?>
         </div>
         <?php endif; ?>

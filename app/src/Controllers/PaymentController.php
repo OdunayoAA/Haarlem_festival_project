@@ -7,9 +7,9 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Order\PaymentRedirect;
-use App\Services\Order\IOnlinePaymentService;
-use App\Services\Order\OnlinePaymentService;
+use App\Models\Commerce\Order\PaymentRedirect;
+use App\Services\Commerce\Order\IOnlinePaymentService;
+use App\Services\Commerce\Order\OnlinePaymentService;
 
 final class PaymentController extends Controller
 {

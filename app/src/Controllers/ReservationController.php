@@ -7,8 +7,8 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Services\Order\IOrderService;
-use App\Services\Order\OrderService;
+use App\Services\Commerce\Order\IOrderService;
+use App\Services\Commerce\Order\OrderService;
 
 final class ReservationController extends Controller
 {

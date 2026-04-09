@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 ?>
 <section class="py-4" style="background:#f0e8ff;">
     <div class="container">

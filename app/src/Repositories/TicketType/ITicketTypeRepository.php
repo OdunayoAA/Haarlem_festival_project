@@ -2,7 +2,7 @@
 
 namespace App\Repositories\TicketType;
 
-use App\Models\TicketType;
+use App\Models\Database\Commerce\TicketType;
 
 interface ITicketTypeRepository
 {

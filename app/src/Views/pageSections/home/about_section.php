@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 use App\ViewModels\Home\HomeAboutViewModel;
 
@@ -63,7 +63,7 @@ $bodyHtml       = $vm->bodyHtml;
             <?php endif; ?>
 
             <?php if ($bodyHtml !== ''): ?>
-            <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($bodyHtml) ?></div>
+            <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($bodyHtml) ?></div>
             <?php endif; ?>
         </article>
     </div>

@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Content;
 
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminContent\EditableSectionInput;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Content\EditableSectionInput;
 
 final class FixedPageEditorViewModel
 {

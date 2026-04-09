@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Hall;
 
-use App\Models\Hall;
+use App\Models\Database\Venue\Hall;
 
 interface IHallRepository
 {

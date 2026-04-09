@@ -2,7 +2,7 @@
 
 namespace App\Repositories\EventType;
 
-use App\Models\EventType;
+use App\Models\Database\Event\EventType;
 
 interface IEventTypeRepository
 {

@@ -3,7 +3,7 @@
 namespace App\Repositories\Location;
 
 use App\Framework\BaseRepository;
-use App\Models\Location;
+use App\Models\Database\Venue\Location;
 
 class LocationRepository extends BaseRepository implements ILocationRepository
 {

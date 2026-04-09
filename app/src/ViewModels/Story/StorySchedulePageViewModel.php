@@ -2,9 +2,9 @@
 
 namespace App\ViewModels\Story;
 
-use App\Models\Page\StoryLandingCardsContent;
-use App\Models\Page\StoryLandingInfoContent;
-use App\Models\Page\StorySchedulePageData;
+use App\Models\Public\Page\StoryLandingCardsContent;
+use App\Models\Public\Page\StoryLandingInfoContent;
+use App\Models\Public\Page\StorySchedulePageData;
 
 final class StorySchedulePageViewModel
 {
@@ -44,12 +44,12 @@ final class StorySchedulePageViewModel
             noticeBody: $infoContent->budgetBody,
             noticeFootnote: '',
             groups: array_map(
-                static fn(\App\Models\Page\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
+                static fn(\App\Models\Public\Page\StoryScheduleDayGroup $group): StoryScheduleDayGroupViewModel => new StoryScheduleDayGroupViewModel(
                     dayKey: $group->dayKey,
                     dayLabel: $group->dayLabel,
                     anchorId: $group->anchorId,
                     rows: array_map(
-                        static fn(\App\Models\Page\StoryScheduleEntry $entry): StoryScheduleRowViewModel => new StoryScheduleRowViewModel(
+                        static fn(\App\Models\Public\Page\StoryScheduleEntry $entry): StoryScheduleRowViewModel => new StoryScheduleRowViewModel(
                             eventTitle: $entry->eventTitle,
                             eventSummary: $entry->eventSummary,
                             dayShortLabel: $entry->dayShortLabel,
@@ -74,7 +74,7 @@ final class StorySchedulePageViewModel
     }
 
     // Finds the first Story schedule section for the requested section type.
-    private static function findFirstSection(array $sections, string $sectionType): ?\App\Models\PageSection
+    private static function findFirstSection(array $sections, string $sectionType): ?\App\Models\Database\Content\PageSection
     {
         foreach ($sections as $section) {
             if ($section->sectionType === $sectionType) {

@@ -36,15 +36,15 @@ $event = $section->event;
                 <span class="story-detail-copy__rail" aria-hidden="true"></span>
                 <div class="story-detail-copy__body">
                     <?php if (($content?->paragraphOne ?? '') !== ''): ?>
-                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->paragraphOne) ?></div>
+                    <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->paragraphOne) ?></div>
                     <?php endif; ?>
 
                     <?php if (($content?->paragraphTwo ?? '') !== ''): ?>
-                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->paragraphTwo) ?></div>
+                    <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->paragraphTwo) ?></div>
                     <?php endif; ?>
 
                     <?php if (($content?->paragraphThree ?? '') !== ''): ?>
-                    <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->paragraphThree) ?></div>
+                    <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->paragraphThree) ?></div>
                     <?php endif; ?>
                 </div>
             </div>

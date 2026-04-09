@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\History;
 
-use App\Models\AdminHistory\HistoryDetailPageState;
+use App\Models\Admin\History\HistoryDetailPageState;
 
 interface IHistoryDetailPageService
 {

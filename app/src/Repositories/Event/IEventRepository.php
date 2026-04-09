@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Event;
 
-use App\Models\Event;
+use App\Models\Database\Event\Event;
 
 interface IEventRepository
 {
@@ -15,7 +15,7 @@ interface IEventRepository
      */
     public function findByType(string $eventType): array;
 
-    public function getHero(int $eventId): ?\App\Models\Yummy\YummyHero;
+    public function getHero(int $eventId): ?\App\Models\Public\Yummy\YummyHero;
 
     /**
      * @param int[] $ids

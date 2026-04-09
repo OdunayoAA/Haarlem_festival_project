@@ -25,13 +25,13 @@ if (!$hasInfoPanels) {
         <div class="story-detail-copy story-detail-copy--panel">
             <span class="story-detail-copy__rail" aria-hidden="true"></span>
             <div class="story-detail-copy__body">
-                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->leftInfoBody) ?></div>
+                <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->leftInfoBody) ?></div>
             </div>
         </div>
         <?php endif; ?>
 
         <?php if (($content?->leftInfoNote ?? '') !== ''): ?>
-        <div class="story-detail-note"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->leftInfoNote) ?></div>
+        <div class="story-detail-note"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->leftInfoNote) ?></div>
         <?php endif; ?>
     </article>
 
@@ -44,7 +44,7 @@ if (!$hasInfoPanels) {
         <div class="story-detail-copy story-detail-copy--panel">
             <span class="story-detail-copy__rail" aria-hidden="true"></span>
             <div class="story-detail-copy__body">
-                <div><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->rightInfoBody) ?></div>
+                <div><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->rightInfoBody) ?></div>
             </div>
         </div>
         <?php endif; ?>

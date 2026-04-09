@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Yummy;
 
-use App\Models\AdminYummy\YummyDetailPageState;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\Yummy\YummyDetailPageState;
+use App\Services\Admin\Support\PublicAssetPath;
 
 final class YummyDetailPageAdminViewModel
 {

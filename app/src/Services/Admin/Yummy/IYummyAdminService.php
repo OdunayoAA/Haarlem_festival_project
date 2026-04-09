@@ -2,9 +2,9 @@
 
 namespace App\Services\Admin\Yummy;
 
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminEvent\AdminEventFormState;
-use App\Models\AdminYummy\YummyDetailPageState;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Yummy\YummyDetailPageState;
 
 interface IYummyAdminService
 {

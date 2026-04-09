@@ -1,4 +1,4 @@
-<?php /** @var \App\Models\PageSection $section */ ?>
+<?php /** @var \App\Models\Database\Content\PageSection $section */ ?>
 
 <section class="dance-about">
     <div class="dance-about__inner">

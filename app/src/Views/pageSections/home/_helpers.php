@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\PageSection;
+use App\Models\Database\Content\PageSection;
 
 if (!function_exists('homeSectionPayload')) {
     // This decodes one structured homepage section payload.

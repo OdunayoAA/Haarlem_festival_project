@@ -3,8 +3,8 @@
 namespace App\Mappers\Page;
 
 use App\Enum\SectionType;
-use App\Models\Page;
-use App\Models\PageSection;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
 
 final class PageJazzPreparedFieldsEnricher
 {
@@ -98,7 +98,7 @@ final class PageJazzPreparedFieldsEnricher
             $descriptionText = (string) ($event->descriptionPlain ?? '');
 
             if ($descriptionText === '') {
-                $descriptionText = \App\Services\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
+                $descriptionText = \App\Services\Admin\Cms\Text\CmsTextSanitizer::toPlainText((string) ($event->description ?? ''));
             }
 
             $card = new \stdClass();
@@ -181,7 +181,7 @@ final class PageJazzPreparedFieldsEnricher
             $prepared->badgeText = $pass->badgeText ?? null;
             $prepared->disclaimer = $pass->disclaimer ?? null;
             $prepared->buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $prepared->displayPrice = '€' . number_format((float) ($pass->price ?? 0), 2);
+            $prepared->displayPrice = 'â‚¬' . number_format((float) ($pass->price ?? 0), 2);
 
             return $prepared;
         }, $passes);

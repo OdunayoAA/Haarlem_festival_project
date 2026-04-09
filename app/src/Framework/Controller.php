@@ -3,7 +3,7 @@ namespace App\Framework;
 
 use App\Enum\UserRole;
 use App\Exceptions\ForbiddenException;
-use App\Services\Order\OrderService;
+use App\Services\Commerce\Order\OrderService;
 
 abstract class Controller
 {

@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Cuisines;
 
-use App\Models\Cuisine;
+use App\Models\Database\Venue\Cuisine;
 
 final class CuisineIndexViewModel
 {

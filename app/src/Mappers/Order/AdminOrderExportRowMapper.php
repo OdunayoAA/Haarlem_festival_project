@@ -2,9 +2,9 @@
 
 namespace App\Mappers\Order;
 
-use App\Models\Order\AdminOrderExportRow;
-use App\Models\Order\AdminOrderExportSource;
-use App\Models\Order\OrderLine;
+use App\Models\Admin\Order\AdminOrderExportRow;
+use App\Models\Admin\Order\AdminOrderExportSource;
+use App\Models\Commerce\Order\OrderLine;
 
 final class AdminOrderExportRowMapper
 {
@@ -37,8 +37,10 @@ final class AdminOrderExportRowMapper
         }
 
         $rows = [];
+        /** @var OrderLine[] $lines */
+        $lines = $source->lines;
 
-        foreach ($source->lines as $line) {
+        foreach ($lines as $line) {
             $rows[] = $this->lineRow($source, $line);
         }
 

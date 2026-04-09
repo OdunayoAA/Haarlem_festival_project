@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Cuisines;
 
-use App\Models\Cms\CmsCuisineFormErrors;
-use App\Models\Cms\CmsCuisineFormInput;
+use App\Models\Admin\Cms\CmsCuisineFormErrors;
+use App\Models\Admin\Cms\CmsCuisineFormInput;
 
 final class CuisineFormViewModel
 {

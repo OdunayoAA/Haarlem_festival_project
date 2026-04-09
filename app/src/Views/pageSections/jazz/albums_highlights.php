@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\ArtistAlbum[] $albums */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Artist\ArtistAlbum[] $albums */
 
 $displayAlbums = is_array($section->displayAlbums) ? $section->displayAlbums : [];
 $titleText = trim((string) ($section->titleText ?? 'Top Albums and EPs'));

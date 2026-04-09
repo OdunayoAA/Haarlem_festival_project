@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderCatalog;
+use App\Models\Commerce\Order\OrderCatalog;
 
 final class CartCatalogViewModel
 {

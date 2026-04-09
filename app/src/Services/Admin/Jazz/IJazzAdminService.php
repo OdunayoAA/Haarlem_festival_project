@@ -2,9 +2,9 @@
 
 namespace App\Services\Admin\Jazz;
 
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminEvent\AdminEventFormState;
-use App\Models\AdminJazz\JazzDetailPageState;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Jazz\JazzDetailPageState;
 
 interface IJazzAdminService
 {

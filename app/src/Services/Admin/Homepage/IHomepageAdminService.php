@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\Homepage;
 
-use App\Models\AdminContent\EditablePageState;
+use App\Models\Admin\Content\EditablePageState;
 
 interface IHomepageAdminService
 {

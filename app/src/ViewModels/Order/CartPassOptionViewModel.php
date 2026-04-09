@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\OrderCatalogPassOption;
+use App\Models\Commerce\Order\OrderCatalogPassOption;
 
 final class CartPassOptionViewModel
 {

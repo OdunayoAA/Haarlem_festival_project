@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin;
 
-use App\Models\User\UserAdminListing;
+use App\Models\Admin\User\UserAdminListing;
 
 final class UserAdminIndexViewModel
 {
@@ -30,7 +30,7 @@ final class UserAdminIndexViewModel
         return new self(
             title: 'Users',
             rows: array_map(
-                static fn(\App\Models\User\User $user): UserAdminRowViewModel => new UserAdminRowViewModel(
+                static fn(\App\Models\Database\User\User $user): UserAdminRowViewModel => new UserAdminRowViewModel(
                     id: $user->id,
                     role: ucfirst($user->role),
                     name: $user->name,

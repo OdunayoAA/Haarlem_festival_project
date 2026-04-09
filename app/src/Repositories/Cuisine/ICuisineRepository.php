@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Cuisine;
 
-use App\Models\Cuisine;
+use App\Models\Database\Venue\Cuisine;
 
 interface ICuisineRepository
 {

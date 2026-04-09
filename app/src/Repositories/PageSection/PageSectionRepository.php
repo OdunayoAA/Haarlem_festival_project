@@ -3,7 +3,7 @@
 namespace App\Repositories\PageSection;
 
 use App\Framework\BaseRepository;
-use App\Models\PageSection;
+use App\Models\Database\Content\PageSection;
 
 class PageSectionRepository extends BaseRepository implements IPageSectionRepository
 {

@@ -2,9 +2,9 @@
 
 namespace App\Services\Admin\History;
 
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminEvent\AdminEventFormState;
-use App\Models\AdminHistory\HistoryDetailPageState;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\History\HistoryDetailPageState;
 
 interface IHistoryAdminService
 {

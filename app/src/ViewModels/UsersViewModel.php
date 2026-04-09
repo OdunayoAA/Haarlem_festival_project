@@ -3,8 +3,8 @@
 namespace App\ViewModels;
 
 use App\Enum\UserRole;
-use App\Models\User\User;
-use App\Models\User\UserProfileUpdateInput;
+use App\Models\Database\User\User;
+use App\Models\Database\User\UserProfileUpdateInput;
 
 final class UsersViewModel
 {

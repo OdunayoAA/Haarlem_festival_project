@@ -1,6 +1,6 @@
 <?php
 // Yummy hero banner using shared design
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 ?>
 <header class="hero-section py-4">
     <div class="container">

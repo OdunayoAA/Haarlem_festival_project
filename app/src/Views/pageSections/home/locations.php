@@ -1,6 +1,6 @@
 <?php
 
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 use App\ViewModels\Home\HomeLocationsViewModel;
 
@@ -222,7 +222,7 @@ $eventTypeConfig   = $vm->eventTypeConfig;
         updateMap();
     });
 
-    // Default: nothing checked → summary view
+    // Default: nothing checked â†’ summary view
     updateMap();
 })();
 </script>

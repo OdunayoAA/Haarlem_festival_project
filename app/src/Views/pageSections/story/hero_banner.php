@@ -27,7 +27,7 @@ $content = $section->contentModel;
                 <?php endif; ?>
 
                 <?php if (($content?->subtitle ?? '') !== ''): ?>
-                <div class="story-hero__description"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->subtitle) ?></div>
+                <div class="story-hero__description"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->subtitle) ?></div>
                 <?php endif; ?>
             </div>
         </div>

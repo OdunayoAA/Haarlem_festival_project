@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 use App\ViewModels\Home\HomeSplitCardViewModel;
 
@@ -37,7 +37,7 @@ $vm = HomeSplitCardViewModel::fromSection($section);
                         <?php endif; ?>
 
                         <?php if ($vm->bodyHtml !== ''): ?>
-                            <div class="hf-home-split__body"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?></div>
+                            <div class="hf-home-split__body"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?></div>
                         <?php endif; ?>
                     </div>
 

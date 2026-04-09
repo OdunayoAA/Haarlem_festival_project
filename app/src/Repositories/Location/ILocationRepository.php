@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Location;
 
-use App\Models\Location;
+use App\Models\Database\Venue\Location;
 
 interface ILocationRepository
 {

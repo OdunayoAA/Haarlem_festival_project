@@ -1,4 +1,4 @@
-<?php /** @var \App\Models\PageSection $section */ ?>
+<?php /** @var \App\Models\Database\Content\PageSection $section */ ?>
 
 <?php $backgroundImage = trim((string) ($section->imageUrl ?? '')); ?>
 

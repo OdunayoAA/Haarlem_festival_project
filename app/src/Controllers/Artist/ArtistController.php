@@ -4,8 +4,8 @@ namespace App\Controllers\Artist;
 
 use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
-use App\Services\Dance\IDanceService;
-use App\Services\Dance\DanceService;
+use App\Services\Public\Dance\IDanceService;
+use App\Services\Public\Dance\DanceService;
 use App\ViewModels\Dance\DanceArtistDetailPageViewModel;
 use App\ViewModels\Shared\ErrorViewModel;
 

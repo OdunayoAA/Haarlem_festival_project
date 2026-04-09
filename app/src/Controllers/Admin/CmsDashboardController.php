@@ -3,8 +3,8 @@
 namespace App\Controllers\Admin;
 
 use App\Framework\Controller;
-use App\Services\AdminDashboard\AdminDashboardService;
-use App\Services\AdminDashboard\IAdminDashboardService;
+use App\Services\Admin\Dashboard\AdminDashboardService;
+use App\Services\Admin\Dashboard\IAdminDashboardService;
 use App\ViewModels\Admin\CmsDashboardViewModel;
 
 final class CmsDashboardController extends Controller

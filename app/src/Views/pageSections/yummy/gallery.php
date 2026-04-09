@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 $images    = $section->images ?? [];
 $titleText = $section->title   ?? 'Gallery';
 $emptyText = $section->content ?? 'Gallery coming soon.';

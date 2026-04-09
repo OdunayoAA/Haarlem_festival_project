@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 $sessions = $section->sessions ?? [];
 $event = $section->event ?? null;
 $modalId = 'reservationModal-' . ($event->id ?? uniqid());
@@ -128,7 +128,7 @@ $dates = array_values(array_unique($dates));
                     </div>
 
                     <div class="notice-box">
-                        <strong>Please note:</strong> A �10 fee per person applies and will be deducted from the final bill.
+                        <strong>Please note:</strong> A ï¿½10 fee per person applies and will be deducted from the final bill.
                     </div>
 
                     <div class="modal-footer">
@@ -152,7 +152,7 @@ $dates = array_values(array_unique($dates));
 (function() {
     const modalId = <?= json_encode($modalId); ?>;
 
-    // Date → time filter
+    // Date â†’ time filter
     const dateSelect = document.getElementById('reservation-date-' + modalId);
     const timeSelect = document.getElementById('reservation-time-' + modalId);
 

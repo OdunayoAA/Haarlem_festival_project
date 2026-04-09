@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Story;
 
-use App\Models\AdminStory\StoryDetailPageState;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\Story\StoryDetailPageState;
+use App\Services\Admin\Support\PublicAssetPath;
 
 final class StoryDetailPageAdminViewModel
 {

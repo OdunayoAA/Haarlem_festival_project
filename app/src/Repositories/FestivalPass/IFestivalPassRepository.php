@@ -2,7 +2,7 @@
 
 namespace App\Repositories\FestivalPass;
 
-use App\Models\FestivalPass;
+use App\Models\Database\Commerce\FestivalPass;
 
 interface IFestivalPassRepository
 {

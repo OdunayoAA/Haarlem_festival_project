@@ -2,14 +2,14 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Event;
-use App\Models\FestivalPass;
-use App\Models\Page\EventDescriptionSectionData;
-use App\Models\Page\EventMetaNamedItem;
-use App\Models\Page\EventMetaSectionData;
-use App\Models\Page\EventMetaSession;
-use App\Models\Page\FestivalPassesSectionData;
-use App\Models\TicketPrice;
+use App\Models\Database\Event\Event;
+use App\Models\Database\Commerce\FestivalPass;
+use App\Models\Public\Page\EventDescriptionSectionData;
+use App\Models\Public\Page\EventMetaNamedItem;
+use App\Models\Public\Page\EventMetaSectionData;
+use App\Models\Public\Page\EventMetaSession;
+use App\Models\Public\Page\FestivalPassesSectionData;
+use App\Models\Database\Commerce\TicketPrice;
 
 final class PageEventMetadataSectionMapper
 {

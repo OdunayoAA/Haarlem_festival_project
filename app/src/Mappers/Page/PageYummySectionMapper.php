@@ -2,10 +2,10 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Event;
-use App\Models\Page\YummyRestaurantCard;
-use App\Models\Page\YummyRestaurantCardsSectionData;
-use App\Models\Page\YummyRestaurantFilters;
+use App\Models\Database\Event\Event;
+use App\Models\Public\Page\YummyRestaurantCard;
+use App\Models\Public\Page\YummyRestaurantCardsSectionData;
+use App\Models\Public\Page\YummyRestaurantFilters;
 
 final class PageYummySectionMapper
 {

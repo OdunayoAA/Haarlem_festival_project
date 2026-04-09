@@ -2,11 +2,11 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Event;
-use App\Models\Page\ArtistCollectionSectionData;
-use App\Models\Page\DanceProgramArtist;
-use App\Models\Page\DanceProgramCard;
-use App\Models\Page\DanceProgramSectionData;
+use App\Models\Database\Event\Event;
+use App\Models\Public\Page\ArtistCollectionSectionData;
+use App\Models\Public\Page\DanceProgramArtist;
+use App\Models\Public\Page\DanceProgramCard;
+use App\Models\Public\Page\DanceProgramSectionData;
 
 final class PageDanceSectionMapper
 {

@@ -3,7 +3,7 @@
 namespace App\ViewModels\Admin\Events;
 
 use App\Enum\EventType;
-use App\Models\AdminEvent\AdminEventSummary;
+use App\Models\Admin\Event\AdminEventSummary;
 
 final class EventIndexViewModel
 {

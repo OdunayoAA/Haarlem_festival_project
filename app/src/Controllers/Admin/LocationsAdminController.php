@@ -6,10 +6,10 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
 use App\Framework\Controller;
 use App\Exceptions\NotFoundException;
-use App\Models\Cms\CmsLocationFormErrors;
-use App\Models\Cms\CmsLocationFormInput;
-use App\Services\Cms\Location\CmsLocationService;
-use App\Services\Cms\Location\ICmsLocationService;
+use App\Models\Admin\Cms\CmsLocationFormErrors;
+use App\Models\Admin\Cms\CmsLocationFormInput;
+use App\Services\Admin\Cms\Location\CmsLocationService;
+use App\Services\Admin\Cms\Location\ICmsLocationService;
 use App\ViewModels\Admin\Locations\LocationFormViewModel;
 use App\ViewModels\Admin\Locations\LocationIndexViewModel;
 final class LocationsAdminController extends Controller

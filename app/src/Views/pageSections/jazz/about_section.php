@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 $titleText  = trim((string) ($section->title ?? ''));
 $content    = (string) ($section->content ?? '');

@@ -3,7 +3,7 @@
 namespace App\ViewModels\Page;
 
 use App\Exceptions\NotFoundException;
-use App\Models\Page;
+use App\Models\Database\Content\Page;
 
 final class PublicPageViewModel
 {

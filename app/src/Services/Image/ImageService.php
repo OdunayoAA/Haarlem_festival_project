@@ -2,7 +2,7 @@
 
 namespace App\Services\Image;
 
-use App\Models\Image;
+use App\Models\Database\Content\Image;
 use App\Repositories\Image\IImageRepository;
 use App\Repositories\Image\ImageRepository;
 

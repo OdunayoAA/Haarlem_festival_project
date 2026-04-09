@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\CheckoutOrder;
+use App\Models\Commerce\Order\CheckoutOrder;
 
 final class CheckoutPageViewModel
 {

@@ -2,8 +2,8 @@
 
 namespace App\ViewModels\Admin\Jazz;
 
-use App\Models\AdminJazz\JazzDetailPageState;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\Jazz\JazzDetailPageState;
+use App\Services\Admin\Support\PublicAssetPath;
 
 final class JazzDetailPageAdminViewModel
 {

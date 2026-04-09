@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\PageSection[] $sections */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection[] $sections */
 
 use App\ViewModels\Home\HomeExploreViewModel;
 
@@ -20,7 +20,7 @@ $vm = HomeExploreViewModel::fromSection($section, $sections);
 
                 <?php if ($vm->bodyHtml !== ''): ?>
                 <div class="text-white-50 mb-0">
-                    <?= \App\Services\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?>
+                    <?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($vm->bodyHtml) ?>
                 </div>
                 <?php endif; ?>
 

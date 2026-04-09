@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Locations;
 
-use App\Models\Location;
+use App\Models\Database\Venue\Location;
 
 final class LocationIndexViewModel
 {

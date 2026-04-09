@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Artists;
 
-use App\Models\AdminArtist\AdminArtistSummary;
+use App\Models\Admin\Artist\AdminArtistSummary;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class ArtistIndexViewModel

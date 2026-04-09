@@ -7,11 +7,11 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Validator;
-use App\Models\Cms\CmsUploadedFile;
-use App\Models\User\User;
-use App\Models\User\UserAdminFilter;
-use App\Models\User\UserAdminListing;
-use App\Models\User\UserProfileUpdateInput;
+use App\Models\Admin\Cms\CmsUploadedFile;
+use App\Models\Database\User\User;
+use App\Models\Admin\User\UserAdminFilter;
+use App\Models\Admin\User\UserAdminListing;
+use App\Models\Database\User\UserProfileUpdateInput;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
 

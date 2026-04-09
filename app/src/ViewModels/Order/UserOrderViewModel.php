@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Order\UserOrder;
+use App\Models\Commerce\Order\UserOrder;
 
 final class UserOrderViewModel
 {

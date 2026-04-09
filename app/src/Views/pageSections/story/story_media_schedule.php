@@ -67,7 +67,7 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
             <?php endif; ?>
 
             <?php if (($content?->previewTipSecondary ?? '') !== ''): ?>
-            <div class="story-detail-preview-tip-body"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->previewTipSecondary) ?></div>
+            <div class="story-detail-preview-tip-body"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->previewTipSecondary) ?></div>
             <?php endif; ?>
         </div>
     </article>
@@ -81,7 +81,7 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
 
         <div class="story-detail-schedule-box">
             <?php if (($content?->scheduleIntro ?? '') !== ''): ?>
-            <div class="story-detail-schedule-intro"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->scheduleIntro) ?></div>
+            <div class="story-detail-schedule-intro"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->scheduleIntro) ?></div>
             <?php endif; ?>
 
             <?php if ($scheduleSummary !== []): ?>
@@ -129,7 +129,7 @@ if (!$hasPreviewCard && !$hasScheduleCard) {
             <?php endif; ?>
 
             <?php if (($content?->scheduleNote ?? '') !== ''): ?>
-            <div class="story-detail-schedule-note"><?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->scheduleNote) ?></div>
+            <div class="story-detail-schedule-note"><?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->scheduleNote) ?></div>
             <?php endif; ?>
         </div>
     </article>

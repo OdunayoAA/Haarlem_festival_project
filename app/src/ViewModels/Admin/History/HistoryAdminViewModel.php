@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\History;
 
-use App\Models\AdminContent\EditablePageState;
+use App\Models\Admin\Content\EditablePageState;
 use App\ViewModels\Admin\Content\FixedPageSectionViewModel;
 
 final class HistoryAdminViewModel

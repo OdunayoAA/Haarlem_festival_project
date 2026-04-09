@@ -3,14 +3,14 @@
 namespace App\ViewModels\Admin\Events;
 
 use App\Enum\EventType;
-use App\Models\AdminEvent\AdminEventFormErrors;
-use App\Models\AdminEvent\AdminEventFormInput;
-use App\Models\AdminEvent\AdminEventFormState;
-use App\Models\AdminEvent\AdminEventSessionInput;
-use App\Models\AdminEvent\AdminEventTicketPriceInput;
-use App\Models\Hall;
-use App\Models\Location;
-use App\Services\AdminSupport\PublicAssetPath;
+use App\Models\Admin\Event\AdminEventFormErrors;
+use App\Models\Admin\Event\AdminEventFormInput;
+use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Event\AdminEventSessionInput;
+use App\Models\Admin\Event\AdminEventTicketPriceInput;
+use App\Models\Database\Venue\Hall;
+use App\Models\Database\Venue\Location;
+use App\Services\Admin\Support\PublicAssetPath;
 use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class EventFormViewModel

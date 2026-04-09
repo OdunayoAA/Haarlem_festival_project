@@ -6,8 +6,8 @@ use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
 use App\Services\Document\ITicketQrCodeBuilder;
 use App\Services\Document\TicketQrCodeBuilder;
-use App\Services\Order\IOrderFulfillmentService;
-use App\Services\Order\OrderFulfillmentService;
+use App\Services\Commerce\Order\IOrderFulfillmentService;
+use App\Services\Commerce\Order\OrderFulfillmentService;
 use App\ViewModels\Order\TicketPageViewModel;
 
 final class TicketController extends Controller

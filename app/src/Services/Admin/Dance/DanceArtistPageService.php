@@ -5,11 +5,11 @@ namespace App\Services\Admin\Dance;
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
-use App\Models\AdminContent\AdminUploadedFile;
-use App\Models\AdminContent\EditablePageState;
-use App\Models\AdminContent\EditableSectionInput;
-use App\Models\Artist;
-use App\Models\PageSection;
+use App\Models\Admin\Content\AdminUploadedFile;
+use App\Models\Admin\Content\EditablePageState;
+use App\Models\Admin\Content\EditableSectionInput;
+use App\Models\Database\Artist\Artist;
+use App\Models\Database\Content\PageSection;
 use App\Repositories\Artist\ArtistRepository;
 use App\Repositories\Artist\IArtistRepository;
 use App\Repositories\Page\IPageRepository;
@@ -33,7 +33,7 @@ final class DanceArtistPageService
     // Get: Loads one linked dance artist detail page and its stored sections. //
     public function getState(int $artistId): EditablePageState
     {
-        $page = $this->requirePage($artistId);
+        $page = $this->loadRequiredArtistPage($artistId);
 
         return new EditablePageState($page, $this->loadSections((int) $page->id));
     }
@@ -41,10 +41,10 @@ final class DanceArtistPageService
     // Post: Updates the stored section rows for one linked dance artist detail page. //
     public function update(int $artistId, array $request, array $files): EditablePageState
     {
-        $page = $this->requirePage($artistId);
+        $page = $this->loadRequiredArtistPage($artistId);
         $storedSections = $this->pageSectionRepository->findByPageId((int) $page->id);
-        $submittedSections = $this->submittedSections($request['sections'] ?? [], $files['sections'] ?? null);
-        $this->syncSections($storedSections, $submittedSections);
+        $submittedSections = $this->mapSubmittedSections($request['sections'] ?? [], $files['sections'] ?? null);
+        $this->syncSubmittedSections($storedSections, $submittedSections);
 
         return $this->getState($artistId);
     }
@@ -62,7 +62,7 @@ final class DanceArtistPageService
     }
 
     // Loads the linked dance artist detail page by artist slug. //
-    private function requirePage(int $artistId)
+    private function loadRequiredArtistPage(int $artistId)
     {
         $artist = $this->requireArtist($artistId);
         $page = $artist->slug !== null ? $this->pageRepository->findDanceArtistDetailBySlug($artist->slug) : null;
@@ -91,7 +91,7 @@ final class DanceArtistPageService
      * @return EditableSectionInput[]
      */
     // Maps the submitted linked-page rows into typed editor rows. //
-    private function submittedSections(mixed $sections, mixed $uploads): array
+    private function mapSubmittedSections(mixed $sections, mixed $uploads): array
     {
         if (!is_array($sections)) {
             throw new ValidationException('The submitted page content is invalid.');
@@ -131,19 +131,19 @@ final class DanceArtistPageService
      * @param EditableSectionInput[] $submittedSections
      */
     // Saves the submitted rows back onto the stored linked detail-page rows. //
-    private function syncSections(array $storedSections, array $submittedSections): void
+    private function syncSubmittedSections(array $storedSections, array $submittedSections): void
     {
         if (count($storedSections) !== count($submittedSections)) {
             throw new ConflictException('The fixed section set changed. Please refresh and try again.');
         }
 
         foreach ($storedSections as $index => $storedSection) {
-            $this->updateSection($storedSection, $submittedSections[$index]);
+            $this->applySectionInput($storedSection, $submittedSections[$index]);
         }
     }
 
     // Saves one submitted row onto one stored linked detail-page row. //
-    private function updateSection(PageSection $storedSection, EditableSectionInput $input): void
+    private function applySectionInput(PageSection $storedSection, EditableSectionInput $input): void
     {
         $this->guardSectionIdentity($storedSection, $input);
         $storedSection->title = $this->nullableText($input->title);

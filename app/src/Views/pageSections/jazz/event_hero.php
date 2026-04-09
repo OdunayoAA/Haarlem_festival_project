@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\Event|null $event */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Event\Event|null $event */
 
 $event = $section->event ?? null;
 
@@ -36,7 +36,7 @@ $hasPlayableVideo = (bool) ($section->hasPlayableVideo ?? false);
                         <h1><?= htmlspecialchars($titleText) ?></h1>
 
                         <div>
-                              <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content) ?>
+                              <?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content) ?>
                         </div>
                   </div>
 

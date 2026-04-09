@@ -3,7 +3,7 @@
 namespace App\Repositories\Artist;
 
 use App\Framework\BaseRepository;
-use App\Models\Dance\ArtistMedia;
+use App\Models\Public\Dance\ArtistMedia;
 
 final class ArtistMediaRepository extends BaseRepository implements IArtistMediaRepository
 {

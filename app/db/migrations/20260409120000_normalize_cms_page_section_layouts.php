@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Models\PageSection;
-use App\Services\AdminContent\PageSectionCatalog;
+use App\Models\Database\Content\PageSection;
+use App\Services\Admin\Support\PageSectionCatalog;
 use Phinx\Migration\AbstractMigration;
 
 final class NormalizeCmsPageSectionLayouts extends AbstractMigration

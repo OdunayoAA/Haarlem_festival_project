@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 $hero = $section->hero ?? null;
 $title = $hero->title ?? ($section->title ?? 'Yummy Experience');

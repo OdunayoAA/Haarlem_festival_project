@@ -21,7 +21,7 @@ $filtersAriaLabel = trim((string) ($content?->filtersLabel ?? ''));
 
     <?php if (($content?->introBody ?? '') !== ''): ?>
     <div class="story-highlights__intro">
-        <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->introBody) ?>
+        <?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->introBody) ?>
     </div>
     <?php endif; ?>
 
@@ -109,7 +109,7 @@ $filtersAriaLabel = trim((string) ($content?->filtersLabel ?? ''));
 
             <?php if (($content?->bottomCtaBody ?? '') !== ''): ?>
             <div class="story-bottom-cta__body">
-                <?= \App\Services\Cms\Text\CmsTextSanitizer::render($content->bottomCtaBody) ?>
+                <?= \App\Services\Admin\Cms\Text\CmsTextSanitizer::render($content->bottomCtaBody) ?>
             </div>
             <?php endif; ?>
         </div>

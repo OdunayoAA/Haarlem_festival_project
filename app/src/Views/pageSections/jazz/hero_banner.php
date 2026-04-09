@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 $kickerText = trim((string) ($section->subtitle ?? 'WELCOME TO'));
 $titleText = trim((string) ($section->title ?? 'HAARLEM JAZZ'));

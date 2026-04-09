@@ -5,8 +5,8 @@ namespace App\Controllers;
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
 use App\Framework\Controller;
-use App\Services\Order\CheckoutService;
-use App\Services\Order\ICheckoutService;
+use App\Services\Commerce\Order\CheckoutService;
+use App\Services\Commerce\Order\ICheckoutService;
 use App\ViewModels\Order\CheckoutPageViewModel;
 use App\ViewModels\Order\OrderDetailPageViewModel;
 

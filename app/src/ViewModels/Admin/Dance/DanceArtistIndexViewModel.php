@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Dance;
 
-use App\Models\AdminArtist\AdminArtistSummary;
+use App\Models\Admin\Artist\AdminArtistSummary;
 use App\ViewModels\Admin\Artists\ArtistListItemViewModel;
 
 final class DanceArtistIndexViewModel

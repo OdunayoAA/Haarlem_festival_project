@@ -3,8 +3,8 @@
 namespace App\ViewModels\History;
 
 use App\Framework\Csrf;
-use App\Models\Page\HistoryTicketCard;
-use App\Models\Page\HistoryTicketsSectionData;
+use App\Models\Public\Page\HistoryTicketCard;
+use App\Models\Public\Page\HistoryTicketsSectionData;
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
 /**

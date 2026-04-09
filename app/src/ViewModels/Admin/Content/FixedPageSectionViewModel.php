@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Admin\Content;
 
-use App\Models\AdminContent\EditableSectionInput;
+use App\Models\Admin\Content\EditableSectionInput;
 
 final class FixedPageSectionViewModel
 {

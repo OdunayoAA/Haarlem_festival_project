@@ -2,7 +2,7 @@
 
 namespace App\Repositories\PageSection;
 
-use App\Models\PageSection;
+use App\Models\Database\Content\PageSection;
 
 interface IPageSectionRepository
 {

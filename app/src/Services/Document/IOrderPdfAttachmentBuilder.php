@@ -3,11 +3,11 @@
 namespace App\Services\Document;
 
 use App\Models\Mail\MailAttachment;
-use App\Models\Order;
-use App\Models\Order\OrderLine;
-use App\Models\Payment;
-use App\Models\Ticket;
-use App\Models\User\User;
+use App\Models\Database\Commerce\Order;
+use App\Models\Commerce\Order\OrderLine;
+use App\Models\Database\Commerce\Payment;
+use App\Models\Database\Commerce\Ticket;
+use App\Models\Database\User\User;
 
 interface IOrderPdfAttachmentBuilder
 {

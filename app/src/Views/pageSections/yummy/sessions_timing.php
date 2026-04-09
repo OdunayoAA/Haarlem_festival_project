@@ -1,6 +1,6 @@
 <?php
-/** @var \App\Models\PageSection $section */
-/** @var \App\Models\Session[] $sessions */
+/** @var \App\Models\Database\Content\PageSection $section */
+/** @var \App\Models\Database\Event\Session[] $sessions */
 
 $payload = json_decode($section->content ?? '{}', true) ?: [];
 $sessions = $section->sessions ?? [];

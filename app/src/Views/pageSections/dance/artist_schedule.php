@@ -1,5 +1,5 @@
 <?php
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 ?>
 
 <section id="event-schedule" class="dance-artist-schedule">

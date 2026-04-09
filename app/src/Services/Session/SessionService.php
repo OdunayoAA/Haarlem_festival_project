@@ -2,7 +2,7 @@
 
 namespace App\Services\Session;
 
-use App\Models\Session;
+use App\Models\Database\Event\Session;
 use App\Repositories\Session\ISessionRepository;
 use App\Repositories\Session\SessionRepository;
 

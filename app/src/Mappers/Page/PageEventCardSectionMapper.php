@@ -2,9 +2,9 @@
 
 namespace App\Mappers\Page;
 
-use App\Models\Event;
-use App\Models\Page\EventTypeCard;
-use App\Models\Page\EventTypeCardsSectionData;
+use App\Models\Database\Event\Event;
+use App\Models\Public\Page\EventTypeCard;
+use App\Models\Public\Page\EventTypeCardsSectionData;
 
 final class PageEventCardSectionMapper
 {

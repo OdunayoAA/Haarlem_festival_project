@@ -2,9 +2,9 @@
 
 namespace App\Repositories\Artist;
 
-use App\Models\Artist;
-use App\Models\ArtistAlbum;
-use App\Models\Dance\ArtistStat;
+use App\Models\Database\Artist\Artist;
+use App\Models\Database\Artist\ArtistAlbum;
+use App\Models\Public\Dance\ArtistStat;
 
 interface IArtistRepository
 {

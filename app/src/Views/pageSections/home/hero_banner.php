@@ -1,6 +1,6 @@
 <?php
 
-/** @var \App\Models\PageSection $section */
+/** @var \App\Models\Database\Content\PageSection $section */
 
 use App\ViewModels\Home\HomeHeroViewModel;
 
