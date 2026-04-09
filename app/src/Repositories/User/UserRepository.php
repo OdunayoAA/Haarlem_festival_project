@@ -286,15 +286,6 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Clears the pending password change data after success or cancellation.
-    public function clearPendingPasswordChange(int $id): void
-    {
-        $this->exec(
-            'UPDATE users SET pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=?',
-            [$id]
-        );
-    }
-
     // Finds a user by a currently valid password change verification token.
     public function findByPendingPasswordChangeToken(string $token): ?User
     {
@@ -320,12 +311,6 @@ final class UserRepository extends BaseRepository implements IUserRepository
     public function setEmailVerifyToken(int $id, string $hash, string $exp): void
     {
         $this->exec('UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?', [$hash, $exp, $id]);
-    }
-
-    // Clears the email verification token fields after the email has been confirmed.
-    public function clearEmailVerifyToken(int $id): void
-    {
-        $this->exec('UPDATE users SET email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?', [$id]);
     }
 
     // Finds a user by a currently valid email verification token.

@@ -11,6 +11,5 @@ interface IEventTypeRepository
      */
     public function findAllEventTypes(): array;
 
-    public function findEventTypeById(int $id): ?EventType;
 }
 

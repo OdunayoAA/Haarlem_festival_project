@@ -35,8 +35,6 @@ interface ISessionRepository
 
     public function update(Session $session): bool;
 
-    public function updateAvailableSeats(int $id, int $availableSeats): bool;
-
     public function reconcileAvailableSeats(int $sessionId): void;
 
     public function delete(int $id): bool;

@@ -111,37 +111,4 @@ class LocationRepository extends BaseRepository implements ILocationRepository
             [$id]
         );
     }
-
-    /**
-     * Returns all locations with their associated event type names, deduped.
-     * @return array<int, array{location: Location, tags: string[]}>
-     */
-    public function findLocationsWithEventTypeLabels(): array
-    {
-        $rows = $this->fetchAll(
-            'SELECT l.id, l.name, l.address, l.city, l.lat, l.lng, et.name AS event_type_name
-             FROM locations l
-             LEFT JOIN sessions s  ON s.location_id  = l.id
-             LEFT JOIN events   e  ON e.id            = s.event_id
-             LEFT JOIN event_types et ON et.id        = e.event_type_id
-             ORDER BY l.id ASC, et.name ASC'
-        );
-
-        $grouped = [];
-        foreach ($rows as $row) {
-            $id = (int) $row['id'];
-            if (!isset($grouped[$id])) {
-                $grouped[$id] = [
-                    'location' => $this->hydrateLocationFromRow($row),
-                    'tags'     => [],
-                ];
-            }
-            $tag = $row['event_type_name'] ?? null;
-            if ($tag !== null && !in_array($tag, $grouped[$id]['tags'], true)) {
-                $grouped[$id]['tags'][] = $tag;
-            }
-        }
-
-        return array_values($grouped);
-    }
 }

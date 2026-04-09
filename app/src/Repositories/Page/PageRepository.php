@@ -61,23 +61,6 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->hydratePageFromRow($row) : null;
     }
 
-    // Loads one page by its database id.
-    public function findPageById(int $id): ?Page
-    {
-        $row = $this->fetch(
-            'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.id = ?
-             LIMIT 1',
-            [$id]
-        );
-
-        return $row ? $this->hydratePageFromRow($row) : null;
-    }
-
     // Loads one standalone CMS page by its fixed page-definition code. //
     public function findStandaloneByDefinitionCode(string $code): ?Page
     {
@@ -153,24 +136,6 @@ class PageRepository extends BaseRepository implements IPageRepository
         );
 
         return $row !== null ? trim((string) ($row['code'] ?? '')) : null;
-    }
-
-    // Loads the first real page that uses the selected definition as the editable template source.
-    public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page
-    {
-        $row = $this->fetch(
-            'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.page_definition_id = ?
-             ORDER BY p.id ASC
-             LIMIT 1',
-            [$pageDefinitionId]
-        );
-
-        return $row ? $this->hydratePageFromRow($row) : null;
     }
 
     /**

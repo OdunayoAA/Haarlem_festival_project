@@ -46,15 +46,11 @@ interface IUserRepository
 
     public function setPendingPasswordChange(int $id, string $passwordHash, string $tokenHash, string $exp): void;
 
-    public function clearPendingPasswordChange(int $id): void;
-
     public function findByPendingPasswordChangeToken(string $token): ?User;
 
     public function applyPendingPasswordChange(int $id): void;
 
     public function setEmailVerifyToken(int $id, string $hash, string $exp): void;
-
-    public function clearEmailVerifyToken(int $id): void;
 
     public function findByEmailVerifyToken(string $token): ?User;
 

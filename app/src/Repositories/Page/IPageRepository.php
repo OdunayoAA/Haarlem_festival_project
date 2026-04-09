@@ -12,9 +12,6 @@ interface IPageRepository
     // Loads one Dance artist detail page by its public slug.
     public function findDanceArtistDetailBySlug(string $slug): ?Page;
 
-    // Loads one page by its database id.
-    public function findPageById(int $id): ?Page;
-
     // Loads one standalone CMS page by its fixed page-definition code.
     public function findStandaloneByDefinitionCode(string $code): ?Page;
 
@@ -29,9 +26,6 @@ interface IPageRepository
 
     // Loads one page-definition code by its database id.
     public function findPageDefinitionCodeById(int $pageDefinitionId): ?string;
-
-    // Loads the first real page that uses the selected definition as the editable template source.
-    public function findTemplatePageByDefinitionId(int $pageDefinitionId): ?Page;
 
     /**
      * @return Page[]

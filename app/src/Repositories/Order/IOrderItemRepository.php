@@ -33,7 +33,5 @@ interface IOrderItemRepository
     public function updateOrderItem(OrderItem $orderItem): bool;
 
     public function deleteOrderItemById(int $id): bool;
-
-    public function deleteByOrderId(int $orderId): bool;
 }
 

@@ -32,19 +32,5 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
             $rows
         );
     }
-
-    // Loads one event type by id for CMS page validation.
-    public function findEventTypeById(int $id): ?EventType
-    {
-        $row = $this->fetch(
-            'SELECT id, name
-             FROM event_types
-             WHERE id = ?
-             LIMIT 1',
-            [$id]
-        );
-
-        return $row !== null ? $this->hydrateEventTypeFromRow($row) : null;
-    }
 }
 

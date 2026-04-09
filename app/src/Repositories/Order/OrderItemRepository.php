@@ -206,13 +206,5 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     {
         return $this->exec('DELETE FROM order_items WHERE id = ?', [$id]);
     }
-
-    /**
-     * Deletes all lines for one order.
-     */
-    public function deleteByOrderId(int $orderId): bool
-    {
-        return $this->exec('DELETE FROM order_items WHERE order_id = ?', [$orderId]);
-    }
 }
 
