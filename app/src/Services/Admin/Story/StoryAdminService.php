@@ -4,16 +4,17 @@ namespace App\Services\Admin\Story;
 
 use App\Enum\EventType;
 use App\Exceptions\NotFoundException;
+use App\Mappers\Story\StoryLandingRequestMapper;
+use App\Mappers\Story\StoryLandingSectionMapper;
 use App\Mappers\Story\StoryEventFormMapper;
 use App\Mappers\Story\StorySessionMapper;
-use App\Models\Admin\Content\EditablePageState;
-use App\Models\Admin\Content\EditableSectionInput;
 use App\Models\Admin\Event\AdminEventSummary;
 use App\Models\Admin\Story\StoryDetailPageState;
 use App\Models\Admin\Story\StoryEventFormErrors;
 use App\Models\Admin\Story\StoryEventFormInput;
 use App\Models\Admin\Story\StoryEventFormOptions;
 use App\Models\Admin\Story\StoryEventFormState;
+use App\Models\Admin\Story\StoryLandingPageState;
 use App\Models\Database\Content\Page;
 use App\Models\Database\Content\PageSection;
 use App\Models\Database\Event\Event;
@@ -27,7 +28,6 @@ use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Repositories\TicketType\TicketTypeRepository;
-use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
 use App\Services\Session\ISessionService;
 use App\Services\Session\SessionService;
@@ -42,7 +42,6 @@ final class StoryAdminService implements IStoryAdminService
         return new self(
             new PageRepository(),
             new PageSectionRepository(),
-            new AdminSectionUpdater($uploads),
             new EventRepository(),
             new LocationRepository(),
             new TicketTypeRepository(),
@@ -50,6 +49,8 @@ final class StoryAdminService implements IStoryAdminService
             new StorySessionMapper(),
             new StoryEventValidator(),
             $uploads,
+            new StoryLandingSectionMapper(),
+            new StoryLandingRequestMapper($uploads),
             new StoryEventFormMapper($uploads),
             StoryDetailPageService::createDefault(),
         );
@@ -58,7 +59,6 @@ final class StoryAdminService implements IStoryAdminService
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private AdminSectionUpdater $sectionUpdater,
         private IEventRepository $eventRepository,
         private ILocationRepository $locationRepository,
         private ITicketTypeRepository $ticketTypeRepository,
@@ -66,21 +66,28 @@ final class StoryAdminService implements IStoryAdminService
         private StorySessionMapper $sessionMapper,
         private StoryEventValidator $validator,
         private AdminUploadStorage $uploads,
+        private StoryLandingSectionMapper $landingSections,
+        private StoryLandingRequestMapper $landingRequests,
         private StoryEventFormMapper $formMapper,
         private IStoryDetailPageService $detailPages,
     ) {}
 
     // Get: Loads the Story landing page state. //
-    public function getLandingPageState(): EditablePageState
+    public function getLandingPageState(): StoryLandingPageState
     {
         $page = $this->loadLandingPage();
-        return new EditablePageState($page, $this->loadLandingSections((int) $page->id));
+        return new StoryLandingPageState(trim((string) ($page->title ?? '')), trim((string) ($page->slug ?? '')), $this->landingSections->toInput($this->loadLandingSections((int) $page->id)));
     }
 
     // Post: Updates the Story landing page state. //
-    public function updateLandingPage(array $post, array $files): EditablePageState
+    public function updateLandingPage(array $post, array $files): StoryLandingPageState
     {
-        $this->saveLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
+        $page = $this->loadLandingPage();
+        $sections = $this->loadLandingSections((int) $page->id);
+        $stored = $this->landingSections->toInput($sections);
+        $input = $this->landingRequests->fromRequest($post, $files, $stored);
+        $this->landingSections->apply($sections, $input, fn(string $path, mixed $file): ?string => $this->storePath($path, $file));
+        $this->saveSections($sections);
         return $this->getLandingPageState();
     }
 
@@ -171,16 +178,34 @@ final class StoryAdminService implements IStoryAdminService
     // Loads the editable Story landing sections. //
     private function loadLandingSections(int $pageId): array
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->pageSectionRepository->findByPageId($pageId));
+        return $this->sectionsByType($this->pageSectionRepository->findByPageId($pageId));
     }
 
-    // Stores the fixed Story landing sections. //
-    private function saveLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Maps one page section list by type. //
+    private function sectionsByType(array $sections): array
     {
-        $stored = $this->pageSectionRepository->findByPageId($pageId);
-        $submitted = $this->sectionUpdater->mapSubmittedSections($sections, $uploads);
-        $this->sectionUpdater->syncSubmittedSections($stored, $submitted);
-        array_walk($stored, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $items = [];
+        foreach ($sections as $section) {
+            $items[$section->sectionType] = $section;
+        }
+        return $items;
+    }
+
+    // Stores the updated Story landing sections. //
+    private function saveSections(array $sections): void
+    {
+        foreach ($sections as $section) {
+            $this->pageSectionRepository->update($section);
+        }
+    }
+
+    // Stores one Story landing image path safely. //
+    private function storePath(string $value, mixed $file): ?string
+    {
+        if ($file?->isUploaded() === true) {
+            return $this->uploads->storeUploadedFile($file);
+        }
+        return $this->nullable($value);
     }
 
     // Builds one Story form state. //
@@ -251,5 +276,12 @@ final class StoryAdminService implements IStoryAdminService
         $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
         $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findByPageId($page->id));
         return new AdminEventSummary($event, $page?->id, $count);
+    }
+
+    // Converts one form value into a nullable DB string. //
+    private function nullable(string $value): ?string
+    {
+        $trimmed = trim($value);
+        return $trimmed === '' ? null : $trimmed;
     }
 }

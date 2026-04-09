@@ -2,17 +2,17 @@
 
 namespace App\Services\Admin\Story;
 
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Story\StoryDetailPageState;
 use App\Models\Admin\Story\StoryEventFormState;
+use App\Models\Admin\Story\StoryLandingPageState;
 
 interface IStoryAdminService
 {
     // Get: Loads the Story landing page state. //
-    public function getLandingPageState(): EditablePageState;
+    public function getLandingPageState(): StoryLandingPageState;
 
     // Post: Updates the Story landing page state. //
-    public function updateLandingPage(array $post, array $files): EditablePageState;
+    public function updateLandingPage(array $post, array $files): StoryLandingPageState;
 
     // Get: Loads one Story detail page state. //
     public function getEventDetailPageState(int $eventId): StoryDetailPageState;

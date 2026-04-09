@@ -8,15 +8,15 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Framework\Controller;
-use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Story\StoryDetailPageState;
 use App\Models\Admin\Story\StoryEventFormState;
+use App\Models\Admin\Story\StoryLandingPageState;
 use App\Services\Admin\Story\IStoryAdminService;
 use App\Services\Admin\Story\StoryAdminService;
 use App\ViewModels\Admin\Events\EventIndexViewModel;
-use App\ViewModels\Admin\Story\StoryAdminViewModel;
 use App\ViewModels\Admin\Story\StoryDetailPageAdminViewModel;
 use App\ViewModels\Admin\Story\StoryEventFormViewModel;
+use App\ViewModels\Admin\Story\StoryLandingPageAdminViewModel;
 
 final class StoryAdminController extends Controller
 {
@@ -55,10 +55,10 @@ final class StoryAdminController extends Controller
     }
 
     // Loads the fixed Story landing editor view. //
-    private function renderState(EditablePageState $state): void
+    private function renderState(StoryLandingPageState $state): void
     {
-        $this->view('admin/content/edit', [
-            'viewModel' => StoryAdminViewModel::fromState($state, 'Edit Story Landing Page', '/admin/story', '/admin/cms', 'Back to Dashboard'),
+        $this->view('admin/story/landing', [
+            'viewModel' => StoryLandingPageAdminViewModel::fromState($state),
             'csrfToken' => $this->csrfToken(),
         ]);
     }

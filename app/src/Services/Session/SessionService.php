@@ -149,7 +149,7 @@ class SessionService implements ISessionService
         $this->deleteRemovedSessions($existing, $this->requestedIds($requested));
 
         foreach ($requested as $session) {
-            $sessionId = $this->storeAdminSession($eventId, $session, $existing[$session->id] ?? null);
+            $sessionId = $this->storeAdminSession($eventId, $session, $this->existingSession($existing, $session->id));
             $this->syncSessionArtists($sessionId, $session, $withArtists);
             $this->syncSessionPrices($sessionId, $session);
         }
@@ -218,6 +218,15 @@ class SessionService implements ISessionService
         }
 
         return $items;
+    }
+
+    /**
+     * @param array<int, Session> $existing
+     */
+    // Loads one existing stored session safely when the submitted row already has an id. //
+    private function existingSession(array $existing, ?int $sessionId): ?Session
+    {
+        return $sessionId === null ? null : ($existing[$sessionId] ?? null);
     }
 
     /**
