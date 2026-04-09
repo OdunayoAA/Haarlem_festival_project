@@ -5,10 +5,16 @@ namespace App\Services\Document;
 use App\Exceptions\ConflictException;
 use App\Models\Document\PdfTicketPage;
 use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\PdfWriter;
 
 final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
 {
+    private const QR_X = 20;
+    private const QR_Y = 34;
+    private const QR_SIZE = 50;
+    private const TEXT_X = 82;
+    private const TEXT_WIDTH = 104;
+
     // Builds the ticket PDF with one QR ticket page per generated ticket. //
     public function buildTicketPdfDocument(string $title, array $pages): string
     {
@@ -49,49 +55,40 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $pdf->SetFont('Arial', 'B', 18);
         $pdf->SetXY(20, 18);
         $pdf->Cell(170, 10, $this->normalizePdfText($page->title), 0, 1);
-        $this->placeQrCodeImage($pdf, $page->ticketCode);
+
+        (new PdfWriter())->write(
+            new QrCode(
+                data: strtoupper(trim($page->ticketCode)),
+                size: self::QR_SIZE,
+                margin: 0,
+            ),
+            null,
+            null,
+            [
+                PdfWriter::WRITER_OPTION_PDF => $pdf,
+                PdfWriter::WRITER_OPTION_X => self::QR_X,
+                PdfWriter::WRITER_OPTION_Y => self::QR_Y,
+            ],
+        );
 
         $pdf->SetFont('Arial', '', 12);
-        $pdf->SetXY(82, 36);
-
-        foreach ($page->lines as $line) {
-            $pdf->MultiCell(104, 7, $this->normalizePdfText($line), 0, 'L');
-        }
+        $this->writeTicketLines($pdf, $page->lines);
 
         $pdf->Ln(4);
         $pdf->SetFont('Arial', 'B', 12);
-        $pdf->SetX(82);
-        $pdf->MultiCell(104, 7, $this->normalizePdfText('Ticket code: ' . $page->ticketCode), 0, 'L');
+        $pdf->SetX(self::TEXT_X);
+        $pdf->MultiCell(self::TEXT_WIDTH, 7, $this->normalizePdfText('Ticket code: ' . $page->ticketCode), 0, 'L');
     }
 
-    // Renders the QR code as a crisp PNG and places it on the page. //
-    private function placeQrCodeImage(\FPDF $pdf, string $ticketCode): void
+    // Writes the readable ticket lines without letting MultiCell drift under the QR code. //
+    private function writeTicketLines(\FPDF $pdf, array $lines): void
     {
-        $path = $this->writeQrCodePng($ticketCode);
+        $pdf->SetXY(self::TEXT_X, 36);
 
-        try {
-            $pdf->Image($path, 20, 34, 50, 50, 'PNG');
-        } finally {
-            @unlink($path);
+        foreach ($lines as $line) {
+            $pdf->SetX(self::TEXT_X);
+            $pdf->MultiCell(self::TEXT_WIDTH, 7, $this->normalizePdfText($line), 0, 'L');
         }
-    }
-
-    // Writes one QR code PNG to a temp file so FPDF can embed it reliably. //
-    private function writeQrCodePng(string $ticketCode): string
-    {
-        $path = tempnam(sys_get_temp_dir(), 'ticket-qr-');
-        if ($path === false) {
-            throw new ConflictException('Ticket PDF generation failed because a temporary QR file could not be created.');
-        }
-
-        $qrCode = new QrCode(
-            data: strtoupper(trim($ticketCode)),
-            size: 320,
-            margin: 12,
-        );
-
-        (new PngWriter())->write($qrCode)->saveToFile($path);
-        return $path;
     }
 
     // Normalizes one printable ticket value into a PDF-safe ASCII string. //
