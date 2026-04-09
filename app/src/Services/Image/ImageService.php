@@ -24,7 +24,7 @@ class ImageService implements IImageService
 
     public function findOneByEventAndType(int $eventId, string $type): ?Image
     {
-        return $this->repo()->findOneByEventAndType($eventId, $type);
+        return $this->repo()->findImageByEventAndType($eventId, $type);
     }
 
     /**
@@ -39,12 +39,12 @@ class ImageService implements IImageService
 
     public function create(Image $image): int
     {
-        return $this->repo()->create($image);
+        return $this->repo()->createImage($image);
     }
 
     public function delete(int $id): bool
     {
-        return $this->repo()->delete($id);
+        return $this->repo()->deleteImageById($id);
     }
 
     public function deleteByEventId(int $eventId): bool

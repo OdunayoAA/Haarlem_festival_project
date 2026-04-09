@@ -16,7 +16,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         tt.name AS ticket_type
     ';
 
-    private function mapRowToTicketPrice(array $row): TicketPrice
+    private function hydrateTicketPriceFromRow(array $row): TicketPrice
     {
         return TicketPrice::fromRow($row);
     }
@@ -24,7 +24,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     /**
      * Loads one ticket price by id.
      */
-    public function findById(int $id): ?TicketPrice
+    public function findTicketPriceById(int $id): ?TicketPrice
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -35,13 +35,13 @@ class TicketRepository extends BaseRepository implements ITicketRepository
             [$id]
         );
 
-        return $row ? $this->mapRowToTicketPrice($row) : null;
+        return $row ? $this->hydrateTicketPriceFromRow($row) : null;
     }
 
     /**
      * @return TicketPrice[]
      */
-    public function findPricingByEventId(int $eventId): array
+    public function findTicketPricesByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -54,7 +54,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         );
 
         return array_map(
-            fn(array $row): TicketPrice => $this->mapRowToTicketPrice($row),
+            fn(array $row): TicketPrice => $this->hydrateTicketPriceFromRow($row),
             $rows
         );
     }
@@ -65,7 +65,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
      * @param int[] $ids
      * @return array<int, TicketPrice>
      */
-    public function findByIds(array $ids): array
+    public function findTicketPricesByIds(array $ids): array
     {
         if ($ids === []) {
             return [];
@@ -82,7 +82,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         $ticketPrices = [];
 
         foreach ($rows as $row) {
-            $ticketPrice = $this->mapRowToTicketPrice($row);
+            $ticketPrice = $this->hydrateTicketPriceFromRow($row);
             $ticketPrices[$ticketPrice->id] = $ticketPrice;
         }
 
@@ -94,7 +94,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
      * @return array<int, TicketPrice[]>
      */
     // Loads ticket prices grouped by session so the CMS can map nested pricing rows efficiently.
-    public function findPricingBySessionIds(array $sessionIds): array
+    public function findTicketPricesBySessionIds(array $sessionIds): array
     {
         if ($sessionIds === []) {
             return [];
@@ -113,7 +113,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         $grouped = [];
 
         foreach ($rows as $row) {
-            $ticketPrice = $this->mapRowToTicketPrice($row);
+            $ticketPrice = $this->hydrateTicketPriceFromRow($row);
             $grouped[$ticketPrice->sessionId][] = $ticketPrice;
         }
 
@@ -131,14 +131,14 @@ class TicketRepository extends BaseRepository implements ITicketRepository
             [$sessionId, 'reservation%']
         );
 
-        return $row ? $this->mapRowToTicketPrice($row) : null;
+        return $row ? $this->hydrateTicketPriceFromRow($row) : null;
     }
 
     /**
      * @param int[] $eventIds
      * @return array<int, float>
      */
-    public function findMinPriceByEventIds(array $eventIds): array
+    public function findMinimumTicketPriceByEventIds(array $eventIds): array
     {
         if ($eventIds === []) {
             return [];
@@ -170,7 +170,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
      * @param int[] $eventIds
      * @return array<int, array{min: float|null, max: float|null}>
      */
-    public function findRegularPriceRangeByEventIds(array $eventIds): array
+    public function findRegularTicketPriceRangesByEventIds(array $eventIds): array
     {
         if ($eventIds === []) {
             return [];
@@ -252,3 +252,4 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         );
     }
 }
+

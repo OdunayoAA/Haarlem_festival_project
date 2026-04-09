@@ -12,7 +12,7 @@ interface IImageRepository
      */
     public function findByEventAndTypes(int $eventId, array $types): array;
 
-    public function findOneByEventAndType(int $eventId, string $type): ?Image;
+    public function findImageByEventAndType(int $eventId, string $type): ?Image;
 
     /**
      * @param int[] $eventIds
@@ -21,9 +21,9 @@ interface IImageRepository
      */
     public function findByEventIdsAndTypes(array $eventIds, array $types): array;
 
-    public function create(Image $image): int;
+    public function createImage(Image $image): int;
 
-    public function delete(int $id): bool;
+    public function deleteImageById(int $id): bool;
 
     public function deleteByEventId(int $eventId): bool;
 }

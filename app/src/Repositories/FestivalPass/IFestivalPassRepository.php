@@ -28,3 +28,4 @@ interface IFestivalPassRepository
 
     public function delete(int $id): bool;
 }
+

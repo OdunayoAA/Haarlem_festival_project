@@ -58,7 +58,7 @@ final class HistoryDetailPageService implements IHistoryDetailPageService
     // Loads one History event or fails. //
     private function loadEventOrFail(int $eventId): Event
     {
-        $event = $this->events->findById($eventId);
+        $event = $this->events->findEventById($eventId);
         if ($event !== null) {
             return $event;
         }
@@ -68,7 +68,7 @@ final class HistoryDetailPageService implements IHistoryDetailPageService
     // Loads one linked History detail page or fails. //
     private function loadDetailPageOrFail(int $eventId): Page
     {
-        $page = $this->pages->findByEventId($eventId);
+        $page = $this->pages->findPageByEventId($eventId);
         if ($page !== null && $page->pageDefinitionCode === 'detail-history-event') {
             return $page;
         }
@@ -79,7 +79,7 @@ final class HistoryDetailPageService implements IHistoryDetailPageService
     private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->sections->findByPageId($pageId) as $section) {
+        foreach ($this->sections->findPageSectionsByPageId($pageId) as $section) {
             $map[$section->sectionType] = $section;
         }
         foreach (['history_detail_hero', 'history_detail_explore', 'history_detail_significance', 'history_detail_relevance', 'history_detail_location'] as $type) {

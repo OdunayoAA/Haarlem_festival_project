@@ -127,7 +127,7 @@ final class YummyAdminService implements IYummyAdminService
     private function loadLandingSections(int $pageId): array
     {
         $items = ['how_it_works' => []];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             if ($section->sectionType === 'how_it_works') {
                 $items['how_it_works'][] = $section;
                 continue;
@@ -162,11 +162,11 @@ final class YummyAdminService implements IYummyAdminService
         foreach ($sections as $section) {
             if (is_array($section)) {
                 foreach ($section as $item) {
-                    $this->pageSectionRepository->update($item);
+                    $this->pageSectionRepository->updatePageSection($item);
                 }
                 continue;
             }
-            $this->pageSectionRepository->update($section);
+            $this->pageSectionRepository->updatePageSection($section);
         }
     }
 
@@ -177,3 +177,4 @@ final class YummyAdminService implements IYummyAdminService
         return $trimmed === '' ? null : $trimmed;
     }
 }
+

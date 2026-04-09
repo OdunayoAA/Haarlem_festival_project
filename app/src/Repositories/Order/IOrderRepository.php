@@ -6,12 +6,12 @@ use App\Models\Database\Commerce\Order;
 
 interface IOrderRepository
 {
-    public function findById(int $id): ?Order;
+    public function findOrderById(int $id): ?Order;
 
     public function findActiveCartByUserId(int $userId): ?Order;
 
     // Loads every placed order for one user. //
-    public function findByUserId(int $userId): array;
+    public function findOrdersByUserId(int $userId): array;
 
     // Loads every placed order for the admin library. //
     public function findAllOrders(): array;
@@ -22,3 +22,4 @@ interface IOrderRepository
 
     public function countActiveCartItemsByUserId(int $userId): int;
 }
+

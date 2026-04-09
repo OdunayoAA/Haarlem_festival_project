@@ -26,7 +26,7 @@ final class HomeSectionDataService implements IHomeSectionDataService
 
         return match ($type) {
             SectionType::AboutSection => $this->homeSectionMapper->buildStats($events, $sessions),
-            SectionType::Locations => $this->homeSectionMapper->buildLocations($events, $sessions, $this->locationRepository->findAll()),
+            SectionType::Locations => $this->homeSectionMapper->buildLocations($events, $sessions, $this->locationRepository->findAllLocations()),
             default => null,
         };
     }
@@ -40,3 +40,4 @@ final class HomeSectionDataService implements IHomeSectionDataService
         )));
     }
 }
+

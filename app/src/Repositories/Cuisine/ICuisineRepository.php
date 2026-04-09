@@ -9,13 +9,14 @@ interface ICuisineRepository
     /**
      * @return Cuisine[]
      */
-    public function findAll(): array;
+    public function findAllCuisines(): array;
 
-    public function findById(int $id): ?Cuisine;
+    public function findCuisineById(int $id): ?Cuisine;
 
-    public function create(Cuisine $cuisine): int;
+    public function createCuisine(Cuisine $cuisine): int;
 
-    public function update(Cuisine $cuisine): bool;
+    public function updateCuisine(Cuisine $cuisine): bool;
 
-    public function delete(int $id): bool;
+    public function deleteCuisineById(int $id): bool;
 }
+

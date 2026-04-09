@@ -9,7 +9,8 @@ interface IEventTypeRepository
     /**
      * @return EventType[]
      */
-    public function findAll(): array;
+    public function findAllEventTypes(): array;
 
-    public function findById(int $id): ?EventType;
+    public function findEventTypeById(int $id): ?EventType;
 }
+

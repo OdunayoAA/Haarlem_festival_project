@@ -17,13 +17,13 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
     ';
 
     // Maps one payment row into the shared typed payment model. //
-    private function mapRowToPayment(array $row): Payment
+    private function hydratePaymentFromRow(array $row): Payment
     {
         return Payment::fromRow($row);
     }
 
     // Loads every payment attempt for one order. //
-    public function findByOrderId(int $orderId): array
+    public function findPaymentsByOrderId(int $orderId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -33,7 +33,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
             [$orderId]
         );
 
-        return array_map(fn(array $row): Payment => $this->mapRowToPayment($row), $rows);
+        return array_map(fn(array $row): Payment => $this->hydratePaymentFromRow($row), $rows);
     }
 
     // Loads the newest payment attempt for one order. //
@@ -48,7 +48,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
             [$orderId]
         );
 
-        return $row ? $this->mapRowToPayment($row) : null;
+        return $row ? $this->hydratePaymentFromRow($row) : null;
     }
 
     // Loads the first payment attempt for one order. //
@@ -63,7 +63,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
             [$orderId]
         );
 
-        return $row ? $this->mapRowToPayment($row) : null;
+        return $row ? $this->hydratePaymentFromRow($row) : null;
     }
 
     // Loads the newest payment attempt for several orders. //
@@ -84,7 +84,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         $payments = [];
 
         foreach ($rows as $row) {
-            $payment = $this->mapRowToPayment($row);
+            $payment = $this->hydratePaymentFromRow($row);
 
             if (!isset($payments[$payment->orderId])) {
                 $payments[$payment->orderId] = $payment;
@@ -95,7 +95,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
     }
 
     // Creates one payment attempt. //
-    public function create(Payment $payment): int
+    public function createPayment(Payment $payment): int
     {
         $this->exec(
             'INSERT INTO payments (order_id, payment_method, amount, status)
@@ -107,7 +107,7 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
     }
 
     // Updates one existing payment attempt. //
-    public function update(Payment $payment): bool
+    public function updatePayment(Payment $payment): bool
     {
         return $this->exec(
             'UPDATE payments
@@ -117,3 +117,4 @@ final class PaymentRepository extends BaseRepository implements IPaymentReposito
         );
     }
 }
+

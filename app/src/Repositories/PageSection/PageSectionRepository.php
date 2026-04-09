@@ -22,7 +22,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         label_text
     ';
 
-    private function mapRowToPageSection(array $row): PageSection
+    private function hydratePageSectionFromRow(array $row): PageSection
     {
         return PageSection::fromRow($row);
     }
@@ -30,7 +30,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
     /**
      * @return PageSection[]
      */
-    public function findByPageId(int $pageId): array
+    public function findPageSectionsByPageId(int $pageId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -41,7 +41,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
 
         return array_map(
-            fn(array $row): PageSection => $this->mapRowToPageSection($row),
+            fn(array $row): PageSection => $this->hydratePageSectionFromRow($row),
             $rows
         );
     }
@@ -50,7 +50,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
      * @param string[] $types
      * @return PageSection[]
      */
-    public function findByPageIdAndTypes(int $pageId, array $types): array
+    public function findPageSectionsByPageIdAndTypes(int $pageId, array $types): array
     {
         if ($types === []) {
             return [];
@@ -68,7 +68,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
 
         return array_map(
-            fn(array $row): PageSection => $this->mapRowToPageSection($row),
+            fn(array $row): PageSection => $this->hydratePageSectionFromRow($row),
             $rows
         );
     }
@@ -77,7 +77,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
      * @param int[] $pageIds
      * @return array<int, PageSection[]>
      */
-    public function findByPageIdsGrouped(array $pageIds): array
+    public function findPageSectionsGroupedByPageId(array $pageIds): array
     {
         if ($pageIds === []) {
             return [];
@@ -96,7 +96,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         $grouped = [];
 
         foreach ($rows as $row) {
-            $section = $this->mapRowToPageSection($row);
+            $section = $this->hydratePageSectionFromRow($row);
             $grouped[$section->pageId][] = $section;
         }
 
@@ -170,7 +170,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
      * @return string[]
      */
     // Loads the distinct section types already used by pages in the same shared CMS context.
-    public function findSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array
+    public function findAllowedSectionTypesForContext(?int $eventTypeId, bool $isDetailPage, bool $isFixedPage = false, ?string $slug = null): array
     {
         $conditions = [];
         $params = [];
@@ -220,7 +220,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
     }
 
-    public function findById(int $id): ?PageSection
+    public function findPageSectionById(int $id): ?PageSection
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -230,10 +230,10 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
             [$id]
         );
 
-        return $row ? $this->mapRowToPageSection($row) : null;
+        return $row ? $this->hydratePageSectionFromRow($row) : null;
     }
 
-    public function create(PageSection $section): int
+    public function createPageSection(PageSection $section): int
     {
         $this->exec(
             'INSERT INTO page_sections (
@@ -267,7 +267,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         return $this->insertId();
     }
 
-    public function update(PageSection $section): bool
+    public function updatePageSection(PageSection $section): bool
     {
         return $this->exec(
             'UPDATE page_sections
@@ -300,7 +300,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
     }
 
-    public function upsert(PageSection $section): int
+    public function savePageSection(PageSection $section): int
     {
         $existing = $this->fetch(
             'SELECT id
@@ -327,15 +327,15 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
                 data: $section->data,
             );
 
-            $this->update($existingSection);
+            $this->updatePageSection($existingSection);
 
             return $existingSection->id ?? 0;
         }
 
-        return $this->create($section);
+        return $this->createPageSection($section);
     }
 
-    public function delete(int $id): bool
+    public function deletePageSectionById(int $id): bool
     {
         return $this->exec(
             'DELETE FROM page_sections WHERE id = ?',
@@ -343,7 +343,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
     }
 
-    public function deleteByPageId(int $pageId): bool
+    public function deletePageSectionsByPageId(int $pageId): bool
     {
         return $this->exec(
             'DELETE FROM page_sections WHERE page_id = ?',
@@ -351,3 +351,4 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         );
     }
 }
+

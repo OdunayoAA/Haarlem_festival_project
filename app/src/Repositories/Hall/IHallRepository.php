@@ -9,19 +9,20 @@ interface IHallRepository
     /**
      * @return Hall[]
      */
-    public function findAll(): array;
+    public function findAllHalls(): array;
 
-    public function findById(int $id): ?Hall;
+    public function findHallById(int $id): ?Hall;
 
     /**
      * @param int[] $ids
      * @return array<int, Hall>
      */
-    public function findByIds(array $ids): array;
+    public function findHallsByIds(array $ids): array;
 
-    public function create(Hall $hall): int;
+    public function createHall(Hall $hall): int;
 
-    public function update(Hall $hall): bool;
+    public function updateHall(Hall $hall): bool;
 
-    public function delete(int $id): bool;
+    public function deleteHallById(int $id): bool;
 }
+

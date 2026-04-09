@@ -34,7 +34,7 @@ final class CmsHallService implements ICmsHallService
     public function getHalls(): array
     {
         try {
-            return $this->hallRepository->findAll();
+            return $this->hallRepository->findAllHalls();
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load halls.', 0, $throwable);
         }
@@ -47,7 +47,7 @@ final class CmsHallService implements ICmsHallService
     public function getLocations(): array
     {
         try {
-            return $this->locationRepository->findAll();
+            return $this->locationRepository->findAllLocations();
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load location options.', 0, $throwable);
         }
@@ -57,7 +57,7 @@ final class CmsHallService implements ICmsHallService
     public function getHallById(int $id): Hall
     {
         try {
-            $hall = $id > 0 ? $this->hallRepository->findById($id) : null;
+            $hall = $id > 0 ? $this->hallRepository->findHallById($id) : null;
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load the requested hall.', 0, $throwable);
         }
@@ -99,7 +99,7 @@ final class CmsHallService implements ICmsHallService
         try {
             if ($input->locationId === null) {
                 $locationError = 'Choose a location.';
-            } elseif ($this->locationRepository->findById($input->locationId) === null) {
+            } elseif ($this->locationRepository->findLocationById($input->locationId) === null) {
                 $locationError = 'The selected location does not exist.';
             }
         } catch (Throwable $throwable) {
@@ -126,7 +126,7 @@ final class CmsHallService implements ICmsHallService
         $this->assertValidInput($input);
 
         try {
-            return $this->hallRepository->create($this->mapHall($input));
+            return $this->hallRepository->createHall($this->mapHall($input));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to create the hall.', 0, $throwable);
         }
@@ -139,7 +139,7 @@ final class CmsHallService implements ICmsHallService
         $this->getHallById($id);
 
         try {
-            return $this->hallRepository->update($this->mapHall($input, $id));
+            return $this->hallRepository->updateHall($this->mapHall($input, $id));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to update the hall.', 0, $throwable);
         }
@@ -151,7 +151,7 @@ final class CmsHallService implements ICmsHallService
         $this->getHallById($id);
 
         try {
-            return $this->hallRepository->delete($id);
+            return $this->hallRepository->deleteHallById($id);
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to delete the hall. It may still be used by festival sessions.', 0, $throwable);
         }
@@ -178,4 +178,5 @@ final class CmsHallService implements ICmsHallService
         );
     }
 }
+
 

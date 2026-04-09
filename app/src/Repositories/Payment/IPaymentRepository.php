@@ -7,7 +7,7 @@ use App\Models\Database\Commerce\Payment;
 interface IPaymentRepository
 {
     // Loads every payment attempt for one order. //
-    public function findByOrderId(int $orderId): array;
+    public function findPaymentsByOrderId(int $orderId): array;
 
     public function findLatestByOrderId(int $orderId): ?Payment;
 
@@ -16,7 +16,8 @@ interface IPaymentRepository
     // Loads the newest payment attempt for several orders. //
     public function findLatestByOrderIds(array $orderIds): array;
 
-    public function create(Payment $payment): int;
+    public function createPayment(Payment $payment): int;
 
-    public function update(Payment $payment): bool;
+    public function updatePayment(Payment $payment): bool;
 }
+

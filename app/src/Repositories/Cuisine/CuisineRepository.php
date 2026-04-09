@@ -8,7 +8,7 @@ use App\Models\Database\Venue\Cuisine;
 final class CuisineRepository extends BaseRepository implements ICuisineRepository
 {
     // Maps one cuisine row from the shared table into the typed cuisine model.
-    private function mapRowToCuisine(array $row): Cuisine
+    private function hydrateCuisineFromRow(array $row): Cuisine
     {
         return Cuisine::fromRow($row);
     }
@@ -17,7 +17,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
      * @return Cuisine[]
      */
     // Loads every cuisine so the admin CMS stays DB-driven.
-    public function findAll(): array
+    public function findAllCuisines(): array
     {
         $rows = $this->fetchAll(
             'SELECT id, name
@@ -26,13 +26,13 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         );
 
         return array_map(
-            fn(array $row): Cuisine => $this->mapRowToCuisine($row),
+            fn(array $row): Cuisine => $this->hydrateCuisineFromRow($row),
             $rows
         );
     }
 
     // Loads one cuisine by id for the admin edit flow.
-    public function findById(int $id): ?Cuisine
+    public function findCuisineById(int $id): ?Cuisine
     {
         $row = $this->fetch(
             'SELECT id, name
@@ -42,11 +42,11 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
             [$id]
         );
 
-        return $row !== null ? $this->mapRowToCuisine($row) : null;
+        return $row !== null ? $this->hydrateCuisineFromRow($row) : null;
     }
 
     // Creates one cuisine row from the typed admin form data.
-    public function create(Cuisine $cuisine): int
+    public function createCuisine(Cuisine $cuisine): int
     {
         $this->exec(
             'INSERT INTO cuisines (name) VALUES (?)',
@@ -57,7 +57,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
     }
 
     // Updates one cuisine row from the typed admin form data.
-    public function update(Cuisine $cuisine): bool
+    public function updateCuisine(Cuisine $cuisine): bool
     {
         return $this->exec(
             'UPDATE cuisines
@@ -71,7 +71,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
     }
 
     // Deletes one cuisine row by id.
-    public function delete(int $id): bool
+    public function deleteCuisineById(int $id): bool
     {
         return $this->exec(
             'DELETE FROM cuisines WHERE id = ?',
@@ -79,3 +79,4 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         );
     }
 }
+

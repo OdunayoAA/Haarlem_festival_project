@@ -22,7 +22,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     }
 
     // Loads one order by id. //
-    public function findById(int $id): ?Order
+    public function findOrderById(int $id): ?Order
     {
         $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1', [$id]);
         return $row ? $this->hydrateOrderFromRow($row) : null;
@@ -45,7 +45,7 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     }
 
     // Loads every placed order for one user, newest first. //
-    public function findByUserId(int $userId): array
+    public function findOrdersByUserId(int $userId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -113,3 +113,4 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
         return (int) ($row['item_count'] ?? 0);
     }
 }
+

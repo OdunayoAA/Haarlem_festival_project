@@ -158,3 +158,4 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         );
     }
 }
+

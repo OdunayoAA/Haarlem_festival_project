@@ -200,7 +200,7 @@ final class DanceAdminService implements IDanceAdminService
     private function loadLandingSections(int $pageId): array
     {
         $items = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             $items[$section->sectionType] = $section;
         }
         return $items;
@@ -219,7 +219,7 @@ final class DanceAdminService implements IDanceAdminService
     private function saveSections(array $sections): void
     {
         foreach ($sections as $section) {
-            $this->pageSectionRepository->update($section);
+            $this->pageSectionRepository->updatePageSection($section);
         }
     }
 
@@ -297,3 +297,4 @@ final class DanceAdminService implements IDanceAdminService
         return $trimmed === '' ? null : $trimmed;
     }
 }
+

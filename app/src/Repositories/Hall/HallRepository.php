@@ -15,7 +15,7 @@ class HallRepository extends BaseRepository implements IHallRepository
     ';
 
     // Maps one hall row from the shared table into the typed hall model.
-    private function mapRowToHall(array $row): Hall
+    private function hydrateHallFromRow(array $row): Hall
     {
         return Hall::fromRow($row);
     }
@@ -24,7 +24,7 @@ class HallRepository extends BaseRepository implements IHallRepository
      * @return Hall[]
      */
     // Loads every hall so the generic CMS session editor can stay DB-driven.
-    public function findAll(): array
+    public function findAllHalls(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -33,20 +33,20 @@ class HallRepository extends BaseRepository implements IHallRepository
         );
 
         return array_map(
-            fn(array $row): Hall => $this->mapRowToHall($row),
+            fn(array $row): Hall => $this->hydrateHallFromRow($row),
             $rows
         );
     }
 
     // Loads one hall by id for the admin edit flow and session editor.
-    public function findById(int $id): ?Hall
+    public function findHallById(int $id): ?Hall
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . ' FROM halls WHERE id = ? LIMIT 1',
             [$id]
         );
 
-        return $row ? $this->mapRowToHall($row) : null;
+        return $row ? $this->hydrateHallFromRow($row) : null;
     }
 
     /**
@@ -54,7 +54,7 @@ class HallRepository extends BaseRepository implements IHallRepository
      * @return array<int, Hall>
      */
     // Loads a hall map keyed by hall id for cross-service lookups.
-    public function findByIds(array $ids): array
+    public function findHallsByIds(array $ids): array
     {
         if ($ids === []) {
             return [];
@@ -70,7 +70,7 @@ class HallRepository extends BaseRepository implements IHallRepository
         $halls = [];
 
         foreach ($rows as $row) {
-            $hall = $this->mapRowToHall($row);
+            $hall = $this->hydrateHallFromRow($row);
             $halls[$hall->id] = $hall;
         }
 
@@ -78,7 +78,7 @@ class HallRepository extends BaseRepository implements IHallRepository
     }
 
     // Creates one hall row from the typed admin form data.
-    public function create(Hall $hall): int
+    public function createHall(Hall $hall): int
     {
         $this->exec(
             'INSERT INTO halls (location_id, name, capacity) VALUES (?, ?, ?)',
@@ -93,7 +93,7 @@ class HallRepository extends BaseRepository implements IHallRepository
     }
 
     // Updates one hall row from the typed admin form data.
-    public function update(Hall $hall): bool
+    public function updateHall(Hall $hall): bool
     {
         return $this->exec(
             'UPDATE halls
@@ -109,7 +109,7 @@ class HallRepository extends BaseRepository implements IHallRepository
     }
 
     // Deletes one hall row by id.
-    public function delete(int $id): bool
+    public function deleteHallById(int $id): bool
     {
         return $this->exec(
             'DELETE FROM halls WHERE id = ?',
@@ -117,3 +117,4 @@ class HallRepository extends BaseRepository implements IHallRepository
         );
     }
 }
+

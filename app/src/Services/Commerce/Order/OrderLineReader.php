@@ -56,10 +56,10 @@ final class OrderLineReader
             return [];
         }
 
-        $ticketPricesById = $this->ticketRepository->findByIds($this->ticketPriceIds($orderItems));
+        $ticketPricesById = $this->ticketRepository->findTicketPricesByIds($this->ticketPriceIds($orderItems));
         $sessionsById = $this->sessionRepository->findByIds($this->sessionIds($ticketPricesById));
-        $eventsById = $this->eventRepository->findByIds($this->eventIds($sessionsById));
-        $locationsById = $this->locationRepository->findByIds($this->locationIds($sessionsById));
+        $eventsById = $this->eventRepository->findEventsByIds($this->eventIds($sessionsById));
+        $locationsById = $this->locationRepository->findLocationsByIds($this->locationIds($sessionsById));
         $festivalPassesById = $this->festivalPassRepository->findByIds($this->festivalPassIds($orderItems));
 
         return $this->orderLineMapper->mapOrderItemsToOrderLines(
@@ -158,12 +158,13 @@ final class OrderLineReader
     {
         $eventTypesById = [];
 
-        foreach ($this->eventTypeRepository->findAll() as $eventType) {
+        foreach ($this->eventTypeRepository->findAllEventTypes() as $eventType) {
             $eventTypesById[$eventType->id ?? 0] = $eventType;
         }
 
         return $eventTypesById;
     }
 }
+
 
 

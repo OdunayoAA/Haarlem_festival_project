@@ -26,7 +26,7 @@ final class HomepageService implements IHomepageService
     public function getPage(): ?Page
     {
         try {
-            return $this->pageRepository->findBySlug('home');
+            return $this->pageRepository->findPageBySlug('home');
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load homepage.', 0, $throwable);
         }
@@ -42,7 +42,7 @@ final class HomepageService implements IHomepageService
                 throw new NotFoundException('Homepage not found.');
             }
 
-            return $this->pageSectionRepository->findByPageId($page->id);
+            return $this->pageSectionRepository->findPageSectionsByPageId($page->id);
         } catch (NotFoundException $exception) {
             throw $exception;
         } catch (Throwable $throwable) {
@@ -50,3 +50,4 @@ final class HomepageService implements IHomepageService
         }
     }
 }
+

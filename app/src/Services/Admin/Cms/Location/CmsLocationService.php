@@ -28,7 +28,7 @@ final class CmsLocationService implements ICmsLocationService
     public function getLocations(): array
     {
         try {
-            return $this->locationRepository->findAll();
+            return $this->locationRepository->findAllLocations();
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load locations.', 0, $throwable);
         }
@@ -38,7 +38,7 @@ final class CmsLocationService implements ICmsLocationService
     public function getLocationById(int $id): Location
     {
         try {
-            $location = $id > 0 ? $this->locationRepository->findById($id) : null;
+            $location = $id > 0 ? $this->locationRepository->findLocationById($id) : null;
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load the requested location.', 0, $throwable);
         }
@@ -88,7 +88,7 @@ final class CmsLocationService implements ICmsLocationService
         $this->assertValidInput($input);
 
         try {
-            return $this->locationRepository->create($this->mapLocation($input));
+            return $this->locationRepository->createLocation($this->mapLocation($input));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to create the location.', 0, $throwable);
         }
@@ -101,7 +101,7 @@ final class CmsLocationService implements ICmsLocationService
         $this->getLocationById($id);
 
         try {
-            return $this->locationRepository->update($this->mapLocation($input, $id));
+            return $this->locationRepository->updateLocation($this->mapLocation($input, $id));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to update the location.', 0, $throwable);
         }
@@ -113,7 +113,7 @@ final class CmsLocationService implements ICmsLocationService
         $this->getLocationById($id);
 
         try {
-            return $this->locationRepository->delete($id);
+            return $this->locationRepository->deleteLocationById($id);
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to delete the location. It may still be used by festival sessions.', 0, $throwable);
         }
@@ -150,3 +150,4 @@ final class CmsLocationService implements ICmsLocationService
         return $trimmed !== '' ? $trimmed : null;
     }
 }
+

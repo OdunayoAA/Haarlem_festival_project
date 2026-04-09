@@ -65,7 +65,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
     private function loadVenuePages(): array
     {
         return array_values(array_filter(
-            $this->pageRepository->findAll(),
+            $this->pageRepository->findAllPages(),
             static function (Page $page): bool {
                 $isHistoryDetail = $page->pageDefinitionCode === 'detail-history-event';
                 $hasEvent = ($page->eventId ?? 0) > 0;
@@ -113,7 +113,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
             return null;
         }
 
-        $sections = $page->id !== null ? $this->pageSectionRepository->findByPageId($page->id) : [];
+        $sections = $page->id !== null ? $this->pageSectionRepository->findPageSectionsByPageId($page->id) : [];
         $heroSection = $this->findSection($sections, 'history_detail_hero');
         $locationSection = $this->findSection($sections, 'history_detail_location');
         $payload = $this->payload($locationSection?->content ?? null);
@@ -401,7 +401,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
             }
         }
 
-        return $this->locationRepository->findByIds(array_values(array_unique($locationIds)));
+        return $this->locationRepository->findLocationsByIds(array_values(array_unique($locationIds)));
     }
 
     /**
@@ -462,3 +462,4 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return mb_strlen($plain) > 90 ? mb_substr($plain, 0, 87) . '...' : $plain;
     }
 }
+

@@ -6,31 +6,32 @@ use App\Models\Database\Event\Event;
 
 interface IEventRepository
 {
-    public function findById(int $id): ?Event;
+    public function findEventById(int $id): ?Event;
 
-    public function findBySlug(string $slug): ?Event;
+    public function findEventBySlug(string $slug): ?Event;
 
     /**
      * @return Event[]
      */
-    public function findByType(string $eventType): array;
+    public function findEventsByTypeSlug(string $eventType): array;
 
-    public function getHero(int $eventId): ?\App\Models\Public\Yummy\YummyHero;
+    public function findYummyHeroByEventId(int $eventId): ?\App\Models\Public\Yummy\YummyHero;
 
     /**
      * @param int[] $ids
      * @return array<int, Event>
      */
-    public function findByIds(array $ids): array;
+    public function findEventsByIds(array $ids): array;
 
     /**
      * @return Event[]
      */
-    public function findAll(): array;
+    public function findAllEvents(): array;
 
-    public function create(Event $event): int;
+    public function createEvent(Event $event): int;
 
-    public function update(Event $event): bool;
+    public function updateEvent(Event $event): bool;
 
-    public function delete(int $id): bool;
+    public function deleteEventById(int $id): bool;
 }
+

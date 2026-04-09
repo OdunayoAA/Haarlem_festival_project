@@ -200,7 +200,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
             $session = $this->stripeApiClient->createCheckoutSession(
                 order: $order,
                 user: $user,
-                orderLines: $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findByOrderId($order->id ?? 0)),
+                orderLines: $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0)),
                 successUrl: $this->successUrl($order->id ?? 0),
                 cancelUrl: $this->cancelUrl($order->id ?? 0),
             );
@@ -239,7 +239,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Loads one order by id or throws a business error. */
     private function requireOrder(int $orderId): Order
     {
-        $order = $this->orderRepository->findById($orderId);
+        $order = $this->orderRepository->findOrderById($orderId);
 
         if ($order === null) {
             throw new NotFoundException('Order not found.');
@@ -251,7 +251,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Loads one user by id or throws a business error. */
     private function requireUser(int $userId): User
     {
-        $user = $this->userRepository->find($userId);
+        $user = $this->userRepository->findUserById($userId);
 
         if ($user === null) {
             throw new NotFoundException('User not found.');
@@ -268,7 +268,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
      */
     private function requireOrderItems(int $orderId): array
     {
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
 
         if ($orderItems === []) {
             throw new ConflictException('Your cart is empty.');
@@ -286,7 +286,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
     /** Stores one pending payment attempt for the selected order. */
     private function createPendingPayment(int $orderId, float $amount): void
     {
-        $this->paymentRepository->create(new Payment(orderId: $orderId, paymentMethod: 'stripe_checkout', amount: $amount, status: 'pending'));
+        $this->paymentRepository->createPayment(new Payment(orderId: $orderId, paymentMethod: 'stripe_checkout', amount: $amount, status: 'pending'));
     }
 
     /** Marks the newest pending payment attempt as failed when checkout did not finish. */
@@ -298,7 +298,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
             return;
         }
 
-        $this->paymentRepository->update(new Payment($payment->id, $payment->orderId, $payment->paymentMethod, $payment->amount, 'failed', $payment->createdAt));
+        $this->paymentRepository->updatePayment(new Payment($payment->id, $payment->orderId, $payment->paymentMethod, $payment->amount, 'failed', $payment->createdAt));
     }
 
     /** Builds the retry-window deadline from the first payment attempt. */
@@ -373,6 +373,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         }
     }
 }
+
 
 
 

@@ -75,7 +75,7 @@ final class EventCrudService
     // Loads the events managed by one domain-owned event controller. //
     public function getEvents(): array
     {
-        return array_map(fn(Event $event): AdminEventSummary => $this->buildEventSummary($event), $this->eventRepository->findByType($this->eventType->value));
+        return array_map(fn(Event $event): AdminEventSummary => $this->buildEventSummary($event), $this->eventRepository->findEventsByTypeSlug($this->eventType->value));
     }
 
     // Loads the empty create form state for one event domain. //
@@ -107,7 +107,7 @@ final class EventCrudService
     public function create(AdminEventFormState $state, int $userId): int
     {
         $input = $this->storeUploadedAssets($state->input, $this->buildEmptyInput());
-        $eventId = $this->eventRepository->create($this->toEventModel(null, $input, $userId));
+        $eventId = $this->eventRepository->createEvent($this->toEventModel(null, $input, $userId));
         $event = $this->requireEvent($eventId);
         $this->saveSessions($eventId, $input->sessions);
         $this->syncStoredMediaSlots($eventId, $input->media);
@@ -120,7 +120,7 @@ final class EventCrudService
     {
         $event = $this->requireEvent((int) $state->id);
         $input = $this->storeUploadedAssets($state->input, $this->mapInput($event));
-        $saved = $this->eventRepository->update($this->toEventModel((int) $event->id, $input, $event->created_by));
+        $saved = $this->eventRepository->updateEvent($this->toEventModel((int) $event->id, $input, $event->created_by));
         $this->saveSessions((int) $event->id, $input->sessions);
         $this->syncStoredMediaSlots((int) $event->id, $input->media);
         $this->syncDetailPage($this->requireEvent((int) $event->id), $event->created_by);
@@ -133,7 +133,7 @@ final class EventCrudService
         $event = $this->requireEvent($eventId);
         $this->deleteDetailPage((int) $event->id);
         $this->imageRepository->deleteByEventId((int) $event->id);
-        $this->eventRepository->delete((int) $event->id);
+        $this->eventRepository->deleteEventById((int) $event->id);
     }
 
     // Builds the submitted state from one request and the current event. //
@@ -156,9 +156,9 @@ final class EventCrudService
     private function loadFormOptions(): AdminEventFormOptions
     {
         return new AdminEventFormOptions(
-            locations: $this->locationRepository->findAll(),
-            halls: $this->hallRepository->findAll(),
-            ticketTypes: $this->ticketTypeRepository->findAll(),
+            locations: $this->locationRepository->findAllLocations(),
+            halls: $this->hallRepository->findAllHalls(),
+            ticketTypes: $this->ticketTypeRepository->findAllTicketTypes(),
             danceArtists: $this->artistRepository->findForDanceCms(),
         );
     }
@@ -181,7 +181,7 @@ final class EventCrudService
     // Loads one stored event or fails with the domain-safe message. //
     private function requireEvent(int $eventId): Event
     {
-        $event = $this->eventRepository->findById($eventId);
+        $event = $this->eventRepository->findEventById($eventId);
 
         if ($event === null || $event->event_type_id !== $this->eventType->id()) {
             throw new NotFoundException('The selected ' . strtolower($this->eventType->value) . ' event could not be found.');
@@ -193,7 +193,7 @@ final class EventCrudService
     // Maps one stored event into the new typed form input. //
     private function mapInput(Event $event): AdminEventFormInput
     {
-        $ticketTypes = $this->ticketTypeRepository->findAll();
+        $ticketTypes = $this->ticketTypeRepository->findAllTicketTypes();
         $sessions = $this->findSessions((int) $event->id, $ticketTypes);
         $media = $this->defaultMediaSlots($this->eventType, $this->loadStoredMediaValues((int) $event->id));
         return new AdminEventFormInput(eventTypeId: $event->event_type_id, title: $event->title, description: (string) ($event->description ?? ''), heroImage: (string) ($event->hero_image ?? ''), promoVideoUrl: (string) ($event->promo_video_url ?? ''), promoVideoThumbnail: (string) ($event->promo_video_thumbnail ?? ''), sessions: $sessions, media: $media);
@@ -238,21 +238,21 @@ final class EventCrudService
             return;
         }
 
-        $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
+        $page = $this->pageRepository->findPageByEventId((int) ($event->id ?? 0));
         $page === null ? $this->createDetailPage($event, $userId) : $this->updateDetailPage($page, $event, $userId);
     }
 
     // Deletes the linked detail page for one event. //
     private function deleteDetailPage(int $eventId): void
     {
-        $page = $this->pageRepository->findByEventId($eventId);
+        $page = $this->pageRepository->findPageByEventId($eventId);
 
         if ($page?->id === null) {
             return;
         }
 
-        $this->pageSectionRepository->deleteByPageId($page->id);
-        $this->pageRepository->delete($page->id);
+        $this->pageSectionRepository->deletePageSectionsByPageId($page->id);
+        $this->pageRepository->deletePageById($page->id);
     }
 
     // Creates the linked detail page and its fixed sections. //
@@ -260,7 +260,7 @@ final class EventCrudService
     {
         $definitionId = $this->loadDefinitionId($event->event_type_id);
         $page = new Page(id: null, page_definition_id: $definitionId, event_id: $event->id, event_type_id: $event->event_type_id, title: $event->title, slug: $event->slug, created_by: $userId);
-        $pageId = $this->pageRepository->create($page);
+        $pageId = $this->pageRepository->createPage($page);
         $this->seedDetailSections($pageId, $this->loadDefinitionCode($definitionId));
     }
 
@@ -273,7 +273,7 @@ final class EventCrudService
         $page->title = $event->title;
         $page->slug = $event->slug;
         $page->created_by = $page->created_by > 0 ? $page->created_by : $userId;
-        $this->pageRepository->update($page);
+        $this->pageRepository->updatePage($page);
     }
 
     // Loads the fixed detail page definition id for one event type. //
@@ -304,7 +304,7 @@ final class EventCrudService
     private function seedDetailSections(int $pageId, string $definitionCode): void
     {
         foreach ($this->sectionTypes($definitionCode) as $index => $type) {
-            $this->pageSectionRepository->create(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
+            $this->pageSectionRepository->createPageSection(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
         }
     }
 
@@ -338,8 +338,8 @@ final class EventCrudService
     // Builds one event summary card from the stored event. //
     private function buildEventSummary(Event $event): AdminEventSummary
     {
-        $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
-        $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findByPageId($page->id));
+        $page = $this->pageRepository->findPageByEventId((int) ($event->id ?? 0));
+        $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findPageSectionsByPageId($page->id));
         return new AdminEventSummary($event, $page?->id, $count);
     }
 
@@ -424,7 +424,7 @@ final class EventCrudService
     // Maps one submitted session row into a typed session input. //
     private function mapSessionRowToInput(array $row): AdminEventSessionInput
     {
-        $ticketTypes = $this->ticketTypeRepository->findAll();
+        $ticketTypes = $this->ticketTypeRepository->findAllTicketTypes();
         $prices = array_map(fn($type) => $this->mapTicketPriceRowToInput((array) ($row['ticket_prices'] ?? []), (int) ($type->id ?? 0), $type->name), $ticketTypes);
         $artists = array_values(array_map('intval', (array) ($row['artist_ids'] ?? [])));
         return new AdminEventSessionInput(id: isset($row['id']) && ctype_digit((string) $row['id']) ? (int) $row['id'] : null, locationId: trim((string) ($row['location_id'] ?? '')), hallId: trim((string) ($row['hall_id'] ?? '')), sessionDate: trim((string) ($row['session_date'] ?? '')), startTime: trim((string) ($row['start_time'] ?? '')), endTime: trim((string) ($row['end_time'] ?? '')), language: trim((string) ($row['language'] ?? '')), totalSeats: trim((string) ($row['total_seats'] ?? '')), availableSeats: trim((string) ($row['available_seats'] ?? '')), remarks: trim((string) ($row['remarks'] ?? '')), ticketPrices: $prices, artistIds: $artists);
@@ -462,20 +462,20 @@ final class EventCrudService
     private function syncStoredMediaSlots(int $eventId, array $media): void
     {
         foreach ($media as $slot) {
-            $existing = $this->imageRepository->findOneByEventAndType($eventId, $slot->imageType);
+            $existing = $this->imageRepository->findImageByEventAndType($eventId, $slot->imageType);
 
             if ($slot->currentValue === '') {
                 if ($existing !== null) {
-                    $this->imageRepository->delete($existing->id);
+                    $this->imageRepository->deleteImageById($existing->id);
                 }
                 continue;
             }
 
             if ($existing !== null) {
-                $this->imageRepository->delete($existing->id);
+                $this->imageRepository->deleteImageById($existing->id);
             }
 
-            $this->imageRepository->create(new \App\Models\Database\Content\Image(id: 0, eventId: $eventId, fileName: $slot->currentValue, imageType: $slot->imageType, altText: null, sortOrder: 0));
+            $this->imageRepository->createImage(new \App\Models\Database\Content\Image(id: 0, eventId: $eventId, fileName: $slot->currentValue, imageType: $slot->imageType, altText: null, sortOrder: 0));
         }
     }
 
@@ -522,3 +522,4 @@ final class EventCrudService
         return $prefix . $targetName;
     }
 }
+

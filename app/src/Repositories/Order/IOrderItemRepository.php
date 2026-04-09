@@ -9,15 +9,15 @@ interface IOrderItemRepository
     /**
      * @return OrderItem[]
      */
-    public function findByOrderId(int $orderId): array;
+    public function findOrderItemsByOrderId(int $orderId): array;
 
     /**
      * @param int[] $orderIds
      * @return array<int, OrderItem[]>
      */
-    public function findByOrderIdsGrouped(array $orderIds): array;
+    public function findOrderItemsGroupedByOrderId(array $orderIds): array;
 
-    public function findById(int $id): ?OrderItem;
+    public function findOrderItemById(int $id): ?OrderItem;
 
     public function findByOrderAndTicketPriceId(int $orderId, int $ticketPriceId): ?OrderItem;
 
@@ -26,7 +26,7 @@ interface IOrderItemRepository
     /**
      * @param int[] $ticketPriceIds
      */
-    public function existsForTicketPriceIds(array $ticketPriceIds): bool;
+    public function hasOrderItemsForTicketPriceIds(array $ticketPriceIds): bool;
 
     public function createOrderItem(OrderItem $orderItem): int;
 
@@ -36,3 +36,4 @@ interface IOrderItemRepository
 
     public function deleteByOrderId(int $orderId): bool;
 }
+

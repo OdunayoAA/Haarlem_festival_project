@@ -16,7 +16,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
         sort_order
     ';
 
-    private function mapRowToImage(array $row): Image
+    private function hydrateImageFromRow(array $row): Image
     {
         return Image::fromRow($row);
     }
@@ -43,12 +43,12 @@ class ImageRepository extends BaseRepository implements IImageRepository
         );
 
         return array_map(
-            fn(array $row): Image => $this->mapRowToImage($row),
+            fn(array $row): Image => $this->hydrateImageFromRow($row),
             $rows
         );
     }
 
-    public function findOneByEventAndType(int $eventId, string $type): ?Image
+    public function findImageByEventAndType(int $eventId, string $type): ?Image
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -60,7 +60,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
             [$eventId, $type]
         );
 
-        return $row ? $this->mapRowToImage($row) : null;
+        return $row ? $this->hydrateImageFromRow($row) : null;
     }
 
     /**
@@ -89,7 +89,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
         $grouped = [];
 
         foreach ($rows as $row) {
-            $image = $this->mapRowToImage($row);
+            $image = $this->hydrateImageFromRow($row);
             if ($image->eventId === null) {
                 continue;
             }
@@ -100,7 +100,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
         return $grouped;
     }
 
-    public function create(Image $image): int
+    public function createImage(Image $image): int
     {
         $this->exec(
             'INSERT INTO images (event_id, file_name, image_type, alt_text, sort_order)
@@ -117,7 +117,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
         return $this->insertId();
     }
 
-    public function delete(int $id): bool
+    public function deleteImageById(int $id): bool
     {
         return $this->exec(
             'DELETE FROM images WHERE id = ?',

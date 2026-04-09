@@ -36,7 +36,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     /**
      * Maps one database row into the shared User model.
      */
-    private function mapRowToUser(array $row): User
+    private function hydrateUserFromRow(array $row): User
     {
         return new User(
             (int) $row['id'],
@@ -65,13 +65,13 @@ final class UserRepository extends BaseRepository implements IUserRepository
      *
      * @return User[]
      */
-    public function all(): array
+    public function findAllUsers(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . ' FROM users ORDER BY id DESC'
         );
 
-        return array_map(fn($row) => $this->mapRowToUser($row), $rows);
+        return array_map(fn($row) => $this->hydrateUserFromRow($row), $rows);
     }
 
     /**
@@ -109,15 +109,15 @@ final class UserRepository extends BaseRepository implements IUserRepository
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
-        $sql .= ' ORDER BY ' . $this->sortColumn($filter) . ' ' . strtoupper($filter->sortDirection) . ', id DESC';
+        $sql .= ' ORDER BY ' . $this->resolveAdminSortColumn($filter) . ' ' . strtoupper($filter->sortDirection) . ', id DESC';
 
         $rows = $this->fetchAll($sql, $params);
 
-        return array_map(fn($row) => $this->mapRowToUser($row), $rows);
+        return array_map(fn($row) => $this->hydrateUserFromRow($row), $rows);
     }
 
     // Loads the available user filter values directly from the shared users table.
-    public function getAdminFilterCatalog(): UserAdminFilterCatalog
+    public function buildAdminUserFilterCatalog(): UserAdminFilterCatalog
     {
         $roleRows = $this->fetchAll('SELECT DISTINCT role FROM users ORDER BY role ASC');
         $roles = array_values(array_filter(array_map(
@@ -144,10 +144,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Finds one user by numeric identifier for edit and profile flows.
-    public function find(int $id): ?User
+    public function findUserById(int $id): ?User
     {
         $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id=?', [$id]);
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     /**
@@ -155,7 +155,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
      * @return array<int, User>
      */
     // Loads several users by id for admin order and ticket flows.
-    public function findByIds(array $ids): array
+    public function findUsersByIds(array $ids): array
     {
         if ($ids === []) {
             return [];
@@ -169,7 +169,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         $users = [];
 
         foreach ($rows as $row) {
-            $user = $this->mapRowToUser($row);
+            $user = $this->hydrateUserFromRow($row);
             $users[$user->id] = $user;
         }
 
@@ -184,7 +184,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
             'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(email)=? LIMIT 1',
             [$normalizedEmail]
         );
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Finds a user by username using a normalized lowercase lookup.
@@ -195,7 +195,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
             'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(username)=? LIMIT 1',
             [$normalizedUsername]
         );
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Finds a user by login identifier so auth can support both email and username.
@@ -206,11 +206,11 @@ final class UserRepository extends BaseRepository implements IUserRepository
             'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE LOWER(email)=? OR LOWER(username)=? LIMIT 1',
             [$normalizedIdentifier, $normalizedIdentifier]
         );
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Inserts a new user row into the shared users table.
-    public function create(User $user): int
+    public function createUser(User $user): int
     {
         $email = strtolower(trim($user->email));
         $username = strtolower(trim($user->username));
@@ -224,7 +224,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Updates an existing user and only writes the password when one is supplied.
-    public function update(int $id, User $user): void
+    public function updateUser(int $id, User $user): void
     {
         if ($user->password_hash !== '') {
             $this->updateWithPassword($id, $user);
@@ -240,7 +240,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Deletes a user row from the shared users table.
-    public function delete(int $id): void
+    public function deleteUserById(int $id): void
     {
         $this->exec('DELETE FROM users WHERE id=?', [$id]);
     }
@@ -274,7 +274,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
             'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE reset_token_hash=? AND reset_expires_at>=NOW() LIMIT 1',
             [$tokenHash]
         );
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Stores the pending password hash and the verification token for the selected user.
@@ -304,7 +304,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
             [$tokenHash]
         );
 
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Applies the stored pending password hash and clears the pending change token fields.
@@ -336,7 +336,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
             'SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE email_verify_token_hash=? AND email_verify_expires_at>=NOW() LIMIT 1',
             [$tokenHash]
         );
-        return $row ? $this->mapRowToUser($row) : null;
+        return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
     // Marks the selected user as email-verified and clears the pending token fields.
@@ -360,7 +360,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Resolves the safe SQL column to use for the requested admin sort option.
-    private function sortColumn(UserAdminFilter $filter): string
+    private function resolveAdminSortColumn(UserAdminFilter $filter): string
     {
         return match ($filter->sortBy) {
             'name' => 'name',
@@ -371,3 +371,5 @@ final class UserRepository extends BaseRepository implements IUserRepository
         };
     }
 }
+
+

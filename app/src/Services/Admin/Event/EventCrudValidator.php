@@ -56,13 +56,13 @@ final class EventCrudValidator
     // Resolves one slug collision message for event save actions. //
     private function slugError(string $slug, ?int $eventId): string
     {
-        $event = $this->eventRepository->findBySlug($slug);
+        $event = $this->eventRepository->findEventBySlug($slug);
 
         if ($event !== null && $event->id !== $eventId) {
             return 'An event with this title already exists. Please choose a different title.';
         }
 
-        $page = $this->pageRepository->findBySlug($slug);
+        $page = $this->pageRepository->findPageBySlug($slug);
 
         if ($page !== null && $page->event_id !== $eventId && !$this->isArtistDetailPage($page)) {
             return 'This event title generates a slug already used by another page. Please choose a different title.';
@@ -323,3 +323,4 @@ final class EventCrudValidator
         return preg_match('/^\d+(\.\d{1,2})?$/', $value) === 1;
     }
 }
+

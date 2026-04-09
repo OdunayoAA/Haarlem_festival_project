@@ -28,7 +28,7 @@ final class CmsCuisineService implements ICmsCuisineService
     public function getCuisines(): array
     {
         try {
-            return $this->cuisineRepository->findAll();
+            return $this->cuisineRepository->findAllCuisines();
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load cuisines.', 0, $throwable);
         }
@@ -38,7 +38,7 @@ final class CmsCuisineService implements ICmsCuisineService
     public function getCuisineById(int $id): Cuisine
     {
         try {
-            $cuisine = $id > 0 ? $this->cuisineRepository->findById($id) : null;
+            $cuisine = $id > 0 ? $this->cuisineRepository->findCuisineById($id) : null;
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to load the requested cuisine.', 0, $throwable);
         }
@@ -82,7 +82,7 @@ final class CmsCuisineService implements ICmsCuisineService
         $this->assertValidInput($input);
 
         try {
-            return $this->cuisineRepository->create($this->mapCuisine($input));
+            return $this->cuisineRepository->createCuisine($this->mapCuisine($input));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to create the cuisine.', 0, $throwable);
         }
@@ -95,7 +95,7 @@ final class CmsCuisineService implements ICmsCuisineService
         $this->getCuisineById($id);
 
         try {
-            return $this->cuisineRepository->update($this->mapCuisine($input, $id));
+            return $this->cuisineRepository->updateCuisine($this->mapCuisine($input, $id));
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to update the cuisine.', 0, $throwable);
         }
@@ -107,7 +107,7 @@ final class CmsCuisineService implements ICmsCuisineService
         $this->getCuisineById($id);
 
         try {
-            return $this->cuisineRepository->delete($id);
+            return $this->cuisineRepository->deleteCuisineById($id);
         } catch (Throwable $throwable) {
             throw new ConflictException('Failed to delete the cuisine.', 0, $throwable);
         }
@@ -132,3 +132,4 @@ final class CmsCuisineService implements ICmsCuisineService
         );
     }
 }
+

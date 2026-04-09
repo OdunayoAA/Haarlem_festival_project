@@ -43,7 +43,7 @@ final class PageService implements IPageService
     {
         $event = $this->eventService->findBySlug($slug);
         $page = $event?->id !== null
-            ? $this->pageRepository->findByEventId((int) $event->id)
+            ? $this->pageRepository->findPageByEventId((int) $event->id)
             : null;
 
         if ($page === null) {
@@ -76,7 +76,7 @@ final class PageService implements IPageService
     // Loads one shared page row and all of its mapped public sections. //
     private function loadPageWithSections(string $slug): Page
     {
-        $page = $this->pageRepository->findBySlug($slug);
+        $page = $this->pageRepository->findPageBySlug($slug);
 
         if ($page === null) {
             throw new NotFoundException("Page not found: {$slug}");
@@ -99,6 +99,7 @@ final class PageService implements IPageService
     // Loads the stored page sections used by the shared public page mapper. //
     private function sectionsForPage(Page $page): array
     {
-        return $this->pageSectionRepository->findByPageId((int) $page->id);
+        return $this->pageSectionRepository->findPageSectionsByPageId((int) $page->id);
     }
 }
+

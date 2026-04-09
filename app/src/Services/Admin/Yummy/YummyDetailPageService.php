@@ -55,7 +55,7 @@ final class YummyDetailPageService implements IYummyDetailPageService
     // Loads one Yummy event or fails. //
     private function loadEventOrFail(int $eventId): Event
     {
-        $event = $this->events->findById($eventId);
+        $event = $this->events->findEventById($eventId);
         if ($event !== null) {
             return $event;
         }
@@ -65,7 +65,7 @@ final class YummyDetailPageService implements IYummyDetailPageService
     // Loads one linked Yummy detail page or fails. //
     private function loadDetailPageOrFail(int $eventId): Page
     {
-        $page = $this->pages->findByEventId($eventId);
+        $page = $this->pages->findPageByEventId($eventId);
         if ($page !== null && $page->pageDefinitionCode === 'detail-yummy-event') {
             return $page;
         }
@@ -76,7 +76,7 @@ final class YummyDetailPageService implements IYummyDetailPageService
     private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->sections->findByPageId($pageId) as $section) {
+        foreach ($this->sections->findPageSectionsByPageId($pageId) as $section) {
             $map[$section->sectionType] = $section;
         }
         foreach (['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery', 'reservation'] as $type) {

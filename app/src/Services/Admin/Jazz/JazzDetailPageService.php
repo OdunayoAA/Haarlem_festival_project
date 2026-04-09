@@ -57,7 +57,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Loads one Jazz event or fails. //
     private function loadEventOrFail(int $eventId): Event
     {
-        $event = $this->events->findById($eventId);
+        $event = $this->events->findEventById($eventId);
         if ($event !== null) {
             return $event;
         }
@@ -67,7 +67,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     // Loads one linked Jazz detail page or fails. //
     private function loadDetailPageOrFail(int $eventId): Page
     {
-        $page = $this->pages->findByEventId($eventId);
+        $page = $this->pages->findPageByEventId($eventId);
         if ($page !== null && $page->pageDefinitionCode === 'detail-jazz-event') {
             return $page;
         }
@@ -78,7 +78,7 @@ final class JazzDetailPageService implements IJazzDetailPageService
     private function loadRequiredSectionsByType(int $pageId): array
     {
         $map = [];
-        foreach ($this->sections->findByPageId($pageId) as $section) {
+        foreach ($this->sections->findPageSectionsByPageId($pageId) as $section) {
             $map[$section->sectionType] = $section;
         }
         foreach (['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery'] as $type) {

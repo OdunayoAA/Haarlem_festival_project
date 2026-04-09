@@ -17,12 +17,12 @@ class EventService implements IEventService
 
     public function findById(int $id): ?Event
     {
-        return $this->eventRepository->findById($id);
+        return $this->eventRepository->findEventById($id);
     }
 
     public function findBySlug(string $slug): ?Event
     {
-        return $this->eventRepository->findBySlug($slug);
+        return $this->eventRepository->findEventBySlug($slug);
     }
 
     /**
@@ -30,12 +30,12 @@ class EventService implements IEventService
      */
     public function findByType(string $eventType): array
     {
-        return $this->eventRepository->findByType($eventType);
+        return $this->eventRepository->findEventsByTypeSlug($eventType);
     }
 
     public function getHero(int $eventId): ?\App\Models\Public\Yummy\YummyHero
     {
-        return $this->eventRepository->getHero($eventId);
+        return $this->eventRepository->findYummyHeroByEventId($eventId);
     }
 
     /**
@@ -44,7 +44,7 @@ class EventService implements IEventService
      */
     public function findByIds(array $ids): array
     {
-        return $this->eventRepository->findByIds($ids);
+        return $this->eventRepository->findEventsByIds($ids);
     }
 
     /**
@@ -52,21 +52,22 @@ class EventService implements IEventService
      */
     public function findAll(): array
     {
-        return $this->eventRepository->findAll();
+        return $this->eventRepository->findAllEvents();
     }
 
     public function create(Event $event): int
     {
-        return $this->eventRepository->create($event);
+        return $this->eventRepository->createEvent($event);
     }
 
     public function update(Event $event): bool
     {
-        return $this->eventRepository->update($event);
+        return $this->eventRepository->updateEvent($event);
     }
 
     public function delete(int $id): bool
     {
-        return $this->eventRepository->delete($id);
+        return $this->eventRepository->deleteEventById($id);
     }
 }
+

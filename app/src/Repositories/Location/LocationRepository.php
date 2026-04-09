@@ -16,7 +16,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         lng
     ';
 
-    private function mapRowToLocation(array $row): Location
+    private function hydrateLocationFromRow(array $row): Location
     {
         return Location::fromRow($row);
     }
@@ -24,33 +24,33 @@ class LocationRepository extends BaseRepository implements ILocationRepository
     /**
      * @return Location[]
      */
-    public function findAll(): array
+    public function findAllLocations(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . ' FROM locations ORDER BY id ASC'
         );
 
         return array_map(
-            fn(array $row): Location => $this->mapRowToLocation($row),
+            fn(array $row): Location => $this->hydrateLocationFromRow($row),
             $rows
         );
     }
 
-    public function findById(int $id): ?Location
+    public function findLocationById(int $id): ?Location
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . ' FROM locations WHERE id = ? LIMIT 1',
             [$id]
         );
 
-        return $row ? $this->mapRowToLocation($row) : null;
+        return $row ? $this->hydrateLocationFromRow($row) : null;
     }
 
     /**
      * @param int[] $ids
      * @return array<int, Location>
      */
-    public function findByIds(array $ids): array
+    public function findLocationsByIds(array $ids): array
     {
         if ($ids === []) {
             return [];
@@ -66,14 +66,14 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         $locations = [];
 
         foreach ($rows as $row) {
-            $location = $this->mapRowToLocation($row);
+            $location = $this->hydrateLocationFromRow($row);
             $locations[$location->id] = $location;
         }
 
         return $locations;
     }
 
-    public function create(Location $location): int
+    public function createLocation(Location $location): int
     {
         $this->exec(
             'INSERT INTO locations (name, address, city, lat, lng) VALUES (?, ?, ?, ?, ?)',
@@ -89,7 +89,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         return $this->insertId();
     }
 
-    public function update(Location $location): bool
+    public function updateLocation(Location $location): bool
     {
         return $this->exec(
             'UPDATE locations SET name = ?, address = ?, city = ?, lat = ?, lng = ? WHERE id = ?',
@@ -104,7 +104,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         );
     }
 
-    public function delete(int $id): bool
+    public function deleteLocationById(int $id): bool
     {
         return $this->exec(
             'DELETE FROM locations WHERE id = ?',
@@ -116,7 +116,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
      * Returns all locations with their associated event type names, deduped.
      * @return array<int, array{location: Location, tags: string[]}>
      */
-    public function findAllWithEventTypes(): array
+    public function findLocationsWithEventTypeLabels(): array
     {
         $rows = $this->fetchAll(
             'SELECT l.id, l.name, l.address, l.city, l.lat, l.lng, et.name AS event_type_name
@@ -132,7 +132,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
             $id = (int) $row['id'];
             if (!isset($grouped[$id])) {
                 $grouped[$id] = [
-                    'location' => $this->mapRowToLocation($row),
+                    'location' => $this->hydrateLocationFromRow($row),
                     'tags'     => [],
                 ];
             }

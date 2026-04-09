@@ -14,7 +14,7 @@ final class TicketTypeRepository extends BaseRepository implements ITicketTypeRe
     ';
 
     // Maps one ticket-type row into the typed shared ticket-type model.
-    private function mapRowToTicketType(array $row): TicketType
+    private function hydrateTicketTypeFromRow(array $row): TicketType
     {
         return TicketType::fromRow($row);
     }
@@ -23,7 +23,7 @@ final class TicketTypeRepository extends BaseRepository implements ITicketTypeRe
      * @return TicketType[]
      */
     // Loads every shared ticket type so the CMS can build pricing rows from the DB.
-    public function findAll(): array
+    public function findAllTicketTypes(): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -32,8 +32,9 @@ final class TicketTypeRepository extends BaseRepository implements ITicketTypeRe
         );
 
         return array_map(
-            fn(array $row): TicketType => $this->mapRowToTicketType($row),
+            fn(array $row): TicketType => $this->hydrateTicketTypeFromRow($row),
             $rows
         );
     }
 }
+

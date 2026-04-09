@@ -36,7 +36,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
         return $this->eventMetadataSectionMapper->buildEventMeta(
             $this->requireEvent($eventId),
             $sessions,
-            $this->hallRepository->findByIds($hallIds),
+            $this->hallRepository->findHallsByIds($hallIds),
             $this->locationsById($sessions),
             $this->ticketService->findPricingBySessionIds($sessionIds),
             $this->ticketService->findMinPriceByEventIds([$eventId])[$eventId] ?? null,
@@ -81,7 +81,7 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
             $sessions,
         )));
 
-        return $this->locationRepository->findByIds(array_values(array_unique($locationIds)));
+        return $this->locationRepository->findLocationsByIds(array_values(array_unique($locationIds)));
     }
 
     // Loads the festival passes for the selected event type. //
@@ -101,3 +101,4 @@ final class EventMetadataSectionDataService implements IEventMetadataSectionData
             : $this->festivalPassRepository->findVisibleByEventTypeId($eventTypeId);
     }
 }
+

@@ -67,28 +67,28 @@ final class StoryDetailPageService implements IStoryDetailPageService
     // Post: Creates the linked fixed Story detail page. //
     public function createEventDetailPage(Event $event, int $userId): void
     {
-        $pageId = $this->pageRepository->create($this->buildEventDetailPage($event, $userId));
+        $pageId = $this->pageRepository->createPage($this->buildEventDetailPage($event, $userId));
         foreach (self::SECTION_TYPES as $index => $type) {
-            $this->pageSectionRepository->create(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
+            $this->pageSectionRepository->createPageSection(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
         }
     }
 
     // Post: Updates the linked Story detail page title and slug. //
     public function syncEventDetailPageMeta(Event $event): void
     {
-        $page = $this->pageRepository->findByEventId((int) $event->id);
+        $page = $this->pageRepository->findPageByEventId((int) $event->id);
         $page === null ? $this->createEventDetailPage($event, (int) $event->created_by) : $this->saveEventDetailPageMeta($page, $event);
     }
 
     // Post: Deletes the linked fixed Story detail page. //
     public function deleteEventDetailPage(int $eventId): void
     {
-        $page = $this->pageRepository->findByEventId($eventId);
+        $page = $this->pageRepository->findPageByEventId($eventId);
         if ($page?->id === null) {
             return;
         }
-        $this->pageSectionRepository->deleteByPageId($page->id);
-        $this->pageRepository->delete($page->id);
+        $this->pageSectionRepository->deletePageSectionsByPageId($page->id);
+        $this->pageRepository->deletePageById($page->id);
     }
 
     // Loads the event, page, and fixed Story detail sections. //
@@ -102,7 +102,7 @@ final class StoryDetailPageService implements IStoryDetailPageService
     // Loads one Story event or fails. //
     private function loadEventOrFail(int $eventId): Event
     {
-        $event = $this->eventRepository->findById($eventId);
+        $event = $this->eventRepository->findEventById($eventId);
         if ($event !== null) {
             return $event;
         }
@@ -112,7 +112,7 @@ final class StoryDetailPageService implements IStoryDetailPageService
     // Loads the linked Story detail page or fails. //
     private function loadDetailPageOrFail(int $eventId): Page
     {
-        $page = $this->pageRepository->findByEventId($eventId);
+        $page = $this->pageRepository->findPageByEventId($eventId);
         if ($page !== null && $page->pageDefinitionCode === self::DETAIL_CODE) {
             return $page;
         }
@@ -123,7 +123,7 @@ final class StoryDetailPageService implements IStoryDetailPageService
     private function loadRequiredSectionsOrFail(int $pageId): array
     {
         $map = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             $map[$section->sectionType] = $section;
         }
         foreach (self::SECTION_TYPES as $type) {
@@ -138,7 +138,7 @@ final class StoryDetailPageService implements IStoryDetailPageService
     private function saveDetailSections(array $sections, StoryDetailPageInput $input): void
     {
         $this->sectionMapper->apply($sections, $input, fn(string $current, AdminUploadedFile $upload): string => $this->resolveStoredImage($current, $upload));
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->updatePageSection($section));
     }
 
     // Builds one linked Story detail page row. //
@@ -152,7 +152,7 @@ final class StoryDetailPageService implements IStoryDetailPageService
     {
         $page->title = $event->title;
         $page->slug = $event->slug;
-        $this->pageRepository->update($page);
+        $this->pageRepository->updatePage($page);
     }
 
     // Resolves the stored image path from the current value and uploaded file. //
@@ -161,3 +161,4 @@ final class StoryDetailPageService implements IStoryDetailPageService
         return $upload->isUploaded() ? $this->uploads->storeUploadedFile($upload) : trim($current);
     }
 }
+

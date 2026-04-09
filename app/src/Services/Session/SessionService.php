@@ -134,7 +134,7 @@ class SessionService implements ISessionService
     private function findAdminSessions(int $eventId, array $ticketTypes, bool $withArtists = false): array
     {
         $sessions = $this->sessionRepository->findByEventId($eventId);
-        $prices = $this->ticketRepository->findPricingBySessionIds(array_map(static fn(Session $item): int => $item->id, $sessions));
+        $prices = $this->ticketRepository->findTicketPricesBySessionIds(array_map(static fn(Session $item): int => $item->id, $sessions));
         return array_map(fn(Session $session): AdminEventSessionInput => $this->mapAdminSession($session, $ticketTypes, $prices[$session->id] ?? [], $withArtists), $sessions);
     }
 
@@ -258,7 +258,7 @@ class SessionService implements ISessionService
     {
         $priceIds = array_keys($this->storedPriceRows($sessionId));
 
-        if ($this->orderItemRepository->existsForTicketPriceIds($priceIds)) {
+        if ($this->orderItemRepository->hasOrderItemsForTicketPriceIds($priceIds)) {
             throw new ConflictException('You cannot remove a session that already has sold tickets.');
         }
 
@@ -286,7 +286,7 @@ class SessionService implements ISessionService
     // Loads the stored ticket prices keyed by ticket type id. //
     private function storedPriceRows(int $sessionId): array
     {
-        return $this->pricesByTypeId($this->ticketRepository->findPricingBySessionIds([$sessionId])[$sessionId] ?? []);
+        return $this->pricesByTypeId($this->ticketRepository->findTicketPricesBySessionIds([$sessionId])[$sessionId] ?? []);
     }
 
     // Syncs the posted ticket price rows for one session. //
@@ -336,7 +336,7 @@ class SessionService implements ISessionService
     // Deletes one ticket price after guarding sold tickets. //
     private function deletePrice(TicketPrice $price): void
     {
-        if ($this->orderItemRepository->existsForTicketPriceIds([$price->id])) {
+        if ($this->orderItemRepository->hasOrderItemsForTicketPriceIds([$price->id])) {
             throw new ConflictException('You cannot remove a ticket price that already has sold tickets.');
         }
 
@@ -350,3 +350,4 @@ class SessionService implements ISessionService
         $existing === null ? $this->ticketRepository->createPrice($price) : $this->ticketRepository->updatePrice($price);
     }
 }
+

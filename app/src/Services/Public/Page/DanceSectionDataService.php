@@ -66,6 +66,7 @@ final class DanceSectionDataService implements IDanceSectionDataService
             }
         }
 
-        return $this->locationRepository->findByIds(array_values(array_unique($locationIds)));
+        return $this->locationRepository->findLocationsByIds(array_values(array_unique($locationIds)));
     }
 }
+

@@ -9,19 +9,19 @@ interface ILocationRepository
     /**
      * @return Location[]
      */
-    public function findAll(): array;
+    public function findAllLocations(): array;
 
-    public function findById(int $id): ?Location;
+    public function findLocationById(int $id): ?Location;
 
     /**
      * @param int[] $ids
      * @return array<int, Location>
      */
-    public function findByIds(array $ids): array;
+    public function findLocationsByIds(array $ids): array;
 
-    public function create(Location $location): int;
+    public function createLocation(Location $location): int;
 
-    public function update(Location $location): bool;
+    public function updateLocation(Location $location): bool;
 
-    public function delete(int $id): bool;
+    public function deleteLocationById(int $id): bool;
 }

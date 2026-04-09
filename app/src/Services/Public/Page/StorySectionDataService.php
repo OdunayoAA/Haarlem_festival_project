@@ -83,7 +83,7 @@ final class StorySectionDataService implements IStorySectionDataService
 
         return new StoryEventAggregate(
             event: $event,
-            page: $this->pageRepository->findByEventId($eventId),
+            page: $this->pageRepository->findPageByEventId($eventId),
             sessions: $this->sessionsForEvent($eventId),
             prices: $this->ticketService->findPricingByEventId($eventId),
             images: $this->imagesForEvent($eventId),
@@ -119,7 +119,7 @@ final class StorySectionDataService implements IStorySectionDataService
             $sessions,
         )));
 
-        return $locationIds === [] ? [] : $this->locationRepository->findByIds($locationIds);
+        return $locationIds === [] ? [] : $this->locationRepository->findLocationsByIds($locationIds);
     }
 
     // Maps one stored session into the public Story session model.
@@ -156,3 +156,4 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 }
+

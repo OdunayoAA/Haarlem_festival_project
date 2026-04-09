@@ -225,7 +225,7 @@ abstract class Controller
     private function orderService(): OrderService
     {
         if ($this->orderService === null) {
-            $this->orderService = OrderService::createDefault();
+            $this->orderService = OrderService::createWithDefaultDependencies();
         }
 
         return $this->orderService;

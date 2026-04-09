@@ -20,7 +20,7 @@ class TicketService implements ITicketService
      */
     public function findPricingByEventId(int $eventId): array
     {
-        return $this->ticketRepository->findPricingByEventId($eventId);
+        return $this->ticketRepository->findTicketPricesByEventId($eventId);
     }
 
     /**
@@ -29,7 +29,7 @@ class TicketService implements ITicketService
      */
     public function findPricingBySessionIds(array $sessionIds): array
     {
-        return $this->ticketRepository->findPricingBySessionIds($sessionIds);
+        return $this->ticketRepository->findTicketPricesBySessionIds($sessionIds);
     }
 
     /**
@@ -38,7 +38,7 @@ class TicketService implements ITicketService
      */
     public function findMinPriceByEventIds(array $eventIds): array
     {
-        return $this->ticketRepository->findMinPriceByEventIds($eventIds);
+        return $this->ticketRepository->findMinimumTicketPriceByEventIds($eventIds);
     }
 
     /**
@@ -47,7 +47,7 @@ class TicketService implements ITicketService
      */
     public function findRegularPriceRangeByEventIds(array $eventIds): array
     {
-        return $this->ticketRepository->findRegularPriceRangeByEventIds($eventIds);
+        return $this->ticketRepository->findRegularTicketPriceRangesByEventIds($eventIds);
     }
 
     public function createPrice(TicketPrice $ticketPrice): int
@@ -65,3 +65,4 @@ class TicketService implements ITicketService
         return $this->ticketRepository->deleteBySessionId($sessionId);
     }
 }
+

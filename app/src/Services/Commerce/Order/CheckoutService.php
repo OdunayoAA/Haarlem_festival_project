@@ -73,7 +73,7 @@ final class CheckoutService implements ICheckoutService
     {
         $this->assertLoggedIn($userId);
         $order = $this->requireOwnedPlacedOrder($userId, $orderId);
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
         $latestPayment = $this->paymentRepository->findLatestByOrderId($orderId);
         $firstPayment = $this->paymentRepository->findFirstByOrderId($orderId);
 
@@ -133,7 +133,7 @@ final class CheckoutService implements ICheckoutService
     // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
-        $order = $this->orderRepository->findById($orderId);
+        $order = $this->orderRepository->findOrderById($orderId);
 
         if ($order === null) {
             throw new NotFoundException('Order not found.');
@@ -145,7 +145,7 @@ final class CheckoutService implements ICheckoutService
     // Loads one user by id or throws a business error. //
     private function requireUser(int $userId): User
     {
-        $user = $this->userRepository->find($userId);
+        $user = $this->userRepository->findUserById($userId);
 
         if ($user === null) {
             throw new NotFoundException('User not found.');
@@ -157,7 +157,7 @@ final class CheckoutService implements ICheckoutService
     // Loads the stored order items and ensures checkout is not empty. //
     private function requireOrderItems(int $orderId): array
     {
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
 
         if ($orderItems === []) {
             throw new ConflictException('Your cart is empty.');
@@ -207,3 +207,4 @@ final class CheckoutService implements ICheckoutService
         }
     }
 }
+

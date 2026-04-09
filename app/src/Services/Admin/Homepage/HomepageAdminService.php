@@ -74,7 +74,7 @@ final class HomepageAdminService implements IHomepageAdminService
     private function loadLandingSections(int $pageId): array
     {
         $items = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             $items[$section->sectionType] = $section;
         }
         return $items;
@@ -93,7 +93,7 @@ final class HomepageAdminService implements IHomepageAdminService
     private function saveSections(array $sections): void
     {
         foreach ($sections as $section) {
-            $this->pageSectionRepository->update($section);
+            $this->pageSectionRepository->updatePageSection($section);
         }
     }
 
@@ -104,3 +104,4 @@ final class HomepageAdminService implements IHomepageAdminService
         return $trimmed === '' ? null : $trimmed;
     }
 }
+

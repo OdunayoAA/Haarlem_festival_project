@@ -8,20 +8,20 @@ use App\Models\Admin\User\UserAdminFilterCatalog;
 interface IUserRepository
 {
     /** @return User[] */
-    public function all(): array;
+    public function findAllUsers(): array;
 
     /** @return User[] */
     public function findForAdminListing(UserAdminFilter $filter): array;
 
-    public function getAdminFilterCatalog(): UserAdminFilterCatalog;
+    public function buildAdminUserFilterCatalog(): UserAdminFilterCatalog;
 
-    public function find(int $id): ?User;
+    public function findUserById(int $id): ?User;
 
     /**
      * @param int[] $ids
      * @return array<int, User>
      */
-    public function findByIds(array $ids): array;
+    public function findUsersByIds(array $ids): array;
 
     public function findByEmail(string $email): ?User;
 
@@ -30,11 +30,11 @@ interface IUserRepository
     public function findByLoginIdentifier(string $identifier): ?User;
 
     /** returns new user id */
-    public function create(User $user): int;
+    public function createUser(User $user): int;
 
-    public function update(int $id, User $user): void;
+    public function updateUser(int $id, User $user): void;
 
-    public function delete(int $id): void;
+    public function deleteUserById(int $id): void;
 
     public function updatePassword(int $id, string $hash): void;
 
@@ -60,3 +60,5 @@ interface IUserRepository
 
     public function markEmailVerified(int $id): void;
 }
+
+

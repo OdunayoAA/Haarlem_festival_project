@@ -79,7 +79,7 @@ final class YummySectionDataService implements IYummySectionDataService
             $locationIds[] = (int) $firstSession->locationId;
         }
 
-        $locations = $this->locationRepository->findByIds(array_values(array_unique($locationIds)));
+        $locations = $this->locationRepository->findLocationsByIds(array_values(array_unique($locationIds)));
 
         return array_map(
             static fn(int $locationId) => $locations[$locationId] ?? null,
@@ -87,3 +87,4 @@ final class YummySectionDataService implements IYummySectionDataService
         );
     }
 }
+

@@ -57,8 +57,8 @@ final class AdminOrderService implements IAdminOrderService
             return [];
         }
 
-        $usersById = $this->userRepository->findByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
-        $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
+        $usersById = $this->userRepository->findUsersByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
+        $itemsByOrderId = $this->orderItemRepository->findOrderItemsGroupedByOrderId(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
         return array_map(fn(Order $order): AdminOrderSummary => $this->mapOrderToSummary($order, $usersById, $itemsByOrderId), $orders);
     }
 
@@ -66,10 +66,10 @@ final class AdminOrderService implements IAdminOrderService
     public function getOrderDetail(int $orderId): AdminOrderDetail
     {
         $order = $this->requireOrder($orderId);
-        $user = $this->userRepository->find($order->userId);
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $user = $this->userRepository->findUserById($order->userId);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
         $summary = new AdminOrderSummary($order->id ?? 0, $order->userId, (string) ($user?->name ?? 'Unknown user'), (string) ($user?->email ?? ''), $order->status, (string) ($order->createdAt ?? ''), $order->totalAmount, $this->countOrderItems($orderItems));
-        return new AdminOrderDetail($summary, $this->orderLineReader->mapOrderItemsToLines($orderItems), $this->paymentRepository->findByOrderId($orderId));
+        return new AdminOrderDetail($summary, $this->orderLineReader->mapOrderItemsToLines($orderItems), $this->paymentRepository->findPaymentsByOrderId($orderId));
     }
 
     // Exports the current admin order library into the selected file format. //
@@ -96,9 +96,9 @@ final class AdminOrderService implements IAdminOrderService
     {
         $orders = $this->orderRepository->findAllOrders();
         $orderIds = array_values(array_filter(array_map(static fn(Order $order): ?int => $order->id, $orders)));
-        $usersById = $this->userRepository->findByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
+        $usersById = $this->userRepository->findUsersByIds(array_map(static fn(Order $order): int => $order->userId, $orders));
         $latestPayments = $this->paymentRepository->findLatestByOrderIds($orderIds);
-        $orderItemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped($orderIds);
+        $orderItemsByOrderId = $this->orderItemRepository->findOrderItemsGroupedByOrderId($orderIds);
         $sources = [];
 
         foreach ($orders as $order) {
@@ -229,7 +229,7 @@ final class AdminOrderService implements IAdminOrderService
     // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
-        $order = $this->orderRepository->findById($orderId);
+        $order = $this->orderRepository->findOrderById($orderId);
 
         if ($order === null) {
             throw new NotFoundException('Order not found.');
@@ -238,3 +238,4 @@ final class AdminOrderService implements IAdminOrderService
         return $order;
     }
 }
+

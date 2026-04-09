@@ -9,5 +9,6 @@ interface ITicketTypeRepository
     /**
      * @return TicketType[]
      */
-    public function findAll(): array;
+    public function findAllTicketTypes(): array;
 }
+

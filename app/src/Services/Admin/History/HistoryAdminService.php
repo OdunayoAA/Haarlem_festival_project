@@ -127,7 +127,7 @@ final class HistoryAdminService implements IHistoryAdminService
     private function loadLandingSections(int $pageId): array
     {
         $items = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             $items[$section->sectionType] = $section;
         }
         return $items;
@@ -156,7 +156,7 @@ final class HistoryAdminService implements IHistoryAdminService
     private function saveSections(array $sections): void
     {
         foreach ($sections as $section) {
-            $this->pageSectionRepository->update($section);
+            $this->pageSectionRepository->updatePageSection($section);
         }
     }
 
@@ -167,3 +167,4 @@ final class HistoryAdminService implements IHistoryAdminService
         return $trimmed === '' ? null : $trimmed;
     }
 }
+

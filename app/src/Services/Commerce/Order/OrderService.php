@@ -82,7 +82,7 @@ final class OrderService implements IOrderService
             return new OrderCart(null, 'cart', [], 0, 0.0);
         }
 
-        $lines = $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findByOrderId($order->id ?? 0));
+        $lines = $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0));
         return new OrderCart($order->id, $order->status, $lines, $this->countLineQuantities($lines), $order->totalAmount);
     }
 
@@ -98,10 +98,10 @@ final class OrderService implements IOrderService
         return $this->orderCatalogMapper->mapEventDataToOrderCatalog(
             event: $event,
             sessions: $sessions,
-            ticketPricesBySessionId: $this->ticketRepository->findPricingBySessionIds($sessionIds),
+            ticketPricesBySessionId: $this->ticketRepository->findTicketPricesBySessionIds($sessionIds),
             festivalPasses: $this->festivalPassRepository->findVisibleByEventTypeId($event->event_type_id),
-            locationsById: $this->locationRepository->findByIds($locationIds),
-            hallsById: $this->hallRepository->findByIds($hallIds),
+            locationsById: $this->locationRepository->findLocationsByIds($locationIds),
+            hallsById: $this->hallRepository->findHallsByIds($hallIds),
         );
     }
 
@@ -236,13 +236,13 @@ final class OrderService implements IOrderService
     public function getUserOrders(int $userId): array
     {
         $this->assertLoggedIn($userId);
-        $orders = $this->orderRepository->findByUserId($userId);
+        $orders = $this->orderRepository->findOrdersByUserId($userId);
 
         if ($orders === []) {
             return [];
         }
 
-        $itemsByOrderId = $this->orderItemRepository->findByOrderIdsGrouped(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
+        $itemsByOrderId = $this->orderItemRepository->findOrderItemsGroupedByOrderId(array_map(static fn(Order $order): int => $order->id ?? 0, $orders));
         return array_map(fn(Order $order): UserOrder => $this->mapOrderToUserSummary($order, $itemsByOrderId), $orders);
     }
 
@@ -326,7 +326,7 @@ final class OrderService implements IOrderService
     private function refreshOrderTotal(int $orderId): void
     {
         $order = $this->requireOrder($orderId);
-        $orderItems = $this->orderItemRepository->findByOrderId($orderId);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
         $totalAmount = array_reduce($orderItems, fn(float $carry, OrderItem $item): float => $carry + ($item->unitPrice * $item->quantity), 0.0);
         $this->orderRepository->updateOrder(new Order($order->id, $order->userId, $totalAmount, $order->status, $order->createdAt));
     }
@@ -355,7 +355,7 @@ final class OrderService implements IOrderService
     // Counts the current cart quantity already selected for one session. //
     private function sessionQuantityInOrder(int $orderId, int $sessionId, ?int $excludedOrderItemId = null): int
     {
-        $items = $this->orderItemRepository->findByOrderId($orderId);
+        $items = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
         $total = 0;
 
         foreach ($items as $item) {
@@ -390,7 +390,7 @@ final class OrderService implements IOrderService
     // Loads one ticket price by id or throws a business error. //
     private function requireTicketPrice(int $ticketPriceId): TicketPrice
     {
-        $ticketPrice = $this->ticketRepository->findById($ticketPriceId);
+        $ticketPrice = $this->ticketRepository->findTicketPriceById($ticketPriceId);
 
         if ($ticketPrice === null) {
             throw new NotFoundException('Ticket option not found.');
@@ -422,7 +422,7 @@ final class OrderService implements IOrderService
     // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
-        $order = $this->orderRepository->findById($orderId);
+        $order = $this->orderRepository->findOrderById($orderId);
 
         if ($order === null) {
             throw new NotFoundException('Order not found.');
@@ -447,7 +447,7 @@ final class OrderService implements IOrderService
     // Loads one event by id or throws a business error. //
     private function requireEvent(int $eventId): Event
     {
-        $event = $this->eventRepository->findById($eventId);
+        $event = $this->eventRepository->findEventById($eventId);
 
         if ($event === null) {
             throw new NotFoundException('Event not found.');
@@ -459,7 +459,7 @@ final class OrderService implements IOrderService
     // Loads one order item from the current cart or throws a business error. //
     private function requireOrderItem(int $orderId, int $orderItemId): OrderItem
     {
-        $orderItem = $this->orderItemRepository->findById($orderItemId);
+        $orderItem = $this->orderItemRepository->findOrderItemById($orderItemId);
 
         if ($orderItem === null || $orderItem->orderId !== $orderId) {
             throw new NotFoundException('Cart item not found.');
@@ -504,4 +504,5 @@ final class OrderService implements IOrderService
         }
     }
 }
+
 

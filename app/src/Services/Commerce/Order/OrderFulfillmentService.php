@@ -151,9 +151,9 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Creates the missing ticket rows for the selected paid order. //
     private function ensureTicketRecords(Order $order): int
     {
-        $orderItems = $this->orderItemRepository->findByOrderId($order->id ?? 0);
+        $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0);
         $groupedTickets = $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($orderItems));
-        $ticketPricesById = $this->ticketRepository->findByIds($this->ticketPriceIds($orderItems));
+        $ticketPricesById = $this->ticketRepository->findTicketPricesByIds($this->ticketPriceIds($orderItems));
 
         foreach ($orderItems as $orderItem) {
             $storedCount = count($groupedTickets[$orderItem->id ?? 0] ?? []);
@@ -182,7 +182,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $latestPayment = $this->paymentRepository->findLatestByOrderId($order->id ?? 0);
 
         if ($latestPayment === null) {
-            $this->paymentRepository->create(new Payment(orderId: $order->id ?? 0, paymentMethod: $paymentMethod, amount: $order->totalAmount, status: 'successful'));
+            $this->paymentRepository->createPayment(new Payment(orderId: $order->id ?? 0, paymentMethod: $paymentMethod, amount: $order->totalAmount, status: 'successful'));
             return;
         }
 
@@ -190,7 +190,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             return;
         }
 
-        $this->paymentRepository->update(new Payment($latestPayment->id, $latestPayment->orderId, $paymentMethod !== '' ? $paymentMethod : $latestPayment->paymentMethod, $latestPayment->amount, 'successful', $latestPayment->createdAt));
+        $this->paymentRepository->updatePayment(new Payment($latestPayment->id, $latestPayment->orderId, $paymentMethod !== '' ? $paymentMethod : $latestPayment->paymentMethod, $latestPayment->amount, 'successful', $latestPayment->createdAt));
     }
 
     // Marks the stored order row as paid. //
@@ -228,7 +228,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     {
         $quantities = [];
 
-        foreach ($this->orderItemRepository->findByOrderId($orderId) as $orderItem) {
+        foreach ($this->orderItemRepository->findOrderItemsByOrderId($orderId) as $orderItem) {
             if ($orderItem->sessionId === null) {
                 continue;
             }
@@ -253,7 +253,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     private function sendPaidOrderEmail(User $user, Order $order): bool
     {
         try {
-            $orderItems = $this->orderItemRepository->findByOrderId($order->id ?? 0);
+            $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0);
             $attachments = $this->orderPdfAttachmentBuilder->buildPaidOrderAttachments(
                 user: $user,
                 order: $order,
@@ -299,7 +299,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Loads one order item by id or throws a business error. //
     private function requireOrderItem(int $orderItemId): OrderItem
     {
-        $orderItem = $this->orderItemRepository->findById($orderItemId);
+        $orderItem = $this->orderItemRepository->findOrderItemById($orderItemId);
 
         if ($orderItem === null) {
             throw new NotFoundException('Order item not found.');
@@ -311,7 +311,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Loads one order by id or throws a business error. //
     private function requireOrder(int $orderId): Order
     {
-        $order = $this->orderRepository->findById($orderId);
+        $order = $this->orderRepository->findOrderById($orderId);
 
         if ($order === null) {
             throw new NotFoundException('Order not found.');
@@ -335,7 +335,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Loads one user by id or throws a business error. //
     private function requireUser(int $userId): User
     {
-        $user = $this->userRepository->find($userId);
+        $user = $this->userRepository->findUserById($userId);
 
         if ($user === null) {
             throw new NotFoundException('User not found.');
@@ -347,7 +347,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
     // Counts the stored tickets for one order. //
     private function ticketCount(int $orderId): int
     {
-        $groupedTickets = $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($this->orderItemRepository->findByOrderId($orderId)));
+        $groupedTickets = $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($this->orderItemRepository->findOrderItemsByOrderId($orderId)));
         return array_sum(array_map(static fn(array $tickets): int => count($tickets), $groupedTickets));
     }
 
@@ -404,3 +404,4 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 }
+

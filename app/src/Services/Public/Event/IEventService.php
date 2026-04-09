@@ -34,3 +34,4 @@ interface IEventService
 
     public function delete(int $id): bool;
 }
+

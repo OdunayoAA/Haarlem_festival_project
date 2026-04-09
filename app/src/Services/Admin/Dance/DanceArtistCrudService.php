@@ -149,8 +149,8 @@ final class DanceArtistCrudService
             return;
         }
 
-        $this->pageSectionRepository->deleteByPageId($page->id);
-        $this->pageRepository->delete($page->id);
+        $this->pageSectionRepository->deletePageSectionsByPageId($page->id);
+        $this->pageRepository->deletePageById($page->id);
     }
 
     // Loads the linked Dance artist detail page by current or previous slug. //
@@ -164,7 +164,7 @@ final class DanceArtistCrudService
     private function createArtistPage(Artist $artist, int $userId): void
     {
         $page = new Page(page_definition_id: $this->loadArtistDefinitionId(), event_type_id: EventType::Dance->id(), title: $artist->name, slug: $artist->slug, created_by: $userId);
-        $pageId = $this->pageRepository->create($page);
+        $pageId = $this->pageRepository->createPage($page);
         $this->seedArtistSections($pageId);
     }
 
@@ -176,7 +176,7 @@ final class DanceArtistCrudService
         $page->title = $artist->name;
         $page->slug = $artist->slug;
         $page->created_by = $page->created_by > 0 ? $page->created_by : $userId;
-        $this->pageRepository->update($page);
+        $this->pageRepository->updatePage($page);
     }
 
     // Loads the fixed Dance artist detail page definition id. //
@@ -195,7 +195,7 @@ final class DanceArtistCrudService
     private function seedArtistSections(int $pageId): void
     {
         foreach ($this->artistSectionTypes() as $index => $type) {
-            $this->pageSectionRepository->create(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
+            $this->pageSectionRepository->createPageSection(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
         }
     }
 
@@ -476,7 +476,7 @@ final class DanceArtistCrudService
     private function buildArtistSummary(Artist $artist): AdminArtistSummary
     {
         $page = $artist->slug !== null ? $this->pageRepository->findDanceArtistDetailBySlug($artist->slug) : null;
-        $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findByPageId($page->id));
+        $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findPageSectionsByPageId($page->id));
         return new AdminArtistSummary($artist, count($this->artistRepository->findSessionIdsByArtistId((int) ($artist->id ?? 0))), $page?->id, $count);
     }
 
@@ -516,3 +516,4 @@ final class DanceArtistCrudService
     }
 
 }
+

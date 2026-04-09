@@ -92,7 +92,7 @@ final class DanceArtistPageService implements IDanceArtistPageService
     private function loadSections(int $pageId): array
     {
         $items = [];
-        foreach ($this->pageSectionRepository->findByPageId($pageId) as $section) {
+        foreach ($this->pageSectionRepository->findPageSectionsByPageId($pageId) as $section) {
             $items[$section->sectionType] = $section;
         }
         return $items;
@@ -101,7 +101,8 @@ final class DanceArtistPageService implements IDanceArtistPageService
     private function saveSections(array $sections): void
     {
         foreach ($sections as $section) {
-            $this->pageSectionRepository->update($section);
+            $this->pageSectionRepository->updatePageSection($section);
         }
     }
 }
+

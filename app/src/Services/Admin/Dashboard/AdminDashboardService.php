@@ -26,7 +26,7 @@ final class AdminDashboardService implements IAdminDashboardService
     // Loads the simple CMS dashboard counts from the real DB-backed CMS rows. //
     public function getState(): AdminDashboardState
     {
-        $pages = $this->pageRepository->findAll();
+        $pages = $this->pageRepository->findAllPages();
 
         return new AdminDashboardState(
             totalPages: count($pages),
@@ -43,9 +43,10 @@ final class AdminDashboardService implements IAdminDashboardService
         $total = 0;
 
         foreach ($pages as $page) {
-            $total += count($this->pageSectionRepository->findByPageId((int) ($page->id ?? 0)));
+            $total += count($this->pageSectionRepository->findPageSectionsByPageId((int) ($page->id ?? 0)));
         }
 
         return $total;
     }
 }
+

@@ -43,3 +43,4 @@ interface ISessionRepository
 
     public function deleteByEventId(int $eventId): bool;
 }
+

@@ -27,14 +27,14 @@ final class UserService implements IUserService
     // Returns the full users list for older flows that still need the unfiltered collection. //
     public function all(): array
     {
-        return $this->users->all();
+        return $this->users->findAllUsers();
     }
 
     // Returns the filtered and sorted admin listing used by the user management screen. //
     public function getAdminListing(UserAdminFilter $filter): UserAdminListing
     {
         $users = $this->users->findForAdminListing($filter);
-        $catalog = $this->users->getAdminFilterCatalog();
+        $catalog = $this->users->buildAdminUserFilterCatalog();
 
         return new UserAdminListing(
             users: $users,
@@ -47,7 +47,7 @@ final class UserService implements IUserService
     // Loads one user and throws a business error when the id is invalid or missing. //
     public function find(int $id): User
     {
-        $user = $id > 0 ? $this->users->find($id) : null;
+        $user = $id > 0 ? $this->users->findUserById($id) : null;
 
         if (!$user) {
             throw new NotFoundException('User not found');
@@ -69,7 +69,7 @@ final class UserService implements IUserService
         $this->assertUsernameIsUnique($username);
         $verifiedAt = date('Y-m-d H:i:s');
 
-        $this->users->create(new User(
+        $this->users->createUser(new User(
             0,
             $roleValue,
             $name,
@@ -105,7 +105,7 @@ final class UserService implements IUserService
         $this->assertUsernameIsUnique($username, $id);
         $existingUser = $this->find($id);
 
-        $this->users->update($id, new User(
+        $this->users->updateUser($id, new User(
             $id,
             $roleValue,
             $name,
@@ -131,7 +131,7 @@ final class UserService implements IUserService
             throw new ValidationException('Invalid user');
         }
 
-        $this->users->delete($id);
+        $this->users->deleteUserById($id);
     }
 
     // Validates and updates the editable profile details for the logged-in user. //
@@ -144,7 +144,7 @@ final class UserService implements IUserService
         $user = $this->find($id);
         $validatedInput = $this->validatedProfileInput($input, $id);
 
-        $this->users->update($id, new User(
+        $this->users->updateUser($id, new User(
             $user->id,
             $user->role,
             $validatedInput->name,
@@ -202,7 +202,7 @@ final class UserService implements IUserService
             throw new ConflictException('Profile image could not be saved');
         }
 
-        $this->users->update($user->id, new User(
+        $this->users->updateUser($user->id, new User(
             $user->id,
             $user->role,
             $user->name,
@@ -299,3 +299,4 @@ final class UserService implements IUserService
         return $value === '' ? null : $value;
     }
 }
+

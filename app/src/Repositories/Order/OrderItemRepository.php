@@ -34,7 +34,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
      *
      * @return OrderItem[]
      */
-    public function findByOrderId(int $orderId): array
+    public function findOrderItemsByOrderId(int $orderId): array
     {
         $rows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -56,7 +56,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
      * @param int[] $orderIds
      * @return array<int, OrderItem[]>
      */
-    public function findByOrderIdsGrouped(array $orderIds): array
+    public function findOrderItemsGroupedByOrderId(array $orderIds): array
     {
         if ($orderIds === []) {
             return [];
@@ -83,7 +83,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     /**
      * Loads one order item by its id.
      */
-    public function findById(int $id): ?OrderItem
+    public function findOrderItemById(int $id): ?OrderItem
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -132,7 +132,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
      * @param int[] $ticketPriceIds
      */
     // Tells the CMS whether any sold order line still points at one of the selected ticket prices.
-    public function existsForTicketPriceIds(array $ticketPriceIds): bool
+    public function hasOrderItemsForTicketPriceIds(array $ticketPriceIds): bool
     {
         if ($ticketPriceIds === []) {
             return false;
@@ -215,3 +215,4 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $this->exec('DELETE FROM order_items WHERE order_id = ?', [$orderId]);
     }
 }
+

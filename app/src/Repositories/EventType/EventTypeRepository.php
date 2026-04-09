@@ -8,7 +8,7 @@ use App\Models\Database\Event\EventType;
 final class EventTypeRepository extends BaseRepository implements IEventTypeRepository
 {
     // Maps one event type row from the shared table into the typed model.
-    private function mapRowToEventType(array $row): EventType
+    private function hydrateEventTypeFromRow(array $row): EventType
     {
         return new EventType(
             id: isset($row['id']) ? (int) $row['id'] : null,
@@ -19,7 +19,7 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
     /**
      * @return EventType[]
      */
-    public function findAll(): array
+    public function findAllEventTypes(): array
     {
         $rows = $this->fetchAll(
             'SELECT id, name
@@ -28,13 +28,13 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
         );
 
         return array_map(
-            fn(array $row): EventType => $this->mapRowToEventType($row),
+            fn(array $row): EventType => $this->hydrateEventTypeFromRow($row),
             $rows
         );
     }
 
     // Loads one event type by id for CMS page validation.
-    public function findById(int $id): ?EventType
+    public function findEventTypeById(int $id): ?EventType
     {
         $row = $this->fetch(
             'SELECT id, name
@@ -44,6 +44,7 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
             [$id]
         );
 
-        return $row !== null ? $this->mapRowToEventType($row) : null;
+        return $row !== null ? $this->hydrateEventTypeFromRow($row) : null;
     }
 }
+

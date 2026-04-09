@@ -86,7 +86,7 @@ final class AuthService implements IAuthService
         }
 
         try {
-            $id = $this->users->create($this->newUser($validatedInput));
+            $id = $this->users->createUser($this->newUser($validatedInput));
         } catch (\PDOException $exception) {
             if (($exception->getCode() ?? '') === '23000') {
                 throw new ConflictException('Email or username already exists. Please use another one.');
@@ -94,7 +94,7 @@ final class AuthService implements IAuthService
             throw $exception;
         }
 
-        $user = $this->users->find($id);
+        $user = $this->users->findUserById($id);
         if (!$user) {
             throw new ConflictException('Registration failed.');
         }
@@ -183,7 +183,7 @@ final class AuthService implements IAuthService
             throw new ValidationException('Emails do not match');
         }
 
-        $user = $this->users->find($userId);
+        $user = $this->users->findUserById($userId);
         if (!$user) {
             throw new NotFoundException('User not found');
         }
@@ -204,7 +204,7 @@ final class AuthService implements IAuthService
         $user->email = $newEmail;
         $user->email_verified_at = null;
 
-        $this->users->update($user->id, $user);
+        $this->users->updateUser($user->id, $user);
 
         $token = $this->createEmailVerifyToken($user->id);
         $this->mail->sendVerifyEmailLink($user->email, $token);
@@ -225,7 +225,7 @@ final class AuthService implements IAuthService
     // Loads one existing user for account-security changes. //
     private function requireExistingUser(int $userId): User
     {
-        $user = $userId > 0 ? $this->users->find($userId) : null;
+        $user = $userId > 0 ? $this->users->findUserById($userId) : null;
         if (!$user) {
             throw new NotFoundException('User not found');
         }
@@ -302,3 +302,4 @@ final class AuthService implements IAuthService
     }
 
 }
+

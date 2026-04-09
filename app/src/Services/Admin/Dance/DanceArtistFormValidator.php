@@ -55,11 +55,11 @@ final class DanceArtistFormValidator
             return 'An artist with this name already exists. Please choose a different name.';
         }
 
-        if ($this->eventRepository->findBySlug($slug) !== null) {
+        if ($this->eventRepository->findEventBySlug($slug) !== null) {
             return 'This artist name generates a slug already used by an event. Please choose a different name.';
         }
 
-        $page = $this->pageRepository->findBySlug($slug);
+        $page = $this->pageRepository->findPageBySlug($slug);
 
         if ($page !== null && $page->pageDefinitionCode !== 'detail-dance-artist') {
             return 'This artist name generates a slug already used by another page. Please choose a different name.';
@@ -92,3 +92,4 @@ final class DanceArtistFormValidator
             : 'Please upload a valid artist image file.';
     }
 }
+
