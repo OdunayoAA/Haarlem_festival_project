@@ -14,19 +14,13 @@ final class MailService implements IMailService
         return new self();
     }
 
-    /**
-     * Loads and validates the SMTP configuration once for the lifetime of the mail service.
-     */
+    // This constructor loads SMTP config once so every send call reuses validated settings. //
     public function __construct()
     {
         $this->smtpConfig = $this->loadSmtpConfig();
     }
 
-    /**
-     * Sends one rendered email through the shared SMTP configuration.
-     *
-     * @param MailAttachment[] $attachments
-     */
+    // This method sends one email using shared SMTP config, HTML body, text fallback, and optional attachments. //
     public function send(string $toEmail, string $subject, string $htmlBody, string $textBody = '', array $attachments = []): void
     {
         $mailer = $this->createMailer();
@@ -39,9 +33,7 @@ final class MailService implements IMailService
         $mailer->send();
     }
 
-    /**
-     * Sends the password-reset email using the shared email template.
-     */
+    // This method builds a reset-password link, renders the shared template, then sends the reset email. //
     public function sendResetLink(string $toEmail, string $token): void
     {
         $resetLink = $this->baseUrl() . '/resetPassword?token=' . urlencode($token);
@@ -53,9 +45,7 @@ final class MailService implements IMailService
         $this->send($toEmail, 'Reset your password', $html, "Reset your password: {$resetLink}");
     }
 
-    /**
-     * Sends the email-verification message using the shared email template.
-     */
+    // This method builds the verify-email link, renders the shared template, then sends the verification email. //
     public function sendVerifyEmailLink(string $toEmail, string $token): void
     {
         $verificationLink = $this->baseUrl() . '/verifyEmail?token=' . urlencode($token);
@@ -67,9 +57,7 @@ final class MailService implements IMailService
         $this->send($toEmail, 'Verify your email', $html, "Verify your email: {$verificationLink}");
     }
 
-    /**
-     * Sends the password-change verification email using the shared email template.
-     */
+    // This method builds the password-change verification link, renders the template, then sends that email. //
     public function sendPasswordChangeVerificationLink(string $toEmail, string $token): void
     {
         $verificationLink = $this->baseUrl() . '/verifyPasswordChange?token=' . urlencode($token);
@@ -81,11 +69,7 @@ final class MailService implements IMailService
         $this->send($toEmail, 'Verify your password change', $html, "Verify your password change: {$verificationLink}");
     }
 
-    /**
-     * Sends the paid-order confirmation email after a successful payment.
-     *
-     * @param MailAttachment[] $attachments
-     */
+    // This method sends the paid-order confirmation with order summary text and optional invoice/ticket attachments. //
     public function sendPaidOrderConfirmation(
         string $toEmail,
         string $name,
@@ -111,9 +95,7 @@ final class MailService implements IMailService
         $this->send($toEmail, "Payment confirmed (Order {$orderId})", $html, $text, $attachments);
     }
 
-    /**
-     * Renders the shared email template with the provided variables.
-     */
+    // This method renders the shared email PHP template with passed variables and returns final HTML content. //
     private function renderEmail(array $vars): string
     {
         $path = __DIR__ . '/../../Views/emails/email.php';
@@ -128,9 +110,7 @@ final class MailService implements IMailService
         return (string) ob_get_clean();
     }
 
-    /**
-     * Loads SMTP configuration from the environment and rejects incomplete setup.
-     */
+    // This method reads SMTP env values and throws early when required config is missing or incomplete. //
     private function loadSmtpConfig(): array
     {
         $smtpConfig = [
@@ -149,9 +129,7 @@ final class MailService implements IMailService
         return $smtpConfig;
     }
 
-    /**
-     * Builds one PHPMailer instance from the validated SMTP configuration.
-     */
+    // This method creates and configures PHPMailer with SMTP auth, TLS, and default sender identity. //
     private function createMailer(): PHPMailer
     {
         $smtpConfig = $this->smtpConfig;
@@ -169,11 +147,7 @@ final class MailService implements IMailService
         return $mailer;
     }
 
-    /**
-     * Adds the provided typed attachments to the outgoing email.
-     *
-     * @param MailAttachment[] $attachments
-     */
+    // This method attaches in-memory files to the message and safely skips values that are not MailAttachment objects. //
     private function attachFiles(PHPMailer $mailer, array $attachments): void
     {
         foreach ($attachments as $attachment) {
@@ -190,9 +164,7 @@ final class MailService implements IMailService
         }
     }
 
-    /**
-     * Converts one application path into an absolute public URL for email links.
-     */
+    // This method converts a local app path into an absolute URL so email links always open correctly. //
     private function absoluteUrl(string $path): string
     {
         if ($path === '' || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
@@ -202,9 +174,7 @@ final class MailService implements IMailService
         return $this->baseUrl() . '/' . ltrim($path, '/');
     }
 
-    /**
-     * Resolves the public base URL used when emails need absolute links.
-     */
+    // This method resolves base URL from current request host first, then APP_URL, then localhost fallback. //
     private function baseUrl(): string
     {
         $requestHost = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
@@ -218,4 +188,3 @@ final class MailService implements IMailService
         return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8083';
     }
 }
-
