@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Services\Admin\Support;
+namespace App\Services\Admin\Dance;
 
+use App\Enum\EventType;
+use App\Exceptions\ConflictException;
 use App\Models\Admin\Artist\AdminArtistAlbumInput;
 use App\Models\Admin\Artist\AdminArtistFormErrors;
 use App\Models\Admin\Artist\AdminArtistFormInput;
@@ -12,6 +14,8 @@ use App\Models\Admin\Artist\AdminArtistSummary;
 use App\Models\Admin\Content\AdminUploadedFile;
 use App\Models\Database\Artist\Artist;
 use App\Models\Database\Artist\ArtistAlbum;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
 use App\Models\Public\Dance\ArtistMedia;
 use App\Models\Public\Dance\ArtistStat;
 use App\Repositories\Artist\ArtistMediaRepository;
@@ -23,11 +27,8 @@ use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Services\Admin\Support\PublicAssetPath;
-use App\Services\Admin\Support\DanceArtistFormValidator;
-use App\Services\Admin\Support\DanceArtistMediaCatalog;
-use App\Services\Admin\Support\DanceArtistPageStore;
 
-final class DanceArtistCrudWorkflow
+final class DanceArtistCrudService
 {
     public static function createDefault(): self
     {
@@ -37,8 +38,6 @@ final class DanceArtistCrudWorkflow
             new PageRepository(),
             new PageSectionRepository(),
             DanceArtistFormValidator::createDefault(),
-            new DanceArtistMediaCatalog(),
-            DanceArtistPageStore::createDefault(),
         );
     }
 
@@ -48,8 +47,6 @@ final class DanceArtistCrudWorkflow
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private DanceArtistFormValidator $validator,
-        private DanceArtistMediaCatalog $mediaCatalog,
-        private DanceArtistPageStore $pageStore,
     ) {}
 
     /**
@@ -96,7 +93,7 @@ final class DanceArtistCrudWorkflow
         $this->artistRepository->replaceAlbumsForArtist($artistId, $this->mapAlbumsToModels($input));
         $this->artistRepository->replaceStatsForArtist($artistId, $this->mapStatsToModels($input));
         $this->artistMediaRepository->replaceForArtist($artistId, $this->mapMediaSlotsToModels($artistId, $input));
-        $this->pageStore->ensure($artist, $userId);
+        $this->syncArtistPage($artist, $userId);
         return $artistId;
     }
 
@@ -109,7 +106,7 @@ final class DanceArtistCrudWorkflow
         $this->artistRepository->replaceAlbumsForArtist((int) $artist->id, $this->mapAlbumsToModels($input));
         $this->artistRepository->replaceStatsForArtist((int) $artist->id, $this->mapStatsToModels($input));
         $this->artistMediaRepository->replaceForArtist((int) $artist->id, $this->mapMediaSlotsToModels((int) $artist->id, $input));
-        $this->pageStore->ensure($this->requireArtist((int) $artist->id), 0, (string) ($artist->slug ?? ''));
+        $this->syncArtistPage($this->requireArtist((int) $artist->id), 0, (string) ($artist->slug ?? ''));
         return $saved;
     }
 
@@ -117,7 +114,7 @@ final class DanceArtistCrudWorkflow
     public function delete(int $artistId): void
     {
         $artist = $this->requireArtist($artistId);
-        $this->pageStore->delete($artist);
+        $this->deleteArtistPage($artist);
         $this->artistRepository->delete($artistId);
     }
 
@@ -131,6 +128,81 @@ final class DanceArtistCrudWorkflow
         }
 
         throw new \App\Exceptions\NotFoundException('The selected dance artist could not be found.');
+    }
+
+    // Creates or updates the linked Dance artist detail page. //
+    private function syncArtistPage(Artist $artist, int $userId, ?string $previousSlug = null): void
+    {
+        $page = $this->findArtistPage($artist, $previousSlug);
+        $page === null ? $this->createArtistPage($artist, $userId) : $this->updateArtistPage($page, $artist, $userId);
+    }
+
+    // Deletes the linked Dance artist detail page. //
+    private function deleteArtistPage(Artist $artist): void
+    {
+        $page = $artist->slug !== null ? $this->pageRepository->findDanceArtistDetailBySlug($artist->slug) : null;
+
+        if ($page?->id === null) {
+            return;
+        }
+
+        $this->pageSectionRepository->deleteByPageId($page->id);
+        $this->pageRepository->delete($page->id);
+    }
+
+    // Loads the linked Dance artist detail page by current or previous slug. //
+    private function findArtistPage(Artist $artist, ?string $previousSlug): ?Page
+    {
+        $page = $previousSlug !== null && $previousSlug !== '' ? $this->pageRepository->findDanceArtistDetailBySlug($previousSlug) : null;
+        return $page ?? ($artist->slug !== null ? $this->pageRepository->findDanceArtistDetailBySlug($artist->slug) : null);
+    }
+
+    // Creates the linked Dance artist detail page and sections. //
+    private function createArtistPage(Artist $artist, int $userId): void
+    {
+        $page = new Page(page_definition_id: $this->loadArtistDefinitionId(), event_type_id: EventType::Dance->id(), title: $artist->name, slug: $artist->slug, created_by: $userId);
+        $pageId = $this->pageRepository->create($page);
+        $this->seedArtistSections($pageId);
+    }
+
+    // Updates the linked Dance artist detail page metadata. //
+    private function updateArtistPage(Page $page, Artist $artist, int $userId): void
+    {
+        $page->page_definition_id = $this->loadArtistDefinitionId();
+        $page->event_type_id = EventType::Dance->id();
+        $page->title = $artist->name;
+        $page->slug = $artist->slug;
+        $page->created_by = $page->created_by > 0 ? $page->created_by : $userId;
+        $this->pageRepository->update($page);
+    }
+
+    // Loads the fixed Dance artist detail page definition id. //
+    private function loadArtistDefinitionId(): int
+    {
+        $definitionId = $this->pageRepository->findPageDefinitionIdByCode('detail-dance-artist');
+
+        if ($definitionId !== null) {
+            return $definitionId;
+        }
+
+        throw new ConflictException('The fixed Dance artist detail page definition is missing.');
+    }
+
+    // Seeds the fixed Dance artist detail page sections. //
+    private function seedArtistSections(int $pageId): void
+    {
+        foreach ($this->artistSectionTypes() as $index => $type) {
+            $this->pageSectionRepository->create(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
+        }
+    }
+
+    /**
+     * @return string[]
+     */
+    // Loads the fixed Dance artist detail section types. //
+    private function artistSectionTypes(): array
+    {
+        return ['artist_hero', 'artist_tracks', 'artist_career', 'artist_schedule', 'artist_gallery', 'artist_platforms'];
     }
 
     /**
@@ -154,7 +226,7 @@ final class DanceArtistCrudWorkflow
     // Builds the empty artist input. //
     private function buildEmptyInput(): AdminArtistFormInput
     {
-        return new AdminArtistFormInput(name: '', type: '', imageUrl: '', mediaSlots: $this->mediaCatalog->defaults(), albums: $this->buildEmptyAlbumCards(), stats: $this->buildEmptyStatCards());
+        return new AdminArtistFormInput(name: '', type: '', imageUrl: '', mediaSlots: $this->defaultMediaSlots(), albums: $this->buildEmptyAlbumCards(), stats: $this->buildEmptyStatCards());
     }
 
     // Maps one stored artist into the new typed form input. //
@@ -181,7 +253,7 @@ final class DanceArtistCrudWorkflow
             $values[$key] = (string) $item->fileName;
         }
 
-        return $this->mediaCatalog->defaults($values);
+        return $this->defaultMediaSlots($values);
     }
 
     /**
@@ -234,7 +306,7 @@ final class DanceArtistCrudWorkflow
     private function mapRequestMediaSlots(array $post, array $files, array $fallback): array
     {
         $current = (array) ($post['media_slot_current'] ?? []);
-        $defaults = $this->mediaCatalog->defaults();
+        $defaults = $this->defaultMediaSlots();
         $items = [];
 
         foreach ($defaults as $index => $slot) {
@@ -242,6 +314,46 @@ final class DanceArtistCrudWorkflow
         }
 
         return $items;
+    }
+
+    /**
+     * @return AdminArtistMediaInput[]
+     */
+    // Loads the fixed dance artist media slots. //
+    private function defaultMediaSlots(array $currentValues = []): array
+    {
+        return array_map(fn(array $slot): AdminArtistMediaInput => $this->newMediaSlot($slot, $currentValues), $this->mediaDefinitions());
+    }
+
+    // Builds one dance artist media slot. //
+    private function newMediaSlot(array $slot, array $currentValues): AdminArtistMediaInput
+    {
+        return new AdminArtistMediaInput($slot['type'], $slot['label'], $slot['help'], trim((string) ($currentValues[$slot['type']] ?? '')));
+    }
+
+    /**
+     * @return array<int, array{type:string,label:string,help:string}>
+     */
+    // Loads the fixed dance artist media definitions. //
+    private function mediaDefinitions(): array
+    {
+        return [
+            ['type' => 'hero', 'label' => 'Artist Hero Image', 'help' => 'Used by the main dance artist hero image.'],
+            ['type' => 'top_song_1', 'label' => 'Top Song Cover 1', 'help' => 'Used in the left hero collage.'],
+            ['type' => 'top_song_2', 'label' => 'Top Song Cover 2', 'help' => 'Used in the left hero collage.'],
+            ['type' => 'top_song_3', 'label' => 'Top Song Cover 3', 'help' => 'Used in the left hero collage.'],
+            ['type' => 'top_album_1', 'label' => 'Top Album Cover 1', 'help' => 'Used in the right hero collage.'],
+            ['type' => 'top_album_2', 'label' => 'Top Album Cover 2', 'help' => 'Used in the right hero collage.'],
+            ['type' => 'top_album_3', 'label' => 'Top Album Cover 3', 'help' => 'Used in the right hero collage.'],
+            ['type' => 'career_bg', 'label' => 'Career Background Image', 'help' => 'Used behind the artist career stats.'],
+            ['type' => 'career_image', 'label' => 'Career Portrait Image', 'help' => 'Used inside the career highlight section.'],
+            ['type' => 'gallery_1', 'label' => 'Gallery Image 1', 'help' => 'Used in the dance artist gallery.'],
+            ['type' => 'gallery_2', 'label' => 'Gallery Image 2', 'help' => 'Used in the dance artist gallery.'],
+            ['type' => 'gallery_3', 'label' => 'Gallery Image 3', 'help' => 'Used in the dance artist gallery.'],
+            ['type' => 'gallery_4', 'label' => 'Gallery Image 4', 'help' => 'Used in the dance artist gallery.'],
+            ['type' => 'gallery_5', 'label' => 'Gallery Image 5', 'help' => 'Used in the dance artist gallery.'],
+            ['type' => 'gallery_6', 'label' => 'Gallery Image 6', 'help' => 'Used in the dance artist gallery.'],
+        ];
     }
 
     /**

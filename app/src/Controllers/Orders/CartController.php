@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Orders;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
@@ -68,7 +68,7 @@ final class CartController extends Controller
             $this->requireCsrfToken();
             $this->orderService->addTicketToCart($userId, (int) ($_POST['ticket_price_id'] ?? 0), (int) ($_POST['quantity'] ?? 1));
             $this->ok('/cart?event=' . $eventId, 'Ticket added to cart.');
-        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail('/cart?event=' . $eventId, $exception->getMessage());
         }
     }
@@ -85,7 +85,7 @@ final class CartController extends Controller
             $this->requireCsrfToken();
             $this->orderService->addFestivalPassToCart($userId, (int) ($_POST['festival_pass_id'] ?? 0), (int) ($_POST['quantity'] ?? 1));
             $this->ok($redirect, 'Festival pass added to cart.');
-        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail($redirect, $exception->getMessage());
         }
     }
@@ -113,7 +113,7 @@ final class CartController extends Controller
             $this->requireCsrfToken();
             $this->orderService->updateCartItemQuantity($userId, $orderItemId, (int) ($_POST['quantity'] ?? 0));
             $this->ok('/cart', 'Cart updated.');
-        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail('/cart', $exception->getMessage());
         }
     }
@@ -129,7 +129,7 @@ final class CartController extends Controller
             $this->requireCsrfToken();
             $this->orderService->removeCartItem($userId, $orderItemId);
             $this->ok('/cart', 'Item removed from cart.');
-        } catch (NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail('/cart', $exception->getMessage());
         }
     }

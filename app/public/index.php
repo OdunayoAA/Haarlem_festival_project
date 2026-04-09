@@ -15,95 +15,95 @@ try {
         // -----------------------------------------------------------------
         // Auth
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/login', ['App\Controllers\AuthController', 'showLogin']);
-        $r->addRoute('POST', '/login', ['App\Controllers\AuthController', 'login']);
-        $r->addRoute('POST', '/logout', ['App\Controllers\AuthController', 'logout']);
+        $r->addRoute('GET', '/login', ['App\Controllers\Auth\AuthController', 'showLogin']);
+        $r->addRoute('POST', '/login', ['App\Controllers\Auth\AuthController', 'login']);
+        $r->addRoute('POST', '/logout', ['App\Controllers\Auth\AuthController', 'logout']);
 
-        $r->addRoute('GET', '/register', ['App\Controllers\AuthController', 'registerForm']);
-        $r->addRoute('POST', '/register', ['App\Controllers\AuthController', 'register']);
+        $r->addRoute('GET', '/register', ['App\Controllers\Auth\AuthController', 'registerForm']);
+        $r->addRoute('POST', '/register', ['App\Controllers\Auth\AuthController', 'register']);
 
-        $r->addRoute('GET', '/verifyEmail', ['App\Controllers\AuthController', 'verifyEmail']);
-        $r->addRoute('GET', '/changePassword', ['App\Controllers\AuthController', 'changePasswordForm']);
-        $r->addRoute('POST', '/changePassword', ['App\Controllers\AuthController', 'changePassword']);
+        $r->addRoute('GET', '/verifyEmail', ['App\Controllers\Auth\AuthController', 'verifyEmail']);
+        $r->addRoute('GET', '/changePassword', ['App\Controllers\Auth\AuthController', 'changePasswordForm']);
+        $r->addRoute('POST', '/changePassword', ['App\Controllers\Auth\AuthController', 'changePassword']);
 
 
-        $r->addRoute('GET', '/forgetPassword', ['App\Controllers\AuthController', 'forgetPasswordForm']);
-        $r->addRoute('POST', '/forgetPassword', ['App\Controllers\AuthController', 'forgetPassword']);
-        $r->addRoute('GET', '/resetPassword', ['App\Controllers\AuthController', 'resetPasswordForm']);
-        $r->addRoute('POST', '/resetPassword', ['App\Controllers\AuthController', 'resetPassword']);
-        $r->addRoute('GET', '/verifyPasswordChange', ['App\Controllers\AuthController', 'verifyPasswordChange']);
+        $r->addRoute('GET', '/forgetPassword', ['App\Controllers\Auth\AuthController', 'forgetPasswordForm']);
+        $r->addRoute('POST', '/forgetPassword', ['App\Controllers\Auth\AuthController', 'forgetPassword']);
+        $r->addRoute('GET', '/resetPassword', ['App\Controllers\Auth\AuthController', 'resetPasswordForm']);
+        $r->addRoute('POST', '/resetPassword', ['App\Controllers\Auth\AuthController', 'resetPassword']);
+        $r->addRoute('GET', '/verifyPasswordChange', ['App\Controllers\Auth\AuthController', 'verifyPasswordChange']);
 
-        $r->addRoute('GET', '/changeEmail', ['App\Controllers\AuthController', 'changeEmailForm']);
-        $r->addRoute('POST', '/changeEmail', ['App\Controllers\AuthController', 'changeEmail']);
+        $r->addRoute('GET', '/changeEmail', ['App\Controllers\Auth\AuthController', 'changeEmailForm']);
+        $r->addRoute('POST', '/changeEmail', ['App\Controllers\Auth\AuthController', 'changeEmail']);
 
         // -----------------------------------------------------------------
         // Profile
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/profile', ['App\Controllers\UsersController', 'dashboard']);
-        $r->addRoute('GET', '/dashboard', ['App\Controllers\UsersController', 'dashboard']);
-        $r->addRoute('GET', '/profile/edit', ['App\Controllers\UsersController', 'editProfileForm']);
-        $r->addRoute('POST', '/profile/edit', ['App\Controllers\UsersController', 'updateProfile']);
-        $r->addRoute('POST', '/profile/image', ['App\Controllers\UsersController', 'updateProfileImage']);
-        $r->addRoute('GET', '/program', ['App\Controllers\CartController', 'program']);
-        $r->addRoute('GET', '/program/add/{id:\d+}', ['App\Controllers\CartController', 'startEvent']);
+        $r->addRoute('GET', '/profile', ['App\Controllers\Users\UsersController', 'dashboard']);
+        $r->addRoute('GET', '/dashboard', ['App\Controllers\Users\UsersController', 'dashboard']);
+        $r->addRoute('GET', '/profile/edit', ['App\Controllers\Users\UsersController', 'editProfileForm']);
+        $r->addRoute('POST', '/profile/edit', ['App\Controllers\Users\UsersController', 'updateProfile']);
+        $r->addRoute('POST', '/profile/image', ['App\Controllers\Users\UsersController', 'updateProfileImage']);
+        $r->addRoute('GET', '/program', ['App\Controllers\Orders\CartController', 'program']);
+        $r->addRoute('GET', '/program/add/{id:\d+}', ['App\Controllers\Orders\CartController', 'startEvent']);
 
         // -----------------------------------------------------------------
         // Cart / Program
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/cart', ['App\Controllers\CartController', 'index']);
-        $r->addRoute('POST', '/cart/tickets/add', ['App\Controllers\CartController', 'addTicket']);
-        $r->addRoute('POST', '/cart/passes/add', ['App\Controllers\CartController', 'addPass']);
-        $r->addRoute('POST', '/cart/items/{id:\d+}/update', ['App\Controllers\CartController', 'updateItem']);
-        $r->addRoute('POST', '/cart/items/{id:\d+}/remove', ['App\Controllers\CartController', 'removeItem']);
-        $r->addRoute('GET', '/checkout', ['App\Controllers\CheckoutController', 'index']);
-        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\PaymentController', 'pay']);
-        $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\CheckoutController', 'detail']);
-        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\PaymentController', 'pay']);
-        $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\PaymentController', 'pay']);
-        $r->addRoute('POST', '/payments/stripe/start/{id:\d+}', ['App\Controllers\PaymentController', 'pay']);
-        $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\PaymentController', 'pay']);
-        $r->addRoute('GET', '/tickets/{code:[A-Za-z0-9\-]+}', ['App\Controllers\TicketController', 'detail']);
-        $r->addRoute('GET', '/payments/success', ['App\Controllers\PaymentController', 'success']);
-        $r->addRoute('GET', '/payments/cancel', ['App\Controllers\PaymentController', 'cancel']);
-        $r->addRoute('POST', '/payments/webhook', ['App\Controllers\PaymentController', 'webhook']);
-        $r->addRoute('POST', '/payments/webhook/stripe', ['App\Controllers\PaymentController', 'webhook']);
+        $r->addRoute('GET', '/cart', ['App\Controllers\Orders\CartController', 'index']);
+        $r->addRoute('POST', '/cart/tickets/add', ['App\Controllers\Orders\CartController', 'addTicket']);
+        $r->addRoute('POST', '/cart/passes/add', ['App\Controllers\Orders\CartController', 'addPass']);
+        $r->addRoute('POST', '/cart/items/{id:\d+}/update', ['App\Controllers\Orders\CartController', 'updateItem']);
+        $r->addRoute('POST', '/cart/items/{id:\d+}/remove', ['App\Controllers\Orders\CartController', 'removeItem']);
+        $r->addRoute('GET', '/checkout', ['App\Controllers\Orders\CheckoutController', 'index']);
+        $r->addRoute('POST', '/checkout/pay-now', ['App\Controllers\Payments\PaymentController', 'pay']);
+        $r->addRoute('GET', '/orders/{id:\d+}', ['App\Controllers\Orders\CheckoutController', 'detail']);
+        $r->addRoute('POST', '/orders/{id:\d+}/pay-now', ['App\Controllers\Payments\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/start', ['App\Controllers\Payments\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/start/{id:\d+}', ['App\Controllers\Payments\PaymentController', 'pay']);
+        $r->addRoute('POST', '/payments/stripe/retry/{id:\d+}', ['App\Controllers\Payments\PaymentController', 'pay']);
+        $r->addRoute('GET', '/tickets/{code:[A-Za-z0-9\-]+}', ['App\Controllers\Payments\TicketController', 'detail']);
+        $r->addRoute('GET', '/payments/success', ['App\Controllers\Payments\PaymentController', 'success']);
+        $r->addRoute('GET', '/payments/cancel', ['App\Controllers\Payments\PaymentController', 'cancel']);
+        $r->addRoute('POST', '/payments/webhook', ['App\Controllers\Payments\PaymentController', 'webhook']);
+        $r->addRoute('POST', '/payments/webhook/stripe', ['App\Controllers\Payments\PaymentController', 'webhook']);
 
         // Reservation
-        $r->addRoute('POST', '/reservation', ['App\Controllers\ReservationController', 'store']);
-        $r->addRoute('POST', '/reservation/{id:\d+}/update', ['App\Controllers\ReservationController', 'update']);
+        $r->addRoute('POST', '/reservation', ['App\Controllers\Orders\ReservationController', 'store']);
+        $r->addRoute('POST', '/reservation/{id:\d+}/update', ['App\Controllers\Orders\ReservationController', 'update']);
 
         // -----------------------------------------------------------------
         // Admin: Users CRUD
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/users', ['App\Controllers\UsersController', 'index']);
-        $r->addRoute('GET', '/users/create', ['App\Controllers\UsersController', 'createForm']);
-        $r->addRoute('POST', '/users/create', ['App\Controllers\UsersController', 'create']);
-        $r->addRoute('GET', '/users/{id:\d+}/edit', ['App\Controllers\UsersController', 'editForm']);
-        $r->addRoute('POST', '/users/{id:\d+}/edit', ['App\Controllers\UsersController', 'update']);
-        $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\UsersController', 'delete']);
+        $r->addRoute('GET', '/users', ['App\Controllers\Users\UsersController', 'index']);
+        $r->addRoute('GET', '/users/create', ['App\Controllers\Users\UsersController', 'createForm']);
+        $r->addRoute('POST', '/users/create', ['App\Controllers\Users\UsersController', 'create']);
+        $r->addRoute('GET', '/users/{id:\d+}/edit', ['App\Controllers\Users\UsersController', 'editForm']);
+        $r->addRoute('POST', '/users/{id:\d+}/edit', ['App\Controllers\Users\UsersController', 'update']);
+        $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\Users\UsersController', 'delete']);
 
         // -----------------------------------------------------------------
         // Frontend: homepage + public pages
         // -----------------------------------------------------------------
-        $r->addRoute('GET', '/', ['App\Controllers\PageController', 'home']);
-        $r->addRoute('GET', '/home', ['App\Controllers\PageController', 'home']);
-        $r->addRoute('GET', '/stories', ['App\Controllers\PageController', 'overview']);
-        $r->addRoute('GET', '/story', ['App\Controllers\PageController', 'overview']);
-        $r->addRoute('GET', '/stories/schedule', ['App\Controllers\PageController', 'schedule']);
-        $r->addRoute('GET', '/story/schedule', ['App\Controllers\PageController', 'schedule']);
-        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\EventController', 'show']);
-        $r->addRoute('GET', '/story/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/', ['App\Controllers\Page\PageController', 'home']);
+        $r->addRoute('GET', '/home', ['App\Controllers\Page\PageController', 'home']);
+        $r->addRoute('GET', '/stories', ['App\Controllers\Page\PageController', 'overview']);
+        $r->addRoute('GET', '/story', ['App\Controllers\Page\PageController', 'overview']);
+        $r->addRoute('GET', '/stories/schedule', ['App\Controllers\Page\PageController', 'schedule']);
+        $r->addRoute('GET', '/story/schedule', ['App\Controllers\Page\PageController', 'schedule']);
+        $r->addRoute('GET', '/stories/{slug}', ['App\Controllers\Event\EventController', 'show']);
+        $r->addRoute('GET', '/story/{slug}', ['App\Controllers\Event\EventController', 'show']);
 
         $r->addRoute(
             'GET',
             '/{slug:yummy|jazz|dance|history}',
-            ['App\Controllers\PageController', 'overview']
+            ['App\Controllers\Page\PageController', 'overview']
         );
 
-        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\EventController', 'show']);
-        $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/yummy/{slug}', ['App\Controllers\Event\EventController', 'show']);
+        $r->addRoute('GET', '/jazz/{slug}', ['App\Controllers\Event\EventController', 'show']);
         $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Artist\ArtistController', 'detail']);
-        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\EventController', 'show']);
+        $r->addRoute('GET', '/history/{slug}', ['App\Controllers\Event\EventController', 'show']);
 
         // -----------------------------------------------------------------
         // Admin: Supporting entities CMS
@@ -156,16 +156,16 @@ try {
         $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/delete', ['App\Controllers\Admin\JazzAdminController', 'deleteEvent']);
         $r->addRoute('GET', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'editEventPage']);
         $r->addRoute('POST', '/admin/jazz/events/{id:\d+}/page', ['App\Controllers\Admin\JazzAdminController', 'updateEventPage']);
-        $r->addRoute('GET', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'edit']);
-        $r->addRoute('POST', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'update']);
-        $r->addRoute('GET', '/admin/story/events', ['App\Controllers\Admin\StoryAdminController', 'showEvents']);
-        $r->addRoute('GET', '/admin/story/events/create', ['App\Controllers\Admin\StoryAdminController', 'showCreateEventForm']);
-        $r->addRoute('POST', '/admin/story/events/store', ['App\Controllers\Admin\StoryAdminController', 'storeEvent']);
-        $r->addRoute('GET', '/admin/story/events/{id:\d+}/edit', ['App\Controllers\Admin\StoryAdminController', 'editEvent']);
-        $r->addRoute('POST', '/admin/story/events/{id:\d+}/update', ['App\Controllers\Admin\StoryAdminController', 'updateEvent']);
-        $r->addRoute('POST', '/admin/story/events/{id:\d+}/delete', ['App\Controllers\Admin\StoryAdminController', 'deleteEvent']);
-        $r->addRoute('GET', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'editEventPage']);
-        $r->addRoute('POST', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'updateEventPage']);
+        $r->addRoute('GET', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'showLandingPageEditor']);
+        $r->addRoute('POST', '/admin/story', ['App\Controllers\Admin\StoryAdminController', 'saveLandingPage']);
+        $r->addRoute('GET', '/admin/story/events', ['App\Controllers\Admin\StoryAdminController', 'showEventList']);
+        $r->addRoute('GET', '/admin/story/events/create', ['App\Controllers\Admin\StoryAdminController', 'showCreateEventEditor']);
+        $r->addRoute('POST', '/admin/story/events/store', ['App\Controllers\Admin\StoryAdminController', 'createEvent']);
+        $r->addRoute('GET', '/admin/story/events/{id:\d+}/edit', ['App\Controllers\Admin\StoryAdminController', 'showEditEventEditor']);
+        $r->addRoute('POST', '/admin/story/events/{id:\d+}/update', ['App\Controllers\Admin\StoryAdminController', 'saveEvent']);
+        $r->addRoute('POST', '/admin/story/events/{id:\d+}/delete', ['App\Controllers\Admin\StoryAdminController', 'removeEvent']);
+        $r->addRoute('GET', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'showEventDetailPageEditor']);
+        $r->addRoute('POST', '/admin/story/events/{id:\d+}/page', ['App\Controllers\Admin\StoryAdminController', 'saveEventDetailPage']);
         $r->addRoute('GET', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'edit']);
         $r->addRoute('POST', '/admin/yummy', ['App\Controllers\Admin\YummyAdminController', 'update']);
         $r->addRoute('GET', '/admin/yummy/events', ['App\Controllers\Admin\YummyAdminController', 'showEvents']);
@@ -207,7 +207,7 @@ try {
         // Admin: Page Sections CMS
         // -----------------------------------------------------------------
 
-        $r->addRoute('GET', '/under-construction', ['App\Controllers\PageController', 'underConstruction']);
+        $r->addRoute('GET', '/under-construction', ['App\Controllers\Page\PageController', 'underConstruction']);
     });
 
     $httpMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -251,11 +251,3 @@ try {
     require __DIR__ . '/../src/Views/Shared/error.php';
     exit;
 }
-
-
-
-
-
-
-
-

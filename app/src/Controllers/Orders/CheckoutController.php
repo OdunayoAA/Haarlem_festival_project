@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Orders;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
@@ -32,7 +32,7 @@ final class CheckoutController extends Controller
                 'viewModel' => CheckoutPageViewModel::fromCheckout($this->checkoutService->getCheckout($userId)),
                 'csrfToken' => $this->csrfToken(),
             ]);
-        } catch (ConflictException|NotFoundException $exception) {
+        } catch (ConflictException | NotFoundException $exception) {
             $this->fail('/cart', $exception->getMessage());
         }
     }

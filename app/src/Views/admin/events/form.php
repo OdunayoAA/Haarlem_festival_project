@@ -22,7 +22,7 @@ $renderSelectOptions = static function (array $options, string $selectedValue): 
 
 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
 
-<?php require __DIR__ . '/_event_basics.php'; ?>
-<?php require __DIR__ . '/_event_detail_media.php'; ?>
-<?php require __DIR__ . '/_event_sessions.php'; ?>
+<?php require __DIR__ . '/event_basics.php'; ?>
+<?php require __DIR__ . '/event_detail_media.php'; ?>
+<?php require __DIR__ . '/event_sessions.php'; ?>
 

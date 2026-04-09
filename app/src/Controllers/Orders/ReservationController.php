@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Orders;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
@@ -36,7 +36,7 @@ final class ReservationController extends Controller
             $this->requireCsrfToken();
             $this->orderService->updateReservationDetails($userId, $orderItemId, $adults, $children, $dietary);
             $this->ok('/cart', 'Reservation updated.');
-        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail('/cart', $exception->getMessage());
         }
     }
@@ -65,7 +65,7 @@ final class ReservationController extends Controller
             $this->requireCsrfToken();
             $this->orderService->addReservationSelectionToCart($userId, $sessionId, $adults, $children, $dietary);
             $this->ok('/cart', 'Reservation added to cart.');
-        } catch (ValidationException|NotFoundException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | NotFoundException | ConflictException | ForbiddenException $exception) {
             $this->fail($_SERVER['HTTP_REFERER'] ?? '/cart', $exception->getMessage());
         }
     }

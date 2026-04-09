@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Admin\Support;
+namespace App\Services\Admin\Event;
 
 use App\Enum\EventType;
 use App\Models\Admin\Content\AdminUploadedFile;
@@ -16,7 +16,7 @@ use App\Repositories\Event\EventRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 
-final class EventFormValidator
+final class EventCrudValidator
 {
     public static function createDefault(): self
     {

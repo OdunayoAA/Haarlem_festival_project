@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Admin\Support;
+namespace App\Services\Admin\Event;
 
 use App\Enum\EventType;
 use App\Exceptions\ConflictException;
@@ -14,6 +14,8 @@ use App\Models\Admin\Event\AdminEventMediaInput;
 use App\Models\Admin\Event\AdminEventSessionInput;
 use App\Models\Admin\Event\AdminEventSummary;
 use App\Models\Admin\Event\AdminEventTicketPriceInput;
+use App\Models\Database\Content\Page;
+use App\Models\Database\Content\PageSection;
 use App\Models\Database\Event\Event;
 use App\Repositories\Artist\ArtistRepository;
 use App\Repositories\Artist\IArtistRepository;
@@ -31,12 +33,10 @@ use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
 use App\Repositories\TicketType\ITicketTypeRepository;
 use App\Repositories\TicketType\TicketTypeRepository;
-use App\Services\Admin\Support\EventFormValidator;
-use App\Services\Admin\Support\EventMediaCatalog;
-use App\Services\Admin\Support\EventPageStore;
-use App\Services\Admin\Support\EventSessionStore;
+use App\Services\Session\ISessionService;
+use App\Services\Session\SessionService;
 
-final class EventCrudWorkflow
+final class EventCrudService
 {
     public static function createDefault(EventType $eventType): self
     {
@@ -50,10 +50,8 @@ final class EventCrudWorkflow
             new ImageRepository(),
             new PageRepository(),
             new PageSectionRepository(),
-            EventFormValidator::createDefault(),
-            EventSessionStore::createDefault(),
-            EventPageStore::createDefault(),
-            new EventMediaCatalog(),
+            EventCrudValidator::createDefault(),
+            SessionService::createDefault(),
         );
     }
 
@@ -67,10 +65,8 @@ final class EventCrudWorkflow
         private IImageRepository $imageRepository,
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
-        private EventFormValidator $validator,
-        private EventSessionStore $sessionStore,
-        private EventPageStore $pageStore,
-        private EventMediaCatalog $mediaCatalog,
+        private EventCrudValidator $validator,
+        private ISessionService $sessionService,
     ) {}
 
     /**
@@ -113,9 +109,9 @@ final class EventCrudWorkflow
         $input = $this->storeUploadedAssets($state->input, $this->buildEmptyInput());
         $eventId = $this->eventRepository->create($this->toEventModel(null, $input, $userId));
         $event = $this->requireEvent($eventId);
-        $this->sessionStore->sync($eventId, $input->sessions);
+        $this->saveSessions($eventId, $input->sessions);
         $this->syncStoredMediaSlots($eventId, $input->media);
-        $this->pageStore->ensure($event, $userId);
+        $this->syncDetailPage($event, $userId);
         return $eventId;
     }
 
@@ -125,9 +121,9 @@ final class EventCrudWorkflow
         $event = $this->requireEvent((int) $state->id);
         $input = $this->storeUploadedAssets($state->input, $this->mapInput($event));
         $saved = $this->eventRepository->update($this->toEventModel((int) $event->id, $input, $event->created_by));
-        $this->sessionStore->sync((int) $event->id, $input->sessions);
+        $this->saveSessions((int) $event->id, $input->sessions);
         $this->syncStoredMediaSlots((int) $event->id, $input->media);
-        $this->pageStore->ensure($this->requireEvent((int) $event->id), $event->created_by);
+        $this->syncDetailPage($this->requireEvent((int) $event->id), $event->created_by);
         return $saved;
     }
 
@@ -135,7 +131,7 @@ final class EventCrudWorkflow
     public function delete(int $eventId): void
     {
         $event = $this->requireEvent($eventId);
-        $this->pageStore->delete((int) $event->id);
+        $this->deleteDetailPage((int) $event->id);
         $this->imageRepository->deleteByEventId((int) $event->id);
         $this->eventRepository->delete((int) $event->id);
     }
@@ -178,7 +174,7 @@ final class EventCrudWorkflow
             promoVideoUrl: '',
             promoVideoThumbnail: '',
             sessions: [],
-            media: $this->mediaCatalog->defaults($this->eventType),
+            media: $this->defaultMediaSlots($this->eventType),
         );
     }
 
@@ -198,9 +194,133 @@ final class EventCrudWorkflow
     private function mapInput(Event $event): AdminEventFormInput
     {
         $ticketTypes = $this->ticketTypeRepository->findAll();
-        $sessions = $this->sessionStore->forEvent((int) $event->id, $ticketTypes);
-        $media = $this->mediaCatalog->defaults($this->eventType, $this->loadStoredMediaValues((int) $event->id));
+        $sessions = $this->findSessions((int) $event->id, $ticketTypes);
+        $media = $this->defaultMediaSlots($this->eventType, $this->loadStoredMediaValues((int) $event->id));
         return new AdminEventFormInput(eventTypeId: $event->event_type_id, title: $event->title, description: (string) ($event->description ?? ''), heroImage: (string) ($event->hero_image ?? ''), promoVideoUrl: (string) ($event->promo_video_url ?? ''), promoVideoThumbnail: (string) ($event->promo_video_thumbnail ?? ''), sessions: $sessions, media: $media);
+    }
+
+    /**
+     * @param \App\Models\Database\Commerce\TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    // Loads the typed session rows for the selected event domain. //
+    private function findSessions(int $eventId, array $ticketTypes): array
+    {
+        return match ($this->eventType) {
+            EventType::Jazz => $this->sessionService->findJazzSessions($eventId, $ticketTypes),
+            EventType::Stories => $this->sessionService->findStorySessions($eventId, $ticketTypes),
+            EventType::Yummy => $this->sessionService->findYummySessions($eventId, $ticketTypes),
+            EventType::History => $this->sessionService->findHistorySessions($eventId, $ticketTypes),
+            EventType::Dance => $this->sessionService->findDanceSessions($eventId, $ticketTypes),
+        };
+    }
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    // Saves the typed session rows for the selected event domain. //
+    private function saveSessions(int $eventId, array $sessions): void
+    {
+        match ($this->eventType) {
+            EventType::Jazz => $this->sessionService->saveJazzSessions($eventId, $sessions),
+            EventType::Stories => $this->sessionService->saveStorySessions($eventId, $sessions),
+            EventType::Yummy => $this->sessionService->saveYummySessions($eventId, $sessions),
+            EventType::History => $this->sessionService->saveHistorySessions($eventId, $sessions),
+            EventType::Dance => $this->sessionService->saveDanceSessions($eventId, $sessions),
+        };
+    }
+
+    // Creates or updates the linked detail page for one stored event. //
+    private function syncDetailPage(Event $event, int $userId): void
+    {
+        if ($event->event_type_id === EventType::Dance->id()) {
+            $this->deleteDetailPage((int) ($event->id ?? 0));
+            return;
+        }
+
+        $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
+        $page === null ? $this->createDetailPage($event, $userId) : $this->updateDetailPage($page, $event, $userId);
+    }
+
+    // Deletes the linked detail page for one event. //
+    private function deleteDetailPage(int $eventId): void
+    {
+        $page = $this->pageRepository->findByEventId($eventId);
+
+        if ($page?->id === null) {
+            return;
+        }
+
+        $this->pageSectionRepository->deleteByPageId($page->id);
+        $this->pageRepository->delete($page->id);
+    }
+
+    // Creates the linked detail page and its fixed sections. //
+    private function createDetailPage(Event $event, int $userId): void
+    {
+        $definitionId = $this->loadDefinitionId($event->event_type_id);
+        $page = new Page(id: null, page_definition_id: $definitionId, event_id: $event->id, event_type_id: $event->event_type_id, title: $event->title, slug: $event->slug, created_by: $userId);
+        $pageId = $this->pageRepository->create($page);
+        $this->seedDetailSections($pageId, $this->loadDefinitionCode($definitionId));
+    }
+
+    // Updates the linked detail page metadata row. //
+    private function updateDetailPage(Page $page, Event $event, int $userId): void
+    {
+        $page->page_definition_id = $this->loadDefinitionId($event->event_type_id);
+        $page->event_id = $event->id;
+        $page->event_type_id = $event->event_type_id;
+        $page->title = $event->title;
+        $page->slug = $event->slug;
+        $page->created_by = $page->created_by > 0 ? $page->created_by : $userId;
+        $this->pageRepository->update($page);
+    }
+
+    // Loads the fixed detail page definition id for one event type. //
+    private function loadDefinitionId(int $eventTypeId): int
+    {
+        $definitionId = $this->pageRepository->findEventDetailPageDefinitionId($eventTypeId);
+
+        if ($definitionId !== null) {
+            return $definitionId;
+        }
+
+        throw new ConflictException('The fixed detail page definition is missing for this event type.');
+    }
+
+    // Loads the fixed detail definition code for one page definition id. //
+    private function loadDefinitionCode(int $definitionId): string
+    {
+        $code = $this->pageRepository->findPageDefinitionCodeById($definitionId);
+
+        if ($code !== null && $code !== '') {
+            return $code;
+        }
+
+        throw new ConflictException('The fixed detail page definition code could not be loaded.');
+    }
+
+    // Seeds the fixed detail section rows for a new linked page. //
+    private function seedDetailSections(int $pageId, string $definitionCode): void
+    {
+        foreach ($this->sectionTypes($definitionCode) as $index => $type) {
+            $this->pageSectionRepository->create(new PageSection(page_id: $pageId, section_type: $type, sort_order: $index + 1));
+        }
+    }
+
+    /**
+     * @return string[]
+     */
+    // Loads the fixed section types for one event detail definition. //
+    private function sectionTypes(string $definitionCode): array
+    {
+        return match ($definitionCode) {
+            'detail-jazz-event' => ['event_hero', 'event_meta', 'event_description', 'albums_highlights', 'gallery'],
+            'detail-stories-event' => ['hero', 'story_info_panels', 'story_highlights', 'story_media_schedule', 'gallery'],
+            'detail-yummy-event' => ['hero', 'about_us', 'sessions_timing', 'pricing', 'chef', 'gallery', 'reservation'],
+            'detail-history-event' => ['history_detail_hero', 'history_detail_explore', 'history_detail_significance', 'history_detail_relevance', 'history_detail_location'],
+            default => [],
+        };
     }
 
     // Loads the stored image values keyed by image type. //
@@ -208,7 +328,7 @@ final class EventCrudWorkflow
     {
         $values = [];
 
-        foreach ($this->imageRepository->findByEventAndTypes($eventId, array_map(static fn(AdminEventMediaInput $slot): string => $slot->imageType, $this->mediaCatalog->defaults($this->eventType))) as $image) {
+        foreach ($this->imageRepository->findByEventAndTypes($eventId, array_map(static fn(AdminEventMediaInput $slot): string => $slot->imageType, $this->defaultMediaSlots($this->eventType))) as $image) {
             $values[$image->imageType] = $image->fileName;
         }
 
@@ -239,7 +359,7 @@ final class EventCrudWorkflow
     private function mapRequestMediaSlots(array $post, array $files, array $fallback): array
     {
         $current = (array) ($post['media_slot_current'] ?? []);
-        $defaults = $this->mediaCatalog->defaults($this->eventType, []);
+        $defaults = $this->defaultMediaSlots($this->eventType);
         $items = [];
 
         foreach ($defaults as $index => $slot) {
@@ -247,6 +367,49 @@ final class EventCrudWorkflow
         }
 
         return $items;
+    }
+
+    /**
+     * @return AdminEventMediaInput[]
+     */
+    // Loads the fixed media slots for one event domain. //
+    private function defaultMediaSlots(EventType $eventType, array $currentValues = []): array
+    {
+        return array_map(fn(array $slot): AdminEventMediaInput => $this->newMediaSlot($slot, $currentValues), $this->mediaDefinitions($eventType));
+    }
+
+    // Builds one fixed media slot row. //
+    private function newMediaSlot(array $slot, array $currentValues): AdminEventMediaInput
+    {
+        return new AdminEventMediaInput($slot['type'], $slot['label'], $slot['help'], trim((string) ($currentValues[$slot['type']] ?? '')));
+    }
+
+    /**
+     * @return array<int, array{type:string,label:string,help:string}>
+     */
+    // Loads the fixed media definitions for one event domain. //
+    private function mediaDefinitions(EventType $eventType): array
+    {
+        return match ($eventType) {
+            EventType::Jazz => [
+                ['type' => 'detail_hero', 'label' => 'Detail Hero Image', 'help' => 'Used by the Jazz detail hero banner.'],
+                ['type' => 'gallery_1', 'label' => 'Gallery Image 1', 'help' => 'Used in the Jazz photo gallery.'],
+                ['type' => 'gallery_2', 'label' => 'Gallery Image 2', 'help' => 'Used in the Jazz photo gallery.'],
+                ['type' => 'gallery_3', 'label' => 'Gallery Image 3', 'help' => 'Used in the Jazz photo gallery.'],
+            ],
+            EventType::Yummy => [
+                ['type' => 'hero_section_bg', 'label' => 'Hero Image', 'help' => 'Used by the Yummy detail hero image.'],
+                ['type' => 'sessions_timing_image', 'label' => 'Sessions Image', 'help' => 'Used beside the sessions and timing block.'],
+                ['type' => 'pricing_section_img_1', 'label' => 'Pricing Image 1', 'help' => 'Used in the Yummy pricing collage.'],
+                ['type' => 'pricing_section_img_2', 'label' => 'Pricing Image 2', 'help' => 'Used in the Yummy pricing collage.'],
+                ['type' => 'pricing_section_img_3', 'label' => 'Pricing Image 3', 'help' => 'Used in the Yummy pricing collage.'],
+                ['type' => 'restaurant_entrance', 'label' => 'Gallery Image 1', 'help' => 'Used in the Yummy gallery section.'],
+                ['type' => 'interior_seating_area', 'label' => 'Gallery Image 2', 'help' => 'Used in the Yummy gallery section.'],
+                ['type' => 'dish', 'label' => 'Gallery Image 3', 'help' => 'Used in the Yummy gallery section.'],
+                ['type' => 'decoration', 'label' => 'Gallery Image 4', 'help' => 'Used in the Yummy gallery section.'],
+            ],
+            default => [],
+        };
     }
 
     /**

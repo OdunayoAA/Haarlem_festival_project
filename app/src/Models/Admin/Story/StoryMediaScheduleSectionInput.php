@@ -7,7 +7,6 @@ use App\Models\Admin\Content\AdminUploadedFile;
 final class StoryMediaScheduleSectionInput
 {
     public function __construct(
-        public readonly int $sectionId,
         public readonly string $mediaLeftTitle,
         public readonly string $mediaLeftImage,
         public readonly string $mediaLeftImageAlt,

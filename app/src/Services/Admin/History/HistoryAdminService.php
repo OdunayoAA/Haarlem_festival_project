@@ -14,23 +14,23 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Event\EventCrudService;
 use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
-use App\Services\Admin\Support\EventCrudWorkflow;
 
 final class HistoryAdminService implements IHistoryAdminService
 {
     private const LANDING_CODE = 'landing-history';
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudWorkflow::createDefault(EventType::History), HistoryDetailPageService::createDefault());
+        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::History), HistoryDetailPageService::createDefault());
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private AdminSectionUpdater $sectionUpdater,
-        private EventCrudWorkflow $events,
+        private EventCrudService $events,
         private IHistoryDetailPageService $detailPages,
     ) {}
 

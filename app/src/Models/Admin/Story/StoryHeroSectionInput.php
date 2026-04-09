@@ -7,7 +7,6 @@ use App\Models\Admin\Content\AdminUploadedFile;
 final class StoryHeroSectionInput
 {
     public function __construct(
-        public readonly int $sectionId,
         public readonly string $imageUrl,
         public readonly string $backLabel,
         public readonly string $paragraphOne,

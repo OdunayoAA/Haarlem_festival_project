@@ -19,7 +19,7 @@
             <?php
             $sessionFieldIndex = (string) $sessionIndex;
             $sessionDisplayIndex = $sessionIndex + 1;
-            require __DIR__ . '/_session_item.php';
+            require __DIR__ . '/session_item.php';
             ?>
             <?php endforeach; ?>
         </div>
@@ -29,7 +29,7 @@
             $session = $viewModel->emptySession;
             $sessionFieldIndex = '__INDEX__';
             $sessionDisplayIndex = 1;
-            require __DIR__ . '/_session_item.php';
+            require __DIR__ . '/session_item.php';
             ?>
         </template>
     </div>

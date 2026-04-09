@@ -4,6 +4,7 @@ namespace App\ViewModels\Admin\Events;
 
 use App\Enum\EventType;
 use App\Models\Admin\Event\AdminEventSummary;
+use App\ViewModels\Admin\AdminLinkActionViewModel;
 
 final class EventListItemViewModel
 {
@@ -12,12 +13,11 @@ final class EventListItemViewModel
         public readonly string $title,
         public readonly string $slug,
         public readonly string $eventType,
-        public readonly string $heroImage,
         public readonly bool $hasDetailPage,
+        public readonly string $statusLabel,
         public readonly string $detailPageLabel,
         public readonly int $sectionsCount,
-        public readonly string $editUrl,
-        public readonly string $detailEditUrl,
+        public readonly array $actions,
         public readonly string $deleteAction,
     ) {}
 
@@ -32,14 +32,26 @@ final class EventListItemViewModel
             title: $event->title,
             slug: $event->slug,
             eventType: $event->eventTypeName ?? $eventType?->value ?? 'Event',
-            heroImage: trim((string) ($event->hero_image ?? '')),
             hasDetailPage: $summary->pageId !== null,
+            statusLabel: $summary->pageId !== null ? 'Detail page ready' : 'Event only',
             detailPageLabel: $summary->pageId !== null ? 'Page ' . $summary->pageId : 'Detail page will be created automatically',
             sectionsCount: $summary->sectionsCount,
-            editUrl: $routeBase . '/' . (int) ($event->id ?? 0) . '/edit',
-            detailEditUrl: self::detailEditUrl($eventType, (int) ($event->id ?? 0)),
+            actions: self::actions($eventType, $routeBase, (int) ($event->id ?? 0)),
             deleteAction: $routeBase . '/' . (int) ($event->id ?? 0) . '/delete',
         );
+    }
+
+    /**
+     * @return AdminLinkActionViewModel[]
+     */
+    private static function actions(?EventType $eventType, string $routeBase, int $eventId): array
+    {
+        $actions = [new AdminLinkActionViewModel($routeBase . '/' . $eventId . '/edit', 'Edit Event', 'btn btn-dark')];
+        $detailEditUrl = self::detailEditUrl($eventType, $eventId);
+        if ($detailEditUrl !== '') {
+            $actions[] = new AdminLinkActionViewModel($detailEditUrl, 'Edit Detail Page', 'btn btn-outline-dark');
+        }
+        return $actions;
     }
 
     // Resolves the fixed domain route base for one event type. //

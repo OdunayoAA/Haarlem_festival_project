@@ -2,7 +2,10 @@
 
 namespace App\Services\Session;
 
+use App\Models\Admin\Event\AdminEventSessionInput;
 use App\Models\Database\Event\Session;
+use App\Models\Database\Commerce\TicketType;
+
 interface ISessionService
 {
     /**
@@ -28,4 +31,59 @@ interface ISessionService
     public function delete(int $id): bool;
 
     public function deleteByEventId(int $eventId): bool;
+
+    /**
+     * @param TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    public function findJazzSessions(int $eventId, array $ticketTypes): array;
+
+    /**
+     * @param TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    public function findStorySessions(int $eventId, array $ticketTypes): array;
+
+    /**
+     * @param TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    public function findYummySessions(int $eventId, array $ticketTypes): array;
+
+    /**
+     * @param TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    public function findHistorySessions(int $eventId, array $ticketTypes): array;
+
+    /**
+     * @param TicketType[] $ticketTypes
+     * @return AdminEventSessionInput[]
+     */
+    public function findDanceSessions(int $eventId, array $ticketTypes): array;
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    public function saveJazzSessions(int $eventId, array $sessions): void;
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    public function saveStorySessions(int $eventId, array $sessions): void;
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    public function saveYummySessions(int $eventId, array $sessions): void;
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    public function saveHistorySessions(int $eventId, array $sessions): void;
+
+    /**
+     * @param AdminEventSessionInput[] $sessions
+     */
+    public function saveDanceSessions(int $eventId, array $sessions): void;
 }

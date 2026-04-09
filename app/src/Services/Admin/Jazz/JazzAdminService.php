@@ -14,23 +14,23 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Event\EventCrudService;
 use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
-use App\Services\Admin\Support\EventCrudWorkflow;
 
 final class JazzAdminService implements IJazzAdminService
 {
     private const LANDING_CODE = 'landing-jazz';
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudWorkflow::createDefault(EventType::Jazz), JazzDetailPageService::createDefault());
+        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::Jazz), JazzDetailPageService::createDefault());
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private AdminSectionUpdater $sectionUpdater,
-        private EventCrudWorkflow $events,
+        private EventCrudService $events,
         private IJazzDetailPageService $detailPages,
     ) {}
 

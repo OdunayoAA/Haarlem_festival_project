@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Users;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
@@ -9,7 +9,7 @@ use App\Exceptions\ValidationException;
 use App\Framework\Controller;
 use App\Models\Admin\Cms\CmsUploadedFile;
 use App\Models\Admin\User\UserAdminFilter;
-use App\Models\Database\User\UserProfileUpdateInput;
+use App\Models\User\UserProfileUpdateInput;
 use App\Services\User\IUserService;
 use App\Services\User\UserService;
 use App\ViewModels\Admin\UserAdminIndexViewModel;
@@ -61,7 +61,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->updateProfileDetails($this->sessionUserId(), $input);
             $this->ok('/profile', 'Profile details updated.');
-        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | ConflictException | ForbiddenException $exception) {
             $this->error($exception->getMessage());
 
             try {
@@ -86,7 +86,7 @@ final class UsersController extends Controller
             $uploadedFile = CmsUploadedFile::fromArray($_FILES['profile_image'] ?? null);
             $this->userService->updateProfileImage($this->sessionUserId(), $uploadedFile);
             $this->ok('/profile', 'Profile image updated.');
-        } catch (ValidationException|ConflictException|ForbiddenException|NotFoundException $exception) {
+        } catch (ValidationException | ConflictException | ForbiddenException | NotFoundException $exception) {
             $this->fail('/profile', $exception->getMessage());
         }
     }
@@ -124,7 +124,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->create($_POST);
             $this->ok('/users', 'User created');
-        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | ConflictException | ForbiddenException $exception) {
             $this->error($exception->getMessage());
             $viewModel = UsersViewModel::createUser();
             $viewModel->fillFromPost($_POST);
@@ -157,7 +157,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->update((int) ($vars['id'] ?? 0), $_POST);
             $this->ok('/users', 'User updated');
-        } catch (ValidationException|ConflictException|ForbiddenException $exception) {
+        } catch (ValidationException | ConflictException | ForbiddenException $exception) {
             $this->error($exception->getMessage());
 
             try {
@@ -182,7 +182,7 @@ final class UsersController extends Controller
             $this->requireCsrfToken();
             $this->userService->delete((int) ($vars['id'] ?? 0));
             $this->ok('/users', 'User deleted');
-        } catch (ValidationException|ConflictException|ForbiddenException|NotFoundException $exception) {
+        } catch (ValidationException | ConflictException | ForbiddenException | NotFoundException $exception) {
             $this->fail('/users', $exception->getMessage());
         }
     }

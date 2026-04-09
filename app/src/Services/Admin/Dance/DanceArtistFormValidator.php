@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Admin\Support;
+namespace App\Services\Admin\Dance;
 
 use App\Enum\ArtistType;
 use App\Models\Admin\Artist\AdminArtistFormErrors;

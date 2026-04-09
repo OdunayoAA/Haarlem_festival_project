@@ -4,6 +4,8 @@ namespace App\ViewModels\Admin\Events;
 
 use App\Enum\EventType;
 use App\Models\Admin\Event\AdminEventSummary;
+use App\ViewModels\Admin\AdminLinkActionViewModel;
+use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class EventIndexViewModel
 {
@@ -19,7 +21,7 @@ final class EventIndexViewModel
         public readonly string $heading,
         public readonly string $intro,
         public readonly string $routeBase,
-        public readonly bool $showArtistsLink,
+        public readonly array $heroActions,
         public readonly string $title,
         public readonly string $css = '/css/admin/cms-dashboard.css',
     ) {}
@@ -33,16 +35,33 @@ final class EventIndexViewModel
         $items = array_map(static fn(AdminEventSummary $summary): EventListItemViewModel => EventListItemViewModel::fromSummary($summary), $summaries);
         return new self(
             items: $items,
-            eventTypeOptions: [],
-            selectedEventTypeId: '',
+            eventTypeOptions: self::eventTypeOptions($eventType),
+            selectedEventTypeId: (string) $eventType->id(),
             totalEvents: count($items),
             eventsWithPages: count(array_filter($items, static fn(EventListItemViewModel $item): bool => $item->hasDetailPage)),
             heading: $eventType->value . ' Events',
             intro: self::intro($eventType),
             routeBase: self::routeBase($eventType),
-            showArtistsLink: $eventType === EventType::Dance,
+            heroActions: self::heroActions($eventType),
             title: $eventType->value . ' Events - Haarlem Festival CMS',
         );
+    }
+
+    /**
+     * @return AdminLinkActionViewModel[]
+     */
+    private static function heroActions(EventType $eventType): array
+    {
+        $actions = [
+            new AdminLinkActionViewModel('/admin/cms', 'Back to Dashboard', 'btn btn-outline-light btn-lg'),
+            new AdminLinkActionViewModel(self::routeBase($eventType) . '/create', 'Create Event', 'btn btn-light btn-lg'),
+        ];
+
+        if ($eventType === EventType::Dance) {
+            $actions[] = new AdminLinkActionViewModel('/admin/dance/artists', 'Manage Dance Artists', 'btn btn-outline-light btn-lg');
+        }
+
+        return $actions;
     }
 
     // Resolves the event library intro copy for one domain. //
@@ -57,5 +76,16 @@ final class EventIndexViewModel
     private static function routeBase(EventType $eventType): string
     {
         return '/admin/' . ($eventType === EventType::Stories ? 'story' : strtolower($eventType->value)) . '/events';
+    }
+
+    /**
+     * @return AdminSelectOptionViewModel[]
+     */
+    private static function eventTypeOptions(EventType $selected): array
+    {
+        return array_map(
+            static fn(EventType $type): AdminSelectOptionViewModel => new AdminSelectOptionViewModel(self::routeBase($type), $type->label(), $type === $selected),
+            EventType::cases(),
+        );
     }
 }

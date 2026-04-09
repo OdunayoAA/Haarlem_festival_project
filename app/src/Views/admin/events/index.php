@@ -25,11 +25,19 @@ require_once __DIR__ . '/../../partials/navbar.php';
                 </div>
 
                 <div class="cms-dashboard-actions">
-                    <a href="/admin/cms" class="btn btn-outline-light btn-lg">Back to Dashboard</a>
-                    <a href="<?= htmlspecialchars($viewModel->routeBase) ?>/create" class="btn btn-light btn-lg">Create Event</a>
-                    <?php if ($viewModel->showArtistsLink): ?>
-                    <a href="/admin/dance/artists" class="btn btn-outline-light btn-lg">Manage Dance Artists</a>
-                    <?php endif; ?>
+                    <div class="cms-dashboard-filter">
+                        <label for="event-type-filter" class="form-label text-white mb-2">Filter by event type</label>
+                        <select id="event-type-filter" class="form-select" onchange="if (this.value !== '') { window.location.href = this.value; }">
+                            <?php foreach ($viewModel->eventTypeOptions as $option): ?>
+                                <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? ' selected' : '' ?>>
+                                    <?= htmlspecialchars($option->label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <?php foreach ($viewModel->heroActions as $action): ?>
+                        <a href="<?= htmlspecialchars($action->url) ?>" class="<?= htmlspecialchars($action->cssClass) ?>"><?= htmlspecialchars($action->label) ?></a>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -55,39 +63,38 @@ require_once __DIR__ . '/../../partials/navbar.php';
         </div>
 
         <?php if ($viewModel->items === []): ?>
-        <div class="cms-dashboard-empty">No events have been created yet.</div>
+            <div class="cms-dashboard-empty">No events have been created yet.</div>
         <?php else: ?>
-        <div class="cms-dashboard-grid">
-            <?php foreach ($viewModel->items as $item): ?>
-            <article class="cms-page-card<?= $item->hasDetailPage ? ' cms-page-card--detail' : '' ?>">
-                <div class="cms-page-card__top">
-                    <span class="cms-page-card__kind"><?= htmlspecialchars($item->eventType) ?></span>
-                    <span class="cms-page-card__badge"><?= htmlspecialchars($item->hasDetailPage ? 'Detail page ready' : 'Event only') ?></span>
-                </div>
+            <div class="cms-dashboard-grid">
+                <?php foreach ($viewModel->items as $item): ?>
+                    <article class="cms-page-card<?= $item->hasDetailPage ? ' cms-page-card--detail' : '' ?>">
+                        <div class="cms-page-card__top">
+                            <span class="cms-page-card__kind"><?= htmlspecialchars($item->eventType) ?></span>
+                            <span class="cms-page-card__badge"><?= htmlspecialchars($item->statusLabel) ?></span>
+                        </div>
 
-                <h3><?= htmlspecialchars($item->title) ?></h3>
-                <p class="cms-page-card__slug">/<?= htmlspecialchars($item->slug) ?></p>
-                <p class="cms-page-card__meta"><?= htmlspecialchars($item->detailPageLabel) ?></p>
+                        <h3><?= htmlspecialchars($item->title) ?></h3>
+                        <p class="cms-page-card__slug">/<?= htmlspecialchars($item->slug) ?></p>
+                        <p class="cms-page-card__meta"><?= htmlspecialchars($item->detailPageLabel) ?></p>
 
-                <div class="cms-page-card__stats">
-                    <span><?= (int) $item->sectionsCount ?> sections</span>
-                    <span>Event ID <?= (int) $item->id ?></span>
-                </div>
+                        <div class="cms-page-card__stats">
+                            <span><?= (int) $item->sectionsCount ?> sections</span>
+                            <span>Event ID <?= (int) $item->id ?></span>
+                        </div>
 
-                <div class="cms-page-card__actions">
-                    <a href="<?= htmlspecialchars($item->editUrl) ?>" class="btn btn-dark">Edit Event</a>
-                    <?php if ($item->detailEditUrl !== ''): ?>
-                    <a href="<?= htmlspecialchars($item->detailEditUrl) ?>" class="btn btn-outline-dark">Edit Detail Page</a>
-                    <?php endif; ?>
-                </div>
+                        <div class="cms-page-card__actions">
+                            <?php foreach ($item->actions as $action): ?>
+                                <a href="<?= htmlspecialchars($action->url) ?>" class="<?= htmlspecialchars($action->cssClass) ?>"><?= htmlspecialchars($action->label) ?></a>
+                            <?php endforeach; ?>
+                        </div>
 
-                <form method="post" action="<?= htmlspecialchars($item->deleteAction) ?>" class="mt-3" onsubmit="return confirm('Delete this event and its linked CMS data?');">
-                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
-                    <button type="submit" class="btn btn-outline-danger w-100">Delete Event</button>
-                </form>
-            </article>
-            <?php endforeach; ?>
-        </div>
+                        <form method="post" action="<?= htmlspecialchars($item->deleteAction) ?>" class="mt-3" onsubmit="return confirm('Delete this event and its linked CMS data?');">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
+                            <button type="submit" class="btn btn-outline-danger w-100">Delete Event</button>
+                        </form>
+                    </article>
+                <?php endforeach; ?>
+            </div>
         <?php endif; ?>
     </section>
 </main>

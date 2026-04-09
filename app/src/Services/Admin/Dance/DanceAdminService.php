@@ -14,10 +14,9 @@ use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Services\Admin\Event\EventCrudService;
 use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
-use App\Services\Admin\Support\DanceArtistCrudWorkflow;
-use App\Services\Admin\Support\EventCrudWorkflow;
 
 final class DanceAdminService implements IDanceAdminService
 {
@@ -25,15 +24,15 @@ final class DanceAdminService implements IDanceAdminService
 
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudWorkflow::createDefault(EventType::Dance), DanceArtistCrudWorkflow::createDefault(), DanceArtistPageService::createDefault());
+        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudService::createDefault(EventType::Dance), DanceArtistCrudService::createDefault(), DanceArtistPageService::createDefault());
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private AdminSectionUpdater $sectionUpdater,
-        private EventCrudWorkflow $events,
-        private DanceArtistCrudWorkflow $artists,
+        private EventCrudService $events,
+        private DanceArtistCrudService $artists,
         private DanceArtistPageService $artistPages,
     ) {}
 

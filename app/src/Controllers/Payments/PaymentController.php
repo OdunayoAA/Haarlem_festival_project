@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Payments;
 
 use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;

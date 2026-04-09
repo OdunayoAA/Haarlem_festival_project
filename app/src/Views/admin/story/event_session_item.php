@@ -1,0 +1,145 @@
+<?php
+
+use App\ViewModels\Admin\Story\StoryEventSessionViewModel;
+
+/** @var StoryEventSessionViewModel $session */
+/** @var string|int $sessionFieldIndex */
+/** @var int $sessionDisplayIndex */
+
+$fieldIndex = (string) $sessionFieldIndex;
+$fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'session';
+?>
+
+<div class="card" data-session-item>
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 mb-0" data-item-label="Session"><?= 'Session ' . $sessionDisplayIndex ?></h3>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-session>Remove</button>
+        </div>
+        <input type="hidden" name="sessions[<?= htmlspecialchars($fieldIndex) ?>][id]"
+            value="<?= htmlspecialchars($session->id) ?>">
+
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_location">Location</label>
+                <select id="session_<?= htmlspecialchars($fieldId) ?>_location"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][location_id]"
+                    class="form-select <?= $session->locationError !== '' ? 'is-invalid' : '' ?>">
+                    <?php foreach ($session->locationOptions as $option): ?>
+                    <option value="<?= htmlspecialchars($option->value) ?>" <?= $option->selected ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($option->label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if ($session->locationError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->locationError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_date">Date</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_date" type="date"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][session_date]"
+                    value="<?= htmlspecialchars($session->sessionDate) ?>"
+                    class="form-control <?= $session->sessionDateError !== '' ? 'is-invalid' : '' ?>">
+                <?php if ($session->sessionDateError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->sessionDateError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_language">Language</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_language" type="text"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][language]"
+                    value="<?= htmlspecialchars($session->language) ?>" class="form-control">
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_start">Start Time</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_start" type="time"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][start_time]"
+                    value="<?= htmlspecialchars($session->startTime) ?>"
+                    class="form-control <?= $session->startTimeError !== '' ? 'is-invalid' : '' ?>">
+                <?php if ($session->startTimeError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->startTimeError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_end">End Time</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_end" type="time"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][end_time]"
+                    value="<?= htmlspecialchars($session->endTime) ?>"
+                    class="form-control <?= $session->endTimeError !== '' ? 'is-invalid' : '' ?>">
+                <?php if ($session->endTimeError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->endTimeError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_total_seats">Total
+                    Seats</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_total_seats" type="number" min="1"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][total_seats]"
+                    value="<?= htmlspecialchars($session->totalSeats) ?>"
+                    class="form-control <?= $session->totalSeatsError !== '' ? 'is-invalid' : '' ?>">
+                <?php if ($session->totalSeatsError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->totalSeatsError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_available_seats">Available
+                    Seats</label>
+                <input id="session_<?= htmlspecialchars($fieldId) ?>_available_seats" type="number" min="0"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][available_seats]"
+                    value="<?= htmlspecialchars($session->availableSeats) ?>"
+                    class="form-control <?= $session->availableSeatsError !== '' ? 'is-invalid' : '' ?>">
+                <?php if ($session->availableSeatsError !== ''): ?><div class="invalid-feedback">
+                    <?= htmlspecialchars($session->availableSeatsError) ?></div><?php endif; ?>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="session_<?= htmlspecialchars($fieldId) ?>_remarks">Remarks</label>
+                <textarea id="session_<?= htmlspecialchars($fieldId) ?>_remarks"
+                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][remarks]" rows="3"
+                    class="form-control"><?= htmlspecialchars($session->remarks) ?></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="h6 mb-0">Ticket Prices</h4>
+                <span class="small text-muted">Ticket types come from the database.</span>
+            </div>
+            <?php if ($session->ticketPricesError !== ''): ?><div class="alert alert-danger py-2">
+                <?= htmlspecialchars($session->ticketPricesError) ?></div><?php endif; ?>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ticket Type</th>
+                            <th>Base Price</th>
+                            <th>Discount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($session->ticketPrices as $priceIndex => $ticketPrice): ?>
+                        <tr>
+                            <td>
+                                <input type="hidden"
+                                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][ticket_prices][<?= (int) $priceIndex ?>][ticket_type_id]"
+                                    value="<?= htmlspecialchars($ticketPrice->ticketTypeId) ?>">
+                                <?= htmlspecialchars($ticketPrice->ticketTypeLabel) ?>
+                            </td>
+                            <td>
+                                <input type="number" min="0" step="0.01"
+                                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][ticket_prices][<?= (int) $priceIndex ?>][price]"
+                                    value="<?= htmlspecialchars($ticketPrice->price) ?>"
+                                    class="form-control <?= $ticketPrice->priceError !== '' ? 'is-invalid' : '' ?>">
+                                <?php if ($ticketPrice->priceError !== ''): ?><div class="invalid-feedback d-block">
+                                    <?= htmlspecialchars($ticketPrice->priceError) ?></div><?php endif; ?>
+                            </td>
+                            <td>
+                                <input type="number" min="0" step="0.01"
+                                    name="sessions[<?= htmlspecialchars($fieldIndex) ?>][ticket_prices][<?= (int) $priceIndex ?>][discount]"
+                                    value="<?= htmlspecialchars($ticketPrice->discount) ?>"
+                                    class="form-control <?= $ticketPrice->discountError !== '' ? 'is-invalid' : '' ?>">
+                                <?php if ($ticketPrice->discountError !== ''): ?><div class="invalid-feedback d-block">
+                                    <?= htmlspecialchars($ticketPrice->discountError) ?></div><?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

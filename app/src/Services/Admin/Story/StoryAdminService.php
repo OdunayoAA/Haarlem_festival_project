@@ -4,19 +4,33 @@ namespace App\Services\Admin\Story;
 
 use App\Enum\EventType;
 use App\Exceptions\NotFoundException;
+use App\Mappers\Story\StoryEventFormMapper;
+use App\Mappers\Story\StorySessionMapper;
 use App\Models\Admin\Content\EditablePageState;
 use App\Models\Admin\Content\EditableSectionInput;
-use App\Models\Admin\Event\AdminEventFormState;
+use App\Models\Admin\Event\AdminEventSummary;
 use App\Models\Admin\Story\StoryDetailPageState;
+use App\Models\Admin\Story\StoryEventFormErrors;
+use App\Models\Admin\Story\StoryEventFormInput;
+use App\Models\Admin\Story\StoryEventFormOptions;
+use App\Models\Admin\Story\StoryEventFormState;
 use App\Models\Database\Content\Page;
 use App\Models\Database\Content\PageSection;
+use App\Models\Database\Event\Event;
+use App\Repositories\Event\EventRepository;
+use App\Repositories\Event\IEventRepository;
+use App\Repositories\Location\ILocationRepository;
+use App\Repositories\Location\LocationRepository;
 use App\Repositories\Page\IPageRepository;
 use App\Repositories\Page\PageRepository;
 use App\Repositories\PageSection\IPageSectionRepository;
 use App\Repositories\PageSection\PageSectionRepository;
+use App\Repositories\TicketType\ITicketTypeRepository;
+use App\Repositories\TicketType\TicketTypeRepository;
 use App\Services\Admin\Support\AdminSectionUpdater;
 use App\Services\Admin\Support\AdminUploadStorage;
-use App\Services\Admin\Support\EventCrudWorkflow;
+use App\Services\Session\ISessionService;
+use App\Services\Session\SessionService;
 
 final class StoryAdminService implements IStoryAdminService
 {
@@ -24,97 +38,127 @@ final class StoryAdminService implements IStoryAdminService
 
     public static function createDefault(): self
     {
-        return new self(new PageRepository(), new PageSectionRepository(), new AdminSectionUpdater(new AdminUploadStorage()), EventCrudWorkflow::createDefault(EventType::Stories), StoryDetailPageService::createDefault());
+        $uploads = new AdminUploadStorage();
+        return new self(
+            new PageRepository(),
+            new PageSectionRepository(),
+            new AdminSectionUpdater($uploads),
+            new EventRepository(),
+            new LocationRepository(),
+            new TicketTypeRepository(),
+            SessionService::createDefault(),
+            new StorySessionMapper(),
+            new StoryEventValidator(),
+            $uploads,
+            new StoryEventFormMapper($uploads),
+            StoryDetailPageService::createDefault(),
+        );
     }
 
     public function __construct(
         private IPageRepository $pageRepository,
         private IPageSectionRepository $pageSectionRepository,
         private AdminSectionUpdater $sectionUpdater,
-        private EventCrudWorkflow $events,
+        private IEventRepository $eventRepository,
+        private ILocationRepository $locationRepository,
+        private ITicketTypeRepository $ticketTypeRepository,
+        private ISessionService $sessionService,
+        private StorySessionMapper $sessionMapper,
+        private StoryEventValidator $validator,
+        private AdminUploadStorage $uploads,
+        private StoryEventFormMapper $formMapper,
         private IStoryDetailPageService $detailPages,
     ) {}
 
     // Get: Loads the Story landing page state. //
-    public function getPageState(): EditablePageState
+    public function getLandingPageState(): EditablePageState
     {
-        return $this->buildEditablePageState($this->loadLandingPage());
+        $page = $this->loadLandingPage();
+        return new EditablePageState($page, $this->loadLandingSections((int) $page->id));
     }
 
     // Post: Updates the Story landing page state. //
-    public function updatePage(array $post, array $files): EditablePageState
+    public function updateLandingPage(array $post, array $files): EditablePageState
     {
-        $this->updateLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
-        return $this->getPageState();
+        $this->saveLandingSections((int) $this->loadLandingPage()->id, $post['sections'] ?? [], $files['sections'] ?? null);
+        return $this->getLandingPageState();
     }
 
     // Get: Loads one Story detail page state. //
-    public function getDetailPageState(int $eventId): StoryDetailPageState
+    public function getEventDetailPageState(int $eventId): StoryDetailPageState
     {
-        return $this->detailPages->getState($eventId);
+        return $this->detailPages->getEventDetailPageState($eventId);
     }
 
     // Post: Updates one Story detail page state. //
-    public function updateDetailPage(int $eventId, array $post, array $files): StoryDetailPageState
+    public function updateEventDetailPage(int $eventId, array $post, array $files): StoryDetailPageState
     {
-        return $this->detailPages->update($eventId, $post, $files);
+        return $this->detailPages->updateEventDetailPage($eventId, $post, $files);
     }
 
     // Get: Loads the Story event list. //
-    public function getEvents(): array
+    public function listStoryEvents(): array
     {
-        return $this->events->getEvents();
+        return array_map(fn(Event $event): AdminEventSummary => $this->buildEventSummary($event), $this->eventRepository->findByType(EventType::Stories->value));
     }
 
     // Get: Loads the Story create-event state. //
-    public function getCreateEventState(): AdminEventFormState
+    public function getCreateEventFormState(): StoryEventFormState
     {
-        return $this->events->getCreateState();
+        return $this->buildEventFormState(null, $this->newEmptyEventFormInput(), new StoryEventFormErrors());
     }
 
     // Post: Loads the submitted Story create-event state. //
-    public function getSubmittedCreateEventState(array $post, array $files): AdminEventFormState
+    public function buildCreateEventFormStateFromRequest(array $post, array $files): StoryEventFormState
     {
-        return $this->events->getSubmittedCreateState($post, $files);
+        return $this->buildSubmittedEventFormState(null, null, $post, $files);
     }
 
     // Get: Loads one Story edit-event state. //
-    public function getEditEventState(int $eventId): AdminEventFormState
+    public function getEditEventFormState(int $eventId): StoryEventFormState
     {
-        return $this->events->getEditState($eventId);
+        $event = $this->loadStoryEventOrFail($eventId);
+        return $this->buildEventFormState((int) $event->id, $this->mapStoredEventToFormInput($event), new StoryEventFormErrors());
     }
 
     // Post: Loads the submitted Story edit-event state. //
-    public function getSubmittedEditEventState(int $eventId, array $post, array $files): AdminEventFormState
+    public function buildEditEventFormStateFromRequest(int $eventId, array $post, array $files): StoryEventFormState
     {
-        return $this->events->getSubmittedEditState($eventId, $post, $files);
+        return $this->buildSubmittedEventFormState($eventId, $this->loadStoryEventOrFail($eventId), $post, $files);
     }
 
     // Post: Stores one Story event. //
-    public function createEvent(AdminEventFormState $state, int $userId): int
+    public function createStoryEvent(StoryEventFormState $state, int $userId): int
     {
-        return $this->events->create($state, $userId);
+        $input = $this->resolveStoredEventInput($state->input, $this->newEmptyEventFormInput());
+        $eventId = $this->eventRepository->create($this->toEventModel(null, $input, $userId));
+        $event = $this->loadStoryEventOrFail($eventId);
+        $this->saveSessions($eventId, $input);
+        $this->detailPages->createEventDetailPage($event, $userId);
+        return $eventId;
     }
 
     // Post: Updates one Story event. //
-    public function updateEvent(AdminEventFormState $state): bool
+    public function updateStoryEvent(StoryEventFormState $state): bool
     {
-        return $this->events->update($state);
+        $event = $this->loadStoryEventOrFail((int) $state->id);
+        $input = $this->resolveStoredEventInput($state->input, $this->mapStoredEventToFormInput($event));
+        $saved = $this->eventRepository->update($this->toEventModel((int) $event->id, $input, $event->created_by));
+        $updated = $this->toEventModel((int) $event->id, $input, $event->created_by);
+        $this->saveSessions((int) $event->id, $input);
+        $this->detailPages->syncEventDetailPageMeta($updated);
+        return $saved;
     }
 
     // Post: Deletes one Story event. //
-    public function deleteEvent(int $eventId): void
+    public function deleteStoryEvent(int $eventId): void
     {
-        $this->events->delete($eventId);
+        $event = $this->loadStoryEventOrFail($eventId);
+        $this->detailPages->deleteEventDetailPage((int) $event->id);
+        $this->eventRepository->delete((int) $event->id);
     }
 
-    // Builds one editable page state. //
-    private function buildEditablePageState(Page $page): EditablePageState
-    {
-        return new EditablePageState($page, $this->mapSectionsToEditableInputs((int) $page->id));
-    }
-
-    // Loads the story landing page row. //
+    // Loads the Story landing page row. //
     private function loadLandingPage(): Page
     {
         $page = $this->pageRepository->findStandaloneByDefinitionCode(self::LANDING_CODE);
@@ -124,29 +168,88 @@ final class StoryAdminService implements IStoryAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the editable page sections. //
-    private function mapSectionsToEditableInputs(int $pageId): array
+    // Loads the editable Story landing sections. //
+    private function loadLandingSections(int $pageId): array
     {
-        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->loadStoredSections($pageId));
+        return array_map(static fn(PageSection $section): EditableSectionInput => EditableSectionInput::fromSection($section), $this->pageSectionRepository->findByPageId($pageId));
     }
 
-    // Saves one fixed Story section set. //
-    private function updateLandingSections(int $pageId, mixed $sections, mixed $uploads): void
+    // Stores the fixed Story landing sections. //
+    private function saveLandingSections(int $pageId, mixed $sections, mixed $uploads): void
     {
-        $stored = $this->loadStoredSections($pageId);
-        $this->sectionUpdater->syncSubmittedSections($stored, $this->sectionUpdater->mapSubmittedSections($sections, $uploads));
-        $this->persistUpdatedSections($stored);
+        $stored = $this->pageSectionRepository->findByPageId($pageId);
+        $submitted = $this->sectionUpdater->mapSubmittedSections($sections, $uploads);
+        $this->sectionUpdater->syncSubmittedSections($stored, $submitted);
+        array_walk($stored, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
     }
 
-    // Loads the stored page sections. //
-    private function loadStoredSections(int $pageId): array
+    // Builds one Story form state. //
+    private function buildEventFormState(?int $eventId, StoryEventFormInput $input, StoryEventFormErrors $errors): StoryEventFormState
     {
-        return $this->pageSectionRepository->findByPageId($pageId);
+        return new StoryEventFormState($eventId, $input, $this->loadEventFormOptions(), $errors);
     }
 
-    // Stores the synced page sections. //
-    private function persistUpdatedSections(array $sections): void
+    // Builds one submitted Story form state. //
+    private function buildSubmittedEventFormState(?int $eventId, ?Event $event, array $post, array $files): StoryEventFormState
     {
-        array_walk($sections, fn(PageSection $section): bool => $this->pageSectionRepository->update($section));
+        $stored = $event === null ? $this->newEmptyEventFormInput() : $this->mapStoredEventToFormInput($event);
+        $input = $this->formMapper->fromRequest($post, $files, $stored, $this->ticketTypeRepository->findAll());
+        return $this->buildEventFormState($eventId, $input, $this->validator->validate($input, $this->loadEventFormOptions()));
+    }
+
+    // Loads the Story event form options. //
+    private function loadEventFormOptions(): StoryEventFormOptions
+    {
+        return new StoryEventFormOptions($this->locationRepository->findAll(), $this->ticketTypeRepository->findAll());
+    }
+
+    // Builds one empty Story event input. //
+    private function newEmptyEventFormInput(): StoryEventFormInput
+    {
+        return new StoryEventFormInput('', '', '', []);
+    }
+
+    // Loads one Story event or fails safely. //
+    private function loadStoryEventOrFail(int $eventId): Event
+    {
+        $event = $this->eventRepository->findById($eventId);
+        if ($event !== null && $event->event_type_id === EventType::Stories->id()) {
+            return $event;
+        }
+        throw new NotFoundException('The selected story event could not be found.');
+    }
+
+    // Maps one stored Story event into typed input. //
+    private function mapStoredEventToFormInput(Event $event): StoryEventFormInput
+    {
+        $sessions = $this->sessionService->findStorySessions((int) $event->id, $this->ticketTypeRepository->findAll());
+        return $this->formMapper->fromEvent($event, $this->sessionMapper->fromSessionService($sessions));
+    }
+
+    // Stores the uploaded Story card image when one is posted. //
+    private function resolveStoredEventInput(StoryEventFormInput $input, StoryEventFormInput $stored): StoryEventFormInput
+    {
+        $hero = $input->heroImageUpload->isUploaded() ? $this->uploads->storeUploadedFile($input->heroImageUpload) : $stored->heroImage;
+        return new StoryEventFormInput($input->title, $input->description, $hero, $input->sessions, $input->heroImageUpload);
+    }
+
+    // Stores the Story sessions for one event. //
+    private function saveSessions(int $eventId, StoryEventFormInput $input): void
+    {
+        $this->sessionService->saveStorySessions($eventId, $this->sessionMapper->toSessionService($input->sessions));
+    }
+
+    // Maps one Story input back into the stored event model. //
+    private function toEventModel(?int $eventId, StoryEventFormInput $input, int $userId): Event
+    {
+        return new Event($eventId, EventType::Stories->id(), $input->title, $input->derivedSlug(), $input->description !== '' ? $input->description : null, $input->heroImage !== '' ? $input->heroImage : null, $userId);
+    }
+
+    // Builds one Story event summary row. //
+    private function buildEventSummary(Event $event): AdminEventSummary
+    {
+        $page = $this->pageRepository->findByEventId((int) ($event->id ?? 0));
+        $count = $page?->id === null ? 0 : count($this->pageSectionRepository->findByPageId($page->id));
+        return new AdminEventSummary($event, $page?->id, $count);
     }
 }

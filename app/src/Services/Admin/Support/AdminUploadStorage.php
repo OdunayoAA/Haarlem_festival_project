@@ -7,6 +7,12 @@ use App\Models\Admin\Content\AdminUploadedFile;
 
 final class AdminUploadStorage
 {
+    // Loads one uploaded file from a normal form field. //
+    public function mapUpload(array $files, string $field): AdminUploadedFile
+    {
+        return new AdminUploadedFile((string) ($files[$field]['name'] ?? ''), (string) ($files[$field]['type'] ?? ''), (string) ($files[$field]['tmp_name'] ?? ''), (int) ($files[$field]['error'] ?? UPLOAD_ERR_NO_FILE), (int) ($files[$field]['size'] ?? 0));
+    }
+
     // Loads one nested uploaded file from the fixed-page form. //
     public function mapNestedUpload(mixed $uploads, string $index): AdminUploadedFile
     {
