@@ -68,7 +68,7 @@ $totalAmount = $totalAmount ?? null;
         <?php if ($orderId !== null && $orderId !== ''): ?>
         <tr>
             <td style="padding: 6px 0; color: #6b7280; width: 160px;">Order</td>
-            <td style="padding: 6px 0;"><strong>#<?= $escape($orderId) ?></strong></td>
+            <td style="padding: 6px 0;"><strong><?= $escape($orderId) ?></strong></td>
         </tr>
         <?php endif; ?>
 

@@ -128,11 +128,17 @@ final class AdminOrderService implements IAdminOrderService
     // Builds the selected admin order export as an Excel-readable HTML table. //
     private function excelExport(AdminOrderExportSelection $selection, array $rows): AdminOrderExportFile
     {
-        $headerCells = array_map(static fn(string $header): string => '<th>' . htmlspecialchars($header, ENT_QUOTES, 'UTF-8') . '</th>', $this->headers($selection));
+        $columns = $selection->selectedColumns();
+        $headerCells = array_map(fn(string $column): string => '<th style="' . $this->excelCellStyle($column, true) . '">' . htmlspecialchars(AdminOrderExportSelection::columns()[$column] ?? $column, ENT_QUOTES, 'UTF-8') . '</th>', $columns);
         $tableRows = [];
 
         foreach ($rows as $row) {
-            $cells = array_map(static fn(string $value): string => '<td>' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '</td>', $this->row($selection, $row));
+            $cells = [];
+
+            foreach ($columns as $column) {
+                $cells[] = '<td style="' . $this->excelCellStyle($column, false) . '">' . htmlspecialchars($this->columnValue($column, $row), ENT_QUOTES, 'UTF-8') . '</td>';
+            }
+
             $tableRows[] = '<tr>' . implode('', $cells) . '</tr>';
         }
 
@@ -192,6 +198,26 @@ final class AdminOrderService implements IAdminOrderService
             AdminOrderExportSelection::COLUMN_ITEM_COUNT => $row->quantity,
             default => '',
         };
+    }
+
+    // Applies simple Excel-friendly styling so exported dates stay readable. //
+    private function excelCellStyle(string $column, bool $header): string
+    {
+        $style = 'padding:6px;border:1px solid #d9d9d9;';
+        $style .= $header ? 'font-weight:bold;background:#f3f4f6;' : '';
+        return $this->isExcelTextColumn($column) ? $style . "mso-number-format:'\\@';min-width:140px;white-space:nowrap;" : $style;
+    }
+
+    // Keeps ids and dates as plain text so Excel does not collapse them into ####. //
+    private function isExcelTextColumn(string $column): bool
+    {
+        return in_array($column, [
+            AdminOrderExportSelection::COLUMN_ORDER_ID,
+            AdminOrderExportSelection::COLUMN_INVOICE_DATE,
+            AdminOrderExportSelection::COLUMN_ORDER_DATE,
+            AdminOrderExportSelection::COLUMN_PAYMENT_DATE,
+            AdminOrderExportSelection::COLUMN_CREATED_AT,
+        ], true);
     }
 
     // Counts the total visible quantity for one order summary. //

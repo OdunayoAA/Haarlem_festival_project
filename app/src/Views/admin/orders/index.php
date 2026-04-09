@@ -109,7 +109,7 @@ require __DIR__ . '/../../partials/navbar.php';
                 <tbody>
                     <?php foreach ($viewModel->items as $item): ?>
                     <tr>
-                        <td>#<?= (int) $item->orderId ?></td>
+                        <td><?= (int) $item->orderId ?></td>
                         <td>
                             <div class="fw-semibold"><?= htmlspecialchars($item->userName) ?></div>
                             <div class="text-muted small"><?= htmlspecialchars($item->userEmail) ?></div>

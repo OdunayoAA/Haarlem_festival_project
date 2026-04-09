@@ -68,11 +68,13 @@ form .img-fluid.rounded.border,
 form .img-fluid.rounded.mb-2,
 form .img-fluid.rounded.border.admin-cms-preview-image {
     display: block;
-    max-width: 100%;
-    max-height: 16rem;
-    width: auto;
-    height: auto;
+    max-width: min(100%, 14rem);
+    max-height: 10rem;
+    width: 14rem;
+    height: 10rem;
     object-fit: contain;
+    padding: 0.5rem;
+    background: #fff;
 }
 
 form .bg-light .img-fluid,
