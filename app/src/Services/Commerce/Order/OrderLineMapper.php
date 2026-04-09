@@ -141,11 +141,11 @@ final class OrderLineMapper
         $locationName = $locationsById[$session->locationId]->name ?? 'Venue';
 
         return $date->format('D d M Y')
-            . ' Ã‚Â· '
+            . ' · '
             . substr($session->startTime, 0, 5)
             . ' - '
             . substr($session->endTime, 0, 5)
-            . ' Ã‚Â· '
+            . ' · '
             . $locationName;
     }
 }

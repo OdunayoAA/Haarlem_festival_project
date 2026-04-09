@@ -29,13 +29,13 @@ require __DIR__ . '/../partials/navbar.php';
 
                 <h1 class="payment-success__title h2 fw-bold mb-2">Payment confirmed!</h1>
                 <p class="payment-success__subtitle text-muted mb-4">
-                    Your order <?= $orderId ?> has been paid successfully.
+                    Your order <?= (int) $orderId ?> has been paid successfully.
                 </p>
 
                 <!-- Ticket count -->
                 <?php if ($ticketCount > 0): ?>
                     <div class="alert alert-success mb-4">
-                        <?= $ticketCount ?> ticket<?= $ticketCount !== 1 ? 's' : '' ?>
+                        <?= (int) $ticketCount ?> ticket<?= (int) $ticketCount !== 1 ? 's' : '' ?>
                         generated and ready to view.
                     </div>
                 <?php endif; ?>
@@ -55,7 +55,7 @@ require __DIR__ . '/../partials/navbar.php';
 
                 <!-- CTAs -->
                 <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
-                    <a href="/orders/<?= $orderId ?>" class="btn btn-primary px-4">
+                    <a href="/orders/<?= (int) $orderId ?>" class="btn btn-primary px-4">
                         View order &amp; tickets
                     </a>
                     <a href="/program" class="btn btn-outline-secondary px-4">

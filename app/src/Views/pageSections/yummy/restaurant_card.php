@@ -23,7 +23,7 @@ $priceAttr = $minPrice !== null ? (float)$minPrice : '';
 
             <div class="position-relative">
                   <div class="ratio ratio-4x3">
-                        <img class="img-fluid object-fit-cover" src="<?= $imgSrc ?>" alt="<?= $imgAlt ?>">
+                        <img class="img-fluid object-fit-cover" src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= $imgAlt ?>">
                   </div>
 
                   <?php if (!empty($minPrice)): ?>

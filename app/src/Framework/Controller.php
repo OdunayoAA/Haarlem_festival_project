@@ -2,7 +2,10 @@
 namespace App\Framework;
 
 use App\Enum\UserRole;
+use App\Exceptions\ConflictException;
 use App\Exceptions\ForbiddenException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Services\Commerce\Order\OrderService;
 
 abstract class Controller
@@ -103,6 +106,24 @@ abstract class Controller
 
         if (!Csrf::verify($providedToken)) {
             throw new ForbiddenException('Invalid CSRF token. Please refresh and try again.');
+        }
+    }
+
+    /**
+     * Runs one JSON webhook action and maps service exceptions to HTTP error codes.
+     * ForbiddenException becomes 403; validation/conflict/not-found become 400.
+     *
+     * @param callable $action The webhook handler to execute.
+     */
+    protected function jsonWebhook(callable $action): void
+    {
+        try {
+            $action();
+            $this->json(['received' => true]);
+        } catch (ForbiddenException) {
+            $this->json(['error' => 'forbidden'], 403);
+        } catch (ValidationException | ConflictException | NotFoundException) {
+            $this->json(['error' => 'invalid_request'], 400);
         }
     }
 
