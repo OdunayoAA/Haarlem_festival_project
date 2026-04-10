@@ -185,6 +185,6 @@ final class MailService implements IMailService
         }
 
         $envUrl = trim((string) getenv('APP_URL'));
-        return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8083';
+        return $envUrl !== '' ? rtrim($envUrl, '/') : 'http://localhost:8085';
     }
 }
