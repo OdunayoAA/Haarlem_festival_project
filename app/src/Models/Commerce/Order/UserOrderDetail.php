@@ -5,7 +5,7 @@ namespace App\Models\Commerce\Order;
 final class UserOrderDetail
 {
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $lines
      * @param OrderTicketReference[] $tickets
      */
     public function __construct(

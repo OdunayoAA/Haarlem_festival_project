@@ -4,7 +4,7 @@ namespace App\Services\Commerce\Order;
 
 use App\Exceptions\ConflictException;
 use App\Models\Database\Commerce\Order;
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 use App\Models\Commerce\Order\StripeCheckoutSessionData;
 use App\Models\Database\User\User;
 
@@ -13,9 +13,9 @@ final class StripeApiClient implements IStripeApiClient
     private const API_BASE_URL = 'https://api.stripe.com/v1';
 
     // Creates one hosted Stripe Checkout Session for the current order. //
-    public function createCheckoutSession(Order $order, User $user, array $orderLines, string $successUrl, string $cancelUrl): StripeCheckoutSessionData
+    public function createCheckoutSession(Order $order, User $user, array $purchasedItems, string $successUrl, string $cancelUrl): StripeCheckoutSessionData
     {
-        $response = $this->post('/checkout/sessions', $this->checkoutPayload($order, $user, $orderLines, $successUrl, $cancelUrl));
+        $response = $this->post('/checkout/sessions', $this->checkoutPayload($order, $user, $purchasedItems, $successUrl, $cancelUrl));
 
         return new StripeCheckoutSessionData(
             id: (string) ($response['id'] ?? ''),
@@ -100,8 +100,8 @@ final class StripeApiClient implements IStripeApiClient
         return $decoded;
     }
 
-    // Builds the Checkout Session payload from the current order lines. //
-    private function checkoutPayload(Order $order, User $user, array $orderLines, string $successUrl, string $cancelUrl): array
+    // Builds the Checkout Session payload from the current purchased items. //
+    private function checkoutPayload(Order $order, User $user, array $purchasedItems, string $successUrl, string $cancelUrl): array
     {
         $payload = [
             'mode' => 'payment',
@@ -116,7 +116,7 @@ final class StripeApiClient implements IStripeApiClient
 
         $lineItemIndex = 0;
 
-        foreach ($orderLines as $line) {
+        foreach ($purchasedItems as $line) {
             if ($line->unitPrice <= 0.0) {
                 continue;
             }

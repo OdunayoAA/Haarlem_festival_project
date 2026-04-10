@@ -35,7 +35,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
             new UserRepository(),
             new StripeApiClient(),
             new StripeWebhookVerifier(),
-            OrderLineReader::createWithDefaultDependencies(),
+            PurchasedItemReader::createWithDefaultDependencies(),
             OrderFulfillmentService::createWithDefaultDependencies(),
         );
     }
@@ -48,7 +48,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
         private IUserRepository $userRepository,
         private IStripeApiClient $stripeApiClient,
         private IStripeWebhookVerifier $stripeWebhookVerifier,
-        private OrderLineReader $orderLineReader,
+        private PurchasedItemReader $purchasedItemReader,
         private IOrderFulfillmentService $orderFulfillmentService,
     ) {}
 
@@ -200,7 +200,7 @@ final class OnlinePaymentService implements IOnlinePaymentService
             $session = $this->stripeApiClient->createCheckoutSession(
                 order: $order,
                 user: $user,
-                orderLines: $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0)),
+                purchasedItems: $this->purchasedItemReader->mapOrderItemsToPurchasedItems($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0)),
                 successUrl: $this->successUrl($order->id ?? 0),
                 cancelUrl: $this->cancelUrl($order->id ?? 0),
             );

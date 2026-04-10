@@ -2,7 +2,7 @@
 
 namespace App\Models\Commerce\Order;
 
-enum OrderLineType: string
+enum PurchasedItemType: string
 {
     case Ticket = 'ticket';
     case FestivalPass = 'festival_pass';

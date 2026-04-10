@@ -2,7 +2,7 @@
 
 namespace App\ViewModels\Order;
 
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 
 final class OrderSummaryLineViewModel
 {
@@ -17,8 +17,8 @@ final class OrderSummaryLineViewModel
         public readonly bool $isFestivalPass,
     ) {}
 
-    // Maps one readable order line into the shared summary line viewmodel. //
-    public static function fromLine(OrderLine $line): self
+    // Maps one readable purchased item into the shared summary line viewmodel. //
+    public static function fromLine(PurchasedItem $line): self
     {
         $eventHref = $line->type->value === 'festival_pass'
             ? '/' . strtolower($line->eventType)

@@ -7,13 +7,13 @@ use App\Models\Admin\Content\AdminUploadedFile;
 
 final class AdminUploadStorage
 {
-    // Loads one uploaded file from a normal form field. //
+    // Read $_FILES field values, build AdminUploadedFile object. //
     public function mapUpload(array $files, string $field): AdminUploadedFile
     {
         return new AdminUploadedFile((string) ($files[$field]['name'] ?? ''), (string) ($files[$field]['type'] ?? ''), (string) ($files[$field]['tmp_name'] ?? ''), (int) ($files[$field]['error'] ?? UPLOAD_ERR_NO_FILE), (int) ($files[$field]['size'] ?? 0));
     }
 
-    // Stores one uploaded fixed-page image. //
+    // Extract extension, validate type, resolve path/name, ensure folder, move file, return public URL. //
     public function storeUploadedFile(AdminUploadedFile $file): string
     {
         $extension = $this->extractExtension($file);
@@ -25,13 +25,13 @@ final class AdminUploadStorage
         return '/uploads/' . $target;
     }
 
-    // Loads the uploaded file extension. //
+    // Read filename extension and normalize to lowercase. //
     private function extractExtension(AdminUploadedFile $file): string
     {
         return strtolower(pathinfo($file->name, PATHINFO_EXTENSION));
     }
 
-    // Guards the allowed uploaded image extensions. //
+    // Check extension whitelist, allow and return, otherwise throw validation error. //
     private function guardAllowedExtension(string $extension): void
     {
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true)) {
@@ -40,19 +40,19 @@ final class AdminUploadStorage
         throw new ValidationException('Only JPG, PNG, GIF, WEBP, and SVG uploads are allowed.');
     }
 
-    // Loads the fixed-page upload directory path. //
+    // Resolve absolute directory path for public uploads. //
     private function uploadDirectory(): string
     {
         return dirname(__DIR__, 4) . '/public/uploads';
     }
 
-    // Builds one unique fixed-page upload filename. //
+    // Build unique filename using timestamp + random bytes + extension. //
     private function buildTargetFileName(string $extension): string
     {
         return 'cms-' . date('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
     }
 
-    // Creates the upload directory when it does not exist. //
+    // Check folder exists, try create if missing, throw if still unavailable. //
     private function ensureDirectory(string $directory): void
     {
         if (is_dir($directory) || mkdir($directory, 0777, true) || is_dir($directory)) {
@@ -61,7 +61,7 @@ final class AdminUploadStorage
         throw new ValidationException('The uploads folder could not be created.');
     }
 
-    // Moves one uploaded file into the public uploads folder. //
+    // Move temporary upload to target path, return on success, throw on failure. //
     private function moveUploadedFile(AdminUploadedFile $file, string $path): void
     {
         if (move_uploaded_file($file->temporaryPath, $path)) {

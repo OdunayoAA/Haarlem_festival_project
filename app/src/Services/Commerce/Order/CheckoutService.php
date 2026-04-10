@@ -34,7 +34,7 @@ final class CheckoutService implements ICheckoutService
             new PaymentRepository(),
             new TicketRecordRepository(),
             new UserRepository(),
-            OrderLineReader::createWithDefaultDependencies(),
+            PurchasedItemReader::createWithDefaultDependencies(),
         );
     }
 
@@ -45,7 +45,7 @@ final class CheckoutService implements ICheckoutService
         private IPaymentRepository $paymentRepository,
         private ITicketRecordRepository $ticketRecordRepository,
         private IUserRepository $userRepository,
-        private OrderLineReader $orderLineReader,
+        private PurchasedItemReader $purchasedItemReader,
     ) {}
 
     // Loads the current checkout summary from the active cart. //
@@ -62,8 +62,8 @@ final class CheckoutService implements ICheckoutService
             customerEmail: $user->email,
             customerPhone: (string) ($user->phone ?? ''),
             customerAddress: (string) ($user->address ?? ''),
-            lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
-            itemCount: $this->countLineQuantities($orderItems),
+            lines: $this->purchasedItemReader->mapOrderItemsToPurchasedItems($orderItems),
+            itemCount: $this->countOrderItemQuantities($orderItems),
             totalAmount: $order->totalAmount,
         );
     }
@@ -82,7 +82,7 @@ final class CheckoutService implements ICheckoutService
             status: $order->status,
             createdAt: (string) ($order->createdAt ?? ''),
             totalAmount: $order->totalAmount,
-            lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
+            lines: $this->purchasedItemReader->mapOrderItemsToPurchasedItems($orderItems),
             paymentMethod: $latestPayment?->paymentMethod,
             paymentStatus: $latestPayment?->status,
             paymentDueAt: $this->paymentDueAt($order, $firstPayment),
@@ -194,7 +194,7 @@ final class CheckoutService implements ICheckoutService
     }
 
     // Counts the total visible quantity for one order summary. //
-    private function countLineQuantities(array $orderItems): int
+    private function countOrderItemQuantities(array $orderItems): int
     {
         return array_sum(array_map(static fn(OrderItem $orderItem): int => $orderItem->quantity, $orderItems));
     }

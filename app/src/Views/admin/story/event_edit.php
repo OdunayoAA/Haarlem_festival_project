@@ -34,7 +34,7 @@ require_once __DIR__ . '/../../shared/alerts.php';
 
         <section class="card shadow-sm mb-4">
             <div class="card-body">
-                <h2 class="h4 mb-3">Story Basics</h2>
+                <h2 class="h4 mb-3">Edit Story Detail Page</h2>
                 <div class="row g-3">
                     <div class="col-12 col-lg-6">
                         <label for="title" class="form-label">Story Title</label>

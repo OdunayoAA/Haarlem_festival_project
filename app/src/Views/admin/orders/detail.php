@@ -69,7 +69,7 @@ require __DIR__ . '/../../partials/navbar.php';
             <h2 class="h4 mb-3">Order Lines</h2>
 
             <?php if ($viewModel->lines === []): ?>
-            <p class="text-muted mb-0">No order lines found.</p>
+            <p class="text-muted mb-0">No purchased items found.</p>
             <?php else: ?>
             <div class="vstack gap-3">
                 <?php foreach ($viewModel->lines as $line): ?>

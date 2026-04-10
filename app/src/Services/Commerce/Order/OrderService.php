@@ -48,7 +48,7 @@ final class OrderService implements IOrderService
             new LocationRepository(),
             new HallRepository(),
             new OrderCatalogMapper(),
-            OrderLineReader::createWithDefaultDependencies(),
+            PurchasedItemReader::createWithDefaultDependencies(),
         );
     }
 
@@ -63,7 +63,7 @@ final class OrderService implements IOrderService
         private ILocationRepository $locationRepository,
         private IHallRepository $hallRepository,
         private OrderCatalogMapper $orderCatalogMapper,
-        private OrderLineReader $orderLineReader,
+        private PurchasedItemReader $purchasedItemReader,
     ) {}
 
     // Returns the current cart quantity for one logged-in user. //
@@ -72,7 +72,7 @@ final class OrderService implements IOrderService
         return $userId > 0 ? $this->orderRepository->countActiveCartItemsByUserId($userId) : 0;
     }
 
-    // Loads the current editable cart and maps its lines. //
+    // Loads the current editable cart and maps its purchased items. //
     public function getCart(int $userId): OrderCart
     {
         $this->assertLoggedIn($userId);
@@ -82,8 +82,8 @@ final class OrderService implements IOrderService
             return new OrderCart(null, 'cart', [], 0, 0.0);
         }
 
-        $lines = $this->orderLineReader->mapOrderItemsToLines($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0));
-        return new OrderCart($order->id, $order->status, $lines, $this->countLineQuantities($lines), $order->totalAmount);
+        $purchasedItems = $this->purchasedItemReader->mapOrderItemsToPurchasedItems($this->orderItemRepository->findOrderItemsByOrderId($order->id ?? 0));
+        return new OrderCart($order->id, $order->status, $purchasedItems, $this->countPurchasedItemQuantities($purchasedItems), $order->totalAmount);
     }
 
     // Loads the add-to-cart catalog for one event page. //
@@ -369,7 +369,7 @@ final class OrderService implements IOrderService
         return $total;
     }
 
-    // Builds one user-order model from the stored order and its lines. //
+    // Builds one user-order model from the stored order and its purchased items. //
     private function mapOrderToUserSummary(Order $order, array $itemsByOrderId): UserOrder
     {
         return new UserOrder(
@@ -377,14 +377,14 @@ final class OrderService implements IOrderService
             status: $order->status,
             createdAt: (string) ($order->createdAt ?? ''),
             totalAmount: $order->totalAmount,
-            lines: $this->orderLineReader->mapOrderItemsToLines($itemsByOrderId[$order->id ?? 0] ?? []),
+            lines: $this->purchasedItemReader->mapOrderItemsToPurchasedItems($itemsByOrderId[$order->id ?? 0] ?? []),
         );
     }
 
     // Counts the visible quantity in one mapped cart. //
-    private function countLineQuantities(array $lines): int
+    private function countPurchasedItemQuantities(array $purchasedItems): int
     {
-        return array_sum(array_map(static fn($line): int => $line->quantity, $lines));
+        return array_sum(array_map(static fn($line): int => $line->quantity, $purchasedItems));
     }
 
     // Loads one ticket price by id or throws a business error. //

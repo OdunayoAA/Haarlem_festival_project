@@ -4,7 +4,7 @@ namespace App\Models\Commerce\Order;
 
 final class OrderCart
 {
-    /** @param OrderLine[] $lines */
+    /** @param PurchasedItem[] $lines */
     public function __construct(
         public readonly ?int $orderId,
         public readonly string $status,

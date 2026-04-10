@@ -6,7 +6,7 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\NotFoundException;
 use App\Framework\Database;
 use App\Models\Database\Commerce\Order;
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 use App\Models\Commerce\Order\PaymentCompletionResult;
 use App\Models\Commerce\Order\TicketScanResult;
 use App\Models\Commerce\Order\UserTicketDetail;
@@ -49,7 +49,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
             new SessionRepository(),
             MailService::createDefault(),
             new OrderPdfAttachmentBuilder(),
-            OrderLineReader::createWithDefaultDependencies(),
+            PurchasedItemReader::createWithDefaultDependencies(),
         );
     }
 
@@ -64,7 +64,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         private ISessionRepository $sessionRepository,
         private IMailService $mailService,
         private IOrderPdfAttachmentBuilder $orderPdfAttachmentBuilder,
-        private OrderLineReader $orderLineReader,
+        private PurchasedItemReader $purchasedItemReader,
     ) {}
 
     // Marks one pending order as paid, creates tickets, and sends the paid email. //
@@ -103,9 +103,9 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
 
         $orderItem = $this->requireOrderItem($ticket->orderItemId);
         $order = $this->requireOrder($orderItem->orderId);
-        $line = $this->requireLine($orderItem);
+        $item = $this->requirePurchasedItem($orderItem);
 
-        return new UserTicketDetail($ticket->ticketCode, $ticket->status, $line->eventTitle, $this->eventHref($line), $line->lineTitle, $line->lineSubtitle, $order->id ?? 0, $ticket->scannedAt);
+        return new UserTicketDetail($ticket->ticketCode, $ticket->status, $item->eventTitle, $this->eventHref($item), $item->lineTitle, $item->lineSubtitle, $order->id ?? 0, $ticket->scannedAt);
     }
 
     // Validates one ticket code for the scanner and marks it as used when valid. //
@@ -114,23 +114,23 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         $ticket = $this->requireTicket($ticketCode);
         $orderItem = $this->requireOrderItem($ticket->orderItemId);
         $order = $this->requireOrder($orderItem->orderId);
-        $line = $this->requireLine($orderItem);
+        $item = $this->requirePurchasedItem($orderItem);
         $owner = $this->requireUser($ticket->userId);
 
         if ($order->status !== 'paid') {
-            return $this->scanResult(false, 'Order is not paid.', $ticket, $line, $owner);
+            return $this->scanResult(false, 'Order is not paid.', $ticket, $item, $owner);
         }
 
         if ($ticket->status === 'used') {
-            return $this->scanResult(false, 'Ticket has already been used.', $ticket, $line, $owner);
+            return $this->scanResult(false, 'Ticket has already been used.', $ticket, $item, $owner);
         }
 
         if ($ticket->status !== 'valid') {
-            return $this->scanResult(false, 'Ticket is not valid.', $ticket, $line, $owner);
+            return $this->scanResult(false, 'Ticket is not valid.', $ticket, $item, $owner);
         }
 
         $this->ticketRecordRepository->markUsed($ticket->id ?? 0, $employeeUserId);
-        return $this->scanResult(true, 'Ticket accepted.', $this->requireTicket($ticketCode), $line, $owner);
+        return $this->scanResult(true, 'Ticket accepted.', $this->requireTicket($ticketCode), $item, $owner);
     }
 
     // Cancels one order and recalculates any touched session seat counts. //
@@ -258,7 +258,7 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
                 user: $user,
                 order: $order,
                 payment: $this->paymentRepository->findLatestByOrderId($order->id ?? 0),
-                lines: $this->orderLineReader->mapOrderItemsToLines($orderItems),
+                purchasedItems: $this->purchasedItemReader->mapOrderItemsToPurchasedItems($orderItems),
                 ticketsByOrderItem: $this->ticketRecordRepository->findByOrderItemIdsGrouped($this->orderItemIds($orderItems)),
             );
 
@@ -278,22 +278,22 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         }
     }
 
-    // Builds one typed ticket-scan result row from the stored ticket and order line. //
-    private function scanResult(bool $success, string $message, Ticket $ticket, OrderLine $line, User $owner): TicketScanResult
+    // Builds one typed ticket-scan result row from the stored ticket and purchased item. //
+    private function scanResult(bool $success, string $message, Ticket $ticket, PurchasedItem $item, User $owner): TicketScanResult
     {
-        return new TicketScanResult($success, $message, $ticket->ticketCode, strtoupper($ticket->status), $line->eventTitle, $line->lineTitle, $line->lineSubtitle, $owner->name, $ticket->scannedAt);
+        return new TicketScanResult($success, $message, $ticket->ticketCode, strtoupper($ticket->status), $item->eventTitle, $item->lineTitle, $item->lineSubtitle, $owner->name, $ticket->scannedAt);
     }
 
-    // Loads one mapped order line for the selected order item. //
-    private function requireLine(OrderItem $orderItem): OrderLine
+    // Loads one mapped purchased item for the selected order item. //
+    private function requirePurchasedItem(OrderItem $orderItem): PurchasedItem
     {
-        $lines = $this->orderLineReader->mapOrderItemsToLines([$orderItem]);
+        $purchasedItems = $this->purchasedItemReader->mapOrderItemsToPurchasedItems([$orderItem]);
 
-        if ($lines === []) {
-            throw new NotFoundException('Order line not found.');
+        if ($purchasedItems === []) {
+            throw new NotFoundException('Purchased item not found.');
         }
 
-        return $lines[0];
+        return $purchasedItems[0];
     }
 
     // Loads one order item by id or throws a business error. //
@@ -351,10 +351,10 @@ final class OrderFulfillmentService implements IOrderFulfillmentService
         return array_sum(array_map(static fn(array $tickets): int => count($tickets), $groupedTickets));
     }
 
-    // Builds the public event detail link for one mapped order line. //
-    private function eventHref(OrderLine $line): string
+    // Builds the public event detail link for one mapped purchased item. //
+    private function eventHref(PurchasedItem $item): string
     {
-        return $line->type->value === 'festival_pass' ? '/' . strtolower($line->eventType) : '/' . strtolower($line->eventType) . '/' . $line->eventSlug;
+        return $item->type->value === 'festival_pass' ? '/' . strtolower($item->eventType) : '/' . strtolower($item->eventType) . '/' . $item->eventSlug;
     }
 
     // Resolves the related session id for one stored order item. //

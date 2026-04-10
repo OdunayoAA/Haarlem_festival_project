@@ -6,13 +6,13 @@ use App\Models\Database\Event\Event;
 use App\Models\Database\Event\EventType;
 use App\Models\Database\Commerce\FestivalPass;
 use App\Models\Database\Venue\Location;
-use App\Models\Commerce\Order\OrderLine;
-use App\Models\Commerce\Order\OrderLineType;
+use App\Models\Commerce\Order\PurchasedItem;
+use App\Models\Commerce\Order\PurchasedItemType;
 use App\Models\Database\Commerce\OrderItem;
 use App\Models\Database\Event\Session;
 use App\Models\Database\Commerce\TicketPrice;
 
-final class OrderLineMapper
+final class PurchasedItemMapper
 {
     /**
      * @param OrderItem[] $orderItems
@@ -22,11 +22,11 @@ final class OrderLineMapper
      * @param array<int, Location> $locationsById
      * @param array<int, FestivalPass> $festivalPassesById
      * @param array<int, EventType> $eventTypesById
-     * @return OrderLine[]
+     * @return PurchasedItem[]
      */
-    // Maps stored order items into readable cart and program lines. //
+    // Maps stored order items into readable purchased items. //
     // Uses no extra mapper dependencies. //
-    public function mapOrderItemsToOrderLines(
+    public function mapOrderItemsToPurchasedItems(
         array $orderItems,
         array $ticketPricesById,
         array $sessionsById,
@@ -35,15 +35,15 @@ final class OrderLineMapper
         array $festivalPassesById,
         array $eventTypesById,
     ): array {
-        $lines = [];
+        $purchasedItems = [];
 
         foreach ($orderItems as $orderItem) {
-            $lines[] = $orderItem->ticketPriceId !== null
-                ? $this->mapTicketLine($orderItem, $ticketPricesById, $sessionsById, $eventsById, $locationsById)
-                : $this->mapFestivalPassLine($orderItem, $festivalPassesById, $eventTypesById);
+            $purchasedItems[] = $orderItem->ticketPriceId !== null
+                ? $this->mapTicketItem($orderItem, $ticketPricesById, $sessionsById, $eventsById, $locationsById)
+                : $this->mapFestivalPassItem($orderItem, $festivalPassesById, $eventTypesById);
         }
 
-        return array_values(array_filter($lines));
+        return array_values(array_filter($purchasedItems));
     }
 
     /**
@@ -52,15 +52,15 @@ final class OrderLineMapper
      * @param array<int, Event> $eventsById
      * @param array<int, Location> $locationsById
      */
-    // Maps one ticket-based order item into a readable order line. //
+    // Maps one ticket-based order item into a readable purchased item. //
     // Uses no extra mapper dependencies. //
-    private function mapTicketLine(
+    private function mapTicketItem(
         OrderItem $orderItem,
         array $ticketPricesById,
         array $sessionsById,
         array $eventsById,
         array $locationsById,
-    ): ?OrderLine {
+    ): ?PurchasedItem {
         $ticketPrice = $ticketPricesById[$orderItem->ticketPriceId ?? 0] ?? null;
         $session = $ticketPrice !== null ? ($sessionsById[$ticketPrice->sessionId] ?? null) : null;
         $event = $session !== null ? ($eventsById[$session->eventId] ?? null) : null;
@@ -71,9 +71,9 @@ final class OrderLineMapper
 
         $isReservation = $orderItem->adults > 0 || $orderItem->children > 0 || $orderItem->dietary !== null;
 
-        return new OrderLine(
+        return new PurchasedItem(
             orderItemId: $orderItem->id ?? 0,
-            type: OrderLineType::Ticket,
+            type: PurchasedItemType::Ticket,
             eventTitle: $event->title,
             eventSlug: $event->slug,
             eventType: (string) ($event->eventTypeName ?? ''),
@@ -97,9 +97,9 @@ final class OrderLineMapper
      * @param array<int, FestivalPass> $festivalPassesById
      * @param array<int, EventType> $eventTypesById
      */
-    // Maps one festival-pass order item into a readable order line. //
+    // Maps one festival-pass order item into a readable purchased item. //
     // Uses no extra mapper dependencies. //
-    private function mapFestivalPassLine(OrderItem $orderItem, array $festivalPassesById, array $eventTypesById): ?OrderLine
+    private function mapFestivalPassItem(OrderItem $orderItem, array $festivalPassesById, array $eventTypesById): ?PurchasedItem
     {
         $festivalPass = $festivalPassesById[$orderItem->festivalPassId ?? 0] ?? null;
 
@@ -109,9 +109,9 @@ final class OrderLineMapper
 
         $eventTypeName = $eventTypesById[$festivalPass->eventTypeId]->name ?? 'Festival';
 
-        return new OrderLine(
+        return new PurchasedItem(
             orderItemId: $orderItem->id ?? 0,
-            type: OrderLineType::FestivalPass,
+            type: PurchasedItemType::FestivalPass,
             eventTitle: $eventTypeName,
             eventSlug: strtolower($eventTypeName),
             eventType: $eventTypeName,
@@ -127,19 +127,17 @@ final class OrderLineMapper
     }
 
     /** @param array<int, Location> $locationsById */
-    // Formats one readable session label for ticket lines. //
+    // Formats one readable session label for ticket items. //
     // Uses no extra mapper dependencies. //
     private function sessionLabel(Session $session, array $locationsById): string
     {
         $date = new \DateTimeImmutable($session->sessionDate);
         $locationName = $locationsById[$session->locationId]->name ?? 'Venue';
 
-        return $date->format('D d M Y')
-            . ' Â· '
-            . substr($session->startTime, 0, 5)
-            . ' - '
-            . substr($session->endTime, 0, 5)
-            . ' Â· '
-            . $locationName;
+        return implode(' - ', [
+            $date->format('D d M Y'),
+            substr($session->startTime, 0, 5) . ' - ' . substr($session->endTime, 0, 5),
+            $locationName,
+        ]);
     }
 }

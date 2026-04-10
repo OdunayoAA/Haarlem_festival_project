@@ -21,7 +21,7 @@ use App\Repositories\Payment\IPaymentRepository;
 use App\Repositories\Payment\PaymentRepository;
 use App\Repositories\User\IUserRepository;
 use App\Repositories\User\UserRepository;
-use App\Services\Commerce\Order\OrderLineReader;
+use App\Services\Commerce\Order\PurchasedItemReader;
 
 final class AdminOrderService implements IAdminOrderService
 {
@@ -33,7 +33,7 @@ final class AdminOrderService implements IAdminOrderService
             new OrderItemRepository(),
             new UserRepository(),
             new PaymentRepository(),
-            OrderLineReader::createWithDefaultDependencies(),
+            PurchasedItemReader::createWithDefaultDependencies(),
             new AdminOrderExportRowMapper(),
         );
     }
@@ -44,7 +44,7 @@ final class AdminOrderService implements IAdminOrderService
         private IOrderItemRepository $orderItemRepository,
         private IUserRepository $userRepository,
         private IPaymentRepository $paymentRepository,
-        private OrderLineReader $orderLineReader,
+        private PurchasedItemReader $purchasedItemReader,
         private AdminOrderExportRowMapper $adminOrderExportRowMapper,
     ) {}
 
@@ -69,7 +69,7 @@ final class AdminOrderService implements IAdminOrderService
         $user = $this->userRepository->findUserById($order->userId);
         $orderItems = $this->orderItemRepository->findOrderItemsByOrderId($orderId);
         $summary = new AdminOrderSummary($order->id ?? 0, $order->userId, (string) ($user?->name ?? 'Unknown user'), (string) ($user?->email ?? ''), $order->status, (string) ($order->createdAt ?? ''), $order->totalAmount, $this->countOrderItems($orderItems));
-        return new AdminOrderDetail($summary, $this->orderLineReader->mapOrderItemsToLines($orderItems), $this->paymentRepository->findPaymentsByOrderId($orderId));
+        return new AdminOrderDetail($summary, $this->purchasedItemReader->mapOrderItemsToPurchasedItems($orderItems), $this->paymentRepository->findPaymentsByOrderId($orderId));
     }
 
     // Exports the current admin order library into the selected file format. //
@@ -103,7 +103,7 @@ final class AdminOrderService implements IAdminOrderService
 
         foreach ($orders as $order) {
             $orderId = $order->id ?? 0;
-            $sources[] = new AdminOrderExportSource($order, $usersById[$order->userId] ?? null, $latestPayments[$orderId] ?? null, $this->orderLineReader->mapOrderItemsToLines($orderItemsByOrderId[$orderId] ?? []));
+            $sources[] = new AdminOrderExportSource($order, $usersById[$order->userId] ?? null, $latestPayments[$orderId] ?? null, $this->purchasedItemReader->mapOrderItemsToPurchasedItems($orderItemsByOrderId[$orderId] ?? []));
         }
 
         return $this->adminOrderExportRowMapper->mapSourcesToExportRows($sources);

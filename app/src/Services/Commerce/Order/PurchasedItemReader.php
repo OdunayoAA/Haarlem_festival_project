@@ -18,7 +18,7 @@ use App\Repositories\Session\SessionRepository;
 use App\Repositories\Ticket\ITicketRepository;
 use App\Repositories\Ticket\TicketRepository;
 
-final class OrderLineReader
+final class PurchasedItemReader
 {
     public static function createWithDefaultDependencies(): self
     {
@@ -29,7 +29,7 @@ final class OrderLineReader
             new LocationRepository(),
             new FestivalPassRepository(),
             new EventTypeRepository(),
-            new OrderLineMapper(),
+            new PurchasedItemMapper(),
         );
     }
 
@@ -40,16 +40,16 @@ final class OrderLineReader
         private ILocationRepository $locationRepository,
         private IFestivalPassRepository $festivalPassRepository,
         private IEventTypeRepository $eventTypeRepository,
-        private OrderLineMapper $orderLineMapper,
+        private PurchasedItemMapper $purchasedItemMapper,
     ) {}
 
     /**
      * @param OrderItem[] $orderItems
-     * @return array<int, \App\Models\Commerce\Order\OrderLine>
+     * @return array<int, \App\Models\Commerce\Order\PurchasedItem>
      */
-    // Maps stored order items into readable order lines for cart, checkout, admin, and ticket flows. //
-    // Uses OrderLineMapper. //
-    public function mapOrderItemsToLines(array $orderItems): array
+    // Maps stored order items into readable purchased items for cart, checkout, admin, and ticket flows. //
+    // Uses PurchasedItemMapper. //
+    public function mapOrderItemsToPurchasedItems(array $orderItems): array
     {
         if ($orderItems === []) {
             return [];
@@ -61,7 +61,7 @@ final class OrderLineReader
         $locationsById = $this->locationRepository->findLocationsByIds($this->locationIds($sessionsById));
         $festivalPassesById = $this->festivalPassRepository->findByIds($this->festivalPassIds($orderItems));
 
-        return $this->orderLineMapper->mapOrderItemsToOrderLines(
+        return $this->purchasedItemMapper->mapOrderItemsToPurchasedItems(
             orderItems: $orderItems,
             ticketPricesById: $ticketPricesById,
             sessionsById: $sessionsById,
@@ -143,7 +143,7 @@ final class OrderLineReader
     }
 
     /** @return array<int, \App\Models\Database\Event\EventType> */
-    // Builds an event-type lookup keyed by id for festival-pass line mapping. //
+    // Builds an event-type lookup keyed by id for festival-pass item mapping. //
     // Uses no mapper dependencies. //
     private function eventTypesById(): array
     {

@@ -5,7 +5,7 @@ namespace App\Services\Document;
 use App\Mappers\Order\TicketPdfPageMapper;
 use App\Models\Mail\MailAttachment;
 use App\Models\Database\Commerce\Order;
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 use App\Models\Database\Commerce\Payment;
 use App\Models\Database\Commerce\Ticket;
 use App\Models\Database\User\User;
@@ -19,38 +19,38 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
     ) {}
 
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $purchasedItems
      * @param array<int, Ticket[]> $ticketsByOrderItem
      * @return MailAttachment[]
      */
     // This method builds the invoice and ticket attachments for one paid order email. //
-    public function buildPaidOrderAttachments(User $user, Order $order, ?Payment $payment, array $lines, array $ticketsByOrderItem): array
+    public function buildPaidOrderAttachments(User $user, Order $order, ?Payment $payment, array $purchasedItems, array $ticketsByOrderItem): array
     {
         return [
-            $this->invoiceAttachment($user, $order, $payment, $lines),
-            $this->ticketsAttachment($user, $order, $lines, $ticketsByOrderItem),
+            $this->invoiceAttachment($user, $order, $payment, $purchasedItems),
+            $this->ticketsAttachment($user, $order, $purchasedItems, $ticketsByOrderItem),
         ];
     }
 
-    /** @param OrderLine[] $lines */
+    /** @param PurchasedItem[] $purchasedItems */
     // This method builds the invoice PDF attachment for one paid order. //
-    private function invoiceAttachment(User $user, Order $order, ?Payment $payment, array $lines): MailAttachment
+    private function invoiceAttachment(User $user, Order $order, ?Payment $payment, array $purchasedItems): MailAttachment
     {
         return new MailAttachment(
             fileName: 'invoice-order-' . ($order->id ?? 0) . '.pdf',
             mimeType: 'application/pdf',
-            content: $this->textPdfDocumentBuilder->buildTextPdfDocument('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $lines)),
+            content: $this->textPdfDocumentBuilder->buildTextPdfDocument('Haarlem Festival Invoice', $this->invoiceLines($user, $order, $payment, $purchasedItems)),
         );
     }
 
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $purchasedItems
      * @param array<int, Ticket[]> $ticketsByOrderItem
      */
     // This method builds the ticket PDF attachment with one QR ticket page per generated ticket. //
-    private function ticketsAttachment(User $user, Order $order, array $lines, array $ticketsByOrderItem): MailAttachment
+    private function ticketsAttachment(User $user, Order $order, array $purchasedItems, array $ticketsByOrderItem): MailAttachment
     {
-        $pages = $this->ticketPdfPageMapper->mapOrderLinesToTicketPages($user, $order, $lines, $ticketsByOrderItem);
+        $pages = $this->ticketPdfPageMapper->mapPurchasedItemsToTicketPages($user, $order, $purchasedItems, $ticketsByOrderItem);
         $content = $this->ticketPdfDocumentBuilder->buildTicketPdfDocument('Haarlem Festival Tickets', $pages);
 
         return new MailAttachment(
@@ -61,11 +61,11 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
     }
 
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $purchasedItems
      * @return string[]
      */
     // This method collects the printable invoice lines with customer details, VAT, and payment details. //
-    private function invoiceLines(User $user, Order $order, ?Payment $payment, array $lines): array
+    private function invoiceLines(User $user, Order $order, ?Payment $payment, array $purchasedItems): array
     {
         $invoiceLines = [
             'Invoice number: ' . $this->invoiceNumber($order),
@@ -78,49 +78,49 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
             'Address: ' . $this->normalizeDisplayValue($user->address),
             'Status: PAID',
             '',
-            'Order lines:',
+            'Purchased items:',
         ];
 
-        foreach ($lines as $line) {
-            $invoiceLines = array_merge($invoiceLines, $this->invoiceLineBlock($line));
+        foreach ($purchasedItems as $item) {
+            $invoiceLines = array_merge($invoiceLines, $this->invoiceItemBlock($item));
         }
 
-        return array_merge($invoiceLines, $this->invoiceTotalsBlock($lines, $order));
+        return array_merge($invoiceLines, $this->invoiceTotalsBlock($purchasedItems, $order));
     }
 
-    // This method returns the printable invoice block for one order line. //
-    private function invoiceLineBlock(OrderLine $line): array
+    // This method returns the printable invoice block for one purchased item. //
+    private function invoiceItemBlock(PurchasedItem $item): array
     {
-        $vatRate = $this->vatRate($line);
-        $subtotal = $this->subtotalExcludingVat($line->lineTotal, $vatRate);
-        $vatAmount = $line->lineTotal - $subtotal;
+        $vatRate = $this->vatRate($item);
+        $subtotal = $this->subtotalExcludingVat($item->lineTotal, $vatRate);
+        $vatAmount = $item->lineTotal - $subtotal;
 
         return [
-            $line->eventTitle,
-            'Item: ' . $line->lineTitle,
-            'Details: ' . $this->normalizeDisplayValue($line->lineSubtitle),
-            'Quantity: ' . $line->quantity . ' x EUR ' . number_format($line->unitPrice, 2),
+            $item->eventTitle,
+            'Item: ' . $item->lineTitle,
+            'Details: ' . $this->normalizeDisplayValue($item->lineSubtitle),
+            'Quantity: ' . $item->quantity . ' x EUR ' . number_format($item->unitPrice, 2),
             'Subtotal excl. VAT: EUR ' . number_format($subtotal, 2),
             'VAT ' . $this->vatLabel($vatRate) . ': EUR ' . number_format($vatAmount, 2),
-            'Line total incl. VAT: EUR ' . number_format($line->lineTotal, 2),
+            'Item total incl. VAT: EUR ' . number_format($item->lineTotal, 2),
             '',
         ];
     }
 
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $purchasedItems
      * @return string[]
      */
     // This method returns the printable totals block for the full invoice. //
-    private function invoiceTotalsBlock(array $lines, Order $order): array
+    private function invoiceTotalsBlock(array $purchasedItems, Order $order): array
     {
         $subtotal = 0.0;
         $vatTotal = 0.0;
 
-        foreach ($lines as $line) {
-            $lineSubtotal = $this->subtotalExcludingVat($line->lineTotal, $this->vatRate($line));
-            $subtotal += $lineSubtotal;
-            $vatTotal += $line->lineTotal - $lineSubtotal;
+        foreach ($purchasedItems as $item) {
+            $itemSubtotal = $this->subtotalExcludingVat($item->lineTotal, $this->vatRate($item));
+            $subtotal += $itemSubtotal;
+            $vatTotal += $item->lineTotal - $itemSubtotal;
         }
 
         return [
@@ -137,10 +137,10 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         return 'INV-' . str_pad((string) ($order->id ?? 0), 6, '0', STR_PAD_LEFT);
     }
 
-    // This method returns the VAT rate for one order line based on the event type. //
-    private function vatRate(OrderLine $line): float
+    // This method returns the VAT rate for one purchased item based on the event type. //
+    private function vatRate(PurchasedItem $item): float
     {
-        return strtolower($line->eventType) === 'yummy' ? 0.21 : 0.09;
+        return strtolower($item->eventType) === 'yummy' ? 0.21 : 0.09;
     }
 
     // This method calculates the subtotal without VAT from a VAT-inclusive amount. //

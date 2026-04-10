@@ -117,7 +117,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     }
 
     /** @param int[] $ticketPriceIds */
-    // Tells the CMS whether any sold order line still points at one of the selected ticket prices. //
+    // Tells the CMS whether any sold order item still points at one of the selected ticket prices. //
     public function hasOrderItemsForTicketPriceIds(array $ticketPriceIds): bool
     {
         if ($ticketPriceIds === []) {

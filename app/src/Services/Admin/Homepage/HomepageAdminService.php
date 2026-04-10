@@ -17,6 +17,7 @@ final class HomepageAdminService implements IHomepageAdminService
 {
     private const PAGE_CODE = 'fixed-home';
 
+    // Build default service dependencies, reuse one upload storage instance. //
     public static function createDefault(): self
     {
         $uploads = new AdminUploadStorage();
@@ -37,7 +38,7 @@ final class HomepageAdminService implements IHomepageAdminService
         private AdminUploadStorage $uploads,
     ) {}
 
-    // Get: Loads the homepage landing page state. //
+    // Load page, load sections, map to input, return state model. //
     public function getLandingPageState(): HomepageLandingPageState
     {
         $page = $this->loadLandingPage();
@@ -48,7 +49,7 @@ final class HomepageAdminService implements IHomepageAdminService
         );
     }
 
-    // Post: Updates the homepage landing page state. //
+    // Load page/sections, map request, apply changes, save sections, return refreshed state. //
     public function updateLandingPage(array $post, array $files): HomepageLandingPageState
     {
         $page = $this->loadLandingPage();
@@ -60,7 +61,7 @@ final class HomepageAdminService implements IHomepageAdminService
         return $this->getLandingPageState();
     }
 
-    // Loads the fixed homepage page row. //
+    // Find fixed-home page, return page, else throw not-found. //
     private function loadLandingPage(): Page
     {
         $page = $this->pageRepository->findStandaloneByDefinitionCode(self::PAGE_CODE);
@@ -70,7 +71,7 @@ final class HomepageAdminService implements IHomepageAdminService
         throw new NotFoundException('The selected page could not be found.');
     }
 
-    // Loads the stored homepage sections by type. //
+    // Read sections by page id, index by sectionType, return map. //
     private function loadLandingSections(int $pageId): array
     {
         $items = [];
@@ -80,7 +81,7 @@ final class HomepageAdminService implements IHomepageAdminService
         return $items;
     }
 
-    // Stores one uploaded homepage image path safely. //
+    // If new file uploaded store it, otherwise keep/normalize provided path. //
     private function storePath(string $value, mixed $file): ?string
     {
         if ($file?->isUploaded() === true) {
@@ -89,7 +90,7 @@ final class HomepageAdminService implements IHomepageAdminService
         return $this->nullable($value);
     }
 
-    // Stores the updated homepage sections. //
+    // Persist each updated section row. //
     private function saveSections(array $sections): void
     {
         foreach ($sections as $section) {
@@ -97,11 +98,10 @@ final class HomepageAdminService implements IHomepageAdminService
         }
     }
 
-    // Converts one form value into a nullable DB string. //
+    // Trim value, return null when empty, otherwise return string. //
     private function nullable(string $value): ?string
     {
         $trimmed = trim($value);
         return $trimmed === '' ? null : $trimmed;
     }
 }
-

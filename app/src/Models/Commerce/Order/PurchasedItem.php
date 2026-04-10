@@ -2,11 +2,11 @@
 
 namespace App\Models\Commerce\Order;
 
-final class OrderLine
+final class PurchasedItem
 {
     public function __construct(
         public readonly int $orderItemId,
-        public readonly OrderLineType $type,
+        public readonly PurchasedItemType $type,
         public readonly string $eventTitle,
         public readonly string $eventSlug,
         public readonly string $eventType,

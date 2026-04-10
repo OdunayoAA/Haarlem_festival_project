@@ -4,23 +4,23 @@ namespace App\Mappers\Order;
 
 use App\Models\Document\PdfTicketPage;
 use App\Models\Database\Commerce\Order;
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 use App\Models\Database\Commerce\Ticket;
 use App\Models\Database\User\User;
 
 final class TicketPdfPageMapper
 {
     /**
-     * @param OrderLine[] $lines
+     * @param PurchasedItem[] $purchasedItems
      * @param array<int, Ticket[]> $ticketsByOrderItem
      * @return PdfTicketPage[]
      */
     // Maps the paid order ticket data into printable PDF ticket pages. //
-    public function mapOrderLinesToTicketPages(User $user, Order $order, array $lines, array $ticketsByOrderItem): array
+    public function mapPurchasedItemsToTicketPages(User $user, Order $order, array $purchasedItems, array $ticketsByOrderItem): array
     {
         $pages = [];
 
-        foreach ($lines as $line) {
+        foreach ($purchasedItems as $line) {
             foreach ($ticketsByOrderItem[$line->orderItemId] ?? [] as $ticket) {
                 $pages[] = new PdfTicketPage(
                     title: 'Ticket ' . $ticket->ticketCode,
@@ -35,7 +35,7 @@ final class TicketPdfPageMapper
 
     /** @return string[] */
     // Builds the printable text lines for one ticket PDF page. //
-    private function ticketLines(User $user, Order $order, OrderLine $line, Ticket $ticket): array
+    private function ticketLines(User $user, Order $order, PurchasedItem $line, Ticket $ticket): array
     {
         return [
             'Customer: ' . $this->normalizeDisplayValue($user->name),

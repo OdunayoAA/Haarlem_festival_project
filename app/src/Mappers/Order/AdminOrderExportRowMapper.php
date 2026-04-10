@@ -4,7 +4,7 @@ namespace App\Mappers\Order;
 
 use App\Models\Admin\Order\AdminOrderExportRow;
 use App\Models\Admin\Order\AdminOrderExportSource;
-use App\Models\Commerce\Order\OrderLine;
+use App\Models\Commerce\Order\PurchasedItem;
 
 final class AdminOrderExportRowMapper
 {
@@ -35,11 +35,11 @@ final class AdminOrderExportRowMapper
         }
 
         $rows = [];
-        /** @var OrderLine[] $lines */
-        $lines = $source->lines;
+        /** @var PurchasedItem[] $purchasedItems */
+        $purchasedItems = $source->lines;
 
-        foreach ($lines as $line) {
-            $rows[] = $this->mapOrderLineToExportRow($source, $line);
+        foreach ($purchasedItems as $line) {
+            $rows[] = $this->mapPurchasedItemToExportRow($source, $line);
         }
 
         return $rows;
@@ -73,8 +73,8 @@ final class AdminOrderExportRowMapper
         );
     }
 
-    // Maps one stored order line into one export row. //
-    private function mapOrderLineToExportRow(AdminOrderExportSource $source, OrderLine $line): AdminOrderExportRow
+    // Maps one stored purchased item into one export row. //
+    private function mapPurchasedItemToExportRow(AdminOrderExportSource $source, PurchasedItem $line): AdminOrderExportRow
     {
         $vatRate = $this->vatRate($line);
         $subtotal = $this->subtotalExcludingVat($line->lineTotal, $vatRate);
@@ -123,8 +123,8 @@ final class AdminOrderExportRowMapper
         return number_format($source->payment?->status === 'successful' ? $source->payment->amount : 0.0, 2, '.', '');
     }
 
-    // Resolves the VAT rate for one stored order line. //
-    private function vatRate(OrderLine $line): float
+    // Resolves the VAT rate for one stored purchased item. //
+    private function vatRate(PurchasedItem $line): float
     {
         return strtolower($line->eventType) === 'yummy' ? 0.21 : 0.09;
     }
