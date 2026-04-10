@@ -6,7 +6,7 @@ use App\Models\Database\Event\Session;
 
 interface ISessionRepository
 {
-    public function findById(int $id): ?Session;
+    public function findById(int $sessionId): ?Session;
 
     /** @return Session[] */
     public function findByEventId(int $eventId): array;
@@ -35,7 +35,7 @@ interface ISessionRepository
 
     public function reconcileAvailableSeats(int $sessionId): void;
 
-    public function delete(int $id): bool;
+    public function delete(int $sessionId): bool;
 
     public function deleteByEventId(int $eventId): bool;
 }

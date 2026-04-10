@@ -64,25 +64,25 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
             $orderIds
         );
 
-        $grouped = [];
+        $orderItemsByOrderId = [];
 
         foreach ($rows as $row) {
             $orderItem = $this->hydrateOrderItemFromRow($row);
-            $grouped[$orderItem->orderId][] = $orderItem;
+            $orderItemsByOrderId[$orderItem->orderId][] = $orderItem;
         }
 
-        return $grouped;
+        return $orderItemsByOrderId;
     }
 
     // Loads one order item by its id. //
-    public function findOrderItemById(int $id): ?OrderItem
+    public function findOrderItemById(int $orderItemId): ?OrderItem
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
              FROM order_items
              WHERE id = ?
              LIMIT 1',
-            [$id]
+            [$orderItemId]
         );
 
         return $row ? $this->hydrateOrderItemFromRow($row) : null;
@@ -182,9 +182,9 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     }
 
     // Deletes one order-item row. //
-    public function deleteOrderItemById(int $id): bool
+    public function deleteOrderItemById(int $orderItemId): bool
     {
-        return $this->exec('DELETE FROM order_items WHERE id = ?', [$id]);
+        return $this->exec('DELETE FROM order_items WHERE id = ?', [$orderItemId]);
     }
 }
 

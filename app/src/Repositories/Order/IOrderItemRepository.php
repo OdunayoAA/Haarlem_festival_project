@@ -15,7 +15,7 @@ interface IOrderItemRepository
      */
     public function findOrderItemsGroupedByOrderId(array $orderIds): array;
 
-    public function findOrderItemById(int $id): ?OrderItem;
+    public function findOrderItemById(int $orderItemId): ?OrderItem;
 
     public function findByOrderAndTicketPriceId(int $orderId, int $ticketPriceId): ?OrderItem;
 
@@ -28,6 +28,6 @@ interface IOrderItemRepository
 
     public function updateOrderItem(OrderItem $orderItem): bool;
 
-    public function deleteOrderItemById(int $id): bool;
+    public function deleteOrderItemById(int $orderItemId): bool;
 }
 

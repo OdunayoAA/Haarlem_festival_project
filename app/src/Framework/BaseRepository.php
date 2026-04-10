@@ -13,17 +13,17 @@ abstract class BaseRepository
 
     protected function fetch(string $sql, array $params = []): ?array
     {
-        $s = $this->pdo()->prepare($sql);
-        $s->execute($params);
-        $row = $s->fetch();
-        return $row ?: null;
+        $statement = $this->pdo()->prepare($sql);
+        $statement->execute($params);
+        $databaseRow = $statement->fetch();
+        return $databaseRow ?: null;
     }
 
     protected function fetchAll(string $sql, array $params = []): array
     {
-        $s = $this->pdo()->prepare($sql);
-        $s->execute($params);
-        return $s->fetchAll();
+        $statement = $this->pdo()->prepare($sql);
+        $statement->execute($params);
+        return $statement->fetchAll();
     }
 
     protected function exec(string $sql, array $params = []): bool
@@ -33,7 +33,7 @@ abstract class BaseRepository
 
     protected function insertId(): int
     {
-        return (int)$this->pdo()->lastInsertId();
+        return (int) $this->pdo()->lastInsertId();
     }
 
     protected function buildPlaceholders(array $values): string

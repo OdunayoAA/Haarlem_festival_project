@@ -22,7 +22,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     }
 
     // Loads one ticket price by id. //
-    public function findTicketPriceById(int $id): ?TicketPrice
+    public function findTicketPriceById(int $ticketPriceId): ?TicketPrice
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
@@ -30,7 +30,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
              JOIN ticket_types tt ON tt.id = tp.ticket_type_id
              WHERE tp.id = ?
              LIMIT 1',
-            [$id]
+            [$ticketPriceId]
         );
 
         return $row ? $this->hydrateTicketPriceFromRow($row) : null;
@@ -105,14 +105,14 @@ class TicketRepository extends BaseRepository implements ITicketRepository
             $sessionIds
         );
 
-        $grouped = [];
+        $ticketPricesBySessionId = [];
 
         foreach ($rows as $row) {
             $ticketPrice = $this->hydrateTicketPriceFromRow($row);
-            $grouped[$ticketPrice->sessionId][] = $ticketPrice;
+            $ticketPricesBySessionId[$ticketPrice->sessionId][] = $ticketPrice;
         }
 
-        return $grouped;
+        return $ticketPricesBySessionId;
     }
 
     public function findReservationFeeBySessionId(int $sessionId): ?TicketPrice
@@ -231,11 +231,11 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     }
 
     // Deletes one ticket-price row when the CMS removes an unsold price from a session. //
-    public function deletePrice(int $id): bool
+    public function deletePrice(int $ticketPriceId): bool
     {
         return $this->exec(
             'DELETE FROM ticket_prices WHERE id = ?',
-            [$id]
+            [$ticketPriceId]
         );
     }
 

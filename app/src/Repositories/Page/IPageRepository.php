@@ -38,6 +38,6 @@ interface IPageRepository
     public function updatePage(Page $page): bool;
 
     // Deletes one shared CMS page row. //
-    public function deletePageById(int $id): bool;
+    public function deletePageById(int $pageId): bool;
 }
 

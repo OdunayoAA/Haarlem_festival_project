@@ -15,7 +15,7 @@ interface IUserRepository
 
     public function buildAdminUserFilterCatalog(): UserAdminFilterCatalog;
 
-    public function findUserById(int $id): ?User;
+    public function findUserById(int $userId): ?User;
 
     /**
      * @param int[] $ids
@@ -32,29 +32,29 @@ interface IUserRepository
     // returns new user id //
     public function createUser(User $user): int;
 
-    public function updateUser(int $id, User $user): void;
+    public function updateUser(int $userId, User $user): void;
 
-    public function deleteUserById(int $id): void;
+    public function deleteUserById(int $userId): void;
 
-    public function updatePassword(int $id, string $hash): void;
+    public function updatePassword(int $userId, string $hash): void;
 
-    public function setResetToken(int $id, string $hash, string $exp): void;
+    public function setResetToken(int $userId, string $hash, string $expiresAt): void;
 
-    public function clearResetToken(int $id): void;
+    public function clearResetToken(int $userId): void;
 
     public function findByResetToken(string $token): ?User;
 
-    public function setPendingPasswordChange(int $id, string $passwordHash, string $tokenHash, string $exp): void;
+    public function setPendingPasswordChange(int $userId, string $passwordHash, string $tokenHash, string $expiresAt): void;
 
     public function findByPendingPasswordChangeToken(string $token): ?User;
 
-    public function applyPendingPasswordChange(int $id): void;
+    public function applyPendingPasswordChange(int $userId): void;
 
-    public function setEmailVerifyToken(int $id, string $hash, string $exp): void;
+    public function setEmailVerifyToken(int $userId, string $hash, string $expiresAt): void;
 
     public function findByEmailVerifyToken(string $token): ?User;
 
-    public function markEmailVerified(int $id): void;
+    public function markEmailVerified(int $userId): void;
 }
 
 

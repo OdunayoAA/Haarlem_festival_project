@@ -86,7 +86,7 @@ class ImageRepository extends BaseRepository implements IImageRepository
             [...$eventIds, ...$types]
         );
 
-        $grouped = [];
+        $imagesByEventId = [];
 
         foreach ($rows as $row) {
             $image = $this->hydrateImageFromRow($row);
@@ -94,10 +94,10 @@ class ImageRepository extends BaseRepository implements IImageRepository
                 continue;
             }
 
-            $grouped[$image->eventId][] = $image;
+            $imagesByEventId[$image->eventId][] = $image;
         }
 
-        return $grouped;
+        return $imagesByEventId;
     }
 
     public function createImage(Image $image): int
@@ -117,11 +117,11 @@ class ImageRepository extends BaseRepository implements IImageRepository
         return $this->insertId();
     }
 
-    public function deleteImageById(int $id): bool
+    public function deleteImageById(int $imageId): bool
     {
         return $this->exec(
             'DELETE FROM images WHERE id = ?',
-            [$id]
+            [$imageId]
         );
     }
 

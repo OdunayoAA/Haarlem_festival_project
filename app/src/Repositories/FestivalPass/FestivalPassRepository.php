@@ -22,9 +22,9 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
     ';
 
     // Maps one database row onto the shared festival-pass model. //
-    private function mapRowToFestivalPass(array $row): FestivalPass
+    private function hydrateFestivalPassFromRow(array $festivalPassRow): FestivalPass
     {
-        return FestivalPass::fromArray($row);
+        return FestivalPass::fromArray($festivalPassRow);
     }
 
     /** @return FestivalPass[] */
@@ -39,7 +39,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         );
 
         return array_map(
-            fn(array $row): FestivalPass => $this->mapRowToFestivalPass($row),
+            fn(array $row): FestivalPass => $this->hydrateFestivalPassFromRow($row),
             $rows
         );
     }
@@ -71,7 +71,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         $festivalPasses = [];
 
         foreach ($rows as $row) {
-            $festivalPass = $this->mapRowToFestivalPass($row);
+            $festivalPass = $this->hydrateFestivalPassFromRow($row);
             $festivalPasses[$festivalPass->id] = $festivalPass;
         }
 
@@ -146,11 +146,11 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
     }
 
     // Deletes one shared festival pass row for the CMS pass editor. //
-    public function delete(int $id): bool
+    public function delete(int $festivalPassId): bool
     {
         return $this->exec(
             'DELETE FROM festival_passes WHERE id = ?',
-            [$id]
+            [$festivalPassId]
         );
     }
 }

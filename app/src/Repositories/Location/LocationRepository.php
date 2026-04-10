@@ -16,9 +16,9 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         lng
     ';
 
-    private function hydrateLocationFromRow(array $row): Location
+    private function hydrateLocationFromRow(array $locationRow): Location
     {
-        return Location::fromRow($row);
+        return Location::fromRow($locationRow);
     }
 
     /** @return Location[] */
@@ -34,11 +34,11 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         );
     }
 
-    public function findLocationById(int $id): ?Location
+    public function findLocationById(int $locationId): ?Location
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . ' FROM locations WHERE id = ? LIMIT 1',
-            [$id]
+            [$locationId]
         );
 
         return $row ? $this->hydrateLocationFromRow($row) : null;
@@ -102,11 +102,11 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         );
     }
 
-    public function deleteLocationById(int $id): bool
+    public function deleteLocationById(int $locationId): bool
     {
         return $this->exec(
             'DELETE FROM locations WHERE id = ?',
-            [$id]
+            [$locationId]
         );
     }
 }

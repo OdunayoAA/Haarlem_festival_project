@@ -13,7 +13,7 @@ interface IArtistRepository
     public function findAll(): array;
 
     // Loads one artist by id for the admin edit flow. //
-    public function findById(int $id): ?Artist;
+    public function findById(int $artistId): ?Artist;
 
     /** @return Artist[] */
     public function findByEventId(int $eventId): array;
@@ -41,7 +41,7 @@ interface IArtistRepository
     public function update(Artist $artist): bool;
 
     // Deletes one shared artist row. //
-    public function delete(int $id): bool;
+    public function delete(int $artistId): bool;
 
     public function attachToSession(int $sessionId, int $artistId): bool;
 

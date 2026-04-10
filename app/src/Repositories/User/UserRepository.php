@@ -134,9 +134,9 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Finds one user by numeric identifier for edit and profile flows. //
-    public function findUserById(int $id): ?User
+    public function findUserById(int $userId): ?User
     {
-        $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id=?', [$id]);
+        $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id=?', [$userId]);
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
@@ -214,10 +214,10 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Updates an existing user and only writes the password when one is supplied. //
-    public function updateUser(int $id, User $user): void
+    public function updateUser(int $userId, User $user): void
     {
         if ($user->password_hash !== '') {
-            $this->updateWithPassword($id, $user);
+            $this->updateWithPassword($userId, $user);
             return;
         }
 
@@ -225,35 +225,35 @@ final class UserRepository extends BaseRepository implements IUserRepository
         $username = strtolower(trim($user->username));
         $this->exec(
             'UPDATE users SET role=?, name=?, username=?, email=?, phone=?, address=?, profile_image_path=?, email_verified_at=? WHERE id=?',
-            [$user->role, $user->name, $username, $email, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $id]
+            [$user->role, $user->name, $username, $email, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $userId]
         );
     }
 
     // Deletes a user row from the shared users table. //
-    public function deleteUserById(int $id): void
+    public function deleteUserById(int $userId): void
     {
-        $this->exec('DELETE FROM users WHERE id=?', [$id]);
+        $this->exec('DELETE FROM users WHERE id=?', [$userId]);
     }
 
     // Updates only the stored password hash for the selected user. //
-    public function updatePassword(int $id, string $hash): void
+    public function updatePassword(int $userId, string $hash): void
     {
         $this->exec(
             'UPDATE users SET password_hash=?, pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=?',
-            [$hash, $id]
+            [$hash, $userId]
         );
     }
 
     // Stores the password reset token and expiry for the selected user. //
-    public function setResetToken(int $id, string $hash, string $exp): void
+    public function setResetToken(int $userId, string $hash, string $expiresAt): void
     {
-        $this->exec('UPDATE users SET reset_token_hash=?, reset_expires_at=? WHERE id=?', [$hash, $exp, $id]);
+        $this->exec('UPDATE users SET reset_token_hash=?, reset_expires_at=? WHERE id=?', [$hash, $expiresAt, $userId]);
     }
 
     // Clears the password reset token fields after a successful reset or expiry. //
-    public function clearResetToken(int $id): void
+    public function clearResetToken(int $userId): void
     {
-        $this->exec('UPDATE users SET reset_token_hash=NULL, reset_expires_at=NULL WHERE id=?', [$id]);
+        $this->exec('UPDATE users SET reset_token_hash=NULL, reset_expires_at=NULL WHERE id=?', [$userId]);
     }
 
     // Finds a user by a currently valid password reset token. //
@@ -268,11 +268,11 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Stores the pending password hash and the verification token for the selected user. //
-    public function setPendingPasswordChange(int $id, string $passwordHash, string $tokenHash, string $exp): void
+    public function setPendingPasswordChange(int $userId, string $passwordHash, string $tokenHash, string $expiresAt): void
     {
         $this->exec(
             'UPDATE users SET pending_password_hash=?, pending_password_token_hash=?, pending_password_expires_at=? WHERE id=?',
-            [$passwordHash, $tokenHash, $exp, $id]
+            [$passwordHash, $tokenHash, $expiresAt, $userId]
         );
     }
 
@@ -289,18 +289,18 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Applies the stored pending password hash and clears the pending change token fields. //
-    public function applyPendingPasswordChange(int $id): void
+    public function applyPendingPasswordChange(int $userId): void
     {
         $this->exec(
             'UPDATE users SET password_hash=pending_password_hash, pending_password_hash=NULL, pending_password_token_hash=NULL, pending_password_expires_at=NULL WHERE id=? AND pending_password_hash IS NOT NULL',
-            [$id]
+            [$userId]
         );
     }
 
     // Stores the email verification token and expiry for the selected user. //
-    public function setEmailVerifyToken(int $id, string $hash, string $exp): void
+    public function setEmailVerifyToken(int $userId, string $hash, string $expiresAt): void
     {
-        $this->exec('UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?', [$hash, $exp, $id]);
+        $this->exec('UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?', [$hash, $expiresAt, $userId]);
     }
 
     // Finds a user by a currently valid email verification token. //
@@ -315,22 +315,22 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     // Marks the selected user as email-verified and clears the pending token fields. //
-    public function markEmailVerified(int $id): void
+    public function markEmailVerified(int $userId): void
     {
         $this->exec(
             'UPDATE users SET email_verified_at=NOW(), email_verify_token_hash=NULL, email_verify_expires_at=NULL WHERE id=?',
-            [$id]
+            [$userId]
         );
     }
 
     // Updates a user and also writes the new password hash in the same query. //
-    private function updateWithPassword(int $id, User $user): void
+    private function updateWithPassword(int $userId, User $user): void
     {
         $email = strtolower(trim($user->email));
         $username = strtolower(trim($user->username));
         $this->exec(
             'UPDATE users SET role=?, name=?, username=?, email=?, password_hash=?, phone=?, address=?, profile_image_path=?, email_verified_at=? WHERE id=?',
-            [$user->role, $user->name, $username, $email, $user->password_hash, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $id]
+            [$user->role, $user->name, $username, $email, $user->password_hash, $user->phone, $user->address, $user->profile_image_path, $user->email_verified_at ?? null, $userId]
         );
     }
 

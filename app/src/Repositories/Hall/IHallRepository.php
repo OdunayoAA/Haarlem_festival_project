@@ -9,7 +9,7 @@ interface IHallRepository
     /** @return Hall[] */
     public function findAllHalls(): array;
 
-    public function findHallById(int $id): ?Hall;
+    public function findHallById(int $hallId): ?Hall;
 
     /**
      * @param int[] $ids
@@ -21,6 +21,6 @@ interface IHallRepository
 
     public function updateHall(Hall $hall): bool;
 
-    public function deleteHallById(int $id): bool;
+    public function deleteHallById(int $hallId): bool;
 }
 

@@ -32,14 +32,14 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         a.name AS artist_name
     ';
 
-    private function mapRowToArtist(array $row): Artist
+    private function hydrateArtistFromRow(array $artistRow): Artist
     {
-        return Artist::fromRow($row);
+        return Artist::fromRow($artistRow);
     }
 
-    private function mapRowToArtistAlbum(array $row): ArtistAlbum
+    private function hydrateArtistAlbumFromRow(array $albumRow): ArtistAlbum
     {
-        return ArtistAlbum::fromRow($row);
+        return ArtistAlbum::fromRow($albumRow);
     }
 
     /** @return Artist[] */
@@ -53,23 +53,23 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): Artist => $this->mapRowToArtist($row),
+            fn(array $row): Artist => $this->hydrateArtistFromRow($row),
             $rows
         );
     }
 
     // Loads one artist by id for the admin edit flow. //
-    public function findById(int $id): ?Artist
+    public function findById(int $artistId): ?Artist
     {
         $row = $this->fetch(
             'SELECT ' . self::ARTIST_SELECT_FIELDS . '
              FROM artists a
              WHERE a.id = ?
              LIMIT 1',
-            [$id]
+            [$artistId]
         );
 
-        return $row ? $this->mapRowToArtist($row) : null;
+        return $row ? $this->hydrateArtistFromRow($row) : null;
     }
 
     /** @return Artist[] */
@@ -86,7 +86,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): Artist => $this->mapRowToArtist($row),
+            fn(array $row): Artist => $this->hydrateArtistFromRow($row),
             $rows
         );
     }
@@ -101,7 +101,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
             [$slug]
         );
 
-        return $row ? $this->mapRowToArtist($row) : null;
+        return $row ? $this->hydrateArtistFromRow($row) : null;
     }
 
     /**
@@ -128,14 +128,14 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
             $eventIds
         );
 
-        $grouped = [];
+        $artistsByEventId = [];
 
         foreach ($rows as $row) {
             $eventId = (int) $row['event_id'];
-            $grouped[$eventId][] = $this->mapRowToArtist($row);
+            $artistsByEventId[$eventId][] = $this->hydrateArtistFromRow($row);
         }
 
-        return $grouped;
+        return $artistsByEventId;
     }
 
     public function findStatsByArtistId(int $artistId): array
@@ -167,7 +167,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): ArtistAlbum => $this->mapRowToArtistAlbum($row),
+            fn(array $row): ArtistAlbum => $this->hydrateArtistAlbumFromRow($row),
             $rows
         );
     }
@@ -228,7 +228,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): ArtistAlbum => $this->mapRowToArtistAlbum($row),
+            fn(array $row): ArtistAlbum => $this->hydrateArtistAlbumFromRow($row),
             $rows
         );
     }
@@ -268,11 +268,11 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
     }
 
     // Deletes one shared artist row. //
-    public function delete(int $id): bool
+    public function delete(int $artistId): bool
     {
         return $this->exec(
             'DELETE FROM artists WHERE id = ?',
-            [$id]
+            [$artistId]
         );
     }
 
@@ -303,7 +303,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): Artist => $this->mapRowToArtist($row),
+            fn(array $row): Artist => $this->hydrateArtistFromRow($row),
             $rows
         );
     }
@@ -323,7 +323,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
 
         return array_map(
-            fn(array $row): Artist => $this->mapRowToArtist($row),
+            fn(array $row): Artist => $this->hydrateArtistFromRow($row),
             $rows
         );
     }

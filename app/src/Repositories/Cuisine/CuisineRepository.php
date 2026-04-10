@@ -8,9 +8,9 @@ use App\Models\Database\Venue\Cuisine;
 final class CuisineRepository extends BaseRepository implements ICuisineRepository
 {
     // Maps one cuisine row from the shared table into the typed cuisine model. //
-    private function hydrateCuisineFromRow(array $row): Cuisine
+    private function hydrateCuisineFromRow(array $cuisineRow): Cuisine
     {
-        return Cuisine::fromRow($row);
+        return Cuisine::fromRow($cuisineRow);
     }
 
     /** @return Cuisine[] */
@@ -30,14 +30,14 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
     }
 
     // Loads one cuisine by id for the admin edit flow. //
-    public function findCuisineById(int $id): ?Cuisine
+    public function findCuisineById(int $cuisineId): ?Cuisine
     {
         $row = $this->fetch(
             'SELECT id, name
              FROM cuisines
              WHERE id = ?
              LIMIT 1',
-            [$id]
+            [$cuisineId]
         );
 
         return $row !== null ? $this->hydrateCuisineFromRow($row) : null;
@@ -69,11 +69,11 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
     }
 
     // Deletes one cuisine row by id. //
-    public function deleteCuisineById(int $id): bool
+    public function deleteCuisineById(int $cuisineId): bool
     {
         return $this->exec(
             'DELETE FROM cuisines WHERE id = ?',
-            [$id]
+            [$cuisineId]
         );
     }
 }

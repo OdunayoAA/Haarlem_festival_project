@@ -23,22 +23,22 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         created_at
     ';
 
-    private function mapRowToSession(array $row): Session
+    private function hydrateSessionFromRow(array $sessionRow): Session
     {
-        return Session::fromRow($row);
+        return Session::fromRow($sessionRow);
     }
 
-    public function findById(int $id): ?Session
+    public function findById(int $sessionId): ?Session
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
              FROM sessions
              WHERE id = ?
              LIMIT 1',
-            [$id]
+            [$sessionId]
         );
 
-        return $row ? $this->mapRowToSession($row) : null;
+        return $row ? $this->hydrateSessionFromRow($row) : null;
     }
 
     /** @return Session[] */
@@ -53,7 +53,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
 
         return array_map(
-            fn(array $row): Session => $this->mapRowToSession($row),
+            fn(array $row): Session => $this->hydrateSessionFromRow($row),
             $rows
         );
     }
@@ -79,7 +79,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
 
         return array_map(
-            fn(array $row): Session => $this->mapRowToSession($row),
+            fn(array $row): Session => $this->hydrateSessionFromRow($row),
             $rows
         );
     }
@@ -104,22 +104,22 @@ class SessionRepository extends BaseRepository implements ISessionRepository
             $eventIds
         );
 
-        $grouped = [];
+        $sessionsByEventId = [];
         $counts = [];
 
         foreach ($rows as $row) {
-            $session = $this->mapRowToSession($row);
+            $session = $this->hydrateSessionFromRow($row);
             $eventId = $session->eventId;
 
             if (($counts[$eventId] ?? 0) >= $limit) {
                 continue;
             }
 
-            $grouped[$eventId][] = $session;
+            $sessionsByEventId[$eventId][] = $session;
             $counts[$eventId] = ($counts[$eventId] ?? 0) + 1;
         }
 
-        return $grouped;
+        return $sessionsByEventId;
     }
 
     /**
@@ -144,7 +144,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         $sessions = [];
 
         foreach ($rows as $row) {
-            $session = $this->mapRowToSession($row);
+            $session = $this->hydrateSessionFromRow($row);
             $sessions[$session->id] = $session;
         }
 
@@ -235,11 +235,11 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         );
     }
 
-    public function delete(int $id): bool
+    public function delete(int $sessionId): bool
     {
         return $this->exec(
             'DELETE FROM sessions WHERE id = ?',
-            [$id]
+            [$sessionId]
         );
     }
 

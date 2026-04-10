@@ -15,9 +15,9 @@ class HallRepository extends BaseRepository implements IHallRepository
     ';
 
     // Maps one hall row from the shared table into the typed hall model. //
-    private function hydrateHallFromRow(array $row): Hall
+    private function hydrateHallFromRow(array $hallRow): Hall
     {
-        return Hall::fromRow($row);
+        return Hall::fromRow($hallRow);
     }
 
     /** @return Hall[] */
@@ -37,11 +37,11 @@ class HallRepository extends BaseRepository implements IHallRepository
     }
 
     // Loads one hall by id for the admin edit flow and session editor. //
-    public function findHallById(int $id): ?Hall
+    public function findHallById(int $hallId): ?Hall
     {
         $row = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . ' FROM halls WHERE id = ? LIMIT 1',
-            [$id]
+            [$hallId]
         );
 
         return $row ? $this->hydrateHallFromRow($row) : null;
@@ -107,11 +107,11 @@ class HallRepository extends BaseRepository implements IHallRepository
     }
 
     // Deletes one hall row by id. //
-    public function deleteHallById(int $id): bool
+    public function deleteHallById(int $hallId): bool
     {
         return $this->exec(
             'DELETE FROM halls WHERE id = ?',
-            [$id]
+            [$hallId]
         );
     }
 }

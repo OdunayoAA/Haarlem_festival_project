@@ -22,6 +22,6 @@ interface IFestivalPassRepository
 
     public function update(FestivalPass $festivalPass): bool;
 
-    public function delete(int $id): bool;
+    public function delete(int $festivalPassId): bool;
 }
 

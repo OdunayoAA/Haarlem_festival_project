@@ -16,16 +16,16 @@ final class OrderRepository extends BaseRepository implements IOrderRepository
     ';
 
     // Maps one order row into the typed shared order model. //
-    private function hydrateOrderFromRow(array $row): Order
+    private function hydrateOrderFromRow(array $orderRow): Order
     {
-        return Order::fromRow($row);
+        return Order::fromRow($orderRow);
     }
 
     // Loads one order by id. //
-    public function findOrderById(int $id): ?Order
+    public function findOrderById(int $orderId): ?Order
     {
-        $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1', [$id]);
-        return $row ? $this->hydrateOrderFromRow($row) : null;
+        $orderRow = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM orders WHERE id = ? LIMIT 1', [$orderId]);
+        return $orderRow ? $this->hydrateOrderFromRow($orderRow) : null;
     }
 
     // Loads the current editable cart order for one user. //

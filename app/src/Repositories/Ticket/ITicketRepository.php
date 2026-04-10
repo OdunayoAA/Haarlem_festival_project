@@ -6,7 +6,7 @@ use App\Models\Database\Commerce\TicketPrice;
 
 interface ITicketRepository
 {
-    public function findTicketPriceById(int $id): ?TicketPrice;
+    public function findTicketPriceById(int $ticketPriceId): ?TicketPrice;
 
     /** @return TicketPrice[] */
     public function findTicketPricesByEventId(int $eventId): array;
@@ -41,7 +41,7 @@ interface ITicketRepository
 
     public function updatePrice(TicketPrice $ticketPrice): bool;
 
-    public function deletePrice(int $id): bool;
+    public function deletePrice(int $ticketPriceId): bool;
 
     public function deleteBySessionId(int $sessionId): bool;
 }

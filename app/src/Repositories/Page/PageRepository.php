@@ -8,98 +8,98 @@ use App\Models\Database\Content\Page;
 class PageRepository extends BaseRepository implements IPageRepository
 {
     private const SELECT_FIELDS = '
-        p.id,
-        p.page_definition_id,
-        p.event_id,
-        COALESCE(p.event_type_id, e.event_type_id) AS event_type_id,
-        p.created_by,
-        COALESCE(p.title, e.title) AS title,
-        COALESCE(p.slug, e.slug) AS slug,
-        et.name AS event_type,
-        COALESCE(pd.code, \'\') AS page_definition_code
+        page_record.id,
+        page_record.page_definition_id,
+        page_record.event_id,
+        COALESCE(page_record.event_type_id, event_record.event_type_id) AS event_type_id,
+        page_record.created_by,
+        COALESCE(page_record.title, event_record.title) AS title,
+        COALESCE(page_record.slug, event_record.slug) AS slug,
+        event_type.name AS event_type,
+        COALESCE(page_definition.code, \'\') AS page_definition_code
     ';
 
     // Maps one shared page row into the typed page model. //
-    private function hydratePageFromRow(array $row): Page
+    private function hydratePageFromRow(array $pageRow): Page
     {
-        return Page::fromRow($row);
+        return Page::fromRow($pageRow);
     }
 
     // Loads the shared page by its public slug. //
     public function findPageBySlug(string $slug): ?Page
     {
-        $row = $this->fetch(
+        $pageRow = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.slug = ? OR e.slug = ?
+             FROM pages page_record
+             LEFT JOIN events event_record ON event_record.id = page_record.event_id
+             LEFT JOIN cms_page_definitions page_definition ON page_definition.id = page_record.page_definition_id
+             LEFT JOIN event_types event_type ON event_type.id = COALESCE(page_record.event_type_id, event_record.event_type_id)
+             WHERE page_record.slug = ? OR event_record.slug = ?
              LIMIT 1',
             [$slug, $slug]
         );
 
-        return $row ? $this->hydratePageFromRow($row) : null;
+        return $pageRow ? $this->hydratePageFromRow($pageRow) : null;
     }
 
     // Loads one Dance artist detail page by its public slug. //
     public function findDanceArtistDetailBySlug(string $slug): ?Page
     {
-        $row = $this->fetch(
+        $pageRow = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.slug = ?
-               AND p.event_id IS NULL
-               AND COALESCE(pd.code, \'\') = ?
+             FROM pages page_record
+             LEFT JOIN events event_record ON event_record.id = page_record.event_id
+             LEFT JOIN cms_page_definitions page_definition ON page_definition.id = page_record.page_definition_id
+             LEFT JOIN event_types event_type ON event_type.id = COALESCE(page_record.event_type_id, event_record.event_type_id)
+             WHERE page_record.slug = ?
+               AND page_record.event_id IS NULL
+               AND COALESCE(page_definition.code, \'\') = ?
              LIMIT 1',
             [$slug, 'detail-dance-artist']
         );
 
-        return $row ? $this->hydratePageFromRow($row) : null;
+        return $pageRow ? $this->hydratePageFromRow($pageRow) : null;
     }
 
     // Loads one standalone CMS page by its fixed page-definition code. //
     public function findStandaloneByDefinitionCode(string $code): ?Page
     {
-        $row = $this->fetch(
+        $pageRow = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.event_id IS NULL
-               AND COALESCE(pd.code, \'\') = ?
+             FROM pages page_record
+             LEFT JOIN events event_record ON event_record.id = page_record.event_id
+             LEFT JOIN cms_page_definitions page_definition ON page_definition.id = page_record.page_definition_id
+             LEFT JOIN event_types event_type ON event_type.id = COALESCE(page_record.event_type_id, event_record.event_type_id)
+             WHERE page_record.event_id IS NULL
+               AND COALESCE(page_definition.code, \'\') = ?
              LIMIT 1',
             [$code]
         );
 
-        return $row ? $this->hydratePageFromRow($row) : null;
+        return $pageRow ? $this->hydratePageFromRow($pageRow) : null;
     }
 
     // Loads the event detail page for one linked event. //
     public function findPageByEventId(int $eventId): ?Page
     {
-        $row = $this->fetch(
+        $pageRow = $this->fetch(
             'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             WHERE p.event_id = ?
+             FROM pages page_record
+             LEFT JOIN events event_record ON event_record.id = page_record.event_id
+             LEFT JOIN cms_page_definitions page_definition ON page_definition.id = page_record.page_definition_id
+             LEFT JOIN event_types event_type ON event_type.id = COALESCE(page_record.event_type_id, event_record.event_type_id)
+             WHERE page_record.event_id = ?
              LIMIT 1',
             [$eventId]
         );
 
-        return $row ? $this->hydratePageFromRow($row) : null;
+        return $pageRow ? $this->hydratePageFromRow($pageRow) : null;
     }
 
     // Loads the event-detail page-definition id for one event type. //
     public function findEventDetailPageDefinitionId(int $eventTypeId): ?int
     {
-        $row = $this->fetch(
+        $pageDefinitionRow = $this->fetch(
             'SELECT id
              FROM cms_page_definitions
              WHERE page_type = ? AND event_type_id = ?
@@ -107,13 +107,13 @@ class PageRepository extends BaseRepository implements IPageRepository
             ['event-detail', $eventTypeId]
         );
 
-        return $row !== null ? (int) ($row['id'] ?? 0) : null;
+        return $pageDefinitionRow !== null ? (int) ($pageDefinitionRow['id'] ?? 0) : null;
     }
 
     // Loads one page-definition id by its unique CMS code. //
     public function findPageDefinitionIdByCode(string $code): ?int
     {
-        $row = $this->fetch(
+        $pageDefinitionRow = $this->fetch(
             'SELECT id
              FROM cms_page_definitions
              WHERE code = ?
@@ -121,13 +121,13 @@ class PageRepository extends BaseRepository implements IPageRepository
             [$code]
         );
 
-        return $row !== null ? (int) ($row['id'] ?? 0) : null;
+        return $pageDefinitionRow !== null ? (int) ($pageDefinitionRow['id'] ?? 0) : null;
     }
 
     // Loads one page-definition code by its database id. //
     public function findPageDefinitionCodeById(int $pageDefinitionId): ?string
     {
-        $row = $this->fetch(
+        $pageDefinitionRow = $this->fetch(
             'SELECT code
              FROM cms_page_definitions
              WHERE id = ?
@@ -135,25 +135,25 @@ class PageRepository extends BaseRepository implements IPageRepository
             [$pageDefinitionId]
         );
 
-        return $row !== null ? trim((string) ($row['code'] ?? '')) : null;
+        return $pageDefinitionRow !== null ? trim((string) ($pageDefinitionRow['code'] ?? '')) : null;
     }
 
     /** @return Page[] */
     // Loads every shared CMS page for the admin library. //
     public function findAllPages(): array
     {
-        $rows = $this->fetchAll(
+        $pageRows = $this->fetchAll(
             'SELECT ' . self::SELECT_FIELDS . '
-             FROM pages p
-             LEFT JOIN events e ON e.id = p.event_id
-             LEFT JOIN cms_page_definitions pd ON pd.id = p.page_definition_id
-             LEFT JOIN event_types et ON et.id = COALESCE(p.event_type_id, e.event_type_id)
-             ORDER BY p.id ASC'
+             FROM pages page_record
+             LEFT JOIN events event_record ON event_record.id = page_record.event_id
+             LEFT JOIN cms_page_definitions page_definition ON page_definition.id = page_record.page_definition_id
+             LEFT JOIN event_types event_type ON event_type.id = COALESCE(page_record.event_type_id, event_record.event_type_id)
+             ORDER BY page_record.id ASC'
         );
 
         return array_map(
-            fn(array $row): Page => $this->hydratePageFromRow($row),
-            $rows
+            fn(array $pageRow): Page => $this->hydratePageFromRow($pageRow),
+            $pageRows
         );
     }
 
@@ -196,11 +196,11 @@ class PageRepository extends BaseRepository implements IPageRepository
     }
 
     // Deletes one shared CMS page record. //
-    public function deletePageById(int $id): bool
+    public function deletePageById(int $pageId): bool
     {
         return $this->exec(
             'DELETE FROM pages WHERE id = ?',
-            [$id]
+            [$pageId]
         );
     }
 }

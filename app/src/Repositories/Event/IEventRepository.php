@@ -6,7 +6,7 @@ use App\Models\Database\Event\Event;
 
 interface IEventRepository
 {
-    public function findEventById(int $id): ?Event;
+    public function findEventById(int $eventId): ?Event;
 
     public function findEventBySlug(string $slug): ?Event;
 
@@ -28,6 +28,6 @@ interface IEventRepository
 
     public function updateEvent(Event $event): bool;
 
-    public function deleteEventById(int $id): bool;
+    public function deleteEventById(int $eventId): bool;
 }
 

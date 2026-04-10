@@ -6,7 +6,7 @@ use App\Models\Database\Commerce\Order;
 
 interface IOrderRepository
 {
-    public function findOrderById(int $id): ?Order;
+    public function findOrderById(int $orderId): ?Order;
 
     public function findActiveCartByUserId(int $userId): ?Order;
 

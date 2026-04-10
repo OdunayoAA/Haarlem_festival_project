@@ -23,7 +23,7 @@ interface IImageRepository
 
     public function createImage(Image $image): int;
 
-    public function deleteImageById(int $id): bool;
+    public function deleteImageById(int $imageId): bool;
 
     public function deleteByEventId(int $eventId): bool;
 }

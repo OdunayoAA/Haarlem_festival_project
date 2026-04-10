@@ -22,9 +22,9 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
     ';
 
     // Maps one ticket row into the shared typed ticket model. //
-    private function mapRowToTicket(array $row): Ticket
+    private function hydrateTicketFromRow(array $ticketRow): Ticket
     {
-        return Ticket::fromRow($row);
+        return Ticket::fromRow($ticketRow);
     }
 
     /**
@@ -46,14 +46,14 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
             $orderItemIds
         );
 
-        $grouped = [];
+        $ticketsByOrderItemId = [];
 
         foreach ($rows as $row) {
-            $ticket = $this->mapRowToTicket($row);
-            $grouped[$ticket->orderItemId][] = $ticket;
+            $ticket = $this->hydrateTicketFromRow($row);
+            $ticketsByOrderItemId[$ticket->orderItemId][] = $ticket;
         }
 
-        return $grouped;
+        return $ticketsByOrderItemId;
     }
 
     // Loads one ticket by its public ticket code. //
@@ -67,7 +67,7 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
             [$ticketCode]
         );
 
-        return $row ? $this->mapRowToTicket($row) : null;
+        return $row ? $this->hydrateTicketFromRow($row) : null;
     }
 
     // Creates one persisted ticket record. //
