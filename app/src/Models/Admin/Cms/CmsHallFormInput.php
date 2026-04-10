@@ -10,13 +10,13 @@ final class CmsHallFormInput
         public readonly string $capacity = '',
     ) {}
 
-    // Creates the empty hall form input used by the admin create flow.
+    // Creates the empty hall form input used by the admin create flow. //
     public static function empty(): self
     {
         return new self();
     }
 
-    // Builds typed hall form input from the posted admin request body.
+    // Builds typed hall form input from the posted admin request body. //
     public static function fromRequest(array $request): self
     {
         return new self(
@@ -26,7 +26,7 @@ final class CmsHallFormInput
         );
     }
 
-    // Converts the posted location identifier into a nullable integer.
+    // Converts the posted location identifier into a nullable integer. //
     private static function parseNullableInt(mixed $value): ?int
     {
         $stringValue = trim((string) $value);

@@ -51,9 +51,9 @@ $vm = HistoryDetailLocationViewModel::fromSection($section);
 
     var mapWrap = mapElement.closest('.history-detail-section__map-wrap');
 
-    // Forces the map container to carry real pixel dimensions even when flex
-    // column flow gives it an indeterminate box. Leaflet refuses to render
-    // tiles in a zero-size container, so we guarantee a minimum here.
+    // Forces the map container to carry real pixel dimensions even when flex //
+    // column flow gives it an indeterminate box. Leaflet refuses to render //
+    // tiles in a zero-size container, so we guarantee a minimum here. //
     var ensureContainerSize = function() {
         var rect = mapElement.getBoundingClientRect();
         if (rect.width < 50 || rect.height < 50) {
@@ -78,10 +78,10 @@ $vm = HistoryDetailLocationViewModel::fromSection($section);
 
     L.marker([lat, lng]).addTo(map).bindPopup(title).openPopup();
 
-    // Leaflet caches dimensions at init time. When the layout flips between
-    // desktop and mobile, the container resizes but Leaflet never recalculates
-    // on its own. Force a recalculation on viewport resize and again right
-    // after the tile layer settles so the map never renders blank.
+    // Leaflet caches dimensions at init time. When the layout flips between //
+    // desktop and mobile, the container resizes but Leaflet never recalculates //
+    // on its own. Force a recalculation on viewport resize and again right //
+    // after the tile layer settles so the map never renders blank. //
     var scheduleInvalidation = function() {
         window.setTimeout(function() {
             ensureContainerSize();

@@ -54,9 +54,7 @@ final class StoryDetailSectionMapper
         return new StoryGallerySectionInput(trim((string) ($section->title ?? '')), new StoryGalleryImageInput($content->galleryImage1, $content->galleryImage1Alt), new StoryGalleryImageInput($content->galleryImage2, $content->galleryImage2Alt), new StoryGalleryImageInput($content->galleryImage3, $content->galleryImage3Alt));
     }
 
-    /**
-     * @param array<string, PageSection> $sections
-     */
+    /** @param array<string, PageSection> $sections */
     public function apply(array $sections, StoryDetailPageInput $input, callable $store): void
     {
         $this->applyHero($sections['hero'], $input->hero, $store);

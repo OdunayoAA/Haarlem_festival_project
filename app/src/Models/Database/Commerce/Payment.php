@@ -13,9 +13,7 @@ final class Payment
         public ?string $createdAt = null,
     ) {}
 
-    /**
-     * Maps one payment row into the shared typed payment model.
-     */
+    // Maps one payment row into the shared typed payment model. //
     public static function fromRow(array $row): self
     {
         return new self(

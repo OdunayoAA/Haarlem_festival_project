@@ -6,14 +6,10 @@ use App\Models\Database\Commerce\FestivalPass;
 
 interface IFestivalPassRepository
 {
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     public function findByEventTypeId(int $eventTypeId): array;
 
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     public function findVisibleByEventTypeId(int $eventTypeId): array;
 
     /**

@@ -7,9 +7,7 @@ use App\Models\Database\Event\SessionWithLocation;
 
 final class EventReservationSectionData
 {
-    /**
-     * @param SessionWithLocation[] $sessions
-     */
+    /** @param SessionWithLocation[] $sessions */
     public function __construct(
         public readonly Event $event,
         public readonly array $sessions,

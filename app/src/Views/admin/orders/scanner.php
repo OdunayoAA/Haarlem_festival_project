@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Orders\TicketScannerPageViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Orders\TicketScannerPageViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $title = $viewModel->title;
 $css = $viewModel->css;
@@ -10,7 +12,7 @@ require __DIR__ . '/../../partials/head.php';
 require __DIR__ . '/../../partials/navbar.php';
 ?>
 
-<main class="container py-4">
+<main class="admin-order-page container py-4">
     <?php require __DIR__ . '/../../shared/alerts.php'; ?>
 
     <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">

@@ -15,11 +15,8 @@ final class RegisterUserInput
         public readonly string $captchaResponse,
     ) {}
 
-    /**
-     * Builds the typed registration input from the raw request payload.
-     *
-     * @param array<string,mixed> $post
-     */
+    /** @param array<string,mixed> $post */
+    // Builds the typed registration input from the raw request payload. //
     public static function fromPost(array $post): self
     {
         return new self(
@@ -34,11 +31,8 @@ final class RegisterUserInput
         );
     }
 
-    /**
-     * Returns the safe old-input payload for redisplaying the registration form.
-     *
-     * @return array<string,string>
-     */
+    /** @return array<string,string> */
+    // Returns the safe old-input payload for redisplaying the registration form. //
     public function toOldInput(): array
     {
         return [

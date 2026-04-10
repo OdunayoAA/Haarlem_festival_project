@@ -1,0 +1,221 @@
+.order-page {
+    --order-ink: #18212f;
+    --order-muted: #6b7482;
+    --order-line: rgba(24, 33, 47, 0.12);
+    --order-panel: #ffffff;
+    --order-soft: #f5f7fb;
+    color: var(--order-ink);
+    max-width: 1180px;
+    margin-bottom: clamp(3rem, 8vw, 6rem);
+    overflow-x: clip;
+}
+
+.order-page .card,
+.order-page article.border,
+.order-page .alert {
+    border-color: var(--order-line) !important;
+    border-radius: 18px !important;
+}
+
+.order-page .card {
+    background: var(--order-panel);
+}
+
+.order-page .card-body {
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.order-page--detail {
+    max-width: 1100px;
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+}
+
+.order-page--detail .row.g-4 {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 1.5rem;
+}
+
+.order-page--detail .card-body {
+    padding: clamp(0.9rem, 1.8vw, 1.35rem);
+}
+
+.order-page--detail .card {
+    box-shadow: 0 0.35rem 1rem rgba(24, 33, 47, 0.08) !important;
+}
+
+.order-page--detail article.border {
+    padding: 0.9rem 1rem !important;
+}
+
+.order-page--detail article h3 {
+    font-size: 1.08rem;
+}
+
+.order-page--detail .vstack.gap-3 {
+    gap: 0.75rem !important;
+}
+
+.order-page--detail .vstack.gap-2 {
+    gap: 0.65rem !important;
+}
+
+.order-page__heading {
+    border: 1px solid var(--order-line);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at top left, rgba(13, 110, 253, 0.1), transparent 34rem),
+        var(--order-soft);
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.order-page h1,
+.order-page h2,
+.order-page h3 {
+    overflow-wrap: anywhere;
+}
+
+.order-page a,
+.order-page span,
+.order-page dd,
+.order-page p,
+.order-page select,
+.order-page input {
+    min-width: 0;
+}
+
+.order-page .btn {
+    border-radius: 999px;
+    white-space: normal;
+}
+
+.order-page .d-flex.gap-2,
+.order-page .d-flex.gap-3 {
+    flex-wrap: wrap;
+}
+
+.order-page .vstack {
+    min-width: 0;
+}
+
+.order-page article.border {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+}
+
+.order-page dl.row {
+    row-gap: 0.35rem;
+}
+
+.order-page dt,
+.order-page dd {
+    overflow-wrap: anywhere;
+}
+
+.order-page .table-responsive {
+    border-radius: 18px;
+}
+
+.admin-order-page {
+    overflow-x: clip;
+}
+
+.admin-order-page .card,
+.admin-order-page article.border {
+    border-radius: 18px !important;
+}
+
+.admin-order-page .cms-dashboard-actions,
+.admin-order-page .d-flex.gap-2 {
+    flex-wrap: wrap;
+}
+
+.admin-order-page dt,
+.admin-order-page dd,
+.admin-order-page td {
+    overflow-wrap: anywhere;
+}
+
+.order-ticket__qr {
+    max-width: min(100%, 280px);
+    overflow: hidden;
+}
+
+.order-ticket__qr svg {
+    display: block;
+    width: min(100%, 240px);
+    height: auto;
+    max-height: 240px;
+}
+
+.payment-success__icon svg {
+    height: 72px;
+    width: 72px;
+}
+
+.payment-success__title {
+    letter-spacing: -0.3px;
+}
+
+.payment-success__subtitle {
+    color: var(--order-muted);
+}
+
+@media (max-width: 767.98px) {
+    .order-page {
+        padding-inline: 0.85rem;
+    }
+
+    .order-page__heading {
+        align-items: stretch !important;
+    }
+
+    .order-page__heading .btn,
+    .order-page form .btn,
+    .order-page .card .btn,
+    .admin-order-page .btn {
+        width: 100%;
+    }
+
+    .admin-order-page .cms-dashboard-actions {
+        width: 100%;
+    }
+
+    .order-page article.border {
+        padding: 1rem !important;
+    }
+
+    .order-page--detail {
+        padding-bottom: 5rem;
+    }
+
+    .order-page input[type="number"] {
+        max-width: 100% !important;
+    }
+
+    .order-ticket__qr {
+        max-width: min(100%, 220px);
+    }
+
+    .order-ticket__qr svg {
+        width: min(100%, 190px);
+        max-height: 190px;
+    }
+}
+
+@media print {
+    .order-page {
+        max-width: 100%;
+    }
+
+    .order-page__heading .btn,
+    .site-footer,
+    .menu,
+    .whole-cart {
+        display: none !important;
+    }
+
+    .order-page .card,
+    .order-page article.border {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+}

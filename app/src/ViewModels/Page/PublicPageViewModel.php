@@ -16,19 +16,19 @@ final class PublicPageViewModel
         public readonly array $sections,
     ) {}
 
-    // Maps one DB-backed public page into the landing-page viewmodel expected by the shared renderer.
+    // Maps one DB-backed public page into the landing-page viewmodel expected by the shared renderer. //
     public static function forLanding(Page $page): self
     {
         return self::map($page, false);
     }
 
-    // Maps one DB-backed public page into the detail-page viewmodel expected by the shared renderer.
+    // Maps one DB-backed public page into the detail-page viewmodel expected by the shared renderer. //
     public static function forDetail(Page $page): self
     {
         return self::map($page, true);
     }
 
-    // Maps one DB-backed page definition into a single public page render configuration.
+    // Maps one DB-backed page definition into a single public page render configuration. //
     private static function map(Page $page, bool $isDetailPage): self
     {
         $viewFolder = self::resolveViewFolder($page);
@@ -46,7 +46,7 @@ final class PublicPageViewModel
         );
     }
 
-    // Resolves the shared section folder from the persisted page-definition code.
+    // Resolves the shared section folder from the persisted page-definition code. //
     private static function resolveViewFolder(Page $page): string
     {
         return match ($page->pageDefinitionCode) {
@@ -60,7 +60,7 @@ final class PublicPageViewModel
         };
     }
 
-    // Resolves the page title shown in the browser head.
+    // Resolves the page title shown in the browser head. //
     private static function resolveTitle(Page $page): string
     {
         $title = trim((string) ($page->title ?? ''));
@@ -68,7 +68,7 @@ final class PublicPageViewModel
         return $title !== '' ? $title : 'Haarlem Festival';
     }
 
-    // Resolves the CSS bundle for the selected public page template.
+    // Resolves the CSS bundle for the selected public page template. //
     private static function resolveCss(string $viewFolder, bool $isDetailPage): string|array
     {
         if ($isDetailPage) {
@@ -93,7 +93,7 @@ final class PublicPageViewModel
         };
     }
 
-    // Resolves the main CSS hook class used by the shared public page templates.
+    // Resolves the main CSS hook class used by the shared public page templates. //
     private static function resolveMainClass(string $viewFolder, bool $isDetailPage): string
     {
         if ($isDetailPage) {

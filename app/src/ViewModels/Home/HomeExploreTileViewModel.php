@@ -5,9 +5,7 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for a single tile within the homepage explore grid.
- */
+// ViewModel for a single tile within the homepage explore grid. //
 final class HomeExploreTileViewModel
 {
     public function __construct(
@@ -17,9 +15,7 @@ final class HomeExploreTileViewModel
         public readonly bool   $isPlain,
     ) {}
 
-    /**
-     * Builds a tile ViewModel from one CMS explore-tile section.
-     */
+    // Builds a tile ViewModel from one CMS explore-tile section. //
     public static function fromSection(PageSection $section): self
     {
         $imagePath = PublicAssetPath::resolve((string) ($section->image_url ?? ''));

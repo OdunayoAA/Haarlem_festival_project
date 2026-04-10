@@ -4,7 +4,7 @@ namespace App\Models\Database\Content;
 
 class PageSection
 {
-    // Database fields
+    // Database fields //
     public int $pageId;
     public string $sectionType;
     public ?string $imageUrl;
@@ -15,7 +15,7 @@ class PageSection
     public ?string $subtitleAlias;
     public mixed $data;
 
-    // Enriched data properties used by shared section partials
+    // Enriched data properties used by shared section partials //
     public mixed $event = null;
     public mixed $events = null;
     public mixed $detail_hero = null;
@@ -78,7 +78,7 @@ class PageSection
         $this->data = $data;
     }
 
-    // This maps explicit enriched keys onto the page section instance.
+    // This maps explicit enriched keys onto the page section instance. //
     public function enrichWithData(array $enrichedData): void
     {
         $propertyMap = [
@@ -126,7 +126,7 @@ class PageSection
         }
     }
 
-    // This maps one typed section data model onto the page section instance.
+    // This maps one typed section data model onto the page section instance. //
     public function enrichWithDataModel(object $dataModel): void
     {
         foreach (get_object_vars($dataModel) as $property => $value) {

@@ -2,9 +2,7 @@
 
 namespace App\Models\Public\Page;
 
-/**
- * Runtime data attached to the History tickets section so the public view can render the Figma cards and resolve cart IDs without a round-trip.
- */
+// Runtime data attached to the History tickets section so the public view can render the Figma cards and resolve cart IDs without a round-trip. //
 final class HistoryTicketsSectionData
 {
     /**

@@ -11,7 +11,7 @@ final class PageYummySectionMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Builds the Yummy restaurant cards.
+    // Builds the Yummy restaurant cards. //
     public function buildRestaurantCards(
         array $events,
         array $heroes,
@@ -34,7 +34,7 @@ final class PageYummySectionMapper
         );
     }
 
-    // Maps one Yummy event into its restaurant card.
+    // Maps one Yummy event into its restaurant card. //
     private function mapRestaurant(Event $event, array $heroes, array $locations, array $sessions, array $prices, array $images): YummyRestaurantCard
     {
         $hero = $heroes[$event->id] ?? null;
@@ -62,7 +62,7 @@ final class PageYummySectionMapper
         );
     }
 
-    // Collects the cuisine filters shown above the Yummy cards.
+    // Collects the cuisine filters shown above the Yummy cards. //
     private function allCuisines(array $restaurants): array
     {
         return array_values(array_unique(array_merge(...array_map(
@@ -71,7 +71,7 @@ final class PageYummySectionMapper
         )) ?: []));
     }
 
-    // Collects the price filters shown above the Yummy cards.
+    // Collects the price filters shown above the Yummy cards. //
     private function allPrices(array $restaurants): array
     {
         return array_values(array_filter(array_unique(array_map(

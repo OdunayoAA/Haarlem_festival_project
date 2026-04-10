@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Dance\DanceArtistFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Dance\DanceArtistFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $form = $viewModel->form;
 $css = '/css/admin/cms-text-editor.css';

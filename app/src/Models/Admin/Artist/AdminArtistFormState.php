@@ -4,9 +4,7 @@ namespace App\Models\Admin\Artist;
 
 final class AdminArtistFormState
 {
-    /**
-     * @param string[] $artistTypes
-     */
+    /** @param string[] $artistTypes */
     public function __construct(
         public readonly ?int $id,
         public readonly AdminArtistFormInput $input,

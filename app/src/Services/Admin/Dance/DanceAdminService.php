@@ -223,9 +223,7 @@ final class DanceAdminService implements IDanceAdminService
         }
     }
 
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     private function loadFestivalPasses(): array
     {
         return $this->festivalPassRepository->findByEventTypeId(EventType::Dance->id());
@@ -257,9 +255,7 @@ final class DanceAdminService implements IDanceAdminService
         );
     }
 
-    /**
-     * @param DanceFestivalPassInput[] $items
-     */
+    /** @param DanceFestivalPassInput[] $items */
     private function saveFestivalPasses(array $items): void
     {
         foreach ($items as $item) {

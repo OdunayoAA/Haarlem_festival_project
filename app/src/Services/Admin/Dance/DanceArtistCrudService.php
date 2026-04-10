@@ -52,9 +52,7 @@ final class DanceArtistCrudService
         private AdminUploadStorage $uploadStorage,
     ) {}
 
-    /**
-     * @return AdminArtistSummary[]
-     */
+    /** @return AdminArtistSummary[] */
     // Loads the dance artists managed by the new Dance artist CMS. //
     public function getArtists(): array
     {
@@ -199,18 +197,14 @@ final class DanceArtistCrudService
         }
     }
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     // Loads the fixed Dance artist detail section types. //
     private function artistSectionTypes(): array
     {
         return ['artist_hero', 'artist_tracks', 'artist_career', 'artist_schedule', 'artist_gallery', 'artist_platforms'];
     }
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     // Loads the dance artist type choices. //
     private function loadArtistTypes(): array
     {
@@ -319,9 +313,7 @@ final class DanceArtistCrudService
         return $items;
     }
 
-    /**
-     * @return AdminArtistMediaInput[]
-     */
+    /** @return AdminArtistMediaInput[] */
     // Loads the fixed dance artist media slots. //
     private function defaultMediaSlots(array $currentValues = []): array
     {
@@ -334,9 +326,7 @@ final class DanceArtistCrudService
         return new AdminArtistMediaInput($slot['type'], $slot['label'], $slot['help'], trim((string) ($currentValues[$slot['type']] ?? '')));
     }
 
-    /**
-     * @return array<int, array{type:string,label:string,help:string}>
-     */
+    /** @return array<int, array{type:string,label:string,help:string}> */
     // Loads the fixed dance artist media definitions. //
     private function mediaDefinitions(): array
     {
@@ -377,9 +367,7 @@ final class DanceArtistCrudService
         return $items;
     }
 
-    /**
-     * @return AdminArtistStatInput[]
-     */
+    /** @return AdminArtistStatInput[] */
     // Maps the submitted stat cards into typed stat inputs. //
     private function mapRequestStats(array $post): array
     {
@@ -424,9 +412,7 @@ final class DanceArtistCrudService
         return $items;
     }
 
-    /**
-     * @return ArtistStat[]
-     */
+    /** @return ArtistStat[] */
     // Maps the fixed stat inputs into stored stat models. //
     private function mapStatsToModels(AdminArtistFormInput $input): array
     {
@@ -439,9 +425,7 @@ final class DanceArtistCrudService
         return $key !== '' ? $key : 'stat_' . $item->sortOrder;
     }
 
-    /**
-     * @return ArtistMedia[]
-     */
+    /** @return ArtistMedia[] */
     // Maps the fixed media slots into stored artist media rows. //
     private function mapMediaSlotsToModels(int $artistId, AdminArtistFormInput $input): array
     {
@@ -459,9 +443,7 @@ final class DanceArtistCrudService
         return $items;
     }
 
-    /**
-     * @return array{0:string,1:int}
-     */
+    /** @return array{0:string,1:int} */
     // Resolves one fixed media slot key into the stored media type and order. //
     private function parseMediaTypeKey(string $imageType): array
     {
@@ -480,18 +462,14 @@ final class DanceArtistCrudService
         return new AdminArtistSummary($artist, count($this->artistRepository->findSessionIdsByArtistId((int) ($artist->id ?? 0))), $page?->id, $count);
     }
 
-    /**
-     * @return AdminArtistAlbumInput[]
-     */
+    /** @return AdminArtistAlbumInput[] */
     // Builds the blank fixed album cards. //
     private function buildEmptyAlbumCards(): array
     {
         return [new AdminArtistAlbumInput('', '', '', '', ''), new AdminArtistAlbumInput('', '', '', '', ''), new AdminArtistAlbumInput('', '', '', '', '')];
     }
 
-    /**
-     * @return AdminArtistStatInput[]
-     */
+    /** @return AdminArtistStatInput[] */
     // Builds the blank fixed stat cards. //
     private function buildEmptyStatCards(): array
     {

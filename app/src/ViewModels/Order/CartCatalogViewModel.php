@@ -18,9 +18,7 @@ final class CartCatalogViewModel
         public readonly array $passOptions,
     ) {}
 
-    /**
-     * Maps the typed order catalog into the cart page selection viewmodel.
-     */
+    // Maps the typed order catalog into the cart page selection viewmodel. //
     public static function fromCatalog(OrderCatalog $catalog): self
     {
         return new self(

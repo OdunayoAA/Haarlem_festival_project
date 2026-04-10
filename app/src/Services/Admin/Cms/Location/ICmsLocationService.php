@@ -8,9 +8,7 @@ use App\Models\Database\Venue\Location;
 
 interface ICmsLocationService
 {
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     public function getLocations(): array;
 
     public function getLocationById(int $id): Location;

@@ -35,9 +35,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         private ILocationRepository $locationRepository,
     ) {}
 
-    /**
-     * Loads the History location cards shown on the landing stroll section.
-     */
+    // Loads the History location cards shown on the landing stroll section. //
     public function buildLocations(): HistoryLocationsSectionData
     {
         $historyPages = $this->loadVenuePages();
@@ -54,14 +52,10 @@ final class HistorySectionDataService implements IHistorySectionDataService
         );
     }
 
-    /**
-     * Loads the History detail pages eligible to render as venue cards.
-     *
-     * Filters out the shared walking-tour event so that only individual venues
-     * appear on the locations strip.
-     *
-     * @return Page[]
-     */
+    /** @return Page[] */
+    // Loads the History detail pages eligible to render as venue cards. //
+    // Filters out the shared walking-tour event so that only individual venues //
+    // appear on the locations strip. //
     private function loadVenuePages(): array
     {
         return array_values(array_filter(
@@ -76,9 +70,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         ));
     }
 
-    /**
-     * Loads the History tickets section from the stored CMS payload and builds the cart price lookup.
-     */
+    // Loads the History tickets section from the stored CMS payload and builds the cart price lookup. //
     public function buildTickets(PageSection $section): HistoryTicketsSectionData
     {
         $payload = $this->payload($section->content ?? null);
@@ -102,9 +94,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         );
     }
 
-    /**
-     * Maps one History detail page into the public location card.
-     */
+    // Maps one History detail page into the public location card. //
     private function locationCard(Page $page, array $events, array $sessions, array $locations): ?HistoryLocationCard
     {
         $event = $events[(int) $page->eventId] ?? null;
@@ -136,9 +126,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         );
     }
 
-    /**
-     * Looks up the venue location by walking the first session attached to the page event.
-     */
+    // Looks up the venue location by walking the first session attached to the page event. //
     private function resolveSessionLocation(Page $page, array $sessions, array $locations): ?object
     {
         $firstSession = ($sessions[(int) $page->eventId] ?? [])[0] ?? null;
@@ -150,11 +138,8 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $locations[(int) $firstSession->locationId] ?? null;
     }
 
-    /**
-     * Reads the CMS-managed display address, falling back to the joined locations table value.
-     *
-     * @param array<string, mixed> $payload
-     */
+    /** @param array<string, mixed> $payload */
+    // Reads the CMS-managed display address, falling back to the joined locations table value. //
     private function resolveDisplayAddress(array $payload, string $joinedAddress): string
     {
         $cmsAddress = trim((string) ($payload['display_address'] ?? ''));
@@ -162,9 +147,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $cmsAddress !== '' ? $cmsAddress : $joinedAddress;
     }
 
-    /**
-     * Casts a stored coordinate that may have been written as int, float, or string.
-     */
+    // Casts a stored coordinate that may have been written as int, float, or string. //
     private function coordinateValue(mixed $value): float
     {
         if (!is_numeric($value)) {
@@ -174,9 +157,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return (float) $value;
     }
 
-    /**
-     * Casts a stored zoom value, falling back to the default venue zoom.
-     */
+    // Casts a stored zoom value, falling back to the default venue zoom. //
     private function zoomValue(mixed $value): int
     {
         if (!is_numeric($value)) {
@@ -186,19 +167,14 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return (int) $value;
     }
 
-    /**
-     * Tells whether a venue payload carries usable map coordinates.
-     *
-     * @param array<string, mixed> $payload
-     */
+    /** @param array<string, mixed> $payload */
+    // Tells whether a venue payload carries usable map coordinates. //
     private function hasValidCoordinates(array $payload): bool
     {
         return is_numeric($payload['lat'] ?? null) && is_numeric($payload['lng'] ?? null);
     }
 
-    /**
-     * Picks the History event owning the shared schedule Ã¢â‚¬â€ prefers the CMS-stored id, falls back to the event with the most sessions.
-     */
+    // Picks the History event owning the shared schedule Ã¢â‚¬â€ prefers the CMS-stored id, falls back to the event with the most sessions. //
     private function resolveEventId(array $payload, array $events, array $sessions): int
     {
         $storedId = (int) ($payload['event_id'] ?? 0);
@@ -210,9 +186,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $this->mainScheduleEventId($events, $sessions);
     }
 
-    /**
-     * Picks the History event that owns the largest set of sessions.
-     */
+    // Picks the History event that owns the largest set of sessions. //
     private function mainScheduleEventId(array $events, array $sessions): int
     {
         $eventId = 0;
@@ -231,9 +205,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $eventId;
     }
 
-    /**
-     * Maps one History session into the public schedule row.
-     */
+    // Maps one History session into the public schedule row. //
     private function scheduleRow(object $session): HistoryScheduleRow
     {
         $date = new \DateTimeImmutable($session->sessionDate);
@@ -249,11 +221,8 @@ final class HistorySectionDataService implements IHistorySectionDataService
         );
     }
 
-    /**
-     * Builds the rich Figma ticket cards from the stored CMS payload.
-     *
-     * @return HistoryTicketCard[]
-     */
+    /** @return HistoryTicketCard[] */
+    // Builds the rich Figma ticket cards from the stored CMS payload. //
     private function cardsFromPayload(array $payload): array
     {
         $rawTickets = is_array($payload['tickets'] ?? null) ? $payload['tickets'] : [];
@@ -270,9 +239,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $cards;
     }
 
-    /**
-     * Maps one stored ticket row into the typed Figma card.
-     */
+    // Maps one stored ticket row into the typed Figma card. //
     private function cardFromRow(array $ticket, int $index): HistoryTicketCard
     {
         $title = trim((string) ($ticket['title'] ?? 'Ticket'));
@@ -297,11 +264,10 @@ final class HistorySectionDataService implements IHistorySectionDataService
     }
 
     /**
-     * Builds the client-side lookup dictionary keyed by date|time|language|ticketTypeId.
-     *
      * @param Session[] $eventSessions
      * @return array<string, int>
      */
+    // Builds the client-side lookup dictionary keyed by date|time|language|ticketTypeId. //
     private function buildPriceLookup(array $eventSessions, int $eventId): array
     {
         if ($eventId <= 0 || $eventSessions === []) {
@@ -327,11 +293,10 @@ final class HistorySectionDataService implements IHistorySectionDataService
     }
 
     /**
-     * Indexes a session list by id for O(1) lookups.
-     *
      * @param Session[] $eventSessions
      * @return array<int, Session>
      */
+    // Indexes a session list by id for O(1) lookups. //
     private function indexSessionsById(array $eventSessions): array
     {
         $index = [];
@@ -344,11 +309,10 @@ final class HistorySectionDataService implements IHistorySectionDataService
     }
 
     /**
-     * Appends one session's price rows into the public lookup dictionary.
-     *
      * @param array<string, int> $lookup
      * @param TicketPrice[] $prices
      */
+    // Appends one session's price rows into the public lookup dictionary. //
     private function appendPriceLookupKeys(array &$lookup, Session $session, array $prices): void
     {
         foreach ($prices as $price) {
@@ -357,9 +321,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         }
     }
 
-    /**
-     * Builds one lookup key from a session and ticket type.
-     */
+    // Builds one lookup key from a session and ticket type. //
     private function priceLookupKey(Session $session, int $ticketTypeId): string
     {
         return $session->sessionDate
@@ -369,11 +331,10 @@ final class HistorySectionDataService implements IHistorySectionDataService
     }
 
     /**
-     * Builds the day-name to ISO-date map used by the modal dropdowns.
-     *
      * @param Session[] $eventSessions
      * @return array<string, string>
      */
+    // Builds the day-name to ISO-date map used by the modal dropdowns. //
     private function buildDayDateMap(array $eventSessions): array
     {
         $map = [];
@@ -386,9 +347,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $map;
     }
 
-    /**
-     * Loads the session locations used by the History cards.
-     */
+    // Loads the session locations used by the History cards. //
     private function findLocations(array $sessions): array
     {
         $locationIds = [];
@@ -404,9 +363,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $this->locationRepository->findLocationsByIds(array_values(array_unique($locationIds)));
     }
 
-    /**
-     * Finds the first section of the selected type.
-     */
+    // Finds the first section of the selected type. //
     private function findSection(array $sections, string $type): ?PageSection
     {
         foreach ($sections as $section) {
@@ -418,9 +375,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return null;
     }
 
-    /**
-     * Reads one stored JSON payload.
-     */
+    // Reads one stored JSON payload. //
     private function payload(?string $content): array
     {
         $decoded = json_decode(trim((string) $content), true);
@@ -428,11 +383,8 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return is_array($decoded) ? $decoded : [];
     }
 
-    /**
-     * Trims and filters a mixed list into clean strings.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
+    // Trims and filters a mixed list into clean strings. //
     private function stringList(mixed $value): array
     {
         if (!is_array($value)) {
@@ -452,9 +404,7 @@ final class HistorySectionDataService implements IHistorySectionDataService
         return $clean;
     }
 
-    /**
-     * Builds the short subtitle shown on the History cards.
-     */
+    // Builds the short subtitle shown on the History cards. //
     private function subtitle(string $description): string
     {
         $plain = trim(CmsTextSanitizer::toPlainText($description));

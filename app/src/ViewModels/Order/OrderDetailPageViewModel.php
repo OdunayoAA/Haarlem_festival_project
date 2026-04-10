@@ -25,14 +25,12 @@ final class OrderDetailPageViewModel
         public readonly array $tickets,
     ) {}
 
-    /**
-     * Maps one user-owned order detail into the order detail page viewmodel.
-     */
+    // Maps one user-owned order detail into the order detail page viewmodel. //
     public static function fromOrder(UserOrderDetail $order): self
     {
         return new self(
             title: 'Order ' . $order->orderId,
-            css: ['/css/styles.css'],
+            css: ['/css/orders/orders.css'],
             orderId: $order->orderId,
             statusLabel: self::statusLabel($order),
             createdAtLabel: self::formatDate($order->createdAt),
@@ -52,9 +50,7 @@ final class OrderDetailPageViewModel
         );
     }
 
-    /**
-     * Converts the stored order and payment state into the user-facing status label.
-     */
+    // Converts the stored order and payment state into the user-facing status label. //
     private static function statusLabel(UserOrderDetail $order): string
     {
         if ($order->status === 'paid') {
@@ -68,9 +64,7 @@ final class OrderDetailPageViewModel
         return $order->status === 'pending' ? 'PAYMENT PENDING' : 'ORDER';
     }
 
-    /**
-     * Formats one stored timestamp for the order detail page.
-     */
+    // Formats one stored timestamp for the order detail page. //
     private static function formatDate(?string $value): string
     {
         if ($value === null || $value === '') {
@@ -80,9 +74,7 @@ final class OrderDetailPageViewModel
         return (new \DateTimeImmutable($value))->format('d M Y H:i');
     }
 
-    /**
-     * Formats the payment method for the order detail summary.
-     */
+    // Formats the payment method for the order detail summary. //
     private static function paymentMethodLabel(?string $value): string
     {
         if ($value === null || $value === '') {
@@ -92,9 +84,7 @@ final class OrderDetailPageViewModel
         return strtoupper(str_replace('_', ' ', $value));
     }
 
-    /**
-     * Formats the payment status for the order detail summary.
-     */
+    // Formats the payment status for the order detail summary. //
     private static function paymentStatusLabel(?string $value): string
     {
         if ($value === null || $value === '') {

@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Dance\DanceArtistIndexViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Dance\DanceArtistIndexViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $title = $viewModel->title;
 $css = $viewModel->css;

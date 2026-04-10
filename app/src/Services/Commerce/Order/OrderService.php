@@ -112,7 +112,7 @@ final class OrderService implements IOrderService
         $quantity = $this->normalizeQuantity($quantity);
         $ticketPrice = $this->requireTicketPrice($ticketPriceId);
         $session = $this->requireSession($ticketPrice->sessionId);
-        $this->assertPaidTicketPrice($ticketPrice);
+        $this->assertReservableTicketPrice($ticketPrice);
 
         $this->runInTransaction(function () use ($userId, $ticketPrice, $session, $quantity): void {
             $order = $this->ensureActiveCart($userId);
@@ -399,11 +399,11 @@ final class OrderService implements IOrderService
         return $ticketPrice;
     }
 
-    // Rejects free ticket prices from the checkout flow. //
-    private function assertPaidTicketPrice(TicketPrice $ticketPrice): void
+    // Rejects invalid ticket prices from the checkout flow. //
+    private function assertReservableTicketPrice(TicketPrice $ticketPrice): void
     {
-        if ($ticketPrice->finalPrice() <= 0.0) {
-            throw new ConflictException('Free tickets cannot be added to the cart.');
+        if ($ticketPrice->finalPrice() < 0.0) {
+            throw new ConflictException('Ticket prices cannot be negative.');
         }
     }
 

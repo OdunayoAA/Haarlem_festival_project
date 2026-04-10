@@ -16,9 +16,7 @@ use App\Models\Public\Page\StoryLandingInfoContent;
 
 final class StoryLandingSectionMapper
 {
-    /**
-     * @param array<string, PageSection> $sections
-     */
+    /** @param array<string, PageSection> $sections */
     public function toInput(array $sections): StoryLandingPageInput
     {
         return new StoryLandingPageInput(
@@ -53,9 +51,7 @@ final class StoryLandingSectionMapper
         return new StoryLandingCardsInput(trim((string) ($section->title ?? '')), $content->introBody, $content->filtersLabel, $content->allFilterLabel, $content->timeLabel, $content->locationLabel, $content->cardActionLabel, $content->bottomCtaEyebrow, $content->bottomCtaTitle, $content->bottomCtaBody, $content->bottomCtaButtonLabel, $content->bottomCtaButtonHref);
     }
 
-    /**
-     * @param array<string, PageSection> $sections
-     */
+    /** @param array<string, PageSection> $sections */
     public function apply(array $sections, StoryLandingPageInput $input, callable $store): void
     {
         $this->applyHero($sections['hero_banner'], $input->hero, $store);

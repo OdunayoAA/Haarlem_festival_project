@@ -7,13 +7,10 @@ use App\Models\Public\Page\HistoryTicketCard;
 use App\Models\Public\Page\HistoryTicketsSectionData;
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
-/**
- * View-facing contract for the History tickets section.
- *
- * Wraps the typed section data model with view-only concerns (heading copy,
- * asset base path, CSRF token) so the section partial stays free of inline
- * decoding and framework lookups.
- */
+// View-facing contract for the History tickets section. //
+// Wraps the typed section data model with view-only concerns (heading copy, //
+// asset base path, CSRF token) so the section partial stays free of inline //
+// decoding and framework lookups. //
 final class HistoryTicketsViewModel
 {
     private const ASSETS_BASE_PATH = '/assets/history/';
@@ -42,9 +39,7 @@ final class HistoryTicketsViewModel
         public readonly string $csrfToken,
     ) {}
 
-    /**
-     * Builds the view model from the shared public section wrapper.
-     */
+    // Builds the view model from the shared public section wrapper. //
     public static function fromSection(PublicPageSectionViewModel $section): self
     {
         $data = self::resolveData($section->data);
@@ -66,9 +61,7 @@ final class HistoryTicketsViewModel
         );
     }
 
-    /**
-     * Returns the ticket image URL, respecting already-prefixed asset paths.
-     */
+    // Returns the ticket image URL, respecting already-prefixed asset paths. //
     public function ticketImageUrl(HistoryTicketCard $ticket): string
     {
         $image = trim($ticket->image);
@@ -84,9 +77,7 @@ final class HistoryTicketsViewModel
         return $this->basePath . $image;
     }
 
-    /**
-     * Returns an empty data model when the section has not been enriched yet.
-     */
+    // Returns an empty data model when the section has not been enriched yet. //
     private static function resolveData(mixed $rawData): HistoryTicketsSectionData
     {
         if ($rawData instanceof HistoryTicketsSectionData) {
@@ -107,9 +98,7 @@ final class HistoryTicketsViewModel
         );
     }
 
-    /**
-     * Falls back to the default heading when the CMS title is empty.
-     */
+    // Falls back to the default heading when the CMS title is empty. //
     private static function resolveHeading(?string $title): string
     {
         $clean = trim((string) $title);

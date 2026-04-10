@@ -9,14 +9,10 @@ use App\Models\Database\Venue\Location;
 
 interface ICmsHallService
 {
-    /**
-     * @return Hall[]
-     */
+    /** @return Hall[] */
     public function getHalls(): array;
 
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     public function getLocations(): array;
 
     public function getHallById(int $id): Hall;

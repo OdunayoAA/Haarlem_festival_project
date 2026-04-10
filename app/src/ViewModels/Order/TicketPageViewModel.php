@@ -20,12 +20,12 @@ final class TicketPageViewModel
         public readonly string $qrSvg,
     ) {}
 
-    // This method maps one user ticket into the shared ticket page viewmodel.
+    // This method maps one user ticket into the shared ticket page viewmodel. //
     public static function fromTicket(UserTicketDetail $ticket, string $qrSvg): self
     {
         return new self(
             title: 'Ticket ' . $ticket->ticketCode,
-            css: ['/css/styles.css'],
+            css: ['/css/orders/orders.css'],
             ticketCode: $ticket->ticketCode,
             statusLabel: strtoupper($ticket->status),
             eventTitle: $ticket->eventTitle,
@@ -38,7 +38,7 @@ final class TicketPageViewModel
         );
     }
 
-    // This method formats the optional scanned timestamp for the ticket page.
+    // This method formats the optional scanned timestamp for the ticket page. //
     private static function formatDate(?string $value): string
     {
         if ($value === null || $value === '') {

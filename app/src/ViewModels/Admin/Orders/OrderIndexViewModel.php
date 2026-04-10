@@ -6,9 +6,7 @@ use App\Models\Admin\Order\AdminOrderSummary;
 
 final class OrderIndexViewModel
 {
-    /**
-     * @param OrderListItemViewModel[] $items
-     */
+    /** @param OrderListItemViewModel[] $items */
     public function __construct(
         public readonly array $items,
         public readonly int $totalOrders,
@@ -16,14 +14,11 @@ final class OrderIndexViewModel
         public readonly string $paidAmountLabel,
         public readonly OrderExportFormViewModel $exportForm,
         public readonly string $title = 'Orders - Haarlem Festival CMS',
-        public readonly string $css = '/css/admin/cms-dashboard.css',
+        public readonly array $css = ['/css/admin/cms-dashboard.css', '/css/orders/orders.css'],
     ) {}
 
-    /**
-     * Maps the admin order summaries into the order-library page viewmodel.
-     *
-     * @param AdminOrderSummary[] $summaries
-     */
+    /** @param AdminOrderSummary[] $summaries */
+    // Maps the admin order summaries into the order-library page viewmodel. //
     public static function fromSummaries(array $summaries): self
     {
         $paidOrders = array_filter($summaries, static fn(AdminOrderSummary $summary): bool => $summary->status === 'paid');

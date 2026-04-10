@@ -2,9 +2,11 @@
 
 use App\ViewModels\Admin\Events\EventPassViewModel;
 
-/** @var EventPassViewModel $festivalPass */
-/** @var string|int $passFieldIndex */
-/** @var int $passDisplayIndex */
+/**
+ * @var EventPassViewModel $festivalPass
+ * @var string|int $passFieldIndex
+ * @var int $passDisplayIndex
+ */
 
 $fieldIndex = (string) $passFieldIndex;
 $fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'pass';

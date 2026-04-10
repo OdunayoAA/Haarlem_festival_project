@@ -21,9 +21,7 @@ final class CmsLocationService implements ICmsLocationService
 
     public function __construct(private ILocationRepository $locationRepository) {}
 
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     // Loads every location used by the admin CMS location library. //
     public function getLocations(): array
     {

@@ -18,7 +18,7 @@ final class Event
         public ?string $eventTypeName = null,
     ) {}
 
-    // Maps one event row from the shared DB into the typed event model.
+    // Maps one event row from the shared DB into the typed event model. //
     public static function fromRow(array $row): self
     {
         return new self(

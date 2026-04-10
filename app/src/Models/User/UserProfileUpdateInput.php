@@ -11,7 +11,7 @@ final class UserProfileUpdateInput
         public readonly ?string $address,
     ) {}
 
-    // This method maps the submitted profile form into the shared typed input model.
+    // This method maps the submitted profile form into the shared typed input model. //
     public static function fromPost(array $post): self
     {
         return new self(
@@ -22,7 +22,7 @@ final class UserProfileUpdateInput
         );
     }
 
-    // This method normalizes one optional profile field so empty values become null.
+    // This method normalizes one optional profile field so empty values become null. //
     private static function optional(array $post, string $key): ?string
     {
         $value = trim((string) ($post[$key] ?? ''));

@@ -92,10 +92,10 @@ $vm = HistoryLocationsViewModel::fromSection($section);
         currentMarker = L.marker([initialLat, initialLng]).addTo(map).bindPopup(initialTitle).openPopup();
     }
 
-    // Leaflet caches dimensions at init time. When the layout flips between
-    // desktop and mobile the container resizes but Leaflet never recalculates
-    // on its own, so tiles render blank. Force a recalculation whenever the
-    // viewport or the map container changes size.
+    // Leaflet caches dimensions at init time. When the layout flips between //
+    // desktop and mobile the container resizes but Leaflet never recalculates //
+    // on its own, so tiles render blank. Force a recalculation whenever the //
+    // viewport or the map container changes size. //
     var scheduleInvalidation = function() {
         window.setTimeout(function() { map.invalidateSize(); }, 0);
     };

@@ -17,9 +17,7 @@ final class OrderSummaryLineViewModel
         public readonly bool $isFestivalPass,
     ) {}
 
-    /**
-     * Maps one readable order line into the shared summary line viewmodel.
-     */
+    // Maps one readable order line into the shared summary line viewmodel. //
     public static function fromLine(OrderLine $line): self
     {
         $eventHref = $line->type->value === 'festival_pass'
@@ -38,9 +36,7 @@ final class OrderSummaryLineViewModel
         );
     }
 
-    /**
-     * Formats one numeric amount for the shared order summary views.
-     */
+    // Formats one numeric amount for the shared order summary views. //
     private static function formatMoney(float $amount): string
     {
         return 'EUR ' . number_format($amount, 2);

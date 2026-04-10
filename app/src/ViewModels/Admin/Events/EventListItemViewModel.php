@@ -41,9 +41,7 @@ final class EventListItemViewModel
         );
     }
 
-    /**
-     * @return AdminLinkActionViewModel[]
-     */
+    /** @return AdminLinkActionViewModel[] */
     private static function actions(?EventType $eventType, string $routeBase, int $eventId): array
     {
         $actions = [new AdminLinkActionViewModel($routeBase . '/' . $eventId . '/edit', 'Edit Event', 'btn btn-dark')];

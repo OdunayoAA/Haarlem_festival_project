@@ -4,13 +4,13 @@ namespace App\Services\Document;
 
 final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
 {
-    // This method builds one simple multi-page PDF from a title and plain text lines.
+    // This method builds one simple multi-page PDF from a title and plain text lines. //
     public function buildTextPdfDocument(string $title, array $lines): string
     {
         return $this->buildPdfDocument($this->pageStreams($title, $lines));
     }
 
-    // This method splits the plain text content into printable PDF text streams.
+    // This method splits the plain text content into printable PDF text streams. //
     private function pageStreams(string $title, array $lines): array
     {
         $allLines = array_merge([$title, ''], array_map([$this, 'normalizeLine'], $lines));
@@ -18,13 +18,13 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return $pages === [] ? [$this->pageStream(['No content available.'])] : array_map([$this, 'pageStream'], $pages);
     }
 
-    // This method builds one plain-text page stream for the shared document builder.
+    // This method builds one plain-text page stream for the shared document builder. //
     private function pageStream(array $lines): string
     {
         return implode("\n", array_merge($this->textCommands($lines, 50, 790, 18), ['ET']));
     }
 
-    // This method builds the shared PDF text commands for one ordered set of lines.
+    // This method builds the shared PDF text commands for one ordered set of lines. //
     private function textCommands(array $lines, int $startX, int $startY, int $lineHeight): array
     {
         $commands = ['BT', '/F1 12 Tf', $startX . ' ' . $startY . ' Td'];
@@ -41,7 +41,7 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
     }
 
 
-    // This method renders the final PDF document with a shared font and one stream per page.
+    // This method renders the final PDF document with a shared font and one stream per page. //
     private function buildPdfDocument(array $pageStreams): string
     {
         $objects = [
@@ -61,7 +61,7 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return $this->assemblePdfFromObjects($objects);
     }
 
-    // This method builds the shared pages object that references every page object in order.
+    // This method builds the shared pages object that references every page object in order. //
     private function buildPagesObject(array $pageStreams): string
     {
         $pageIds = [];
@@ -73,13 +73,13 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return '<< /Type /Pages /Kids [' . implode(' ', $pageIds) . '] /Count ' . count($pageIds) . ' >>';
     }
 
-    // This method wraps one page stream into a PDF content object.
+    // This method wraps one page stream into a PDF content object. //
     private function buildContentObject(string $stream): string
     {
         return "<< /Length " . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream";
     }
 
-    // This method builds the final PDF bytes including the xref table and trailer.
+    // This method builds the final PDF bytes including the xref table and trailer. //
     private function assemblePdfFromObjects(array $objects): string
     {
         $pdf = "%PDF-1.4\n";
@@ -107,7 +107,7 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return $pdf;
     }
 
-    // This method normalizes one text line into a PDF-safe printable string.
+    // This method normalizes one text line into a PDF-safe printable string. //
     private function normalizeLine(string $value): string
     {
         $trimmed = trim($value);
@@ -116,7 +116,7 @@ final class TextPdfDocumentBuilder implements ITextPdfDocumentBuilder
         return preg_replace('/[^\x20-\x7E]/', '?', $normalized) ?? '';
     }
 
-    // This method escapes one PDF text string so it can be embedded inside parentheses.
+    // This method escapes one PDF text string so it can be embedded inside parentheses. //
     private function escapeText(string $value): string
     {
         return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $this->normalizeLine($value));

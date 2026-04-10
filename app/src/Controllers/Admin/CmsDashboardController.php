@@ -16,7 +16,7 @@ final class CmsDashboardController extends Controller
 
     public function __construct(private IAdminDashboardService $dashboardService) {}
 
-    // Get: Loads the simple domain CMS dashboard.
+    // Get: Loads the simple domain CMS dashboard. //
     public function showDashboard(array $vars = []): void
     {
         $this->requireAdmin();

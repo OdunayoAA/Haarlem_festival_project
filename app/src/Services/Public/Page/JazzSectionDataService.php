@@ -23,7 +23,7 @@ final class JazzSectionDataService implements IJazzSectionDataService
         private PageJazzSectionMapper $jazzSectionMapper,
     ) {}
 
-    // Loads the Jazz artist overview cards.
+    // Loads the Jazz artist overview cards. //
     public function buildArtistOverview(?string $eventType): JazzArtistOverviewSectionData
     {
         $events = $this->eventService->findByType($eventType ?? 'Jazz');
@@ -38,7 +38,7 @@ final class JazzSectionDataService implements IJazzSectionDataService
         );
     }
 
-    // Loads the Jazz album highlights.
+    // Loads the Jazz album highlights. //
     public function buildAlbumHighlights(int $eventId): AlbumCollectionSectionData
     {
         return $this->jazzSectionMapper->buildAlbumHighlights(
@@ -46,7 +46,7 @@ final class JazzSectionDataService implements IJazzSectionDataService
         );
     }
 
-    // Collects the live Jazz event ids.
+    // Collects the live Jazz event ids. //
     private function eventIds(array $events): array
     {
         return array_values(array_filter(array_map(

@@ -2,14 +2,10 @@
 
 namespace App\Models\Public\Page;
 
-/**
- * One History ticket card payload rendered on the landing page and reused inside the booking modal.
- */
+// One History ticket card payload rendered on the landing page and reused inside the booking modal. //
 final class HistoryTicketCard
 {
-    /**
-     * @param string[] $perks
-     */
+    /** @param string[] $perks */
     public function __construct(
         public readonly string $title,
         public readonly string $subtitle,

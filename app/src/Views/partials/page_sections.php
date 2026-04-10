@@ -1,14 +1,10 @@
 <?php
-/**
- * partials/page_sections.php
- *
- * Shared section renderer.
- *
- * Expects:
- *   $page
- *   $viewFolder
- *   $viewModel
- */
+// partials/page_sections.php //
+// Shared section renderer. //
+// Expects: //
+// $page //
+// $viewFolder //
+// $viewModel //
 
 if (empty($viewModel->sections)) {
     return;
@@ -22,7 +18,7 @@ $renderedHomeNightlifeGroup = false;
 foreach ($sections as $section):
     $type = $section->sectionType;
 
-    // This keeps the Yummy how-it-works cards grouped into one shared block.
+    // This keeps the Yummy how-it-works cards grouped into one shared block. //
     if ($viewFolder === 'yummy' && $type === 'how_it_works') {
         if ($renderedYummyHiwGroup) {
             continue;
@@ -42,7 +38,7 @@ foreach ($sections as $section):
         continue;
     }
 
-    // This groups the homepage explore block with its four tile sections.
+    // This groups the homepage explore block with its four tile sections. //
     if ($viewFolder === 'home' && $type === 'explore') {
         if ($renderedHomeExploreGroup) {
             continue;
@@ -61,7 +57,7 @@ foreach ($sections as $section):
         continue;
     }
 
-    // This keeps the homepage jazz and dance cards inside one shared nightlife block.
+    // This keeps the homepage jazz and dance cards inside one shared nightlife block. //
     if ($viewFolder === 'home' && $type === 'jazz_card') {
         if ($renderedHomeNightlifeGroup) {
             continue;

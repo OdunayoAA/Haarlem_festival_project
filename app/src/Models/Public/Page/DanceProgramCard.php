@@ -4,9 +4,7 @@ namespace App\Models\Public\Page;
 
 final class DanceProgramCard
 {
-    /**
-     * @param DanceProgramArtist[] $artists
-     */
+    /** @param DanceProgramArtist[] $artists */
     public function __construct(
         public readonly int $id,
         public readonly string $title,

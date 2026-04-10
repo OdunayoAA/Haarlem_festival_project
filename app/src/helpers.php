@@ -42,7 +42,7 @@ $avatarText = initials($displayName);
 $roleText = strtoupper((string)$authRole);
 
 
-// JAZZ HELPERS
+// JAZZ HELPERS //
 
 function redirect_to(string $path): void
 {

@@ -21,19 +21,14 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         dietary
     ';
 
-    /**
-     * Maps one order-item row into the typed shared order-item model.
-     */
+    // Maps one order-item row into the typed shared order-item model. //
     private function hydrateOrderItemFromRow(array $row): OrderItem
     {
         return OrderItem::fromRow($row);
     }
 
-    /**
-     * Loads every item inside one order.
-     *
-     * @return OrderItem[]
-     */
+    /** @return OrderItem[] */
+    // Loads every item inside one order. //
     public function findOrderItemsByOrderId(int $orderId): array
     {
         $rows = $this->fetchAll(
@@ -51,11 +46,10 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
     }
 
     /**
-     * Loads order items grouped by order id for program and admin views.
-     *
      * @param int[] $orderIds
      * @return array<int, OrderItem[]>
      */
+    // Loads order items grouped by order id for program and admin views. //
     public function findOrderItemsGroupedByOrderId(array $orderIds): array
     {
         if ($orderIds === []) {
@@ -80,9 +74,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $grouped;
     }
 
-    /**
-     * Loads one order item by its id.
-     */
+    // Loads one order item by its id. //
     public function findOrderItemById(int $id): ?OrderItem
     {
         $row = $this->fetch(
@@ -96,9 +88,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
-    /**
-     * Loads one ticket-price line from one order.
-     */
+    // Loads one ticket-price line from one order. //
     public function findByOrderAndTicketPriceId(int $orderId, int $ticketPriceId): ?OrderItem
     {
         $row = $this->fetch(
@@ -112,9 +102,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
-    /**
-     * Loads one festival-pass line from one order.
-     */
+    // Loads one festival-pass line from one order. //
     public function findByOrderAndFestivalPassId(int $orderId, int $festivalPassId): ?OrderItem
     {
         $row = $this->fetch(
@@ -128,10 +116,8 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $row ? $this->hydrateOrderItemFromRow($row) : null;
     }
 
-    /**
-     * @param int[] $ticketPriceIds
-     */
-    // Tells the CMS whether any sold order line still points at one of the selected ticket prices.
+    /** @param int[] $ticketPriceIds */
+    // Tells the CMS whether any sold order line still points at one of the selected ticket prices. //
     public function hasOrderItemsForTicketPriceIds(array $ticketPriceIds): bool
     {
         if ($ticketPriceIds === []) {
@@ -149,9 +135,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $row !== null;
     }
 
-    /**
-     * Creates one order-item row.
-     */
+    // Creates one order-item row. //
     public function createOrderItem(OrderItem $orderItem): int
     {
         $this->exec(
@@ -174,9 +158,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         return $this->insertId();
     }
 
-    /**
-     * Updates one existing order-item row.
-     */
+    // Updates one existing order-item row. //
     public function updateOrderItem(OrderItem $orderItem): bool
     {
         return $this->exec(
@@ -199,9 +181,7 @@ final class OrderItemRepository extends BaseRepository implements IOrderItemRepo
         );
     }
 
-    /**
-     * Deletes one order-item row.
-     */
+    // Deletes one order-item row. //
     public function deleteOrderItemById(int $id): bool
     {
         return $this->exec('DELETE FROM order_items WHERE id = ?', [$id]);

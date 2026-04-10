@@ -12,13 +12,13 @@ final class PageDanceSectionMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Builds the Dance artist section.
+    // Builds the Dance artist section. //
     public function buildArtists(array $artists): ArtistCollectionSectionData
     {
         return new ArtistCollectionSectionData($artists);
     }
 
-    // Builds the Dance program cards.
+    // Builds the Dance program cards. //
     public function buildProgram(array $events, array $sessions, array $artists, array $locations): DanceProgramSectionData
     {
         $cards = array_values(array_filter(array_map(
@@ -29,7 +29,7 @@ final class PageDanceSectionMapper
         return new DanceProgramSectionData($cards);
     }
 
-    // Maps one Dance event into its program card.
+    // Maps one Dance event into its program card. //
     private function mapProgramCard(Event $event, array $sessions, array $artists, array $locations): ?DanceProgramCard
     {
         $firstSession = $sessions[0] ?? null;

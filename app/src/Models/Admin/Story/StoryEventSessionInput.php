@@ -4,9 +4,7 @@ namespace App\Models\Admin\Story;
 
 final class StoryEventSessionInput
 {
-    /**
-     * @param StoryEventTicketPriceInput[] $ticketPrices
-     */
+    /** @param StoryEventTicketPriceInput[] $ticketPrices */
     public function __construct(
         public readonly ?int $id,
         public readonly string $locationId,

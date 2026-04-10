@@ -11,7 +11,7 @@ final class PageStoryScheduleSectionMapper
 {
     public function __construct(private PageStoryPresentationMapper $presentationMapper) {}
 
-    // This builds the typed Story schedule day groups used by the shared story schedule page.
+    // This builds the typed Story schedule day groups used by the shared story schedule page. //
     public function buildScheduleGroups(array $aggregates): array
     {
         $groupEntries = [];
@@ -33,7 +33,7 @@ final class PageStoryScheduleSectionMapper
         return $this->sortedGroups($groupEntries, $groupOrder);
     }
 
-    // This maps one Story aggregate and session into one typed schedule entry.
+    // This maps one Story aggregate and session into one typed schedule entry. //
     private function mapEntry(StoryEventAggregate $aggregate, SessionWithLocation $session, string $dayKey): StoryScheduleEntry
     {
         return new StoryScheduleEntry(
@@ -55,7 +55,7 @@ final class PageStoryScheduleSectionMapper
         );
     }
 
-    // This builds and sorts the final Story schedule groups from the grouped entry buckets.
+    // This builds and sorts the final Story schedule groups from the grouped entry buckets. //
     private function sortedGroups(array $groupEntries, array $groupOrder): array
     {
         $groups = [];

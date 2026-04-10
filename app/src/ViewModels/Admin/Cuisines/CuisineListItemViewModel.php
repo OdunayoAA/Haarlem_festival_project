@@ -13,7 +13,7 @@ final class CuisineListItemViewModel
         public readonly string $deleteAction,
     ) {}
 
-    // Builds one cuisine list item viewmodel from the shared cuisine model.
+    // Builds one cuisine list item viewmodel from the shared cuisine model. //
     public static function fromCuisine(Cuisine $cuisine): self
     {
         return new self(

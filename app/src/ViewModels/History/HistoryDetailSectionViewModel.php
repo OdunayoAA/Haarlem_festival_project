@@ -5,10 +5,8 @@ namespace App\ViewModels\History;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for the reusable history detail section partial.
- * Used by history_detail_explore, history_detail_relevance, and history_detail_significance.
- */
+// ViewModel for the reusable history detail section partial. //
+// Used by history_detail_explore, history_detail_relevance, and history_detail_significance. //
 final class HistoryDetailSectionViewModel
 {
     public function __construct(
@@ -20,9 +18,7 @@ final class HistoryDetailSectionViewModel
         public readonly string  $body,
     ) {}
 
-    /**
-     * Builds the detail section ViewModel from one CMS page section.
-     */
+    // Builds the detail section ViewModel from one CMS page section. //
     public static function fromSection(PageSection $section, bool $hasBorder = false): self
     {
         $badge = trim((string) ($section->label_text ?? ''));
@@ -37,11 +33,8 @@ final class HistoryDetailSectionViewModel
         );
     }
 
-    /**
-     * Returns the body text split into non-empty paragraphs for rendering.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
+    // Returns the body text split into non-empty paragraphs for rendering. //
     public function bodyParagraphs(): array
     {
         if ($this->body === '') {

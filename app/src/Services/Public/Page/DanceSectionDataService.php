@@ -21,7 +21,7 @@ final class DanceSectionDataService implements IDanceSectionDataService
         private PageDanceSectionMapper $danceSectionMapper,
     ) {}
 
-    // Loads the Dance artist section.
+    // Loads the Dance artist section. //
     public function buildArtists(): ArtistCollectionSectionData
     {
         return $this->danceSectionMapper->buildArtists(
@@ -29,7 +29,7 @@ final class DanceSectionDataService implements IDanceSectionDataService
         );
     }
 
-    // Loads the Dance program section.
+    // Loads the Dance program section. //
     public function buildProgram(): DanceProgramSectionData
     {
         $events = $this->eventService->findByType('Dance');
@@ -44,7 +44,7 @@ final class DanceSectionDataService implements IDanceSectionDataService
         );
     }
 
-    // Collects the live Dance event ids.
+    // Collects the live Dance event ids. //
     private function eventIds(array $events): array
     {
         return array_values(array_filter(array_map(
@@ -53,7 +53,7 @@ final class DanceSectionDataService implements IDanceSectionDataService
         )));
     }
 
-    // Loads the venue rows used by the Dance program cards.
+    // Loads the venue rows used by the Dance program cards. //
     private function findLocations(array $events, array $sessions): array
     {
         $locationIds = [];

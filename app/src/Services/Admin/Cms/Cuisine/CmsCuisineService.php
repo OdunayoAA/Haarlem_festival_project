@@ -21,9 +21,7 @@ final class CmsCuisineService implements ICmsCuisineService
 
     public function __construct(private ICuisineRepository $cuisineRepository) {}
 
-    /**
-     * @return Cuisine[]
-     */
+    /** @return Cuisine[] */
     // Loads every cuisine used by the admin CMS cuisine library. //
     public function getCuisines(): array
     {

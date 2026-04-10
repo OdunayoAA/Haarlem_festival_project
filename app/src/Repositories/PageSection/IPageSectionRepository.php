@@ -6,9 +6,7 @@ use App\Models\Database\Content\PageSection;
 
 interface IPageSectionRepository
 {
-    /**
-     * @return PageSection[]
-     */
+    /** @return PageSection[] */
     public function findPageSectionsByPageId(int $pageId): array;
 
     public function createPageSection(PageSection $section): int;

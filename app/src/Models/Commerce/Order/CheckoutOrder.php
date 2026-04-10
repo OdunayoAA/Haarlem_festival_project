@@ -4,9 +4,7 @@ namespace App\Models\Commerce\Order;
 
 final class CheckoutOrder
 {
-    /**
-     * @param OrderLine[] $lines
-     */
+    /** @param OrderLine[] $lines */
     public function __construct(
         public readonly int $orderId,
         public readonly string $customerName,

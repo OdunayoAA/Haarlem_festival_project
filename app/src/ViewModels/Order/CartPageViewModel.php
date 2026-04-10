@@ -6,21 +6,17 @@ use App\Models\Commerce\Order\OrderCart;
 
 final class CartPageViewModel
 {
-    /**
-     * @param CartLineViewModel[] $lines
-     */
+    /** @param CartLineViewModel[] $lines */
     public function __construct(
         public readonly array $lines,
         public readonly ?CartCatalogViewModel $catalog,
         public readonly string $totalAmountLabel,
         public readonly int $itemCount,
         public readonly string $title = 'Cart - Haarlem Festival',
-        public readonly string $css = '/css/style.css',
+        public readonly string $css = '/css/orders/orders.css',
     ) {}
 
-    /**
-     * Maps the cart and optional event catalog into the cart page viewmodel.
-     */
+    // Maps the cart and optional event catalog into the cart page viewmodel. //
     public static function fromData(OrderCart $cart, ?CartCatalogViewModel $catalog): self
     {
         return new self(

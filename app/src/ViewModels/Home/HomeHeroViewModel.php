@@ -5,9 +5,7 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for the homepage hero banner section.
- */
+// ViewModel for the homepage hero banner section. //
 final class HomeHeroViewModel
 {
     public function __construct(
@@ -20,9 +18,7 @@ final class HomeHeroViewModel
         public readonly string $imagePath,
     ) {}
 
-    /**
-     * Builds the hero ViewModel from one CMS page section.
-     */
+    // Builds the hero ViewModel from one CMS page section. //
     public static function fromSection(PageSection $section): self
     {
         $payload    = self::decodePayload($section->content);

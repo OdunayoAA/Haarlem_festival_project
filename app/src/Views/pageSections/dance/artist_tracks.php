@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Artist\ArtistAlbum[] $albums */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Artist\ArtistAlbum[] $albums
+ */
 ?>
 
 <section class="dance-artist-tracks">

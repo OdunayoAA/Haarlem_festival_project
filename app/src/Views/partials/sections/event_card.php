@@ -1,13 +1,11 @@
 <?php
-/**
- * Generic event card router for home page.
- * Maps the seeded `event_card` sections (titles: Jazz, Yummy, Dance, Stories, History)
- * to their specific partials so they actually render.
- */
+// Generic event card router for home page. //
+// Maps the seeded `event_card` sections (titles: Jazz, Yummy, Dance, Stories, History) //
+// to their specific partials so they actually render. //
 
 $titleKey = strtolower(trim($section->title ?? ''));
 
-// Map title → partial file within this folder.
+// Map title → partial file within this folder. //
 $map = [
     'jazz'    => __DIR__ . '/jazz_card.php',
     'yummy'   => __DIR__ . '/yummy_card.php',
@@ -21,7 +19,7 @@ $partial = $map[$titleKey] ?? null;
 if ($partial && is_file($partial)) {
     include $partial;
 } else {
-    // Fallback minimal card if we ever get an unknown title.
+    // Fallback minimal card if we ever get an unknown title. //
     ?>
     <section class="py-4">
         <div class="container">

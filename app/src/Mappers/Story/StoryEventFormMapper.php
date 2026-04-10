@@ -13,17 +13,13 @@ final class StoryEventFormMapper
 {
     public function __construct(private AdminUploadStorage $uploads) {}
 
-    /**
-     * @param StoryEventSessionInput[] $sessions
-     */
+    /** @param StoryEventSessionInput[] $sessions */
     public function fromEvent(Event $event, array $sessions): StoryEventFormInput
     {
         return new StoryEventFormInput($event->title, (string) ($event->description ?? ''), (string) ($event->hero_image ?? ''), $sessions);
     }
 
-    /**
-     * @param TicketType[] $ticketTypes
-     */
+    /** @param TicketType[] $ticketTypes */
     public function fromRequest(array $post, array $files, StoryEventFormInput $fallback, array $ticketTypes): StoryEventFormInput
     {
         return new StoryEventFormInput(
@@ -45,9 +41,7 @@ final class StoryEventFormMapper
         return array_values(array_map(fn(array $row): StoryEventSessionInput => $this->session($row, $ticketTypes), $rows));
     }
 
-    /**
-     * @param TicketType[] $ticketTypes
-     */
+    /** @param TicketType[] $ticketTypes */
     private function session(array $row, array $ticketTypes): StoryEventSessionInput
     {
         return new StoryEventSessionInput(

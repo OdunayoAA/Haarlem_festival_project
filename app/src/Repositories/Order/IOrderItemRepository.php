@@ -6,9 +6,7 @@ use App\Models\Database\Commerce\OrderItem;
 
 interface IOrderItemRepository
 {
-    /**
-     * @return OrderItem[]
-     */
+    /** @return OrderItem[] */
     public function findOrderItemsByOrderId(int $orderId): array;
 
     /**
@@ -23,9 +21,7 @@ interface IOrderItemRepository
 
     public function findByOrderAndFestivalPassId(int $orderId, int $festivalPassId): ?OrderItem;
 
-    /**
-     * @param int[] $ticketPriceIds
-     */
+    /** @param int[] $ticketPriceIds */
     public function hasOrderItemsForTicketPriceIds(array $ticketPriceIds): bool;
 
     public function createOrderItem(OrderItem $orderItem): int;

@@ -13,7 +13,7 @@ final class Artist
         public ?string $shortDescription = null,
     ) {}
 
-    // Maps one artist row from the shared DB into the typed artist model.
+    // Maps one artist row from the shared DB into the typed artist model. //
     public static function fromRow(array $row): self
     {
         return new self(

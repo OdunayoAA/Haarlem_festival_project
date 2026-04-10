@@ -5,9 +5,7 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for a single nightlife card (Jazz or Dance).
- */
+// ViewModel for a single nightlife card (Jazz or Dance). //
 final class HomeNightlifeCardViewModel
 {
     public function __construct(
@@ -19,9 +17,7 @@ final class HomeNightlifeCardViewModel
         public readonly string $btnUrl,
     ) {}
 
-    /**
-     * Builds a nightlife card ViewModel from one CMS section.
-     */
+    // Builds a nightlife card ViewModel from one CMS section. //
     public static function fromSection(PageSection $section): self
     {
         return new self(

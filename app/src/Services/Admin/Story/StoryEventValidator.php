@@ -76,9 +76,7 @@ final class StoryEventValidator
         if (!ctype_digit($session->locationId) || !in_array((int) $session->locationId, $locationIds, true)) { $errors[$prefix . '.location_id'] = 'The selected Story location could not be found.'; }
     }
 
-    /**
-     * @param array<string, string> $errors
-     */
+    /** @param array<string, string> $errors */
     private function validateDateAndTime(array &$errors, string $prefix, StoryEventSessionInput $session): void
     {
         if ($session->sessionDate === '') { $errors[$prefix . '.session_date'] = 'Please choose the Story session date.'; }
@@ -87,9 +85,7 @@ final class StoryEventValidator
         if ($session->startTime !== '' && $session->endTime !== '' && $session->startTime >= $session->endTime) { $errors[$prefix . '.end_time'] = 'The Story end time must be after the start time.'; }
     }
 
-    /**
-     * @param array<string, string> $errors
-     */
+    /** @param array<string, string> $errors */
     private function validateSeats(array &$errors, string $prefix, StoryEventSessionInput $session): void
     {
         if ($session->totalSeats === '' || !ctype_digit($session->totalSeats) || (int) $session->totalSeats <= 0) { $errors[$prefix . '.total_seats'] = 'Enter a valid total seat count.'; }
@@ -111,9 +107,7 @@ final class StoryEventValidator
         }
     }
 
-    /**
-     * @param array<string, string> $errors
-     */
+    /** @param array<string, string> $errors */
     private function validatePrice(array &$errors, string $prefix, StoryEventTicketPriceInput $price): void
     {
         if ($price->price === '' || !is_numeric($price->price) || (float) $price->price < 0) { $errors[$prefix . '.price'] = 'Enter a valid Story ticket price.'; }

@@ -10,9 +10,7 @@ interface IEventRepository
 
     public function findEventBySlug(string $slug): ?Event;
 
-    /**
-     * @return Event[]
-     */
+    /** @return Event[] */
     public function findEventsByTypeSlug(string $eventType): array;
 
     public function findYummyHeroByEventId(int $eventId): ?\App\Models\Public\Yummy\YummyHero;
@@ -23,9 +21,7 @@ interface IEventRepository
      */
     public function findEventsByIds(array $ids): array;
 
-    /**
-     * @return Event[]
-     */
+    /** @return Event[] */
     public function findAllEvents(): array;
 
     public function createEvent(Event $event): int;

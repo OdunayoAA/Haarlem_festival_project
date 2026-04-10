@@ -6,9 +6,7 @@ use App\Models\Database\Event\EventType;
 
 interface IEventTypeRepository
 {
-    /**
-     * @return EventType[]
-     */
+    /** @return EventType[] */
     public function findAllEventTypes(): array;
 
 }

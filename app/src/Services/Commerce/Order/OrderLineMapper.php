@@ -15,9 +15,6 @@ use App\Models\Database\Commerce\TicketPrice;
 final class OrderLineMapper
 {
     /**
-     * Maps stored order items into readable cart and program lines.
-     * Uses no extra mapper dependencies.
-     *
      * @param OrderItem[] $orderItems
      * @param array<int, TicketPrice> $ticketPricesById
      * @param array<int, Session> $sessionsById
@@ -27,6 +24,8 @@ final class OrderLineMapper
      * @param array<int, EventType> $eventTypesById
      * @return OrderLine[]
      */
+    // Maps stored order items into readable cart and program lines. //
+    // Uses no extra mapper dependencies. //
     public function mapOrderItemsToOrderLines(
         array $orderItems,
         array $ticketPricesById,
@@ -48,14 +47,13 @@ final class OrderLineMapper
     }
 
     /**
-     * Maps one ticket-based order item into a readable order line.
-     * Uses no extra mapper dependencies.
-     *
      * @param array<int, TicketPrice> $ticketPricesById
      * @param array<int, Session> $sessionsById
      * @param array<int, Event> $eventsById
      * @param array<int, Location> $locationsById
      */
+    // Maps one ticket-based order item into a readable order line. //
+    // Uses no extra mapper dependencies. //
     private function mapTicketLine(
         OrderItem $orderItem,
         array $ticketPricesById,
@@ -96,12 +94,11 @@ final class OrderLineMapper
     }
 
     /**
-     * Maps one festival-pass order item into a readable order line.
-     * Uses no extra mapper dependencies.
-     *
      * @param array<int, FestivalPass> $festivalPassesById
      * @param array<int, EventType> $eventTypesById
      */
+    // Maps one festival-pass order item into a readable order line. //
+    // Uses no extra mapper dependencies. //
     private function mapFestivalPassLine(OrderItem $orderItem, array $festivalPassesById, array $eventTypesById): ?OrderLine
     {
         $festivalPass = $festivalPassesById[$orderItem->festivalPassId ?? 0] ?? null;
@@ -129,12 +126,9 @@ final class OrderLineMapper
         );
     }
 
-    /**
-     * Formats one readable session label for ticket lines.
-     * Uses no extra mapper dependencies.
-     *
-     * @param array<int, Location> $locationsById
-     */
+    /** @param array<int, Location> $locationsById */
+    // Formats one readable session label for ticket lines. //
+    // Uses no extra mapper dependencies. //
     private function sessionLabel(Session $session, array $locationsById): string
     {
         $date = new \DateTimeImmutable($session->sessionDate);

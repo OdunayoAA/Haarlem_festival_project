@@ -21,7 +21,7 @@ final class CuisinesAdminController extends Controller
 
     public function __construct(private ICmsCuisineService $cmsCuisineService) {}
 
-    // GET: Loads the admin cuisine library.
+    // GET: Loads the admin cuisine library. //
     public function showCuisines(): void
     {
         $this->requireAdmin();
@@ -41,14 +41,14 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // GET: Loads the create-cuisine screen.
+    // GET: Loads the create-cuisine screen. //
     public function showCreateCuisineForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsCuisineService->buildEmptyCuisineFormInput(), CmsCuisineFormErrors::empty());
     }
 
-    // POST: Stores one new cuisine.
+    // POST: Stores one new cuisine. //
     public function storeCuisine(): void
     {
         $this->requireAdmin();
@@ -71,7 +71,7 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // GET: Loads one cuisine into the edit form.
+    // GET: Loads one cuisine into the edit form. //
     public function editCuisine(array $vars = []): void
     {
         $this->requireAdmin();
@@ -85,7 +85,7 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // POST: Updates one existing cuisine.
+    // POST: Updates one existing cuisine. //
     public function updateCuisine(array $vars = []): void
     {
         $this->requireAdmin();
@@ -111,7 +111,7 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // POST: Deletes one existing cuisine.
+    // POST: Deletes one existing cuisine. //
     public function deleteCuisine(array $vars = []): void
     {
         $this->requireAdmin();
@@ -126,7 +126,7 @@ final class CuisinesAdminController extends Controller
         }
     }
 
-    // Renders the create-cuisine screen with the typed cuisine form viewmodel.
+    // Renders the create-cuisine screen with the typed cuisine form viewmodel. //
     private function renderCreateForm(CmsCuisineFormInput $input, CmsCuisineFormErrors $errors): void
     {
         $this->view('admin/cuisines/create', [
@@ -135,7 +135,7 @@ final class CuisinesAdminController extends Controller
         ]);
     }
 
-    // Renders the edit-cuisine screen with the typed cuisine form viewmodel.
+    // Renders the edit-cuisine screen with the typed cuisine form viewmodel. //
     private function renderEditForm(int $id, CmsCuisineFormInput $input, CmsCuisineFormErrors $errors): void
     {
         $this->view('admin/cuisines/edit', [

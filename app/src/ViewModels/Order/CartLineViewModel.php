@@ -25,9 +25,7 @@ final class CartLineViewModel
         public readonly ?string $dietary = null,
     ) {}
 
-    /**
-     * Maps one readable order line into the cart line viewmodel.
-     */
+    // Maps one readable order line into the cart line viewmodel. //
     public static function fromLine(OrderLine $line): self
     {
         $eventHref = $line->type->value === 'festival_pass'
@@ -61,9 +59,7 @@ final class CartLineViewModel
         );
     }
 
-    /**
-     * Formats one numeric amount into the currency label shown in the cart.
-     */
+    // Formats one numeric amount into the currency label shown in the cart. //
     private static function formatMoney(float $amount): string
     {
         return 'EUR ' . number_format($amount, 2);

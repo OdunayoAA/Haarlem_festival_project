@@ -9,7 +9,7 @@ require __DIR__ . '/../../partials/head.php';
 require __DIR__ . '/../../partials/navbar.php';
 ?>
 
-<main class="cms-dashboard-page">
+<main class="cms-dashboard-page admin-order-page">
     <section class="cms-dashboard-hero">
         <div class="container py-5">
             <?php require __DIR__ . '/../../shared/alerts.php'; ?>

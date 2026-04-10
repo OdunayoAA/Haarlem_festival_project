@@ -15,7 +15,7 @@ final class PageEventDetailSectionMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Builds the event hero section.
+    // Builds the event hero section. //
     public function buildHero(Event $event, array $heroImages, ?YummyHero $hero): EventHeroSectionData
     {
         $cardImage = $heroImages['card'] ?? null;
@@ -31,7 +31,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Builds the event gallery section.
+    // Builds the event gallery section. //
     public function buildGallery(array $images): EventGallerySectionData
     {
         return new EventGallerySectionData(
@@ -39,7 +39,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Builds the event sessions section.
+    // Builds the event sessions section. //
     public function buildSessions(array $sessions, ?Image $image): EventSessionsSectionData
     {
         return new EventSessionsSectionData(
@@ -48,7 +48,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Builds the event pricing section.
+    // Builds the event pricing section. //
     public function buildPricing(array $prices, array $images): EventPricingSectionData
     {
         return new EventPricingSectionData(
@@ -57,7 +57,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Builds the event reservation section.
+    // Builds the event reservation section. //
     public function buildReservation(Event $event, array $sessions): EventReservationSectionData
     {
         return new EventReservationSectionData(
@@ -66,7 +66,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Keeps the Yummy hero image path ready for the frontend.
+    // Keeps the Yummy hero image path ready for the frontend. //
     private function normalizedYummyHero(?YummyHero $hero, string $heroPath): ?YummyHero
     {
         if ($hero === null) {
@@ -83,7 +83,7 @@ final class PageEventDetailSectionMapper
         );
     }
 
-    // Keeps the public image path ready for the frontend.
+    // Keeps the public image path ready for the frontend. //
     private function normalizedImage(Image $image): Image
     {
         return new Image(

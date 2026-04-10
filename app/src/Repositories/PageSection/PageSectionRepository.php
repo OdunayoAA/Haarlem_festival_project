@@ -27,9 +27,7 @@ class PageSectionRepository extends BaseRepository implements IPageSectionReposi
         return PageSection::fromRow($row);
     }
 
-    /**
-     * @return PageSection[]
-     */
+    /** @return PageSection[] */
     public function findPageSectionsByPageId(int $pageId): array
     {
         $rows = $this->fetchAll(

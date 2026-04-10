@@ -185,9 +185,7 @@ final class EventCrudValidator
         }
     }
 
-    /**
-     * @param array<string, string> $errors
-     */
+    /** @param array<string, string> $errors */
     // Validates the session date and time fields. //
     private function timeSessionError(array &$errors, string $prefix, AdminEventSessionInput $session): void
     {
@@ -208,9 +206,7 @@ final class EventCrudValidator
         }
     }
 
-    /**
-     * @param array<string, string> $errors
-     */
+    /** @param array<string, string> $errors */
     // Validates the seat limit fields. //
     private function seatSessionError(array &$errors, string $prefix, AdminEventSessionInput $session): void
     {
@@ -266,9 +262,7 @@ final class EventCrudValidator
         }
     }
 
-    /**
-     * @param AdminEventTicketPriceInput[] $prices
-     */
+    /** @param AdminEventTicketPriceInput[] $prices */
     // Detects whether all ticket price rows are blank. //
     private function pricesAreEmpty(array $prices): bool
     {

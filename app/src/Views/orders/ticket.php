@@ -9,10 +9,10 @@ require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 ?>
 
-<main class="container py-4">
+<main class="order-page order-page--ticket container py-4">
     <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
-    <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
+    <div class="order-page__heading d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
             <div class="small text-muted">Ticket</div>
             <h1 class="mb-1"><?= htmlspecialchars($viewModel->ticketCode) ?></h1>
@@ -30,7 +30,7 @@ require __DIR__ . '/../partials/navbar.php';
             <div class="row g-4 align-items-center">
                 <div class="col-12 col-lg-5 text-center">
                     <div class="small text-muted mb-2">Present this QR code at the entrance</div>
-                    <div class="border rounded bg-white p-3 d-inline-flex justify-content-center align-items-center">
+                    <div class="order-ticket__qr border rounded bg-white p-3 d-inline-flex justify-content-center align-items-center">
                         <?= $viewModel->qrSvg ?>
                     </div>
                     <div class="small text-muted mt-3">Ticket code: <?= htmlspecialchars($viewModel->ticketCode) ?></div>

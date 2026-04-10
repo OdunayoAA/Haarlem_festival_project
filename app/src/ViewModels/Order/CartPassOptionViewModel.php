@@ -13,9 +13,7 @@ final class CartPassOptionViewModel
         public readonly string $priceLabel,
     ) {}
 
-    /**
-     * Maps one festival-pass option into the cart selection viewmodel.
-     */
+    // Maps one festival-pass option into the cart selection viewmodel. //
     public static function fromOption(OrderCatalogPassOption $option): self
     {
         return new self(

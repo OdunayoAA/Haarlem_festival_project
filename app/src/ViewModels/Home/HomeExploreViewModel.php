@@ -4,15 +4,11 @@ namespace App\ViewModels\Home;
 
 use App\Models\Database\Content\PageSection;
 
-/**
- * ViewModel for the homepage explore section.
- * Combines the left-column text block with the right-column tile grid.
- */
+// ViewModel for the homepage explore section. //
+// Combines the left-column text block with the right-column tile grid. //
 final class HomeExploreViewModel
 {
-    /**
-     * @param HomeExploreTileViewModel[] $tiles
-     */
+    /** @param HomeExploreTileViewModel[] $tiles */
     public function __construct(
         public readonly string $labelText,
         public readonly string $title,
@@ -22,11 +18,8 @@ final class HomeExploreViewModel
         public readonly array  $tiles,
     ) {}
 
-    /**
-     * Builds the explore ViewModel from the outer section and the full sections list.
-     *
-     * @param PageSection[] $allSections
-     */
+    /** @param PageSection[] $allSections */
+    // Builds the explore ViewModel from the outer section and the full sections list. //
     public static function fromSection(PageSection $section, array $allSections): self
     {
         $tileTypes = ['explore_tile_a', 'explore_tile_b', 'explore_tile_c', 'explore_tile_d'];
@@ -49,9 +42,7 @@ final class HomeExploreViewModel
         );
     }
 
-    /**
-     * @param PageSection[] $sections
-     */
+    /** @param PageSection[] $sections */
     private static function findFirstVisible(array $sections, string $type): ?PageSection
     {
         foreach ($sections as $section) {

@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Story\StoryEventFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Story\StoryEventFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $css = '/css/admin/cms-text-editor.css';
 

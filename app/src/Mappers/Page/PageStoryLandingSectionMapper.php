@@ -9,13 +9,13 @@ final class PageStoryLandingSectionMapper
 {
     public function __construct(private PageStoryPresentationMapper $presentationMapper) {}
 
-    // This maps the Story aggregates into the typed landing cards used by the shared story cards section.
+    // This maps the Story aggregates into the typed landing cards used by the shared story cards section. //
     public function buildLandingCards(array $aggregates): array
     {
         return array_values(array_filter(array_map(fn(StoryEventAggregate $aggregate) => $this->mapCard($aggregate), $aggregates)));
     }
 
-    // This maps one Story aggregate into one typed landing card model.
+    // This maps one Story aggregate into one typed landing card model. //
     private function mapCard(StoryEventAggregate $aggregate): ?StoryLandingCardData
     {
         if ($aggregate->page?->slug === null || trim($aggregate->page->slug) === '') {

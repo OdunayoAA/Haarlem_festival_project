@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\UserAdminIndexViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\UserAdminIndexViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $title = $viewModel->title;
 require __DIR__ . '/../partials/head.php';

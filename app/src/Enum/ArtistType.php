@@ -11,10 +11,8 @@ enum ArtistType: string
     case Podcast = 'Podcast';
     case Story = 'Story';
 
-    /**
-     * @return string[]
-     */
-    // Returns the artist type labels used by the Dance artist CMS dropdown.
+    /** @return string[] */
+    // Returns the artist type labels used by the Dance artist CMS dropdown. //
     public static function values(): array
     {
         return array_map(

@@ -4,8 +4,6 @@ namespace App\Models\Public\Page;
 
 final class DanceProgramSectionData
 {
-    /**
-     * @param DanceProgramCard[] $cards
-     */
+    /** @param DanceProgramCard[] $cards */
     public function __construct(public readonly array $cards) {}
 }

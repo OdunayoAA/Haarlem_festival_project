@@ -69,9 +69,7 @@ final class EventCrudService
         private ISessionService $sessionService,
     ) {}
 
-    /**
-     * @return AdminEventSummary[]
-     */
+    /** @return AdminEventSummary[] */
     // Loads the events managed by one domain-owned event controller. //
     public function getEvents(): array
     {
@@ -215,9 +213,7 @@ final class EventCrudService
         };
     }
 
-    /**
-     * @param AdminEventSessionInput[] $sessions
-     */
+    /** @param AdminEventSessionInput[] $sessions */
     // Saves the typed session rows for the selected event domain. //
     private function saveSessions(int $eventId, array $sessions): void
     {
@@ -308,9 +304,7 @@ final class EventCrudService
         }
     }
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     // Loads the fixed section types for one event detail definition. //
     private function sectionTypes(string $definitionCode): array
     {
@@ -369,9 +363,7 @@ final class EventCrudService
         return $items;
     }
 
-    /**
-     * @return AdminEventMediaInput[]
-     */
+    /** @return AdminEventMediaInput[] */
     // Loads the fixed media slots for one event domain. //
     private function defaultMediaSlots(EventType $eventType, array $currentValues = []): array
     {
@@ -384,9 +376,7 @@ final class EventCrudService
         return new AdminEventMediaInput($slot['type'], $slot['label'], $slot['help'], trim((string) ($currentValues[$slot['type']] ?? '')));
     }
 
-    /**
-     * @return array<int, array{type:string,label:string,help:string}>
-     */
+    /** @return array<int, array{type:string,label:string,help:string}> */
     // Loads the fixed media definitions for one event domain. //
     private function mediaDefinitions(EventType $eventType): array
     {
@@ -412,9 +402,7 @@ final class EventCrudService
         };
     }
 
-    /**
-     * @return AdminEventSessionInput[]
-     */
+    /** @return AdminEventSessionInput[] */
     // Maps the submitted session rows into typed session inputs. //
     private function mapRequestSessionRows(array $rows): array
     {
@@ -455,9 +443,7 @@ final class EventCrudService
         return new AdminEventFormInput(eventTypeId: $input->eventTypeId, title: $input->title, description: $input->description, heroImage: $input->heroImageUpload->isUploaded() ? $this->storeUploadedImage($input->heroImageUpload, true) : $fallback->heroImage, promoVideoUrl: $input->promoVideoUpload->isUploaded() ? $this->storeUploadedVideo($input->promoVideoUpload) : $fallback->promoVideoUrl, promoVideoThumbnail: $input->promoVideoThumbnailUpload->isUploaded() ? $this->storeUploadedImage($input->promoVideoThumbnailUpload, true) : $fallback->promoVideoThumbnail, sessions: $input->sessions, media: $media);
     }
 
-    /**
-     * @param AdminEventMediaInput[] $media
-     */
+    /** @param AdminEventMediaInput[] $media */
     // Replaces the stored detail media rows for the event. //
     private function syncStoredMediaSlots(int $eventId, array $media): void
     {

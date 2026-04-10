@@ -23,7 +23,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
      * @param array<int, Ticket[]> $ticketsByOrderItem
      * @return MailAttachment[]
      */
-    // This method builds the invoice and ticket attachments for one paid order email.
+    // This method builds the invoice and ticket attachments for one paid order email. //
     public function buildPaidOrderAttachments(User $user, Order $order, ?Payment $payment, array $lines, array $ticketsByOrderItem): array
     {
         return [
@@ -32,10 +32,8 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         ];
     }
 
-    /**
-     * @param OrderLine[] $lines
-     */
-    // This method builds the invoice PDF attachment for one paid order.
+    /** @param OrderLine[] $lines */
+    // This method builds the invoice PDF attachment for one paid order. //
     private function invoiceAttachment(User $user, Order $order, ?Payment $payment, array $lines): MailAttachment
     {
         return new MailAttachment(
@@ -49,7 +47,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
      * @param OrderLine[] $lines
      * @param array<int, Ticket[]> $ticketsByOrderItem
      */
-    // This method builds the ticket PDF attachment with one QR ticket page per generated ticket.
+    // This method builds the ticket PDF attachment with one QR ticket page per generated ticket. //
     private function ticketsAttachment(User $user, Order $order, array $lines, array $ticketsByOrderItem): MailAttachment
     {
         $pages = $this->ticketPdfPageMapper->mapOrderLinesToTicketPages($user, $order, $lines, $ticketsByOrderItem);
@@ -66,7 +64,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
      * @param OrderLine[] $lines
      * @return string[]
      */
-    // This method collects the printable invoice lines with customer details, VAT, and payment details.
+    // This method collects the printable invoice lines with customer details, VAT, and payment details. //
     private function invoiceLines(User $user, Order $order, ?Payment $payment, array $lines): array
     {
         $invoiceLines = [
@@ -90,7 +88,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         return array_merge($invoiceLines, $this->invoiceTotalsBlock($lines, $order));
     }
 
-    // This method returns the printable invoice block for one order line.
+    // This method returns the printable invoice block for one order line. //
     private function invoiceLineBlock(OrderLine $line): array
     {
         $vatRate = $this->vatRate($line);
@@ -113,7 +111,7 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
      * @param OrderLine[] $lines
      * @return string[]
      */
-    // This method returns the printable totals block for the full invoice.
+    // This method returns the printable totals block for the full invoice. //
     private function invoiceTotalsBlock(array $lines, Order $order): array
     {
         $subtotal = 0.0;
@@ -133,37 +131,37 @@ final class OrderPdfAttachmentBuilder implements IOrderPdfAttachmentBuilder
         ];
     }
 
-    // This method returns the invoice number label for one stored order.
+    // This method returns the invoice number label for one stored order. //
     private function invoiceNumber(Order $order): string
     {
         return 'INV-' . str_pad((string) ($order->id ?? 0), 6, '0', STR_PAD_LEFT);
     }
 
-    // This method returns the VAT rate for one order line based on the event type.
+    // This method returns the VAT rate for one order line based on the event type. //
     private function vatRate(OrderLine $line): float
     {
         return strtolower($line->eventType) === 'yummy' ? 0.21 : 0.09;
     }
 
-    // This method calculates the subtotal without VAT from a VAT-inclusive amount.
+    // This method calculates the subtotal without VAT from a VAT-inclusive amount. //
     private function subtotalExcludingVat(float $grossAmount, float $vatRate): float
     {
         return round($grossAmount / (1 + $vatRate), 2);
     }
 
-    // This method formats one VAT rate into the label style used on the invoice.
+    // This method formats one VAT rate into the label style used on the invoice. //
     private function vatLabel(float $vatRate): string
     {
         return (string) (int) round($vatRate * 100) . '%';
     }
 
-    // This method formats one stored date value for the shared order document output.
+    // This method formats one stored date value for the shared order document output. //
     private function displayDate(?string $value): string
     {
         return $value !== null && $value !== '' ? (new \DateTimeImmutable($value))->format('d M Y H:i') : '-';
     }
 
-    // This method formats one printable text value so null or empty content stays readable.
+    // This method formats one printable text value so null or empty content stays readable. //
     private function normalizeDisplayValue(?string $value): string
     {
         $trimmedValue = trim((string) $value);

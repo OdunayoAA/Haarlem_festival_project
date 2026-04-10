@@ -9,9 +9,7 @@ use App\Models\Admin\Order\AdminOrderSummary;
 
 interface IAdminOrderService
 {
-    /**
-     * @return AdminOrderSummary[]
-     */
+    /** @return AdminOrderSummary[] */
     public function getOrderSummaries(): array;
 
     public function getOrderDetail(int $orderId): AdminOrderDetail;

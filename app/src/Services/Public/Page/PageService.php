@@ -93,9 +93,7 @@ final class PageService implements IPageService
         return $page;
     }
 
-    /**
-     * @return array<int, \App\Models\Database\Content\PageSection>
-     */
+    /** @return array<int, \App\Models\Database\Content\PageSection> */
     // Loads the stored page sections used by the shared public page mapper. //
     private function sectionsForPage(Page $page): array
     {

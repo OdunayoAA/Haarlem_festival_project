@@ -12,9 +12,7 @@ use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class StoryEventFormViewModel
 {
-    /**
-     * @param StoryEventSessionViewModel[] $sessions
-     */
+    /** @param StoryEventSessionViewModel[] $sessions */
     public function __construct(
         public readonly ?int $id,
         public readonly string $heading,
@@ -59,9 +57,7 @@ final class StoryEventFormViewModel
         );
     }
 
-    /**
-     * @return StoryEventSessionViewModel[]
-     */
+    /** @return StoryEventSessionViewModel[] */
     private static function sessions(StoryEventFormState $state): array
     {
         $items = $state->input->sessions === [] ? [self::blankSession($state)] : $state->input->sessions;

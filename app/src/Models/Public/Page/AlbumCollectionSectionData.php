@@ -6,8 +6,6 @@ use App\Models\Database\Artist\ArtistAlbum;
 
 final class AlbumCollectionSectionData
 {
-    /**
-     * @param ArtistAlbum[] $albums
-     */
+    /** @param ArtistAlbum[] $albums */
     public function __construct(public readonly array $albums) {}
 }

@@ -10,7 +10,7 @@ use App\Services\Commerce\Order\OrderService;
 
 abstract class Controller
 {
-    // error/success message and other data passed to views
+    // error/success message and other data passed to views //
     protected array $viewBag = [];
     private ?OrderService $orderService = null;
 
@@ -42,7 +42,7 @@ abstract class Controller
             exit;
         }
 
-        // Employees can only access the scanner and their own profile.
+        // Employees can only access the scanner and their own profile. //
         if ($this->sessionUserRole() === UserRole::Employee) {
             $path = strtok($_SERVER['REQUEST_URI'] ?? '/', '?') ?: '/';
             $allowed = ['/admin/tickets/scanner', '/profile', '/profile/edit', '/logout'];
@@ -109,12 +109,9 @@ abstract class Controller
         }
     }
 
-    /**
-     * Runs one JSON webhook action and maps service exceptions to HTTP error codes.
-     * ForbiddenException becomes 403; validation/conflict/not-found become 400.
-     *
-     * @param callable $action The webhook handler to execute.
-     */
+    /** @param callable $action The webhook handler to execute. */
+    // Runs one JSON webhook action and maps service exceptions to HTTP error codes. //
+    // ForbiddenException becomes 403; validation/conflict/not-found become 400. //
     protected function jsonWebhook(callable $action): void
     {
         try {

@@ -21,20 +21,17 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
         created_at
     ';
 
-    /**
-     * Maps one ticket row into the shared typed ticket model.
-     */
+    // Maps one ticket row into the shared typed ticket model. //
     private function mapRowToTicket(array $row): Ticket
     {
         return Ticket::fromRow($row);
     }
 
     /**
-     * Loads tickets grouped by order item for emails, programs, and admin detail views.
-     *
      * @param int[] $orderItemIds
      * @return array<int, Ticket[]>
      */
+    // Loads tickets grouped by order item for emails, programs, and admin detail views. //
     public function findByOrderItemIdsGrouped(array $orderItemIds): array
     {
         if ($orderItemIds === []) {
@@ -59,9 +56,7 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
         return $grouped;
     }
 
-    /**
-     * Loads one ticket by its public ticket code.
-     */
+    // Loads one ticket by its public ticket code. //
     public function findByTicketCode(string $ticketCode): ?Ticket
     {
         $row = $this->fetch(
@@ -75,9 +70,7 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
         return $row ? $this->mapRowToTicket($row) : null;
     }
 
-    /**
-     * Creates one persisted ticket record.
-     */
+    // Creates one persisted ticket record. //
     public function create(Ticket $ticket): int
     {
         $this->exec(
@@ -108,9 +101,7 @@ final class TicketRecordRepository extends BaseRepository implements ITicketReco
         return $this->insertId();
     }
 
-    /**
-     * Marks one ticket as used by the scanning employee.
-     */
+    // Marks one ticket as used by the scanning employee. //
     public function markUsed(int $ticketId, int $employeeUserId): bool
     {
         return $this->exec(

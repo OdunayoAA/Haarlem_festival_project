@@ -17,9 +17,7 @@ final class OrderListItemViewModel
         public readonly string $detailUrl,
     ) {}
 
-    /**
-     * Maps one admin order summary into the order-library row viewmodel.
-     */
+    // Maps one admin order summary into the order-library row viewmodel. //
     public static function fromSummary(AdminOrderSummary $summary): self
     {
         return new self(
@@ -34,9 +32,7 @@ final class OrderListItemViewModel
         );
     }
 
-    /**
-     * Formats the stored order timestamp for the admin order library.
-     */
+    // Formats the stored order timestamp for the admin order library. //
     private static function formatDate(string $value): string
     {
         return $value !== '' ? (new \DateTimeImmutable($value))->format('d M Y H:i') : '';

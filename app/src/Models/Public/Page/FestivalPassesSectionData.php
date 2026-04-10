@@ -7,9 +7,7 @@ use App\Models\Database\Commerce\FestivalPass;
 
 final class FestivalPassesSectionData
 {
-    /**
-     * @param FestivalPass[] $passes
-     */
+    /** @param FestivalPass[] $passes */
     public function __construct(
         public readonly ?Event $event,
         public readonly array $passes,

@@ -4,13 +4,10 @@ namespace App\ViewModels\History;
 
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
-/**
- * View-facing contract for the History landing hero banner.
- *
- * Pulls copy, imagery, and the call-to-action out of the raw page section
- * payload so the partial can render the Figma layout without inline JSON
- * decoding or ad-hoc path resolution.
- */
+// View-facing contract for the History landing hero banner. //
+// Pulls copy, imagery, and the call-to-action out of the raw page section //
+// payload so the partial can render the Figma layout without inline JSON //
+// decoding or ad-hoc path resolution. //
 final class HistoryHeroBannerViewModel
 {
     private const ASSETS_BASE_PATH = '/assets/history/';
@@ -31,9 +28,7 @@ final class HistoryHeroBannerViewModel
         public readonly string $btnUrl,
     ) {}
 
-    /**
-     * Builds the view model from the shared public section wrapper.
-     */
+    // Builds the view model from the shared public section wrapper. //
     public static function fromSection(PublicPageSectionViewModel $section): self
     {
         $payload = self::decodePayload($section->content);
@@ -50,11 +45,8 @@ final class HistoryHeroBannerViewModel
         );
     }
 
-    /**
-     * Decodes a JSON section payload into an associative array.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
+    // Decodes a JSON section payload into an associative array. //
     private static function decodePayload(?string $content): array
     {
         $decoded = json_decode(trim((string) $content), true);
@@ -62,9 +54,7 @@ final class HistoryHeroBannerViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    /**
-     * Returns the trimmed value or the provided fallback when empty.
-     */
+    // Returns the trimmed value or the provided fallback when empty. //
     private static function textValue(?string $value, string $fallback): string
     {
         $clean = trim((string) $value);
@@ -72,10 +62,8 @@ final class HistoryHeroBannerViewModel
         return $clean !== '' ? $clean : $fallback;
     }
 
-    /**
-     * Resolves a stored image reference to a public URL, preferring the
-     * History assets directory when the given path cannot be served as-is.
-     */
+    // Resolves a stored image reference to a public URL, preferring the //
+    // History assets directory when the given path cannot be served as-is. //
     private static function resolveImagePath(string $value): string
     {
         $trimmed = trim($value);
@@ -95,9 +83,7 @@ final class HistoryHeroBannerViewModel
         return self::preferHistoryAsset($trimmed);
     }
 
-    /**
-     * Tells whether a path already points to an absolute external URL.
-     */
+    // Tells whether a path already points to an absolute external URL. //
     private static function isExternalUrl(string $value): bool
     {
         return str_starts_with($value, 'http://')
@@ -106,17 +92,13 @@ final class HistoryHeroBannerViewModel
             || str_starts_with($value, 'data:');
     }
 
-    /**
-     * Tells whether a path already lives under the History assets directory.
-     */
+    // Tells whether a path already lives under the History assets directory. //
     private static function looksLikeAssetPath(string $value): bool
     {
         return str_starts_with($value, self::ASSETS_BASE_PATH);
     }
 
-    /**
-     * Prefers a History asset when its basename matches a stored uploads path.
-     */
+    // Prefers a History asset when its basename matches a stored uploads path. //
     private static function preferHistoryAsset(string $value): string
     {
         $basename = basename($value);
@@ -129,9 +111,7 @@ final class HistoryHeroBannerViewModel
         return str_starts_with($value, '/') ? $value : self::ASSETS_BASE_PATH . $basename;
     }
 
-    /**
-     * Checks whether a basename exists in the History public assets directory.
-     */
+    // Checks whether a basename exists in the History public assets directory. //
     private static function historyAssetExists(string $basename): bool
     {
         $publicDir = dirname(__DIR__, 3) . '/public';

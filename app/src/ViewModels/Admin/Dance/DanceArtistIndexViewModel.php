@@ -7,9 +7,7 @@ use App\ViewModels\Admin\Artists\ArtistListItemViewModel;
 
 final class DanceArtistIndexViewModel
 {
-    /**
-     * @param ArtistListItemViewModel[] $items
-     */
+    /** @param ArtistListItemViewModel[] $items */
     public function __construct(
         public readonly array $items,
         public readonly int $totalArtists,

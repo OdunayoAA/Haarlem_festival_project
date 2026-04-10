@@ -6,9 +6,7 @@ use App\Models\Database\Commerce\TicketType;
 
 interface ITicketTypeRepository
 {
-    /**
-     * @return TicketType[]
-     */
+    /** @return TicketType[] */
     public function findAllTicketTypes(): array;
 }
 

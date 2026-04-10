@@ -34,19 +34,19 @@ final class StorySectionDataService implements IStorySectionDataService
         private PageStoryScheduleSectionMapper $scheduleSectionMapper,
     ) {}
 
-    // Loads the Story landing cards.
+    // Loads the Story landing cards. //
     public function buildLandingCards(): array
     {
         return $this->landingSectionMapper->buildLandingCards($this->storyEvents());
     }
 
-    // Loads the Story schedule groups.
+    // Loads the Story schedule groups. //
     public function buildScheduleGroups(): array
     {
         return $this->scheduleSectionMapper->buildScheduleGroups($this->storyEvents());
     }
 
-    // Loads the Story detail section data.
+    // Loads the Story detail section data. //
     public function buildDetailSectionData(int $eventId): StoryEventDetailSectionData
     {
         return new StoryEventDetailSectionData(
@@ -57,7 +57,7 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 
-    // Loads the stored Story events used by the public Story sections.
+    // Loads the stored Story events used by the public Story sections. //
     private function storyEvents(): array
     {
         if ($this->storyEvents !== null) {
@@ -72,7 +72,7 @@ final class StorySectionDataService implements IStorySectionDataService
         return $this->storyEvents;
     }
 
-    // Loads one Story event aggregate for the public page sections.
+    // Loads one Story event aggregate for the public page sections. //
     private function storyEvent(object $event): ?StoryEventAggregate
     {
         if (($event->id ?? 0) <= 0) {
@@ -90,7 +90,7 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 
-    // Loads the Story sessions with their location names.
+    // Loads the Story sessions with their location names. //
     private function sessionsForEvent(int $eventId): array
     {
         $sessions = $this->sessionRepository->findByEventId($eventId);
@@ -102,7 +102,7 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 
-    // Loads the public Story images for one event.
+    // Loads the public Story images for one event. //
     private function imagesForEvent(int $eventId): array
     {
         return array_map(
@@ -111,7 +111,7 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 
-    // Loads the session locations keyed by id.
+    // Loads the session locations keyed by id. //
     private function locationsForSessions(array $sessions): array
     {
         $locationIds = array_values(array_unique(array_map(
@@ -122,7 +122,7 @@ final class StorySectionDataService implements IStorySectionDataService
         return $locationIds === [] ? [] : $this->locationRepository->findLocationsByIds($locationIds);
     }
 
-    // Maps one stored session into the public Story session model.
+    // Maps one stored session into the public Story session model. //
     private function sessionWithLocation(Session $session, array $locations): SessionWithLocation
     {
         $location = $locations[$session->locationId] ?? null;
@@ -143,7 +143,7 @@ final class StorySectionDataService implements IStorySectionDataService
         );
     }
 
-    // Maps one stored Story image into the public image model.
+    // Maps one stored Story image into the public image model. //
     private function normalizedImage(Image $image): Image
     {
         return new Image(

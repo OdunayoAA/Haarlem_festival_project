@@ -1,8 +1,6 @@
 <?php
-/**
- * Include inside the checkout view where the payment CTA goes.
- * Expects $csrfToken in scope.
- */
+// Include inside the checkout view where the payment CTA goes. //
+// Expects $csrfToken in scope. //
 ?>
 <div class="checkout-actions d-flex flex-column gap-3">
     <form method="POST" action="/payments/stripe/start">

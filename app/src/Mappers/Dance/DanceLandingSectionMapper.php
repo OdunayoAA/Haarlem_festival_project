@@ -14,9 +14,7 @@ use App\Models\Database\Commerce\FestivalPass;
 
 final class DanceLandingSectionMapper
 {
-    /**
-     * @param FestivalPass[] $festivalPasses
-     */
+    /** @param FestivalPass[] $festivalPasses */
     public function toInput(array $sections, array $festivalPasses = []): DanceLandingPageInput
     {
         return new DanceLandingPageInput(
@@ -80,9 +78,7 @@ final class DanceLandingSectionMapper
         );
     }
 
-    /**
-     * @param FestivalPass[] $festivalPasses
-     */
+    /** @param FestivalPass[] $festivalPasses */
     private function passes(PageSection $section, array $festivalPasses = []): DanceLandingPassesInput
     {
         return new DanceLandingPassesInput(

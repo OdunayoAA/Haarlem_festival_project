@@ -6,9 +6,7 @@ use App\Models\Database\Event\Event;
 
 final class EventMetaSectionData
 {
-    /**
-     * @param EventMetaSession[] $sessions
-     */
+    /** @param EventMetaSession[] $sessions */
     public function __construct(
         public readonly Event $event,
         public readonly array $sessions,

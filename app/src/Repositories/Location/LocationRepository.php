@@ -21,9 +21,7 @@ class LocationRepository extends BaseRepository implements ILocationRepository
         return Location::fromRow($row);
     }
 
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     public function findAllLocations(): array
     {
         $rows = $this->fetchAll(

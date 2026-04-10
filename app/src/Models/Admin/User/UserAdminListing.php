@@ -4,9 +4,7 @@ namespace App\Models\Admin\User;
 
 final class UserAdminListing
 {
-    /**
-     * @param User[] $users
-     */
+    /** @param User[] $users */
     public function __construct(
         public readonly array $users,
         public readonly UserAdminFilter $filter,

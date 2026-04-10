@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\UsersViewModel $model */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\UsersViewModel $model
+ * @var string $csrfToken
+ */
 
 $title = $model->title;
 require __DIR__ . '/../partials/head.php';

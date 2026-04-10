@@ -16,10 +16,8 @@ final class OrderExportFormViewModel
         public readonly array $columns,
     ) {}
 
-    /**
-     * Builds the default export form viewmodel for the admin order page.
-     * Uses no mapper dependencies.
-     */
+    // Builds the default export form viewmodel for the admin order page. //
+    // Uses no mapper dependencies. //
     public static function createDefaultExportForm(): self
     {
         $selection = AdminOrderExportSelection::default();

@@ -6,18 +6,14 @@ use App\Models\Database\Venue\Location;
 
 final class LocationIndexViewModel
 {
-    /**
-     * @param LocationListItemViewModel[] $items
-     */
+    /** @param LocationListItemViewModel[] $items */
     public function __construct(
         public readonly array $items,
         public readonly int $totalLocations,
     ) {}
 
-    /**
-     * @param Location[] $locations
-     */
-    // Builds the location library viewmodel from the shared location records.
+    /** @param Location[] $locations */
+    // Builds the location library viewmodel from the shared location records. //
     public static function fromLocations(array $locations): self
     {
         $items = array_map(
@@ -31,7 +27,7 @@ final class LocationIndexViewModel
         );
     }
 
-    // Builds the empty location library state used when the CMS query fails.
+    // Builds the empty location library state used when the CMS query fails. //
     public static function empty(): self
     {
         return new self(

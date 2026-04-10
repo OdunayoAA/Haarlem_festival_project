@@ -4,9 +4,7 @@ namespace App\ViewModels\Story;
 
 final class StoryScheduleDayGroupViewModel
 {
-    /**
-     * @param StoryScheduleRowViewModel[] $rows
-     */
+    /** @param StoryScheduleRowViewModel[] $rows */
     public function __construct(
         public string $dayKey,
         public string $dayLabel,

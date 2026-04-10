@@ -24,7 +24,7 @@ final class UserAdminIndexViewModel
         public readonly int $totalCount,
     ) {}
 
-    // Maps the typed admin listing result into the admin users table viewmodel.
+    // Maps the typed admin listing result into the admin users table viewmodel. //
     public static function fromListing(UserAdminListing $listing): self
     {
         return new self(
@@ -53,11 +53,8 @@ final class UserAdminIndexViewModel
         );
     }
 
-    /**
-     * Builds the dropdown options for the user role filter from live user data.
-     *
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
+    // Builds the dropdown options for the user role filter from live user data. //
     private static function buildRoleOptions(UserAdminListing $listing): array
     {
         $selectedRole = $listing->filter->role;
@@ -76,11 +73,8 @@ final class UserAdminIndexViewModel
         return $options;
     }
 
-    /**
-     * Builds the verification filter options from live user verification data.
-     *
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
+    // Builds the verification filter options from live user verification data. //
     private static function buildVerificationOptions(UserAdminListing $listing): array
     {
         $selectedVerification = $listing->filter->verification;
@@ -99,11 +93,8 @@ final class UserAdminIndexViewModel
         return $options;
     }
 
-    /**
-     * Builds the dropdown options for the sort-by filter.
-     *
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
+    // Builds the dropdown options for the sort-by filter. //
     private static function buildSortByOptions(string $selectedSortBy): array
     {
         return [
@@ -115,11 +106,8 @@ final class UserAdminIndexViewModel
         ];
     }
 
-    /**
-     * Builds the dropdown options for the sort direction filter.
-     *
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
+    // Builds the dropdown options for the sort direction filter. //
     private static function buildSortDirectionOptions(string $selectedDirection): array
     {
         return [
@@ -128,7 +116,7 @@ final class UserAdminIndexViewModel
         ];
     }
 
-    // Formats the registration timestamp into a readable admin label.
+    // Formats the registration timestamp into a readable admin label. //
     private static function formatDate(string $dateTime): string
     {
         $timestamp = strtotime($dateTime);

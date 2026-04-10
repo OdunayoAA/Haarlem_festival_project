@@ -15,7 +15,7 @@ final class DanceArtistDetailPageViewModel
         public readonly string $viewFolder = 'dance',
     ) {}
 
-    // Wraps the typed Dance artist page data in the render-ready viewmodel.
+    // Wraps the typed Dance artist page data in the render-ready viewmodel. //
     public static function fromData(DanceArtistDetailPageData $data): self
     {
         $title = trim((string) ($data->artist->name ?? ''));

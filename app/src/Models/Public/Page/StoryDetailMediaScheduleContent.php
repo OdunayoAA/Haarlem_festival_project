@@ -25,10 +25,8 @@ final class StoryDetailMediaScheduleContent
         public string $scheduleActionHref = '',
     ) {}
 
-    /**
-     * @param array<string, mixed> $payload
-     */
-    // Maps the stored Story media-and-schedule payload into the typed detail content model.
+    /** @param array<string, mixed> $payload */
+    // Maps the stored Story media-and-schedule payload into the typed detail content model. //
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -53,7 +51,7 @@ final class StoryDetailMediaScheduleContent
         );
     }
 
-    // Normalizes one stored Story media-and-schedule payload value into a safe string.
+    // Normalizes one stored Story media-and-schedule payload value into a safe string. //
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Event\Session[] $sessions */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Event\Session[] $sessions
+ */
 
 $labels = is_array($section->labels) ? $section->labels : [];
 $sessions = is_array($section->displaySessions) ? $section->displaySessions : [];

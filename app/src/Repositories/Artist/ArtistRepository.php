@@ -42,10 +42,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         return ArtistAlbum::fromRow($row);
     }
 
-    /**
-     * @return Artist[]
-     */
-    // Loads every artist for the shared CMS artist library.
+    /** @return Artist[] */
+    // Loads every artist for the shared CMS artist library. //
     public function findAll(): array
     {
         $rows = $this->fetchAll(
@@ -60,7 +58,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    // Loads one artist by id for the admin edit flow.
+    // Loads one artist by id for the admin edit flow. //
     public function findById(int $id): ?Artist
     {
         $row = $this->fetch(
@@ -74,9 +72,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         return $row ? $this->mapRowToArtist($row) : null;
     }
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -158,9 +154,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @return ArtistAlbum[]
-     */
+    /** @return ArtistAlbum[] */
     public function findAlbumsByArtistId(int $artistId): array
     {
         $rows = $this->fetchAll(
@@ -255,7 +249,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         return $this->insertId();
     }
 
-    // Updates one shared artist row.
+    // Updates one shared artist row. //
     public function update(Artist $artist): bool
     {
         return $this->exec(
@@ -273,7 +267,7 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    // Deletes one shared artist row.
+    // Deletes one shared artist row. //
     public function delete(int $id): bool
     {
         return $this->exec(
@@ -314,10 +308,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @return Artist[]
-     */
-    // Loads the artists managed by the Dance artist CMS template.
+    /** @return Artist[] */
+    // Loads the artists managed by the Dance artist CMS template. //
     public function findForDanceCms(): array
     {
         $rows = $this->fetchAll(
@@ -336,10 +328,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @return int[]
-     */
-    // Loads the session ids currently linked to one artist.
+    /** @return int[] */
+    // Loads the session ids currently linked to one artist. //
     public function findSessionIdsByArtistId(int $artistId): array
     {
         $rows = $this->fetchAll(
@@ -356,10 +346,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @return int[]
-     */
-    // Loads the artist ids currently linked to one session.
+    /** @return int[] */
+    // Loads the artist ids currently linked to one session. //
     public function findArtistIdsBySessionId(int $sessionId): array
     {
         $rows = $this->fetchAll(
@@ -376,10 +364,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @return string[]
-     */
-    // Loads the distinct artist types used in the shared DB.
+    /** @return string[] */
+    // Loads the distinct artist types used in the shared DB. //
     public function findDistinctTypes(): array
     {
         $rows = $this->fetchAll(
@@ -395,10 +381,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         );
     }
 
-    /**
-     * @param int[] $artistIds
-     */
-    // Replaces the stored session artist links for one session.
+    /** @param int[] $artistIds */
+    // Replaces the stored session artist links for one session. //
     public function replaceSessionArtists(int $sessionId, array $artistIds): void
     {
         $this->exec('DELETE FROM session_artists WHERE session_id = ?', [$sessionId]);
@@ -415,10 +399,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         }
     }
 
-    /**
-     * @param ArtistAlbum[] $albums
-     */
-    // Replaces the stored album rows for one artist with the submitted editor content.
+    /** @param ArtistAlbum[] $albums */
+    // Replaces the stored album rows for one artist with the submitted editor content. //
     public function replaceAlbumsForArtist(int $artistId, array $albums): void
     {
         $this->exec('DELETE FROM artist_albums WHERE artist_id = ?', [$artistId]);
@@ -441,10 +423,8 @@ class ArtistRepository extends BaseRepository implements IArtistRepository
         }
     }
 
-    /**
-     * @param ArtistStat[] $stats
-     */
-    // Replaces the stored stat rows for one artist with the submitted editor content.
+    /** @param ArtistStat[] $stats */
+    // Replaces the stored stat rows for one artist with the submitted editor content. //
     public function replaceStatsForArtist(int $artistId, array $stats): void
     {
         $this->exec('DELETE FROM artist_stats WHERE artist_id = ?', [$artistId]);

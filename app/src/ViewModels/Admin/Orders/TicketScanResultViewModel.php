@@ -18,9 +18,7 @@ final class TicketScanResultViewModel
         public readonly string $scannedAtLabel,
     ) {}
 
-    /**
-     * Maps one ticket scan result into the scanner page result card.
-     */
+    // Maps one ticket scan result into the scanner page result card. //
     public static function fromResult(TicketScanResult $result): self
     {
         return new self(
@@ -36,9 +34,7 @@ final class TicketScanResultViewModel
         );
     }
 
-    /**
-     * Formats the optional scanned timestamp for the scanner result.
-     */
+    // Formats the optional scanned timestamp for the scanner result. //
     private static function formatDate(?string $value): string
     {
         if ($value === null || $value === '') {

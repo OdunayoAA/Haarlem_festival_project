@@ -5,9 +5,7 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for the homepage Yummy (food) section.
- */
+// ViewModel for the homepage Yummy (food) section. //
 final class HomeYummyViewModel
 {
     public function __construct(
@@ -20,9 +18,7 @@ final class HomeYummyViewModel
         public readonly string $btnUrl,
     ) {}
 
-    /**
-     * Builds the Yummy ViewModel from one CMS page section.
-     */
+    // Builds the Yummy ViewModel from one CMS page section. //
     public static function fromSection(PageSection $section): self
     {
         return new self(

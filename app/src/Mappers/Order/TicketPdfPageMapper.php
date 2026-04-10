@@ -33,9 +33,7 @@ final class TicketPdfPageMapper
         return $pages;
     }
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     // Builds the printable text lines for one ticket PDF page. //
     private function ticketLines(User $user, Order $order, OrderLine $line, Ticket $ticket): array
     {

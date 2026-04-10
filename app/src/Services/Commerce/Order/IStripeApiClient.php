@@ -9,9 +9,7 @@ use App\Models\Database\User\User;
 
 interface IStripeApiClient
 {
-    /**
-     * @param OrderLine[] $orderLines
-     */
+    /** @param OrderLine[] $orderLines */
     public function createCheckoutSession(Order $order, User $user, array $orderLines, string $successUrl, string $cancelUrl): StripeCheckoutSessionData;
 
     public function retrieveCheckoutSession(string $sessionId): StripeCheckoutSessionData;

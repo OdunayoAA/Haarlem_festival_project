@@ -10,10 +10,8 @@ final class StoryLandingAboutContent
         public string $imageAlt = '',
     ) {}
 
-    /**
-     * @param array<string, mixed> $payload
-     */
-    // Maps the stored Story about payload into the typed landing about content model.
+    /** @param array<string, mixed> $payload */
+    // Maps the stored Story about payload into the typed landing about content model. //
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -23,7 +21,7 @@ final class StoryLandingAboutContent
         );
     }
 
-    // Normalizes one stored Story about payload value into a safe string.
+    // Normalizes one stored Story about payload value into a safe string. //
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

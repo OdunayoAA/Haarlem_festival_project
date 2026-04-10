@@ -4,9 +4,7 @@ namespace App\ViewModels\Admin\Events;
 
 final class EventMediaGroupViewModel
 {
-    /**
-     * @param EventMediaSlotViewModel[] $slots
-     */
+    /** @param EventMediaSlotViewModel[] $slots */
     public function __construct(
         public readonly string $eventTypeId,
         public readonly string $eventTypeLabel,

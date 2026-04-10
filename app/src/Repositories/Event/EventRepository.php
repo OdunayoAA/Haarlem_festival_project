@@ -22,13 +22,13 @@ class EventRepository extends BaseRepository implements IEventRepository
         et.name AS event_type_name
     ';
 
-    // Maps one event row into the typed event model.
+    // Maps one event row into the typed event model. //
     private function hydrateEventFromRow(array $row): Event
     {
         return Event::fromRow($row);
     }
 
-    // Loads one event by id.
+    // Loads one event by id. //
     public function findEventById(int $id): ?Event
     {
         $row = $this->fetch(
@@ -43,7 +43,7 @@ class EventRepository extends BaseRepository implements IEventRepository
         return $row ? $this->hydrateEventFromRow($row) : null;
     }
 
-    // Loads one event by public slug.
+    // Loads one event by public slug. //
     public function findEventBySlug(string $slug): ?Event
     {
         $row = $this->fetch(
@@ -58,10 +58,8 @@ class EventRepository extends BaseRepository implements IEventRepository
         return $row ? $this->hydrateEventFromRow($row) : null;
     }
 
-    /**
-     * @return Event[]
-     */
-    // Loads every event for one event type name.
+    /** @return Event[] */
+    // Loads every event for one event type name. //
     public function findEventsByTypeSlug(string $eventType): array
     {
         $rows = $this->fetchAll(
@@ -83,7 +81,7 @@ class EventRepository extends BaseRepository implements IEventRepository
      * @param int[] $ids
      * @return array<int, Event>
      */
-    // Loads several events by id for the shared page layer.
+    // Loads several events by id for the shared page layer. //
     public function findEventsByIds(array $ids): array
     {
         if ($ids === []) {
@@ -112,10 +110,8 @@ class EventRepository extends BaseRepository implements IEventRepository
         return $events;
     }
 
-    /**
-     * @return Event[]
-     */
-    // Loads every event for the shared admin and frontend flows.
+    /** @return Event[] */
+    // Loads every event for the shared admin and frontend flows. //
     public function findAllEvents(): array
     {
         $rows = $this->fetchAll(
@@ -131,7 +127,7 @@ class EventRepository extends BaseRepository implements IEventRepository
         );
     }
 
-    // Creates one shared event row.
+    // Creates one shared event row. //
     public function createEvent(Event $event): int
     {
         $this->exec(
@@ -160,7 +156,7 @@ class EventRepository extends BaseRepository implements IEventRepository
         return $this->insertId();
     }
 
-    // Updates one shared event row.
+    // Updates one shared event row. //
     public function updateEvent(Event $event): bool
     {
         return $this->exec(
@@ -180,7 +176,7 @@ class EventRepository extends BaseRepository implements IEventRepository
         );
     }
 
-    // Deletes one shared event row.
+    // Deletes one shared event row. //
     public function deleteEventById(int $id): bool
     {
         return $this->exec(
@@ -189,7 +185,7 @@ class EventRepository extends BaseRepository implements IEventRepository
         );
     }
 
-    // Loads the yummy hero aggregate for one event.
+    // Loads the yummy hero aggregate for one event. //
     public function findYummyHeroByEventId(int $eventId): ?YummyHero
     {
         $row = $this->fetch(

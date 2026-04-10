@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Commerce\FestivalPass[] $passes */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Commerce\FestivalPass[] $passes
+ */
 
 $passes = $section->passes ?? [];
 

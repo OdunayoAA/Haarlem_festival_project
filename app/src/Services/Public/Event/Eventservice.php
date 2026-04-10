@@ -25,9 +25,7 @@ class EventService implements IEventService
         return $this->eventRepository->findEventBySlug($slug);
     }
 
-    /**
-     * @return Event[]
-     */
+    /** @return Event[] */
     public function findByType(string $eventType): array
     {
         return $this->eventRepository->findEventsByTypeSlug($eventType);
@@ -47,9 +45,7 @@ class EventService implements IEventService
         return $this->eventRepository->findEventsByIds($ids);
     }
 
-    /**
-     * @return Event[]
-     */
+    /** @return Event[] */
     public function findAll(): array
     {
         return $this->eventRepository->findAllEvents();

@@ -4,21 +4,16 @@ namespace App\ViewModels\History;
 
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
-/**
- * View-facing contract for the History detail-page location section.
- *
- * Wraps the section title, body prose, and map coordinates so the partial
- * stays free of inline JSON decoding and numeric-cast handling.
- */
+// View-facing contract for the History detail-page location section. //
+// Wraps the section title, body prose, and map coordinates so the partial //
+// stays free of inline JSON decoding and numeric-cast handling. //
 final class HistoryDetailLocationViewModel
 {
     private const DEFAULT_LAT = 52.3814;
     private const DEFAULT_LNG = 4.6368;
     private const DEFAULT_ZOOM = 19;
 
-    /**
-     * @param string[] $bodyLines
-     */
+    /** @param string[] $bodyLines */
     public function __construct(
         public readonly string $title,
         public readonly array  $bodyLines,
@@ -27,9 +22,7 @@ final class HistoryDetailLocationViewModel
         public readonly int    $zoom,
     ) {}
 
-    /**
-     * Builds the view model from the shared public section wrapper.
-     */
+    // Builds the view model from the shared public section wrapper. //
     public static function fromSection(PublicPageSectionViewModel $section): self
     {
         $payload = self::decodePayload($section->content);
@@ -43,11 +36,8 @@ final class HistoryDetailLocationViewModel
         );
     }
 
-    /**
-     * Decodes a JSON section payload into an associative array.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
+    // Decodes a JSON section payload into an associative array. //
     private static function decodePayload(?string $content): array
     {
         $decoded = json_decode(trim((string) $content), true);
@@ -55,11 +45,8 @@ final class HistoryDetailLocationViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    /**
-     * Splits the stored body prose into the displayable list of paragraphs.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
+    // Splits the stored body prose into the displayable list of paragraphs. //
     private static function splitBodyLines(string $body): array
     {
         $lines = [];
@@ -75,9 +62,7 @@ final class HistoryDetailLocationViewModel
         return $lines;
     }
 
-    /**
-     * Casts a stored coordinate that may have been written as int, float, or string.
-     */
+    // Casts a stored coordinate that may have been written as int, float, or string. //
     private static function coordinateValue(mixed $value, float $fallback): float
     {
         if (!is_numeric($value)) {
@@ -87,9 +72,7 @@ final class HistoryDetailLocationViewModel
         return (float) $value;
     }
 
-    /**
-     * Casts a stored zoom value, falling back to the default venue zoom.
-     */
+    // Casts a stored zoom value, falling back to the default venue zoom. //
     private static function zoomValue(mixed $value): int
     {
         if (!is_numeric($value)) {

@@ -25,7 +25,7 @@ final class CmsTextSanitizer
         'small' => [],
     ];
 
-    // Sanitizes one CMS text value into the limited HTML the CMS allows to store.
+    // Sanitizes one CMS text value into the limited HTML the CMS allows to store. //
     public static function sanitize(string $value): string
     {
         $trimmed = trim($value);
@@ -60,7 +60,7 @@ final class CmsTextSanitizer
         return trim(strip_tags($trimmed, self::allowedTagsString()));
     }
 
-    // Renders one stored CMS value as safe HTML and preserves plain-text line breaks.
+    // Renders one stored CMS value as safe HTML and preserves plain-text line breaks. //
     public static function render(string $value): string
     {
         $trimmed = trim($value);
@@ -76,19 +76,19 @@ final class CmsTextSanitizer
         return self::sanitize($trimmed);
     }
 
-    // Converts one stored CMS value into plain text so cards and compact UI blocks stay tag-free.
+    // Converts one stored CMS value into plain text so cards and compact UI blocks stay tag-free. //
     public static function toPlainText(string $value): string
     {
         return trim(html_entity_decode(strip_tags(self::sanitize($value)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
-    // Detects whether the supplied CMS value already contains HTML tags.
+    // Detects whether the supplied CMS value already contains HTML tags. //
     private static function containsHtml(string $value): bool
     {
         return $value !== strip_tags($value);
     }
 
-    // Walks one DOM node tree and removes unsupported tags and attributes.
+    // Walks one DOM node tree and removes unsupported tags and attributes. //
     private static function sanitizeNode(DOMNode $node): void
     {
         for ($child = $node->firstChild; $child !== null; $child = $nextSibling) {
@@ -106,7 +106,7 @@ final class CmsTextSanitizer
         }
     }
 
-    // Removes unsupported attributes from one allowed HTML element.
+    // Removes unsupported attributes from one allowed HTML element. //
     private static function sanitizeAttributes(DOMElement $element): void
     {
         $tagName = strtolower($element->tagName);
@@ -129,7 +129,7 @@ final class CmsTextSanitizer
         }
     }
 
-    // Normalizes one anchor element so only safe link targets are kept.
+    // Normalizes one anchor element so only safe link targets are kept. //
     private static function sanitizeAnchor(DOMElement $element): void
     {
         $href = trim($element->getAttribute('href'));
@@ -151,7 +151,7 @@ final class CmsTextSanitizer
         }
     }
 
-    // Replaces one unsupported element with its children so safe nested content survives.
+    // Replaces one unsupported element with its children so safe nested content survives. //
     private static function unwrapNode(DOMElement $element): void
     {
         $parent = $element->parentNode;
@@ -167,7 +167,7 @@ final class CmsTextSanitizer
         $parent->removeChild($element);
     }
 
-    // Builds the HTML body of one DOM wrapper element.
+    // Builds the HTML body of one DOM wrapper element. //
     private static function innerHtml(DOMElement $element): string
     {
         $html = '';
@@ -179,13 +179,13 @@ final class CmsTextSanitizer
         return $html;
     }
 
-    // Checks whether the requested HTML tag belongs to the CMS allow-list.
+    // Checks whether the requested HTML tag belongs to the CMS allow-list. //
     private static function isAllowedTag(string $tagName): bool
     {
         return array_key_exists(strtolower($tagName), self::ALLOWED_ATTRIBUTES);
     }
 
-    // Builds the strip-tags allow-list used when DOMDocument is unavailable.
+    // Builds the strip-tags allow-list used when DOMDocument is unavailable. //
     private static function allowedTagsString(): string
     {
         return '<' . implode('><', array_keys(self::ALLOWED_ATTRIBUTES)) . '>';

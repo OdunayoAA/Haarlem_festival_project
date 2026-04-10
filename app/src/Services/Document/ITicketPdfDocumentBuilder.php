@@ -6,9 +6,7 @@ use App\Models\Document\PdfTicketPage;
 
 interface ITicketPdfDocumentBuilder
 {
-    /**
-     * @param PdfTicketPage[] $pages
-     */
+    /** @param PdfTicketPage[] $pages */
     public function buildTicketPdfDocument(string $title, array $pages): string;
 }
 

@@ -15,9 +15,7 @@ final class AuthViewModel
     public string $token;
     public string $captchaSiteKey;
 
-    /**
-     * @param array<string,mixed> $old
-     */
+    /** @param array<string,mixed> $old */
     public function __construct(string $title, array $old = [], string $token = '', string $captchaSiteKey = '')
     {
         $this->title = $title;

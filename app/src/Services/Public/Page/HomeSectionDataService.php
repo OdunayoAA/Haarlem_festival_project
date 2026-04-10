@@ -18,7 +18,7 @@ final class HomeSectionDataService implements IHomeSectionDataService
         private PageHomeSectionMapper $homeSectionMapper,
     ) {}
 
-    // Loads the shared homepage section data.
+    // Loads the shared homepage section data. //
     public function build(SectionType $type): ?object
     {
         $events = $this->eventService->findAll();
@@ -31,7 +31,7 @@ final class HomeSectionDataService implements IHomeSectionDataService
         };
     }
 
-    // Collects the live homepage event ids.
+    // Collects the live homepage event ids. //
     private function eventIds(array $events): array
     {
         return array_values(array_filter(array_map(

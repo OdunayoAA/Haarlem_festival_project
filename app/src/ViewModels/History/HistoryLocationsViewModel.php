@@ -6,13 +6,10 @@ use App\Models\Public\Page\HistoryLocationCard;
 use App\Models\Public\Page\HistoryLocationsSectionData;
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
-/**
- * View-facing contract for the History landing locations strip.
- *
- * Wraps the typed location cards with view-only concerns (default map centre,
- * button label, asset base path) so the partial stays free of inline JSON
- * decoding and ad-hoc fallbacks.
- */
+// View-facing contract for the History landing locations strip. //
+// Wraps the typed location cards with view-only concerns (default map centre, //
+// button label, asset base path) so the partial stays free of inline JSON //
+// decoding and ad-hoc fallbacks. //
 final class HistoryLocationsViewModel
 {
     private const ASSETS_BASE_PATH = '/assets/history/';
@@ -21,9 +18,7 @@ final class HistoryLocationsViewModel
     private const DEFAULT_MAP_CENTER_LNG = 4.6368;
     private const DEFAULT_MAP_CENTER_ZOOM = 15;
 
-    /**
-     * @param HistoryLocationCard[] $locations
-     */
+    /** @param HistoryLocationCard[] $locations */
     public function __construct(
         public readonly array  $locations,
         public readonly string $viewButtonLabel,
@@ -32,9 +27,7 @@ final class HistoryLocationsViewModel
         public readonly int    $defaultZoom,
     ) {}
 
-    /**
-     * Builds the view model from the shared public section wrapper.
-     */
+    // Builds the view model from the shared public section wrapper. //
     public static function fromSection(PublicPageSectionViewModel $section): self
     {
         $cards = self::resolveCards($section);
@@ -50,9 +43,7 @@ final class HistoryLocationsViewModel
         );
     }
 
-    /**
-     * Returns true when at least one card carries usable map coordinates.
-     */
+    // Returns true when at least one card carries usable map coordinates. //
     public function hasAnyMappedVenue(): bool
     {
         foreach ($this->locations as $location) {
@@ -64,9 +55,7 @@ final class HistoryLocationsViewModel
         return false;
     }
 
-    /**
-     * Returns the resolved venue image URL, preferring already-public paths.
-     */
+    // Returns the resolved venue image URL, preferring already-public paths. //
     public function locationImageUrl(HistoryLocationCard $location): string
     {
         $image = trim($location->imageUrl);
@@ -82,11 +71,8 @@ final class HistoryLocationsViewModel
         return self::ASSETS_BASE_PATH . $image;
     }
 
-    /**
-     * Reads the cards attached to the section by the data mapper.
-     *
-     * @return HistoryLocationCard[]
-     */
+    /** @return HistoryLocationCard[] */
+    // Reads the cards attached to the section by the data mapper. //
     private static function resolveCards(PublicPageSectionViewModel $section): array
     {
         $data = $section->data;
@@ -105,11 +91,8 @@ final class HistoryLocationsViewModel
         return [];
     }
 
-    /**
-     * Decodes a JSON section payload into an associative array.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
+    // Decodes a JSON section payload into an associative array. //
     private static function decodePayload(?string $content): array
     {
         $decoded = json_decode(trim((string) $content), true);
@@ -117,11 +100,8 @@ final class HistoryLocationsViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    /**
-     * Reads the optional view button label from the stored CMS payload.
-     *
-     * @param array<string, mixed> $payload
-     */
+    /** @param array<string, mixed> $payload */
+    // Reads the optional view button label from the stored CMS payload. //
     private static function resolveViewButtonLabel(array $payload): string
     {
         $label = trim((string) ($payload['viewButtonLabel'] ?? ''));
@@ -129,25 +109,19 @@ final class HistoryLocationsViewModel
         return $label !== '' ? $label : self::DEFAULT_VIEW_BUTTON_LABEL;
     }
 
-    /**
-     * Picks the initial map latitude from the first mapped venue or the default centre.
-     */
+    // Picks the initial map latitude from the first mapped venue or the default centre. //
     private static function resolveDefaultLat(?HistoryLocationCard $first): float
     {
         return $first !== null && $first->hasMap ? $first->lat : self::DEFAULT_MAP_CENTER_LAT;
     }
 
-    /**
-     * Picks the initial map longitude from the first mapped venue or the default centre.
-     */
+    // Picks the initial map longitude from the first mapped venue or the default centre. //
     private static function resolveDefaultLng(?HistoryLocationCard $first): float
     {
         return $first !== null && $first->hasMap ? $first->lng : self::DEFAULT_MAP_CENTER_LNG;
     }
 
-    /**
-     * Picks the initial map zoom from the first mapped venue or the default centre.
-     */
+    // Picks the initial map zoom from the first mapped venue or the default centre. //
     private static function resolveDefaultZoom(?HistoryLocationCard $first): int
     {
         return $first !== null && $first->hasMap ? $first->zoom : self::DEFAULT_MAP_CENTER_ZOOM;

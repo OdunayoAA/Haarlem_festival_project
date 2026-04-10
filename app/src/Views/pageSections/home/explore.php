@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Content\PageSection[] $sections */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Content\PageSection[] $sections
+ */
 
 use App\ViewModels\Home\HomeExploreViewModel;
 

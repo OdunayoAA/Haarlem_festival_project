@@ -4,9 +4,7 @@ namespace App\Models\Admin\Story;
 
 final class StoryEventFormErrors
 {
-    /**
-     * @param array<string, string> $sessions
-     */
+    /** @param array<string, string> $sessions */
     public function __construct(
         public readonly string $form = '',
         public readonly string $title = '',

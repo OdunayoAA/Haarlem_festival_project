@@ -9,7 +9,7 @@ final class Cuisine
         public string $name = '',
     ) {}
 
-    // Maps one cuisine database row into the typed cuisine model.
+    // Maps one cuisine database row into the typed cuisine model. //
     public static function fromRow(array $row): self
     {
         return new self(

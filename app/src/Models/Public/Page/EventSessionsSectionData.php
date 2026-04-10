@@ -7,9 +7,7 @@ use App\Models\Database\Event\SessionWithLocation;
 
 final class EventSessionsSectionData
 {
-    /**
-     * @param SessionWithLocation[] $sessions
-     */
+    /** @param SessionWithLocation[] $sessions */
     public function __construct(
         public readonly array $sessions,
         public readonly ?Image $image,

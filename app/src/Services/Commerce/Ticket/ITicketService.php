@@ -6,9 +6,7 @@ use App\Models\Database\Commerce\TicketPrice;
 
 interface ITicketService
 {
-    /**
-     * @return TicketPrice[]
-     */
+    /** @return TicketPrice[] */
     public function findPricingByEventId(int $eventId): array;
 
     /**

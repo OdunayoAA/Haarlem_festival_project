@@ -3,6 +3,7 @@
 namespace App\Services\Mail;
 
 use App\Models\Mail\MailAttachment;
+use App\ViewModels\Mail\EmailMessageViewModel;
 use PHPMailer\PHPMailer\PHPMailer;
 
 final class MailService implements IMailService
@@ -104,7 +105,7 @@ final class MailService implements IMailService
             throw new \RuntimeException('Missing template: ' . $path);
         }
 
-        extract($vars, EXTR_SKIP);
+        $viewModel = EmailMessageViewModel::fromTemplateVars($vars);
         ob_start();
         require $path;
         return (string) ob_get_clean();

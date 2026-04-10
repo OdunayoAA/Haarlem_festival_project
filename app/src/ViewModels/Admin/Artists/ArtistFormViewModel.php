@@ -80,9 +80,7 @@ final class ArtistFormViewModel
         return $options;
     }
 
-    /**
-     * @return EventMediaSlotViewModel[]
-     */
+    /** @return EventMediaSlotViewModel[] */
     // Builds the render-ready dance artist media slots. //
     private static function mediaSlots(AdminArtistFormState $state): array
     {

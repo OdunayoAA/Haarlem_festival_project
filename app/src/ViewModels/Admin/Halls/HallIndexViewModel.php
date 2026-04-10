@@ -7,9 +7,7 @@ use App\Models\Database\Venue\Location;
 
 final class HallIndexViewModel
 {
-    /**
-     * @param HallListItemViewModel[] $items
-     */
+    /** @param HallListItemViewModel[] $items */
     public function __construct(
         public readonly array $items,
         public readonly int $totalHalls,
@@ -19,7 +17,7 @@ final class HallIndexViewModel
      * @param Hall[] $halls
      * @param Location[] $locations
      */
-    // Builds the hall library viewmodel from the shared hall records and their locations.
+    // Builds the hall library viewmodel from the shared hall records and their locations. //
     public static function fromData(array $halls, array $locations): self
     {
         $locationLabels = self::buildLocationLabels($locations);
@@ -37,7 +35,7 @@ final class HallIndexViewModel
         );
     }
 
-    // Builds the empty hall library state used when the CMS query fails.
+    // Builds the empty hall library state used when the CMS query fails. //
     public static function empty(): self
     {
         return new self(
@@ -50,7 +48,7 @@ final class HallIndexViewModel
      * @param Location[] $locations
      * @return array<int, string>
      */
-    // Builds the location label map used by the hall library rows.
+    // Builds the location label map used by the hall library rows. //
     private static function buildLocationLabels(array $locations): array
     {
         $labels = [];

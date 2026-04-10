@@ -8,9 +8,7 @@ interface ISessionRepository
 {
     public function findById(int $id): ?Session;
 
-    /**
-     * @return Session[]
-     */
+    /** @return Session[] */
     public function findByEventId(int $eventId): array;
 
     /**

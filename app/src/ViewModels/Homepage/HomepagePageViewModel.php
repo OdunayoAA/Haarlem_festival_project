@@ -15,7 +15,7 @@ final class HomepagePageViewModel
         public readonly array $sections = [],
     ) {}
 
-    // This wraps the shared homepage page data in the homepage viewmodel required by the view layer.
+    // This wraps the shared homepage page data in the homepage viewmodel required by the view layer. //
     public static function fromPage(Page $page): self
     {
         return new self(

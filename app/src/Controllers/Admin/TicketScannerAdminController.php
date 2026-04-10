@@ -17,7 +17,7 @@ final class TicketScannerAdminController extends Controller
 
     public function __construct(private IOrderFulfillmentService $orderFulfillmentService) {}
 
-    // GET: Loads the empty admin ticket scanner page.
+    // GET: Loads the empty admin ticket scanner page. //
     public function showTicketScanner(array $vars = []): void
     {
         $this->requireAdminOrEmployee();
@@ -27,7 +27,7 @@ final class TicketScannerAdminController extends Controller
         ]);
     }
 
-    // POST: Processes one scanned or pasted ticket code through the shared ticket scanner flow.
+    // POST: Processes one scanned or pasted ticket code through the shared ticket scanner flow. //
     public function scanTicket(array $vars = []): void
     {
         $this->requireAdminOrEmployee();

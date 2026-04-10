@@ -6,9 +6,7 @@ use App\Models\Commerce\Order\CheckoutOrder;
 
 final class CheckoutPageViewModel
 {
-    /**
-     * @param OrderSummaryLineViewModel[] $lines
-     */
+    /** @param OrderSummaryLineViewModel[] $lines */
     public function __construct(
         public readonly string $title,
         public readonly array $css,
@@ -21,14 +19,12 @@ final class CheckoutPageViewModel
         public readonly string $totalAmountLabel,
     ) {}
 
-    /**
-     * Maps the typed checkout summary into the checkout page viewmodel.
-     */
+    // Maps the typed checkout summary into the checkout page viewmodel. //
     public static function fromCheckout(CheckoutOrder $checkout): self
     {
         return new self(
             title: 'Checkout',
-            css: ['/css/styles.css'],
+            css: ['/css/orders/orders.css'],
             customerName: $checkout->customerName,
             customerEmail: $checkout->customerEmail,
             customerPhone: $checkout->customerPhone,

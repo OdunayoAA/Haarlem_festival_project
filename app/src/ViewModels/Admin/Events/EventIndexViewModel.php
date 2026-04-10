@@ -9,9 +9,7 @@ use App\ViewModels\Admin\AdminSelectOptionViewModel;
 
 final class EventIndexViewModel
 {
-    /**
-     * @param EventListItemViewModel[] $items
-     */
+    /** @param EventListItemViewModel[] $items */
     public function __construct(
         public readonly array $items,
         public readonly array $eventTypeOptions,
@@ -26,9 +24,7 @@ final class EventIndexViewModel
         public readonly string $css = '/css/admin/cms-dashboard.css',
     ) {}
 
-    /**
-     * @param AdminEventSummary[] $summaries
-     */
+    /** @param AdminEventSummary[] $summaries */
     // Builds the domain event library viewmodel. //
     public static function fromSummaries(array $summaries, EventType $eventType): self
     {
@@ -47,9 +43,7 @@ final class EventIndexViewModel
         );
     }
 
-    /**
-     * @return AdminLinkActionViewModel[]
-     */
+    /** @return AdminLinkActionViewModel[] */
     private static function heroActions(EventType $eventType): array
     {
         $actions = [
@@ -78,9 +72,7 @@ final class EventIndexViewModel
         return '/admin/' . ($eventType === EventType::Stories ? 'story' : strtolower($eventType->value)) . '/events';
     }
 
-    /**
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
     private static function eventTypeOptions(EventType $selected): array
     {
         return array_map(

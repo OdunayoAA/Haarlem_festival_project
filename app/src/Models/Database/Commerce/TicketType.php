@@ -10,7 +10,7 @@ final class TicketType
         public bool $is_all_access = false,
     ) {}
 
-    // Maps one ticket-type row from the shared DB into the typed model.
+    // Maps one ticket-type row from the shared DB into the typed model. //
     public static function fromRow(array $row): self
     {
         return new self(

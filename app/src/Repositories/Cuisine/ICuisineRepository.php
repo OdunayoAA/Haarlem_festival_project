@@ -6,9 +6,7 @@ use App\Models\Database\Venue\Cuisine;
 
 interface ICuisineRepository
 {
-    /**
-     * @return Cuisine[]
-     */
+    /** @return Cuisine[] */
     public function findAllCuisines(): array;
 
     public function findCuisineById(int $id): ?Cuisine;

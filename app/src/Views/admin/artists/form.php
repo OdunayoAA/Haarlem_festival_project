@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Artists\ArtistFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Artists\ArtistFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 ?>
 

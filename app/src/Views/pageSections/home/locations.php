@@ -78,7 +78,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         maxZoom: 19,
     }).addTo(map);
 
-    // --- PHP data ---
+    // --- PHP data --- //
     const locations = <?= json_encode(
         array_map(static function ($location): array {
             return [
@@ -102,9 +102,9 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         array_map(static fn(string $filter): string => $eventTypeConfig[strtolower($filter)]['icon'], $activeFilters)
     ), JSON_UNESCAPED_UNICODE) ?>;
 
-    // --- Icon factories ---
+    // --- Icon factories --- //
 
-    // Summary pin: event-type icon + count badge (shown when nothing is selected)
+    // Summary pin: event-type icon + count badge (shown when nothing is selected) //
     function makeSummaryIcon(color, svgPath, count) {
         return L.divIcon({
             html: `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
@@ -123,7 +123,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         });
     }
 
-    // Detail pin: event-type icon only (shown when a filter is selected)
+    // Detail pin: event-type icon only (shown when a filter is selected) //
     function makeDetailIcon(color, svgPath) {
         return L.divIcon({
             html: `<svg width="32" height="42" viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg">
@@ -138,7 +138,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         });
     }
 
-    // --- Group locations by event type ---
+    // --- Group locations by event type --- //
     const typeGroups = {};
     locations.forEach(loc => {
         loc.tags.forEach(tag => {
@@ -147,7 +147,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         });
     });
 
-    // --- Build summary markers (one per event type, centroid position) ---
+    // --- Build summary markers (one per event type, centroid position) --- //
     const summaryMarkers = [];
     Object.entries(typeGroups).forEach(([tag, locs]) => {
         const color   = colorMap[tag] || '#6F1D1B';
@@ -164,7 +164,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         summaryMarkers.push(marker);
     });
 
-    // --- Build detail markers (one per location, NOT added to map yet) ---
+    // --- Build detail markers (one per location, NOT added to map yet) --- //
     const detailMarkers = locations.map(loc => {
         const primaryTag = loc.tags[0] || '';
         const color      = colorMap[primaryTag] || '#6F1D1B';
@@ -176,7 +176,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         return marker;
     });
 
-    // --- View helpers ---
+    // --- View helpers --- //
     function showSummaryView() {
         detailMarkers.forEach(m => { if (map.hasLayer(m)) map.removeLayer(m); });
         summaryMarkers.forEach(m => { if (!map.hasLayer(m)) m.addTo(map); });
@@ -191,7 +191,7 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
         });
     }
 
-    // --- Main update ---
+    // --- Main update --- //
     const section    = document.getElementById('home-locations');
     const showAllBtn = section.querySelector('.hf-filter-show-all');
     const checkboxes = section.querySelectorAll('.hf-filter-card__checkbox');
@@ -210,13 +210,13 @@ $locations = array_values(array_filter((array) ($section->locations ?? []), stat
 
     checkboxes.forEach(cb => cb.addEventListener('change', updateMap));
 
-    // Show All always checks everything
+    // Show All always checks everything //
     showAllBtn.addEventListener('click', () => {
         checkboxes.forEach(cb => { cb.checked = true; });
         updateMap();
     });
 
-    // Default: nothing checked â†’ summary view
+    // Default: nothing checked â†’ summary view //
     updateMap();
 })();
 </script>

@@ -18,10 +18,8 @@ final class StoryLandingCardsContent
         public string $bottomCtaButtonHref = '',
     ) {}
 
-    /**
-     * @param array<string, mixed> $payload
-     */
-    // Maps the stored Story cards payload into the typed landing cards content model.
+    /** @param array<string, mixed> $payload */
+    // Maps the stored Story cards payload into the typed landing cards content model. //
     public static function fromPayload(array $payload): self
     {
         return new self(
@@ -39,7 +37,7 @@ final class StoryLandingCardsContent
         );
     }
 
-    // Normalizes one stored Story cards payload value into a safe string.
+    // Normalizes one stored Story cards payload value into a safe string. //
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

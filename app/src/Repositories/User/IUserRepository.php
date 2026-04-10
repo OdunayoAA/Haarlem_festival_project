@@ -29,7 +29,7 @@ interface IUserRepository
 
     public function findByLoginIdentifier(string $identifier): ?User;
 
-    /** returns new user id */
+    // returns new user id //
     public function createUser(User $user): int;
 
     public function updateUser(int $id, User $user): void;

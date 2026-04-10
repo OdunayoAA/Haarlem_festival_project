@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\AuthViewModel $model */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\AuthViewModel $model
+ * @var string $csrfToken
+ */
 
 $title = $model->title;
 $css = $model->css;

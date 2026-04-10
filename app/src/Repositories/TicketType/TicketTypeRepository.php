@@ -13,16 +13,14 @@ final class TicketTypeRepository extends BaseRepository implements ITicketTypeRe
         is_all_access
     ';
 
-    // Maps one ticket-type row into the typed shared ticket-type model.
+    // Maps one ticket-type row into the typed shared ticket-type model. //
     private function hydrateTicketTypeFromRow(array $row): TicketType
     {
         return TicketType::fromRow($row);
     }
 
-    /**
-     * @return TicketType[]
-     */
-    // Loads every shared ticket type so the CMS can build pricing rows from the DB.
+    /** @return TicketType[] */
+    // Loads every shared ticket type so the CMS can build pricing rows from the DB. //
     public function findAllTicketTypes(): array
     {
         $rows = $this->fetchAll(

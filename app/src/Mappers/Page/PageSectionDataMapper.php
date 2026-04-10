@@ -144,7 +144,7 @@ final class PageSectionDataMapper
         private IStorySectionDataService $storySectionDataService,
     ) {}
 
-    // Enriches one stored page section with its runtime view data.
+    // Enriches one stored page section with its runtime view data. //
     public function map(Page $page, PageSection $section): PageSection
     {
         $sectionType = SectionType::tryFrom($section->sectionType);
@@ -165,7 +165,7 @@ final class PageSectionDataMapper
         return $section;
     }
 
-    // Builds the Story schedule page data.
+    // Builds the Story schedule page data. //
     public function buildStorySchedulePageData(Page $page): StorySchedulePageData
     {
         return new StorySchedulePageData(
@@ -174,7 +174,7 @@ final class PageSectionDataMapper
         );
     }
 
-    // Resolves the runtime view data for one page section.
+    // Resolves the runtime view data for one page section. //
     private function resolveSectionData(Page $page, SectionType $type, PageSection $section): mixed
     {
         if ($this->isHomePage($page)) {
@@ -247,25 +247,25 @@ final class PageSectionDataMapper
         };
     }
 
-    // Checks whether the current page is a Dance artist detail page.
+    // Checks whether the current page is a Dance artist detail page. //
     private function isDanceArtistPage(Page $page): bool
     {
         return trim((string) $page->pageDefinitionCode) === 'detail-dance-artist';
     }
 
-    // Checks whether the current page is the shared homepage.
+    // Checks whether the current page is the shared homepage. //
     private function isHomePage(Page $page): bool
     {
         return strtolower(trim((string) $page->slug)) === 'home';
     }
 
-    // Blocks event-detail runtime data on Dance artist pages.
+    // Blocks event-detail runtime data on Dance artist pages. //
     private function shouldSkipEventDetailData(Page $page, SectionType $type): bool
     {
         return $this->isDanceArtistPage($page) && $this->usesEventDetailData($type);
     }
 
-    // Checks whether the section uses event-detail data.
+    // Checks whether the section uses event-detail data. //
     private function usesEventDetailData(SectionType $type): bool
     {
         return in_array($type, [
@@ -282,7 +282,7 @@ final class PageSectionDataMapper
         ], true);
     }
 
-    // Loads the Story section data service.
+    // Loads the Story section data service. //
     private static function createStorySectionDataService(
         PageRepository $pageRepository,
         SessionRepository $sessionRepository,
@@ -307,7 +307,7 @@ final class PageSectionDataMapper
         );
     }
 
-    // Prepares section-level fields so templates stay presentation-focused.
+    // Prepares section-level fields so templates stay presentation-focused. //
     private function applyPreparedFieldsForJazz(Page $page, SectionType $type, PageSection $section): void
     {
         if (!$this->isJazzPage($page)) {

@@ -21,7 +21,7 @@ final class HallsAdminController extends Controller
 
     public function __construct(private ICmsHallService $cmsHallService) {}
 
-    // GET: Loads the admin hall library.
+    // GET: Loads the admin hall library. //
     public function showHalls(): void
     {
         $this->requireAdmin();
@@ -45,14 +45,14 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // GET: Loads the create-hall screen.
+    // GET: Loads the create-hall screen. //
     public function showCreateHallForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsHallService->buildEmptyHallFormInput(), CmsHallFormErrors::empty());
     }
 
-    // POST: Stores one new hall.
+    // POST: Stores one new hall. //
     public function storeHall(): void
     {
         $this->requireAdmin();
@@ -75,7 +75,7 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // GET: Loads one hall into the edit form.
+    // GET: Loads one hall into the edit form. //
     public function editHall(array $vars = []): void
     {
         $this->requireAdmin();
@@ -89,7 +89,7 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // POST: Updates one existing hall.
+    // POST: Updates one existing hall. //
     public function updateHall(array $vars = []): void
     {
         $this->requireAdmin();
@@ -115,7 +115,7 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // POST: Deletes one existing hall.
+    // POST: Deletes one existing hall. //
     public function deleteHall(array $vars = []): void
     {
         $this->requireAdmin();
@@ -130,7 +130,7 @@ final class HallsAdminController extends Controller
         }
     }
 
-    // Renders the create-hall screen with the typed hall form viewmodel.
+    // Renders the create-hall screen with the typed hall form viewmodel. //
     private function renderCreateForm(CmsHallFormInput $input, CmsHallFormErrors $errors): void
     {
         $this->view('admin/halls/create', [
@@ -139,7 +139,7 @@ final class HallsAdminController extends Controller
         ]);
     }
 
-    // Renders the edit-hall screen with the typed hall form viewmodel.
+    // Renders the edit-hall screen with the typed hall form viewmodel. //
     private function renderEditForm(int $id, CmsHallFormInput $input, CmsHallFormErrors $errors): void
     {
         $this->view('admin/halls/edit', [

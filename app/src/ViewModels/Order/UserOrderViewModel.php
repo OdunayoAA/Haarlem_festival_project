@@ -6,9 +6,7 @@ use App\Models\Commerce\Order\UserOrder;
 
 final class UserOrderViewModel
 {
-    /**
-     * @param CartLineViewModel[] $lines
-     */
+    /** @param CartLineViewModel[] $lines */
     public function __construct(
         public readonly int $orderId,
         public readonly string $statusLabel,
@@ -18,9 +16,7 @@ final class UserOrderViewModel
         public readonly array $lines,
     ) {}
 
-    /**
-     * Maps one user order into the program page viewmodel row.
-     */
+    // Maps one user order into the program page viewmodel row. //
     public static function fromOrder(UserOrder $order): self
     {
         return new self(
@@ -36,9 +32,7 @@ final class UserOrderViewModel
         );
     }
 
-    /**
-     * Formats the stored order timestamp for the program page.
-     */
+    // Formats the stored order timestamp for the program page. //
     private static function formatDate(string $value): string
     {
         if ($value === '') {

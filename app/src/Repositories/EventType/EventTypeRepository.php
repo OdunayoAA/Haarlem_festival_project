@@ -7,7 +7,7 @@ use App\Models\Database\Event\EventType;
 
 final class EventTypeRepository extends BaseRepository implements IEventTypeRepository
 {
-    // Maps one event type row from the shared table into the typed model.
+    // Maps one event type row from the shared table into the typed model. //
     private function hydrateEventTypeFromRow(array $row): EventType
     {
         return new EventType(
@@ -16,9 +16,7 @@ final class EventTypeRepository extends BaseRepository implements IEventTypeRepo
         );
     }
 
-    /**
-     * @return EventType[]
-     */
+    /** @return EventType[] */
     public function findAllEventTypes(): array
     {
         $rows = $this->fetchAll(

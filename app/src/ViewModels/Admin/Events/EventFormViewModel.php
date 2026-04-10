@@ -192,9 +192,7 @@ final class EventFormViewModel
         return $options;
     }
 
-    /**
-     * @return EventSessionViewModel[]
-     */
+    /** @return EventSessionViewModel[] */
     // Builds the session cards for the form. //
     private static function sessions(AdminEventFormState $state): array
     {
@@ -245,9 +243,7 @@ final class EventFormViewModel
         );
     }
 
-    /**
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
     // Builds the dance artist checkbox options. //
     private static function artistOptions(AdminEventFormState $state, array $selectedIds): array
     {
@@ -278,9 +274,7 @@ final class EventFormViewModel
         );
     }
 
-    /**
-     * @return EventMediaGroupViewModel[]
-     */
+    /** @return EventMediaGroupViewModel[] */
     // Builds the fixed media upload groups for the selected event type. //
     private static function mediaGroups(AdminEventFormState $state): array
     {

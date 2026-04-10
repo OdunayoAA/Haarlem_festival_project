@@ -26,12 +26,10 @@ final class OrderDetailViewModel
         public readonly array $lines,
         public readonly array $payments,
         public readonly string $title = 'Order Detail - Haarlem Festival CMS',
-        public readonly string $css = '/css/admin/cms-dashboard.css',
+        public readonly array $css = ['/css/admin/cms-dashboard.css', '/css/orders/orders.css'],
     ) {}
 
-    /**
-     * Maps the full admin order detail into the detail-page viewmodel.
-     */
+    // Maps the full admin order detail into the detail-page viewmodel. //
     public static function fromDetail(AdminOrderDetail $detail): self
     {
         return new self(

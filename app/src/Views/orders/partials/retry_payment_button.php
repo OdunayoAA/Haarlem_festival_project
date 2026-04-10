@@ -1,8 +1,6 @@
 <?php
-/**
- * Show a retry button on the order detail page when the 24-hour window is still open.
- * Expects $viewModel and $csrfToken in scope.
- */
+// Show a retry button on the order detail page when the 24-hour window is still open. //
+// Expects $viewModel and $csrfToken in scope. //
 ?>
 <?php if ($viewModel->canRetryPayment ?? false): ?>
     <div class="retry-payment mt-4 p-4 border rounded-3">

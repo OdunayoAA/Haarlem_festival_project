@@ -8,7 +8,7 @@ use App\Models\Public\Page\HomeStatsSectionData;
 
 final class PageHomeSectionMapper
 {
-    // Builds the homepage stats section.
+    // Builds the homepage stats section. //
     public function buildStats(array $events, array $sessions): HomeStatsSectionData
     {
         return new HomeStatsSectionData(
@@ -18,7 +18,7 @@ final class PageHomeSectionMapper
         );
     }
 
-    // Builds the homepage location section.
+    // Builds the homepage location section. //
     public function buildLocations(array $events, array $sessions, array $locations): HomeLocationsSectionData
     {
         $eventTypes = $this->eventTypeNames($events);
@@ -45,7 +45,7 @@ final class PageHomeSectionMapper
         );
     }
 
-    // Collects the event type labels used on the homepage.
+    // Collects the event type labels used on the homepage. //
     private function eventTypeNames(array $events): array
     {
         $eventTypeNames = [];
@@ -61,7 +61,7 @@ final class PageHomeSectionMapper
         return $eventTypeNames;
     }
 
-    // Collects the homepage location tags keyed by location id.
+    // Collects the homepage location tags keyed by location id. //
     private function locationEventTypes(array $events, array $sessions): array
     {
         $eventMap = $this->eventMap($events);
@@ -80,7 +80,7 @@ final class PageHomeSectionMapper
         return $locationEventTypes;
     }
 
-    // Collects the location ids used by the live homepage sessions.
+    // Collects the location ids used by the live homepage sessions. //
     private function usedLocationIds(array $events, array $sessions): array
     {
         $eventMap = $this->eventMap($events);
@@ -99,7 +99,7 @@ final class PageHomeSectionMapper
         return $usedLocationIds;
     }
 
-    // Collects the live homepage day count.
+    // Collects the live homepage day count. //
     private function dayCount(array $sessions): int
     {
         $days = [];
@@ -111,7 +111,7 @@ final class PageHomeSectionMapper
         return count($days);
     }
 
-    // Keys the homepage events by id.
+    // Keys the homepage events by id. //
     private function eventMap(array $events): array
     {
         $eventMap = [];
@@ -125,7 +125,7 @@ final class PageHomeSectionMapper
         return $eventMap;
     }
 
-    // Keeps the homepage event filters in the shared display order.
+    // Keeps the homepage event filters in the shared display order. //
     private function orderedFilters(array $filters): array
     {
         $preferredOrder = ['Jazz', 'Dance', 'Yummy', 'Stories', 'History'];
@@ -146,7 +146,7 @@ final class PageHomeSectionMapper
         return $ordered;
     }
 
-    // Normalizes the homepage event type label.
+    // Normalizes the homepage event type label. //
     private function eventTypeLabel(?string $value): string
     {
         return match (strtolower(trim((string) $value))) {

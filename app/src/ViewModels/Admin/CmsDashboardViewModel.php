@@ -34,9 +34,7 @@ final class CmsDashboardViewModel
         );
     }
 
-    /**
-     * @return AdminSelectOptionViewModel[]
-     */
+    /** @return AdminSelectOptionViewModel[] */
     private static function eventTypeFilterOptions(): array
     {
         return [
@@ -49,9 +47,7 @@ final class CmsDashboardViewModel
         ];
     }
 
-    /**
-     * @return CmsDashboardEventCardViewModel[]
-     */
+    /** @return CmsDashboardEventCardViewModel[] */
     private static function landingCards(): array
     {
         return [
@@ -113,9 +109,7 @@ final class CmsDashboardViewModel
         ];
     }
 
-    /**
-     * @return CmsDashboardEventCardViewModel[]
-     */
+    /** @return CmsDashboardEventCardViewModel[] */
     private static function eventCards(): array
     {
         return [

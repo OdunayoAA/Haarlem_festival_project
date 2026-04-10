@@ -21,15 +21,13 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         sort_order
     ';
 
-    // Maps one database row onto the shared festival-pass model.
+    // Maps one database row onto the shared festival-pass model. //
     private function mapRowToFestivalPass(array $row): FestivalPass
     {
         return FestivalPass::fromArray($row);
     }
 
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     public function findByEventTypeId(int $eventTypeId): array
     {
         $rows = $this->fetchAll(
@@ -46,9 +44,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         );
     }
 
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     public function findVisibleByEventTypeId(int $eventTypeId): array
     {
         return $this->findByEventTypeId($eventTypeId);
@@ -58,7 +54,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
      * @param int[] $ids
      * @return array<int, FestivalPass>
      */
-    // Loads festival passes by id for the shared order and admin detail flows.
+    // Loads festival passes by id for the shared order and admin detail flows. //
     public function findByIds(array $ids): array
     {
         if ($ids === []) {
@@ -82,7 +78,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         return $festivalPasses;
     }
 
-    // Creates one shared festival pass row for the selected event type.
+    // Creates one shared festival pass row for the selected event type. //
     public function create(FestivalPass $festivalPass): int
     {
         $this->exec(
@@ -116,7 +112,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         return $this->insertId();
     }
 
-    // Updates one shared festival pass row from the CMS editor.
+    // Updates one shared festival pass row from the CMS editor. //
     public function update(FestivalPass $festivalPass): bool
     {
         return $this->exec(
@@ -149,7 +145,7 @@ class FestivalPassRepository extends BaseRepository implements IFestivalPassRepo
         );
     }
 
-    // Deletes one shared festival pass row for the CMS pass editor.
+    // Deletes one shared festival pass row for the CMS pass editor. //
     public function delete(int $id): bool
     {
         return $this->exec(

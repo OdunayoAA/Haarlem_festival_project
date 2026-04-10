@@ -8,7 +8,7 @@ use App\Models\Public\Page\EventTypeCardsSectionData;
 
 final class PageEventCardSectionMapper
 {
-    // Builds the public event-card section.
+    // Builds the public event-card section. //
     public function build(array $events, array $sessions, array $images, array $prices): EventTypeCardsSectionData
     {
         return new EventTypeCardsSectionData(

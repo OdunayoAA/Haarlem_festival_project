@@ -75,7 +75,7 @@ final class UsersViewModel
         $this->profileImagePath = (string) ($post['profile_image_path'] ?? $this->profileImagePath);
     }
 
-    // This method fills the profile edit form fields from the shared typed profile input model.
+    // This method fills the profile edit form fields from the shared typed profile input model. //
     public function fillFromProfileInput(UserProfileUpdateInput $input): void
     {
         $this->name = $input->name;
@@ -84,7 +84,7 @@ final class UsersViewModel
         $this->address = (string) ($input->address ?? '');
     }
 
-    // This method fills a shared user viewmodel from one stored user model.
+    // This method fills a shared user viewmodel from one stored user model. //
     private static function filledFromUser(self $viewModel, User $user): self
     {
         $viewModel->user = $user;

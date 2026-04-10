@@ -2,9 +2,7 @@
 
 namespace App\Models\Public\Page;
 
-/**
- * One History venue card rendered on the landing stroll section and shown as a marker on the locations map.
- */
+// One History venue card rendered on the landing stroll section and shown as a marker on the locations map. //
 final class HistoryLocationCard
 {
     public function __construct(

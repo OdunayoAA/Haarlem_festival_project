@@ -9,7 +9,7 @@ final class PageStoryPresentationMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // This formats the shared Story ticket prices into one public label used by the story page mappers.
+    // This formats the shared Story ticket prices into one public label used by the story page mappers. //
     public function formatPriceRange(array $prices): string
     {
         if ($prices === []) {
@@ -29,13 +29,13 @@ final class PageStoryPresentationMapper
             : 'EUR ' . number_format($min, 2) . ' - EUR ' . number_format($max, 2);
     }
 
-    // This formats one Story session time range into the shared public label.
+    // This formats one Story session time range into the shared public label. //
     public function formatSessionTime(?SessionWithLocation $session): string
     {
         return $session === null ? '' : substr($session->startTime, 0, 5) . ' - ' . substr($session->endTime, 0, 5);
     }
 
-    // This formats the schedule day key for one Story session.
+    // This formats the schedule day key for one Story session. //
     public function dayKey(SessionWithLocation $session): string
     {
         $timestamp = strtotime($session->sessionDate);
@@ -43,7 +43,7 @@ final class PageStoryPresentationMapper
         return $timestamp !== false ? strtolower(date('l', $timestamp)) : strtolower($session->sessionDate);
     }
 
-    // This formats the schedule day label for one Story session.
+    // This formats the schedule day label for one Story session. //
     public function dayLabel(SessionWithLocation $session): string
     {
         $timestamp = strtotime($session->sessionDate);
@@ -51,7 +51,7 @@ final class PageStoryPresentationMapper
         return $timestamp !== false ? date('l', $timestamp) : $session->sessionDate;
     }
 
-    // This formats the short Story schedule day label for one session.
+    // This formats the short Story schedule day label for one session. //
     public function dayShortLabel(SessionWithLocation $session): string
     {
         $timestamp = strtotime($session->sessionDate);
@@ -59,7 +59,7 @@ final class PageStoryPresentationMapper
         return $timestamp !== false ? strtoupper(date('D', $timestamp)) : strtoupper(substr($session->sessionDate, 0, 3));
     }
 
-    // This formats one Story venue address line from the shared location fields.
+    // This formats one Story venue address line from the shared location fields. //
     public function venueAddress(SessionWithLocation $session): string
     {
         return $this->firstNonEmpty([
@@ -69,7 +69,7 @@ final class PageStoryPresentationMapper
         ]);
     }
 
-    // This resolves the Story landing day filters from the live session list.
+    // This resolves the Story landing day filters from the live session list. //
     public function landingDayFilters(array $sessions): array
     {
         $labels = [];
@@ -85,7 +85,7 @@ final class PageStoryPresentationMapper
         return $labels;
     }
 
-    // This resolves the Story landing language filters from the live session list.
+    // This resolves the Story landing language filters from the live session list. //
     public function landingLanguageFilters(array $sessions): array
     {
         $labels = [];
@@ -101,7 +101,7 @@ final class PageStoryPresentationMapper
         return $labels;
     }
 
-    // This resolves the Story landing age filter shared by one grouped Story card.
+    // This resolves the Story landing age filter shared by one grouped Story card. //
     public function landingAgeFilter(array $sessions): string
     {
         foreach ($sessions as $session) {
@@ -113,7 +113,7 @@ final class PageStoryPresentationMapper
         return '';
     }
 
-    // This resolves the Story schedule age label from the session remarks.
+    // This resolves the Story schedule age label from the session remarks. //
     public function ageLabel(array $sessions): string
     {
         foreach ($sessions as $session) {
@@ -125,7 +125,7 @@ final class PageStoryPresentationMapper
         return '';
     }
 
-    // This resolves the Story schedule image path from the normalized live image set or event hero.
+    // This resolves the Story schedule image path from the normalized live image set or event hero. //
     public function scheduleImagePath(array $images, ?string $eventImage): string
     {
         $eventPath = $this->normalizePublicImagePath($eventImage);
@@ -145,7 +145,7 @@ final class PageStoryPresentationMapper
         return '';
     }
 
-    // This compares two Story schedule entries by time first and title second.
+    // This compares two Story schedule entries by time first and title second. //
     public function compareEntries(StoryScheduleEntry $left, StoryScheduleEntry $right): int
     {
         $comparison = strcmp($left->timeLabel, $right->timeLabel);
@@ -153,7 +153,7 @@ final class PageStoryPresentationMapper
         return $comparison !== 0 ? $comparison : strcmp($left->eventTitle, $right->eventTitle);
     }
 
-    // This normalizes one stored Story image value into the shared public image path format.
+    // This normalizes one stored Story image value into the shared public image path format. //
     private function normalizePublicImagePath(?string $value): string
     {
         $path = trim((string) $value);
@@ -161,7 +161,7 @@ final class PageStoryPresentationMapper
         return $path === '' ? '' : $this->assetPathMapper->normalizeStoredImagePath($path);
     }
 
-    // This returns the first non-empty shared Story value from one ordered list.
+    // This returns the first non-empty shared Story value from one ordered list. //
     private function firstNonEmpty(array $values): string
     {
         foreach ($values as $value) {

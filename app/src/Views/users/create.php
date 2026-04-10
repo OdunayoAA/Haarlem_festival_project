@@ -2,8 +2,10 @@
 
 use App\Enum\UserRole;
 
-/** @var \App\ViewModels\UserViewModel $model */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\UserViewModel $model
+ * @var string $csrfToken
+ */
 
 $title = $model->title;
 require __DIR__ . '/../partials/head.php';

@@ -41,9 +41,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
         return $row ? $this->mapRowToSession($row) : null;
     }
 
-    /**
-     * @return Session[]
-     */
+    /** @return Session[] */
     public function findByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -128,7 +126,7 @@ class SessionRepository extends BaseRepository implements ISessionRepository
      * @param int[] $ids
      * @return array<int, Session>
      */
-    // Loads several sessions by id so the CMS can validate and sync nested session rows.
+    // Loads several sessions by id so the CMS can validate and sync nested session rows. //
     public function findByIds(array $ids): array
     {
         if ($ids === []) {

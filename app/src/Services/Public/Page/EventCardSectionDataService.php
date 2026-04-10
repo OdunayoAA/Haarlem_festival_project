@@ -20,7 +20,7 @@ final class EventCardSectionDataService implements IEventCardSectionDataService
         private PageEventCardSectionMapper $eventCardSectionMapper,
     ) {}
 
-    // Loads one public event-card section.
+    // Loads one public event-card section. //
     public function build(string $eventType): EventTypeCardsSectionData
     {
         $events = $this->eventService->findByType($eventType);
@@ -34,7 +34,7 @@ final class EventCardSectionDataService implements IEventCardSectionDataService
         );
     }
 
-    // Collects the live event-card event ids.
+    // Collects the live event-card event ids. //
     private function eventIds(array $events): array
     {
         return array_values(array_filter(array_map(

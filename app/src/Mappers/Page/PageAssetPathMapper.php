@@ -4,7 +4,7 @@ namespace App\Mappers\Page;
 
 final class PageAssetPathMapper
 {
-    // This normalizes one stored public media value into the single shared upload path format.
+    // This normalizes one stored public media value into the single shared upload path format. //
     public function normalizeStoredImagePath(?string $path): string
     {
         $value = trim((string) $path);
@@ -16,7 +16,7 @@ final class PageAssetPathMapper
         return $this->isRenderablePath($value) ? $value : '/uploads/' . ltrim($value, '/');
     }
 
-    // This finds the first image object in one list that matches the requested image type.
+    // This finds the first image object in one list that matches the requested image type. //
     public function firstImageOfType(array $images, string $type): ?object
     {
         foreach ($images as $image) {
@@ -28,7 +28,7 @@ final class PageAssetPathMapper
         return null;
     }
 
-    // This tells the page mappers whether one stored media path can already be rendered as-is.
+    // This tells the page mappers whether one stored media path can already be rendered as-is. //
     public function isRenderablePath(string $path): bool
     {
         return str_starts_with($path, '/')

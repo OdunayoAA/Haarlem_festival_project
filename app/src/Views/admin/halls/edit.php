@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Halls\HallFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Halls\HallFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 require_once __DIR__ . '/../../partials/head.php';
 require_once __DIR__ . '/../../partials/navbar.php';

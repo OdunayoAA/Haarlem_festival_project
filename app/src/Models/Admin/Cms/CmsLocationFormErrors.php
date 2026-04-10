@@ -9,13 +9,13 @@ final class CmsLocationFormErrors
         public readonly string $name = '',
     ) {}
 
-    // Creates the empty location error bag used by the admin CMS screens.
+    // Creates the empty location error bag used by the admin CMS screens. //
     public static function empty(): self
     {
         return new self();
     }
 
-    // Reports whether the location form contains any validation errors.
+    // Reports whether the location form contains any validation errors. //
     public function hasAny(): bool
     {
         return $this->form !== ''

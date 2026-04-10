@@ -12,9 +12,7 @@ final class OrderTicketReferenceViewModel
         public readonly string $ticketHref,
     ) {}
 
-    /**
-     * Maps one stored ticket reference into the order detail ticket row viewmodel.
-     */
+    // Maps one stored ticket reference into the order detail ticket row viewmodel. //
     public static function fromReference(OrderTicketReference $reference): self
     {
         return new self(

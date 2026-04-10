@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Event\Event|null $event */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Event\Event|null $event
+ */
 
 $event = $section->event ?? null;
 

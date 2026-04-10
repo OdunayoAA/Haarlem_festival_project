@@ -9,8 +9,6 @@ interface IHomepageService
 {
     public function getPage(): ?Page;
 
-    /**
-     * @return PageSection[]
-     */
+    /** @return PageSection[] */
     public function getSections(): array;
 }

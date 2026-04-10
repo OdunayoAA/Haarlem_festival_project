@@ -21,9 +21,7 @@ final class ArtistService implements IArtistService
         private IArtistMediaRepository $artistMediaRepository,
     ) {}
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findAll(): array
     {
         return $this->artistRepository->findAll();
@@ -34,9 +32,7 @@ final class ArtistService implements IArtistService
         return $this->artistRepository->findById($id);
     }
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findByEventId(int $eventId): array
     {
         return $this->artistRepository->findByEventId($eventId);
@@ -47,7 +43,7 @@ final class ArtistService implements IArtistService
         return $this->artistRepository->findBySlug($slug);
     }
 
-    // Loads one artist together with its albums, media, schedule, and stats.
+    // Loads one artist together with its albums, media, schedule, and stats. //
     public function getArtistDetailsById(int $artistId): ?ArtistDetails
     {
         $artist = $this->artistRepository->findById($artistId);
@@ -55,7 +51,7 @@ final class ArtistService implements IArtistService
         return $artist === null ? null : $this->artistDetails($artist);
     }
 
-    // Loads one artist by slug together with its albums, media, schedule, and stats.
+    // Loads one artist by slug together with its albums, media, schedule, and stats. //
     public function getArtistDetailsBySlug(string $slug): ?ArtistDetails
     {
         $artist = $this->artistRepository->findBySlug($slug);
@@ -102,53 +98,43 @@ final class ArtistService implements IArtistService
         return $this->artistRepository->detachFromSession($sessionId, $artistId);
     }
 
-    // Loads artists filtered by the stored artist type.
+    // Loads artists filtered by the stored artist type. //
     public function findByType(string $type): array
     {
         return $this->artistRepository->findByType($type);
     }
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findForDanceCms(): array
     {
         return $this->artistRepository->findForDanceCms();
     }
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function findSessionIdsByArtistId(int $artistId): array
     {
         return $this->artistRepository->findSessionIdsByArtistId($artistId);
     }
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function findArtistIdsBySessionId(int $sessionId): array
     {
         return $this->artistRepository->findArtistIdsBySessionId($sessionId);
     }
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     public function findDistinctTypes(): array
     {
         return $this->artistRepository->findDistinctTypes();
     }
 
-    /**
-     * @param int[] $artistIds
-     */
+    /** @param int[] $artistIds */
     public function replaceSessionArtists(int $sessionId, array $artistIds): void
     {
         $this->artistRepository->replaceSessionArtists($sessionId, $artistIds);
     }
 
-    // Builds the typed artist details used by the public and CMS flows.
+    // Builds the typed artist details used by the public and CMS flows. //
     private function artistDetails(Artist $artist): ArtistDetails
     {
         $artistId = (int) ($artist->id ?? 0);

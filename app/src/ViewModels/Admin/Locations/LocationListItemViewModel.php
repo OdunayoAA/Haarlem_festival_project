@@ -16,7 +16,7 @@ final class LocationListItemViewModel
         public readonly string $deleteAction,
     ) {}
 
-    // Builds one location list item viewmodel from the shared location model.
+    // Builds one location list item viewmodel from the shared location model. //
     public static function fromLocation(Location $location): self
     {
         return new self(

@@ -1,7 +1,9 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Commerce\TicketPrice[] $prices */
-/** @var \App\Models\Database\Content\Image[] $images */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Commerce\TicketPrice[] $prices
+ * @var \App\Models\Database\Content\Image[] $images
+ */
 
 $prices = $section->prices ?? [];
 $images = $section->images ?? [];

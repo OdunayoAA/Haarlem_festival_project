@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Cuisines\CuisineFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Cuisines\CuisineFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 ?>
 
 <?php if ($viewModel->formError !== ''): ?>

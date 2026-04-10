@@ -22,7 +22,7 @@ final class YummySectionDataService implements IYummySectionDataService
         private PageYummySectionMapper $yummySectionMapper,
     ) {}
 
-    // Loads the Yummy restaurant cards.
+    // Loads the Yummy restaurant cards. //
     public function buildRestaurantCards(): YummyRestaurantCardsSectionData
     {
         $events = $this->eventService->findByType('Yummy');
@@ -39,7 +39,7 @@ final class YummySectionDataService implements IYummySectionDataService
         );
     }
 
-    // Collects the live Yummy event ids.
+    // Collects the live Yummy event ids. //
     private function eventIds(array $events): array
     {
         return array_values(array_filter(array_map(
@@ -48,7 +48,7 @@ final class YummySectionDataService implements IYummySectionDataService
         )));
     }
 
-    // Loads the Yummy hero rows keyed by event id.
+    // Loads the Yummy hero rows keyed by event id. //
     private function heroesByEvent(array $events): array
     {
         $heroes = [];
@@ -62,7 +62,7 @@ final class YummySectionDataService implements IYummySectionDataService
         return $heroes;
     }
 
-    // Loads the first Yummy location for each event.
+    // Loads the first Yummy location for each event. //
     private function findLocationsByEvent(array $sessions): array
     {
         $eventLocations = [];

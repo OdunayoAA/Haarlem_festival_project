@@ -15,9 +15,7 @@ class TicketService implements ITicketService
 
     public function __construct(private ITicketRepository $ticketRepository) {}
 
-    /**
-     * @return TicketPrice[]
-     */
+    /** @return TicketPrice[] */
     public function findPricingByEventId(int $eventId): array
     {
         return $this->ticketRepository->findTicketPricesByEventId($eventId);

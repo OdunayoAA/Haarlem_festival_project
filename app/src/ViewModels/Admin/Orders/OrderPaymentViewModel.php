@@ -13,9 +13,7 @@ final class OrderPaymentViewModel
         public readonly string $createdAtLabel,
     ) {}
 
-    /**
-     * Maps one payment attempt into the admin order detail payment row.
-     */
+    // Maps one payment attempt into the admin order detail payment row. //
     public static function fromPayment(Payment $payment): self
     {
         return new self(

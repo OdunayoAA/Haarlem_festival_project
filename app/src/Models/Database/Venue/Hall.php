@@ -11,7 +11,7 @@ final class Hall
         public int $capacity = 0,
     ) {}
 
-    // Maps one hall database row into the typed hall model.
+    // Maps one hall database row into the typed hall model. //
     public static function fromRow(array $row): self
     {
         return new self(

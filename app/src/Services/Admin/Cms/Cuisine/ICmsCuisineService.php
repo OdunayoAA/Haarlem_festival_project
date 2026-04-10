@@ -8,9 +8,7 @@ use App\Models\Database\Venue\Cuisine;
 
 interface ICmsCuisineService
 {
-    /**
-     * @return Cuisine[]
-     */
+    /** @return Cuisine[] */
     public function getCuisines(): array;
 
     public function getCuisineById(int $id): Cuisine;

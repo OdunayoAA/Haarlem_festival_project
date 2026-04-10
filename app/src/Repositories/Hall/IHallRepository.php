@@ -6,9 +6,7 @@ use App\Models\Database\Venue\Hall;
 
 interface IHallRepository
 {
-    /**
-     * @return Hall[]
-     */
+    /** @return Hall[] */
     public function findAllHalls(): array;
 
     public function findHallById(int $id): ?Hall;

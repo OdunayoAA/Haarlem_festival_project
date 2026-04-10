@@ -58,10 +58,8 @@ final class AdminOrderExportSelection
         public readonly bool $includeCreatedAt = true,
     ) {}
 
-    /**
-     * Builds one typed export selection from the current query-string values.
-     * Uses no mapper dependencies.
-     */
+    // Builds one typed export selection from the current query-string values. //
+    // Uses no mapper dependencies. //
     public static function fromRequest(array $query): self
     {
         $selectedColumns = array_values(array_filter($query['columns'] ?? [], 'is_string'));
@@ -98,21 +96,16 @@ final class AdminOrderExportSelection
         );
     }
 
-    /**
-     * Returns the default export selection used by the admin order page.
-     * Uses no mapper dependencies.
-     */
+    // Returns the default export selection used by the admin order page. //
+    // Uses no mapper dependencies. //
     public static function default(): self
     {
         return new self();
     }
 
-    /**
-     * Returns the supported export column labels in display order.
-     * Uses no mapper dependencies.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
+    // Returns the supported export column labels in display order. //
+    // Uses no mapper dependencies. //
     public static function columns(): array
     {
         return [
@@ -142,12 +135,9 @@ final class AdminOrderExportSelection
         ];
     }
 
-    /**
-     * Returns the selected export columns in display order.
-     * Uses no mapper dependencies.
-     *
-     * @return string[]
-     */
+    /** @return string[] */
+    // Returns the selected export columns in display order. //
+    // Uses no mapper dependencies. //
     public function selectedColumns(): array
     {
         $columns = [];
@@ -247,19 +237,15 @@ final class AdminOrderExportSelection
         return $columns;
     }
 
-    /**
-     * Tells the export service whether at least one column was selected.
-     * Uses no mapper dependencies.
-     */
+    // Tells the export service whether at least one column was selected. //
+    // Uses no mapper dependencies. //
     public function hasSelectedColumns(): bool
     {
         return $this->selectedColumns() !== [];
     }
 
-    /**
-     * Normalizes the requested export format to one of the supported values.
-     * Uses no mapper dependencies.
-     */
+    // Normalizes the requested export format to one of the supported values. //
+    // Uses no mapper dependencies. //
     private static function normalizeFormat(string $value): string
     {
         return $value === self::FORMAT_EXCEL ? self::FORMAT_EXCEL : self::FORMAT_CSV;

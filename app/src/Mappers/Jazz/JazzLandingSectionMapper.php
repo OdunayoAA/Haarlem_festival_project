@@ -27,9 +27,7 @@ final class JazzLandingSectionMapper
         );
     }
 
-    /**
-     * @param array<string, PageSection> $sections
-     */
+    /** @param array<string, PageSection> $sections */
     public function apply(array $sections, JazzLandingPageInput $input, callable $store): void
     {
         $this->applyHero($sections['hero_banner'], $input->hero, $store);
@@ -75,9 +73,7 @@ final class JazzLandingSectionMapper
         );
     }
 
-    /**
-     * @param FestivalPass[] $festivalPasses
-     */
+    /** @param FestivalPass[] $festivalPasses */
     private function passes(PageSection $section, array $festivalPasses = []): JazzLandingPassesInput
     {
         return new JazzLandingPassesInput(

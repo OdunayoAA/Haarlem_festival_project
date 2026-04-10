@@ -2,10 +2,12 @@
 
 use App\ViewModels\Admin\Events\EventSessionViewModel;
 
-/** @var \App\ViewModels\Admin\Events\EventFormViewModel $viewModel */
-/** @var EventSessionViewModel $session */
-/** @var string|int $sessionFieldIndex */
-/** @var int $sessionDisplayIndex */
+/**
+ * @var \App\ViewModels\Admin\Events\EventFormViewModel $viewModel
+ * @var EventSessionViewModel $session
+ * @var string|int $sessionFieldIndex
+ * @var int $sessionDisplayIndex
+ */
 
 $fieldIndex = (string) $sessionFieldIndex;
 $fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'session';

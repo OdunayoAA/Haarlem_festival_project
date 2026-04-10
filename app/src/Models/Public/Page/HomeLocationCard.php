@@ -4,9 +4,7 @@ namespace App\Models\Public\Page;
 
 final class HomeLocationCard
 {
-    /**
-     * @param string[] $tags
-     */
+    /** @param string[] $tags */
     public function __construct(
         public readonly int $id,
         public readonly string $name,

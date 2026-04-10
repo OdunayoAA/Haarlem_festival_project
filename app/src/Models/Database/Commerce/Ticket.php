@@ -18,9 +18,7 @@ final class Ticket
         public ?string $createdAt = null,
     ) {}
 
-    /**
-     * Maps one ticket row into the shared typed ticket model.
-     */
+    // Maps one ticket row into the shared typed ticket model. //
     public static function fromRow(array $row): self
     {
         return new self(

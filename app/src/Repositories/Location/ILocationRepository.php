@@ -6,9 +6,7 @@ use App\Models\Database\Venue\Location;
 
 interface ILocationRepository
 {
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     public function findAllLocations(): array;
 
     public function findLocationById(int $id): ?Location;

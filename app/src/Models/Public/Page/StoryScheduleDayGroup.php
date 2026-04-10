@@ -4,9 +4,7 @@ namespace App\Models\Public\Page;
 
 final class StoryScheduleDayGroup
 {
-    /**
-     * @param StoryScheduleEntry[] $entries
-     */
+    /** @param StoryScheduleEntry[] $entries */
     public function __construct(
         public readonly string $dayKey,
         public readonly string $dayLabel,

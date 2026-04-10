@@ -7,16 +7,14 @@ use App\Models\Database\Venue\Cuisine;
 
 final class CuisineRepository extends BaseRepository implements ICuisineRepository
 {
-    // Maps one cuisine row from the shared table into the typed cuisine model.
+    // Maps one cuisine row from the shared table into the typed cuisine model. //
     private function hydrateCuisineFromRow(array $row): Cuisine
     {
         return Cuisine::fromRow($row);
     }
 
-    /**
-     * @return Cuisine[]
-     */
-    // Loads every cuisine so the admin CMS stays DB-driven.
+    /** @return Cuisine[] */
+    // Loads every cuisine so the admin CMS stays DB-driven. //
     public function findAllCuisines(): array
     {
         $rows = $this->fetchAll(
@@ -31,7 +29,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         );
     }
 
-    // Loads one cuisine by id for the admin edit flow.
+    // Loads one cuisine by id for the admin edit flow. //
     public function findCuisineById(int $id): ?Cuisine
     {
         $row = $this->fetch(
@@ -45,7 +43,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         return $row !== null ? $this->hydrateCuisineFromRow($row) : null;
     }
 
-    // Creates one cuisine row from the typed admin form data.
+    // Creates one cuisine row from the typed admin form data. //
     public function createCuisine(Cuisine $cuisine): int
     {
         $this->exec(
@@ -56,7 +54,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         return $this->insertId();
     }
 
-    // Updates one cuisine row from the typed admin form data.
+    // Updates one cuisine row from the typed admin form data. //
     public function updateCuisine(Cuisine $cuisine): bool
     {
         return $this->exec(
@@ -70,7 +68,7 @@ final class CuisineRepository extends BaseRepository implements ICuisineReposito
         );
     }
 
-    // Deletes one cuisine row by id.
+    // Deletes one cuisine row by id. //
     public function deleteCuisineById(int $id): bool
     {
         return $this->exec(

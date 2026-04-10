@@ -19,7 +19,7 @@ final class EventController extends Controller
 
     public function __construct(private IPageService $pageService) {}
 
-    // Get: renders one public event detail page through the shared page service and unified page viewmodel.
+    // Get: renders one public event detail page through the shared page service and unified page viewmodel. //
     public function show(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -37,7 +37,7 @@ final class EventController extends Controller
         }
     }
 
-    // Renders the shared public error page for public event failures.
+    // Renders the shared public error page for public event failures. //
     private function renderError(NotFoundException $exception): void
     {
         $message = $exception->getMessage();

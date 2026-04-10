@@ -138,9 +138,7 @@ class SessionService implements ISessionService
         return array_map(fn(Session $session): AdminEventSessionInput => $this->mapAdminSession($session, $ticketTypes, $prices[$session->id] ?? [], $withArtists), $sessions);
     }
 
-    /**
-     * @param AdminEventSessionInput[] $sessions
-     */
+    /** @param AdminEventSessionInput[] $sessions */
     // Saves one admin session collection into the shared DB. //
     private function saveAdminSessions(int $eventId, array $sessions, bool $withArtists = false): void
     {
@@ -205,9 +203,7 @@ class SessionService implements ISessionService
         return $items;
     }
 
-    /**
-     * @return array<int, Session>
-     */
+    /** @return array<int, Session> */
     // Loads the stored event sessions keyed by id. //
     private function existingById(int $eventId): array
     {
@@ -220,9 +216,7 @@ class SessionService implements ISessionService
         return $items;
     }
 
-    /**
-     * @param array<int, Session> $existing
-     */
+    /** @param array<int, Session> $existing */
     // Loads one existing stored session safely when the submitted row already has an id. //
     private function existingSession(array $existing, ?int $sessionId): ?Session
     {
@@ -280,9 +274,7 @@ class SessionService implements ISessionService
         $this->artistRepository->replaceSessionArtists($sessionId, $withArtists ? $session->artistIds : []);
     }
 
-    /**
-     * @return array<int, TicketPrice>
-     */
+    /** @return array<int, TicketPrice> */
     // Loads the stored ticket prices keyed by ticket type id. //
     private function storedPriceRows(int $sessionId): array
     {

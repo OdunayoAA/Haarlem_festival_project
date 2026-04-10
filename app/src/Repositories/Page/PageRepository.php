@@ -19,13 +19,13 @@ class PageRepository extends BaseRepository implements IPageRepository
         COALESCE(pd.code, \'\') AS page_definition_code
     ';
 
-    // Maps one shared page row into the typed page model.
+    // Maps one shared page row into the typed page model. //
     private function hydratePageFromRow(array $row): Page
     {
         return Page::fromRow($row);
     }
 
-    // Loads the shared page by its public slug.
+    // Loads the shared page by its public slug. //
     public function findPageBySlug(string $slug): ?Page
     {
         $row = $this->fetch(
@@ -42,7 +42,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->hydratePageFromRow($row) : null;
     }
 
-    // Loads one Dance artist detail page by its public slug.
+    // Loads one Dance artist detail page by its public slug. //
     public function findDanceArtistDetailBySlug(string $slug): ?Page
     {
         $row = $this->fetch(
@@ -79,7 +79,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->hydratePageFromRow($row) : null;
     }
 
-    // Loads the event detail page for one linked event.
+    // Loads the event detail page for one linked event. //
     public function findPageByEventId(int $eventId): ?Page
     {
         $row = $this->fetch(
@@ -96,7 +96,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row ? $this->hydratePageFromRow($row) : null;
     }
 
-    // Loads the event-detail page-definition id for one event type.
+    // Loads the event-detail page-definition id for one event type. //
     public function findEventDetailPageDefinitionId(int $eventTypeId): ?int
     {
         $row = $this->fetch(
@@ -110,7 +110,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row !== null ? (int) ($row['id'] ?? 0) : null;
     }
 
-    // Loads one page-definition id by its unique CMS code.
+    // Loads one page-definition id by its unique CMS code. //
     public function findPageDefinitionIdByCode(string $code): ?int
     {
         $row = $this->fetch(
@@ -124,7 +124,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row !== null ? (int) ($row['id'] ?? 0) : null;
     }
 
-    // Loads one page-definition code by its database id.
+    // Loads one page-definition code by its database id. //
     public function findPageDefinitionCodeById(int $pageDefinitionId): ?string
     {
         $row = $this->fetch(
@@ -138,10 +138,8 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $row !== null ? trim((string) ($row['code'] ?? '')) : null;
     }
 
-    /**
-     * @return Page[]
-     */
-    // Loads every shared CMS page for the admin library.
+    /** @return Page[] */
+    // Loads every shared CMS page for the admin library. //
     public function findAllPages(): array
     {
         $rows = $this->fetchAll(
@@ -159,7 +157,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         );
     }
 
-    // Creates one shared CMS page record.
+    // Creates one shared CMS page record. //
     public function createPage(Page $page): int
     {
         $this->exec(
@@ -178,7 +176,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         return $this->insertId();
     }
 
-    // Updates one shared CMS page record.
+    // Updates one shared CMS page record. //
     public function updatePage(Page $page): bool
     {
         return $this->exec(
@@ -197,7 +195,7 @@ class PageRepository extends BaseRepository implements IPageRepository
         );
     }
 
-    // Deletes one shared CMS page record.
+    // Deletes one shared CMS page record. //
     public function deletePageById(int $id): bool
     {
         return $this->exec(

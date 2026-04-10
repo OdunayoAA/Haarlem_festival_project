@@ -21,7 +21,7 @@ final class PageController extends Controller
 
     public function __construct(private IPageService $pageService) {}
 
-    // Get: renders the public homepage through the shared page service.
+    // Get: renders the public homepage through the shared page service. //
     public function home(array $vars = []): void
     {
         try {
@@ -35,7 +35,7 @@ final class PageController extends Controller
         }
     }
 
-    // Get: renders one public landing page through the shared page service and unified page viewmodel.
+    // Get: renders one public landing page through the shared page service and unified page viewmodel. //
     public function overview(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -53,7 +53,7 @@ final class PageController extends Controller
         }
     }
 
-    // Get: renders the Story schedule through the shared page service.
+    // Get: renders the Story schedule through the shared page service. //
     public function schedule(array $vars = []): void
     {
         try {
@@ -67,7 +67,7 @@ final class PageController extends Controller
         }
     }
 
-    // Get: renders one public detail page through the shared page service and unified page viewmodel.
+    // Get: renders one public detail page through the shared page service and unified page viewmodel. //
     public function detail(array $vars): void
     {
         $slug = trim((string) ($vars['slug'] ?? ''));
@@ -85,7 +85,7 @@ final class PageController extends Controller
         }
     }
 
-    // Renders the shared public error page for page and schedule failures.
+    // Renders the shared public error page for page and schedule failures. //
     private function renderError(NotFoundException $exception, string $notFoundTitle, string $errorTitle): void
     {
         $message = $exception->getMessage();
@@ -102,7 +102,7 @@ final class PageController extends Controller
         ]);
     }
 
-    // Get: renders the shared public under-construction page.
+    // Get: renders the shared public under-construction page. //
     public function underConstruction(array $vars = []): void
     {
         $this->view('Shared/under-construction');

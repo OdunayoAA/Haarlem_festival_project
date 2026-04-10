@@ -27,9 +27,7 @@ final class CmsHallService implements ICmsHallService
         private ILocationRepository $locationRepository,
     ) {}
 
-    /**
-     * @return Hall[]
-     */
+    /** @return Hall[] */
     // Loads every hall used by the admin CMS hall library. //
     public function getHalls(): array
     {
@@ -40,9 +38,7 @@ final class CmsHallService implements ICmsHallService
         }
     }
 
-    /**
-     * @return Location[]
-     */
+    /** @return Location[] */
     // Loads every location so the hall editor can present DB-backed location choices. //
     public function getLocations(): array
     {

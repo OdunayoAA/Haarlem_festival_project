@@ -6,9 +6,7 @@ use App\Models\Admin\Content\AdminUploadedFile;
 
 final class StoryEventFormInput
 {
-    /**
-     * @param StoryEventSessionInput[] $sessions
-     */
+    /** @param StoryEventSessionInput[] $sessions */
     public function __construct(
         public readonly string $title,
         public readonly string $description,

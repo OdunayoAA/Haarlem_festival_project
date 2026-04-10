@@ -21,9 +21,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         return TicketPrice::fromRow($row);
     }
 
-    /**
-     * Loads one ticket price by id.
-     */
+    // Loads one ticket price by id. //
     public function findTicketPriceById(int $id): ?TicketPrice
     {
         $row = $this->fetch(
@@ -38,9 +36,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         return $row ? $this->hydrateTicketPriceFromRow($row) : null;
     }
 
-    /**
-     * @return TicketPrice[]
-     */
+    /** @return TicketPrice[] */
     public function findTicketPricesByEventId(int $eventId): array
     {
         $rows = $this->fetchAll(
@@ -60,11 +56,10 @@ class TicketRepository extends BaseRepository implements ITicketRepository
     }
 
     /**
-     * Loads several ticket-price rows by id for cart, checkout, and admin detail flows.
-     *
      * @param int[] $ids
      * @return array<int, TicketPrice>
      */
+    // Loads several ticket-price rows by id for cart, checkout, and admin detail flows. //
     public function findTicketPricesByIds(array $ids): array
     {
         if ($ids === []) {
@@ -93,7 +88,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
      * @param int[] $sessionIds
      * @return array<int, TicketPrice[]>
      */
-    // Loads ticket prices grouped by session so the CMS can map nested pricing rows efficiently.
+    // Loads ticket prices grouped by session so the CMS can map nested pricing rows efficiently. //
     public function findTicketPricesBySessionIds(array $sessionIds): array
     {
         if ($sessionIds === []) {
@@ -235,7 +230,7 @@ class TicketRepository extends BaseRepository implements ITicketRepository
         );
     }
 
-    // Deletes one ticket-price row when the CMS removes an unsold price from a session.
+    // Deletes one ticket-price row when the CMS removes an unsold price from a session. //
     public function deletePrice(int $id): bool
     {
         return $this->exec(

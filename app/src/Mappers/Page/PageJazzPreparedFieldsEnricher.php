@@ -10,7 +10,7 @@ final class PageJazzPreparedFieldsEnricher
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Prepares Jazz section-level fields so templates stay presentation-focused.
+    // Prepares Jazz section-level fields so templates stay presentation-focused. //
     public function apply(Page $page, SectionType $type, PageSection $section): void
     {
         match ($type) {

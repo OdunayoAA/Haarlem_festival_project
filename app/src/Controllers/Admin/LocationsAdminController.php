@@ -21,7 +21,7 @@ final class LocationsAdminController extends Controller
 
     public function __construct(private ICmsLocationService $cmsLocationService) {}
 
-    // GET: Loads the admin location library.
+    // GET: Loads the admin location library. //
     public function showLocations(): void
     {
         $this->requireAdmin();
@@ -41,14 +41,14 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // GET: Loads the create-location screen.
+    // GET: Loads the create-location screen. //
     public function showCreateLocationForm(): void
     {
         $this->requireAdmin();
         $this->renderCreateForm($this->cmsLocationService->buildEmptyLocationFormInput(), CmsLocationFormErrors::empty());
     }
 
-    // POST: Stores one new location.
+    // POST: Stores one new location. //
     public function storeLocation(): void
     {
         $this->requireAdmin();
@@ -71,7 +71,7 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // GET: Loads one location into the edit form.
+    // GET: Loads one location into the edit form. //
     public function editLocation(array $vars = []): void
     {
         $this->requireAdmin();
@@ -85,7 +85,7 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // POST: Updates one existing location.
+    // POST: Updates one existing location. //
     public function updateLocation(array $vars = []): void
     {
         $this->requireAdmin();
@@ -111,7 +111,7 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // POST: Deletes one existing location.
+    // POST: Deletes one existing location. //
     public function deleteLocation(array $vars = []): void
     {
         $this->requireAdmin();
@@ -126,7 +126,7 @@ final class LocationsAdminController extends Controller
         }
     }
 
-    // Renders the create-location screen with the typed location form viewmodel.
+    // Renders the create-location screen with the typed location form viewmodel. //
     private function renderCreateForm(CmsLocationFormInput $input, CmsLocationFormErrors $errors): void
     {
         $this->view('admin/locations/create', [
@@ -135,7 +135,7 @@ final class LocationsAdminController extends Controller
         ]);
     }
 
-    // Renders the edit-location screen with the typed location form viewmodel.
+    // Renders the edit-location screen with the typed location form viewmodel. //
     private function renderEditForm(int $id, CmsLocationFormInput $input, CmsLocationFormErrors $errors): void
     {
         $this->view('admin/locations/edit', [

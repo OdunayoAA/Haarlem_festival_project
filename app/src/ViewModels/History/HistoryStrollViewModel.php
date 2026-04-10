@@ -4,12 +4,9 @@ namespace App\ViewModels\History;
 
 use App\ViewModels\Page\PublicPageSectionViewModel;
 
-/**
- * View-facing contract for the History landing stroll intro section.
- *
- * Wraps the section heading and subtitle so the partial stays free of inline
- * JSON decoding and ad-hoc fallbacks.
- */
+// View-facing contract for the History landing stroll intro section. //
+// Wraps the section heading and subtitle so the partial stays free of inline //
+// JSON decoding and ad-hoc fallbacks. //
 final class HistoryStrollViewModel
 {
     private const DEFAULT_HEADING = 'A Stroll through History';
@@ -19,9 +16,7 @@ final class HistoryStrollViewModel
         public readonly string $subtitle,
     ) {}
 
-    /**
-     * Builds the view model from the shared public section wrapper.
-     */
+    // Builds the view model from the shared public section wrapper. //
     public static function fromSection(PublicPageSectionViewModel $section): self
     {
         $payload = self::decodePayload($section->content);
@@ -32,11 +27,8 @@ final class HistoryStrollViewModel
         );
     }
 
-    /**
-     * Decodes a JSON section payload into an associative array.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
+    // Decodes a JSON section payload into an associative array. //
     private static function decodePayload(?string $content): array
     {
         $decoded = json_decode(trim((string) $content), true);
@@ -44,9 +36,7 @@ final class HistoryStrollViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    /**
-     * Falls back to the default heading when the CMS title is empty.
-     */
+    // Falls back to the default heading when the CMS title is empty. //
     private static function resolveHeading(?string $title): string
     {
         $clean = trim((string) $title);

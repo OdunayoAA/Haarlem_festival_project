@@ -5,9 +5,7 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel for the homepage about / stats section.
- */
+// ViewModel for the homepage about / stats section. //
 final class HomeAboutViewModel
 {
     public function __construct(
@@ -25,10 +23,8 @@ final class HomeAboutViewModel
         public readonly string $accentWord,
     ) {}
 
-    /**
-     * Builds the about ViewModel from one CMS page section.
-     * Expects dayCount, eventTypeCount and venueCount to have been enriched on the section.
-     */
+    // Builds the about ViewModel from one CMS page section. //
+    // Expects dayCount, eventTypeCount and venueCount to have been enriched on the section. //
     public static function fromSection(PageSection $section): self
     {
         $payload    = self::decodePayload($section->content);

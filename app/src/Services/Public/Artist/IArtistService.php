@@ -8,16 +8,12 @@ use App\Models\Database\Artist\ArtistDetails;
 
 interface IArtistService
 {
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findAll(): array;
 
     public function findById(int $id): ?Artist;
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findByEventId(int $eventId): array;
 
     /**
@@ -32,9 +28,7 @@ interface IArtistService
 
     public function getArtistDetailsBySlug(string $slug): ?ArtistDetails;
 
-    /**
-     * @return ArtistAlbum[]
-     */
+    /** @return ArtistAlbum[] */
     public function findAlbumsByEventId(int $eventId): array;
 
     public function create(Artist $artist): int;
@@ -49,29 +43,19 @@ interface IArtistService
 
     public function findByType(string $type): array;
 
-    /**
-     * @return Artist[]
-     */
+    /** @return Artist[] */
     public function findForDanceCms(): array;
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function findSessionIdsByArtistId(int $artistId): array;
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function findArtistIdsBySessionId(int $sessionId): array;
 
-    /**
-     * @return string[]
-     */
+    /** @return string[] */
     public function findDistinctTypes(): array;
 
-    /**
-     * @param int[] $artistIds
-     */
+    /** @param int[] $artistIds */
     public function replaceSessionArtists(int $sessionId, array $artistIds): void;
 }
 

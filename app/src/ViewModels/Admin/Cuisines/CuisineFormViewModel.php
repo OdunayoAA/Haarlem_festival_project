@@ -16,7 +16,7 @@ final class CuisineFormViewModel
         public readonly string $nameError,
     ) {}
 
-    // Builds the create-cuisine viewmodel from the typed CMS cuisine form state.
+    // Builds the create-cuisine viewmodel from the typed CMS cuisine form state. //
     public static function forCreate(CmsCuisineFormInput $input, CmsCuisineFormErrors $errors): self
     {
         return self::build(
@@ -28,7 +28,7 @@ final class CuisineFormViewModel
         );
     }
 
-    // Builds the edit-cuisine viewmodel from the typed CMS cuisine form state.
+    // Builds the edit-cuisine viewmodel from the typed CMS cuisine form state. //
     public static function forEdit(int $id, CmsCuisineFormInput $input, CmsCuisineFormErrors $errors): self
     {
         return self::build(
@@ -40,7 +40,7 @@ final class CuisineFormViewModel
         );
     }
 
-    // Builds the shared cuisine form payload used by create and edit.
+    // Builds the shared cuisine form payload used by create and edit. //
     private static function build(?int $id, string $heading, string $formAction, CmsCuisineFormInput $input, CmsCuisineFormErrors $errors): self
     {
         return new self(

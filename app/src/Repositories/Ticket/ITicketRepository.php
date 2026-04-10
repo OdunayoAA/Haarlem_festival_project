@@ -8,9 +8,7 @@ interface ITicketRepository
 {
     public function findTicketPriceById(int $id): ?TicketPrice;
 
-    /**
-     * @return TicketPrice[]
-     */
+    /** @return TicketPrice[] */
     public function findTicketPricesByEventId(int $eventId): array;
 
     /**

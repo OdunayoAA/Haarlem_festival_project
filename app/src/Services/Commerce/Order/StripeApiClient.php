@@ -114,16 +114,25 @@ final class StripeApiClient implements IStripeApiClient
             'payment_method_types[1]' => 'card',
         ];
 
-        foreach ($orderLines as $index => $line) {
+        $lineItemIndex = 0;
+
+        foreach ($orderLines as $line) {
             if ($line->unitPrice <= 0.0) {
-                throw new ConflictException('Free tickets cannot be purchased through checkout.');
+                continue;
             }
 
-            $payload['line_items[' . $index . '][price_data][currency]'] = 'eur';
-            $payload['line_items[' . $index . '][price_data][product_data][name]'] = $line->eventTitle . ' - ' . $line->lineTitle;
-            $payload['line_items[' . $index . '][price_data][product_data][description]'] = $line->lineSubtitle;
-            $payload['line_items[' . $index . '][price_data][unit_amount]'] = (string) max(0, (int) round($line->unitPrice * 100));
-            $payload['line_items[' . $index . '][quantity]'] = (string) $line->quantity;
+            $payload['line_items[' . $lineItemIndex . '][price_data][currency]'] = 'eur';
+            $payload['line_items[' . $lineItemIndex . '][price_data][product_data][name]'] = $line->eventTitle . ' - ' . $line->lineTitle;
+            if (trim($line->lineSubtitle) !== '') {
+                $payload['line_items[' . $lineItemIndex . '][price_data][product_data][description]'] = $line->lineSubtitle;
+            }
+            $payload['line_items[' . $lineItemIndex . '][price_data][unit_amount]'] = (string) max(0, (int) round($line->unitPrice * 100));
+            $payload['line_items[' . $lineItemIndex . '][quantity]'] = (string) $line->quantity;
+            $lineItemIndex++;
+        }
+
+        if ($lineItemIndex === 0) {
+            throw new ConflictException('No paid checkout items are available.');
         }
 
         return $payload;

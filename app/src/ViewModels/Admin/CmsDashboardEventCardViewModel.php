@@ -4,9 +4,7 @@ namespace App\ViewModels\Admin;
 
 final class CmsDashboardEventCardViewModel
 {
-    /**
-     * @param AdminLinkActionViewModel[] $actions
-     */
+    /** @param AdminLinkActionViewModel[] $actions */
     public function __construct(
         public readonly string $eventTypeKey,
         public readonly string $kind,

@@ -1,5 +1,5 @@
 <?php
-// Sidebar filters for Yummy restaurants
+// Sidebar filters for Yummy restaurants //
 $cuisines = $filters?->cuisines ?? [];
 $prices   = $filters?->prices ?? [];
 ?>

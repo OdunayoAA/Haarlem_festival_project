@@ -20,7 +20,7 @@ final class LocationFormViewModel
         public readonly string  $nameError,
     ) {}
 
-    // Builds the create-location viewmodel from the typed CMS location form state.
+    // Builds the create-location viewmodel from the typed CMS location form state. //
     public static function forCreate(CmsLocationFormInput $input, CmsLocationFormErrors $errors): self
     {
         return self::build(
@@ -32,7 +32,7 @@ final class LocationFormViewModel
         );
     }
 
-    // Builds the edit-location viewmodel from the typed CMS location form state.
+    // Builds the edit-location viewmodel from the typed CMS location form state. //
     public static function forEdit(int $id, CmsLocationFormInput $input, CmsLocationFormErrors $errors): self
     {
         return self::build(
@@ -44,7 +44,7 @@ final class LocationFormViewModel
         );
     }
 
-    // Builds the shared location form payload used by create and edit.
+    // Builds the shared location form payload used by create and edit. //
     private static function build(?int $id, string $heading, string $formAction, CmsLocationFormInput $input, CmsLocationFormErrors $errors): self
     {
         return new self(

@@ -18,7 +18,7 @@ final class DanceArtistScheduleItem
         public readonly ?float $minPrice,
     ) {}
 
-    // Maps one schedule query row into the typed Dance artist schedule item.
+    // Maps one schedule query row into the typed Dance artist schedule item. //
     public static function fromRow(array $row): self
     {
         return new self(

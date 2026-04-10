@@ -16,7 +16,7 @@ final class PageJazzSectionMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Builds the Jazz artist overview cards.
+    // Builds the Jazz artist overview cards. //
     public function buildArtistOverview(
         array $events,
         array $images,
@@ -32,7 +32,7 @@ final class PageJazzSectionMapper
         );
     }
 
-    // Builds the Jazz album highlights.
+    // Builds the Jazz album highlights. //
     public function buildAlbumHighlights(array $albums): AlbumCollectionSectionData
     {
         return new AlbumCollectionSectionData(
@@ -40,7 +40,7 @@ final class PageJazzSectionMapper
         );
     }
 
-    // Maps one Jazz event into its overview card.
+    // Maps one Jazz event into its overview card. //
     private function mapOverviewCard(Event $event, array $images, array $sessions, array $artists, array $prices): JazzArtistOverviewCard
     {
         $eventSessions = $sessions[$event->id] ?? [];
@@ -76,7 +76,7 @@ final class PageJazzSectionMapper
         );
     }
 
-    // Maps the Jazz session rows shown on the cards.
+    // Maps the Jazz session rows shown on the cards. //
     private function sessionRows(array $sessions): array
     {
         return array_map(function ($session): JazzSessionRow {
@@ -89,7 +89,7 @@ final class PageJazzSectionMapper
         }, $sessions);
     }
 
-    // Builds the day filter string used on the Jazz cards.
+    // Builds the day filter string used on the Jazz cards. //
     private function sessionDaysAttr(array $sessions): string
     {
         $days = array_map(
@@ -100,7 +100,7 @@ final class PageJazzSectionMapper
         return implode(' ', array_values(array_unique($days)));
     }
 
-    // Keeps the public Jazz image path ready for the frontend.
+    // Keeps the public Jazz image path ready for the frontend. //
     private function normalizedImage(Image $image): Image
     {
         return new Image(
@@ -113,7 +113,7 @@ final class PageJazzSectionMapper
         );
     }
 
-    // Keeps the public Jazz album cover path ready for the frontend.
+    // Keeps the public Jazz album cover path ready for the frontend. //
     private function normalizedAlbum(ArtistAlbum $album): ArtistAlbum
     {
         return new ArtistAlbum(

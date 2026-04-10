@@ -26,8 +26,6 @@ interface IOrderService
 
     public function updateReservationDetails(int $userId, int $orderItemId, int $adults, int $children, string $dietary): void;
 
-    /**
-     * @return UserOrder[]
-     */
+    /** @return UserOrder[] */
     public function getUserOrders(int $userId): array;
 }

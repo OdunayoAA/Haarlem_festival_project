@@ -152,7 +152,7 @@ $dates = array_values(array_unique($dates));
 (function() {
     const modalId = <?= json_encode($modalId); ?>;
 
-    // Date â†’ time filter
+    // Date â†’ time filter //
     const dateSelect = document.getElementById('reservation-date-' + modalId);
     const timeSelect = document.getElementById('reservation-time-' + modalId);
 
@@ -181,7 +181,7 @@ $dates = array_values(array_unique($dates));
         });
     }
 
-    // Stepper buttons (adults / children)
+    // Stepper buttons (adults / children) //
     const stepperMap = {
         ['adults-count-' + modalId]:   { input: 'adults-input-' + modalId,   min: 1 },
         ['children-count-' + modalId]: { input: 'children-input-' + modalId, min: 0 },

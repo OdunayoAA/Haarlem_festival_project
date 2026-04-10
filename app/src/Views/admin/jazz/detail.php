@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Jazz\JazzDetailPageAdminViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Jazz\JazzDetailPageAdminViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $css = '/css/admin/cms-text-editor.css';
 $input = $viewModel->state->input;

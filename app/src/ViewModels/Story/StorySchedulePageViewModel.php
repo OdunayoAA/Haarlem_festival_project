@@ -8,9 +8,7 @@ use App\Models\Public\Page\StorySchedulePageData;
 
 final class StorySchedulePageViewModel
 {
-    /**
-     * @param StoryScheduleDayGroupViewModel[] $groups
-     */
+    /** @param StoryScheduleDayGroupViewModel[] $groups */
     public function __construct(
         public string $heading,
         public string $subtitle,
@@ -26,7 +24,7 @@ final class StorySchedulePageViewModel
         public string $css = '/css/story/schedulePage.css',
     ) {}
 
-    // Maps the typed Story schedule data into the render-ready schedule page viewmodel.
+    // Maps the typed Story schedule data into the render-ready schedule page viewmodel. //
     public static function fromData(StorySchedulePageData $data): self
     {
         $infoSection = self::findFirstSection($data->page->sections, 'story_info');
@@ -73,7 +71,7 @@ final class StorySchedulePageViewModel
         );
     }
 
-    // Finds the first Story schedule section for the requested section type.
+    // Finds the first Story schedule section for the requested section type. //
     private static function findFirstSection(array $sections, string $sectionType): ?\App\Models\Database\Content\PageSection
     {
         foreach ($sections as $section) {
@@ -86,7 +84,7 @@ final class StorySchedulePageViewModel
     }
 
     /** @return array<string, mixed> */
-    // Decodes one stored Story schedule section payload into an array.
+    // Decodes one stored Story schedule section payload into an array. //
     private static function decodePayload(?string $value): array
     {
         $trimmed = trim((string) $value);
@@ -98,7 +96,7 @@ final class StorySchedulePageViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    // Normalizes one Story schedule payload value into a safe string.
+    // Normalizes one Story schedule payload value into a safe string. //
     private static function stringValue(mixed $value): string
     {
         return is_string($value) ? trim($value) : '';

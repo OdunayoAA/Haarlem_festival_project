@@ -17,9 +17,7 @@ final class StoryDetailHighlightsContent
         public string $highlight3Image = '',
     ) {}
 
-    /**
-     * @param array<string, mixed> $payload
-     */
+    /** @param array<string, mixed> $payload */
     public static function fromPayload(array $payload): self
     {
         return new self(

@@ -12,9 +12,9 @@ use function FastRoute\simpleDispatcher;
 
 try {
     $dispatcher = simpleDispatcher(function (RouteCollector $r): void {
-        // -----------------------------------------------------------------
-        // Auth
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Auth //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/login', ['App\Controllers\Auth\AuthController', 'showLogin']);
         $r->addRoute('POST', '/login', ['App\Controllers\Auth\AuthController', 'login']);
         $r->addRoute('POST', '/logout', ['App\Controllers\Auth\AuthController', 'logout']);
@@ -36,9 +36,9 @@ try {
         $r->addRoute('GET', '/changeEmail', ['App\Controllers\Auth\AuthController', 'changeEmailForm']);
         $r->addRoute('POST', '/changeEmail', ['App\Controllers\Auth\AuthController', 'changeEmail']);
 
-        // -----------------------------------------------------------------
-        // Profile
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Profile //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/profile', ['App\Controllers\Users\UsersController', 'dashboard']);
         $r->addRoute('GET', '/dashboard', ['App\Controllers\Users\UsersController', 'dashboard']);
         $r->addRoute('GET', '/profile/edit', ['App\Controllers\Users\UsersController', 'editProfileForm']);
@@ -47,9 +47,9 @@ try {
         $r->addRoute('GET', '/program', ['App\Controllers\Orders\CartController', 'program']);
         $r->addRoute('GET', '/program/add/{id:\d+}', ['App\Controllers\Orders\CartController', 'startEvent']);
 
-        // -----------------------------------------------------------------
-        // Cart / Program
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Cart / Program //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/cart', ['App\Controllers\Orders\CartController', 'index']);
         $r->addRoute('POST', '/cart/tickets/add', ['App\Controllers\Orders\CartController', 'addTicket']);
         $r->addRoute('POST', '/cart/passes/add', ['App\Controllers\Orders\CartController', 'addPass']);
@@ -68,13 +68,13 @@ try {
         $r->addRoute('POST', '/payments/webhook', ['App\Controllers\Payments\PaymentController', 'webhook']);
         $r->addRoute('POST', '/payments/webhook/stripe', ['App\Controllers\Payments\PaymentController', 'webhook']);
 
-        // Reservation
+        // Reservation //
         $r->addRoute('POST', '/reservation', ['App\Controllers\Orders\ReservationController', 'store']);
         $r->addRoute('POST', '/reservation/{id:\d+}/update', ['App\Controllers\Orders\ReservationController', 'update']);
 
-        // -----------------------------------------------------------------
-        // Admin: Users CRUD
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Admin: Users CRUD //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/users', ['App\Controllers\Users\UsersController', 'index']);
         $r->addRoute('GET', '/users/create', ['App\Controllers\Users\UsersController', 'createForm']);
         $r->addRoute('POST', '/users/create', ['App\Controllers\Users\UsersController', 'create']);
@@ -82,9 +82,9 @@ try {
         $r->addRoute('POST', '/users/{id:\d+}/edit', ['App\Controllers\Users\UsersController', 'update']);
         $r->addRoute('POST', '/users/{id:\d+}/delete', ['App\Controllers\Users\UsersController', 'delete']);
 
-        // -----------------------------------------------------------------
-        // Frontend: homepage + public pages
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Frontend: homepage + public pages //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/', ['App\Controllers\Page\PageController', 'home']);
         $r->addRoute('GET', '/home', ['App\Controllers\Page\PageController', 'home']);
         $r->addRoute('GET', '/stories', ['App\Controllers\Page\PageController', 'overview']);
@@ -105,9 +105,9 @@ try {
         $r->addRoute('GET', '/dance/artist/{slug}', ['App\Controllers\Artist\ArtistController', 'detail']);
         $r->addRoute('GET', '/history/{slug}', ['App\Controllers\Event\EventController', 'show']);
 
-        // -----------------------------------------------------------------
-        // Admin: Supporting entities CMS
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Admin: Supporting entities CMS //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/admin/locations', ['App\Controllers\Admin\LocationsAdminController', 'showLocations']);
         $r->addRoute('GET', '/admin/locations/create', ['App\Controllers\Admin\LocationsAdminController', 'showCreateLocationForm']);
         $r->addRoute('POST', '/admin/locations/store', ['App\Controllers\Admin\LocationsAdminController', 'storeLocation']);
@@ -129,9 +129,9 @@ try {
         $r->addRoute('POST', '/admin/cuisines/{id:\d+}/update', ['App\Controllers\Admin\CuisinesAdminController', 'updateCuisine']);
         $r->addRoute('POST', '/admin/cuisines/{id:\d+}/delete', ['App\Controllers\Admin\CuisinesAdminController', 'deleteCuisine']);
 
-        // -----------------------------------------------------------------
-        // Admin: Orders
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Admin: Orders //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/admin/orders', ['App\Controllers\Admin\OrdersAdminController', 'showOrderList']);
         $r->addRoute('GET', '/admin/orders/export', ['App\\Controllers\\Admin\\OrdersAdminController', 'downloadOrderExport']);
         $r->addRoute('GET', '/admin/orders/{id:\d+}', ['App\Controllers\Admin\OrdersAdminController', 'showOrderDetail']);
@@ -140,9 +140,9 @@ try {
         $r->addRoute('GET', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'showTicketScanner']);
         $r->addRoute('POST', '/admin/tickets/scanner', ['App\Controllers\Admin\TicketScannerAdminController', 'scanTicket']);
 
-        // -----------------------------------------------------------------
-        // Admin: Pages CMS
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Admin: Pages CMS //
+        // ----------------------------------------------------------------- //
         $r->addRoute('GET', '/admin/cms', ['App\Controllers\Admin\CmsDashboardController', 'showDashboard']);
         $r->addRoute('GET', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'showLandingPageEditor']);
         $r->addRoute('POST', '/admin/homepage', ['App\Controllers\Admin\HomepageAdminController', 'saveLandingPageChanges']);
@@ -203,9 +203,9 @@ try {
         $r->addRoute('GET', '/admin/dance/artists/{id:\d+}/page', ['App\Controllers\Admin\DanceAdminController', 'editArtistPage']);
         $r->addRoute('POST', '/admin/dance/artists/{id:\d+}/page', ['App\Controllers\Admin\DanceAdminController', 'updateArtistPage']);
 
-        // -----------------------------------------------------------------
-        // Admin: Page Sections CMS
-        // -----------------------------------------------------------------
+        // ----------------------------------------------------------------- //
+        // Admin: Page Sections CMS //
+        // ----------------------------------------------------------------- //
 
         $r->addRoute('GET', '/under-construction', ['App\Controllers\Page\PageController', 'underConstruction']);
     });

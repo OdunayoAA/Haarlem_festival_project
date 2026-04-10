@@ -6,9 +6,7 @@ use App\Models\Database\Content\Image;
 
 final class EventTypeCard
 {
-    /**
-     * @param array<int, mixed> $sessions
-     */
+    /** @param array<int, mixed> $sessions */
     public function __construct(
         public readonly int $id,
         public readonly string $title,

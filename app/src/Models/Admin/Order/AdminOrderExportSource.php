@@ -9,9 +9,7 @@ use App\Models\Commerce\Order\OrderLine;
 
 final class AdminOrderExportSource
 {
-    /**
-     * @param \App\Models\Commerce\Order\OrderLine[] $lines
-     */
+    /** @param \App\Models\Commerce\Order\OrderLine[] $lines */
     public function __construct(
         public readonly Order $order,
         public readonly ?User $user,

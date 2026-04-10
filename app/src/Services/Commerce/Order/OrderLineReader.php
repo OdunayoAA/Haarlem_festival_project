@@ -44,12 +44,11 @@ final class OrderLineReader
     ) {}
 
     /**
-     * Maps stored order items into readable order lines for cart, checkout, admin, and ticket flows.
-     * Uses OrderLineMapper.
-     *
      * @param OrderItem[] $orderItems
      * @return array<int, \App\Models\Commerce\Order\OrderLine>
      */
+    // Maps stored order items into readable order lines for cart, checkout, admin, and ticket flows. //
+    // Uses OrderLineMapper. //
     public function mapOrderItemsToLines(array $orderItems): array
     {
         if ($orderItems === []) {
@@ -74,12 +73,11 @@ final class OrderLineReader
     }
 
     /**
-     * Collects the unique ticket-price ids from one order-item set.
-     * Uses no mapper dependencies.
-     *
      * @param OrderItem[] $orderItems
      * @return int[]
      */
+    // Collects the unique ticket-price ids from one order-item set. //
+    // Uses no mapper dependencies. //
     private function ticketPriceIds(array $orderItems): array
     {
         return array_values(array_unique(array_filter(array_map(
@@ -89,12 +87,11 @@ final class OrderLineReader
     }
 
     /**
-     * Collects the unique festival-pass ids from one order-item set.
-     * Uses no mapper dependencies.
-     *
      * @param OrderItem[] $orderItems
      * @return int[]
      */
+    // Collects the unique festival-pass ids from one order-item set. //
+    // Uses no mapper dependencies. //
     private function festivalPassIds(array $orderItems): array
     {
         return array_values(array_unique(array_filter(array_map(
@@ -104,12 +101,11 @@ final class OrderLineReader
     }
 
     /**
-     * Collects the unique session ids from the loaded ticket-price map.
-     * Uses no mapper dependencies.
-     *
      * @param array<int, TicketPrice> $ticketPricesById
      * @return int[]
      */
+    // Collects the unique session ids from the loaded ticket-price map. //
+    // Uses no mapper dependencies. //
     private function sessionIds(array $ticketPricesById): array
     {
         return array_values(array_unique(array_map(
@@ -119,12 +115,11 @@ final class OrderLineReader
     }
 
     /**
-     * Collects the unique event ids from the loaded session map.
-     * Uses no mapper dependencies.
-     *
      * @param array<int, Session> $sessionsById
      * @return int[]
      */
+    // Collects the unique event ids from the loaded session map. //
+    // Uses no mapper dependencies. //
     private function eventIds(array $sessionsById): array
     {
         return array_values(array_unique(array_map(
@@ -134,12 +129,11 @@ final class OrderLineReader
     }
 
     /**
-     * Collects the unique location ids from the loaded session map.
-     * Uses no mapper dependencies.
-     *
      * @param array<int, Session> $sessionsById
      * @return int[]
      */
+    // Collects the unique location ids from the loaded session map. //
+    // Uses no mapper dependencies. //
     private function locationIds(array $sessionsById): array
     {
         return array_values(array_unique(array_map(
@@ -148,12 +142,9 @@ final class OrderLineReader
         )));
     }
 
-    /**
-     * Builds an event-type lookup keyed by id for festival-pass line mapping.
-     * Uses no mapper dependencies.
-     *
-     * @return array<int, \App\Models\Database\Event\EventType>
-     */
+    /** @return array<int, \App\Models\Database\Event\EventType> */
+    // Builds an event-type lookup keyed by id for festival-pass line mapping. //
+    // Uses no mapper dependencies. //
     private function eventTypesById(): array
     {
         $eventTypesById = [];

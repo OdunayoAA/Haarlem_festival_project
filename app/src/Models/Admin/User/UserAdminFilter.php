@@ -12,7 +12,7 @@ final class UserAdminFilter
         public readonly string $sortDirection = 'desc',
     ) {}
 
-    // Builds the typed admin filter from the current request query values.
+    // Builds the typed admin filter from the current request query values. //
     public static function fromQuery(array $query): self
     {
         $search = trim((string) ($query['search'] ?? ''));

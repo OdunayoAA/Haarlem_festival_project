@@ -15,7 +15,7 @@ final class HallListItemViewModel
         public readonly string $deleteAction,
     ) {}
 
-    // Builds one hall list item viewmodel from the shared hall model and resolved location label.
+    // Builds one hall list item viewmodel from the shared hall model and resolved location label. //
     public static function fromHall(Hall $hall, string $locationName): self
     {
         return new self(

@@ -137,7 +137,7 @@ final class PublicPageSectionViewModel
     public int $venueCount;
     public mixed $locations;
 
-    // This maps one public page section into the shared section viewmodel used by all public event pages.
+    // This maps one public page section into the shared section viewmodel used by all public event pages. //
     public static function fromSection(Page $page, PageSection $section, string $viewFolder): self
     {
         $contentModel = self::resolveContentModel($viewFolder, $section);
@@ -155,7 +155,7 @@ final class PublicPageSectionViewModel
         );
     }
 
-    // This maps the stored section content into the typed content model needed by the story section partials.
+    // This maps the stored section content into the typed content model needed by the story section partials. //
     private static function resolveContentModel(string $viewFolder, PageSection $section): mixed
     {
         if ($viewFolder !== 'story') {
@@ -319,7 +319,7 @@ final class PublicPageSectionViewModel
         };
     }
 
-    // This maps the typed Story landing cards into the section-level story card viewmodels.
+    // This maps the typed Story landing cards into the section-level story card viewmodels. //
     private static function buildStoryCards(mixed $data, mixed $contentModel): array
     {
         if (!is_array($data) || !$contentModel instanceof StoryLandingCardsContent) {
@@ -346,7 +346,7 @@ final class PublicPageSectionViewModel
         );
     }
 
-    // This maps the typed Story landing cards into the section-level story filter viewmodels.
+    // This maps the typed Story landing cards into the section-level story filter viewmodels. //
     private static function buildStoryFilters(mixed $data, mixed $contentModel): array
     {
         $cards = self::buildStoryCards($data, $contentModel);
@@ -388,7 +388,7 @@ final class PublicPageSectionViewModel
         return $filters;
     }
 
-    // This maps the Story highlights payload into the section-level highlight card viewmodels.
+    // This maps the Story highlights payload into the section-level highlight card viewmodels. //
     private static function buildStoryHighlightCards(mixed $contentModel): array
     {
         if (!$contentModel instanceof StoryDetailHighlightsContent) {
@@ -417,7 +417,7 @@ final class PublicPageSectionViewModel
         return $cards;
     }
 
-    // This maps the live Story sessions into the section-level Story session viewmodels.
+    // This maps the live Story sessions into the section-level Story session viewmodels. //
     private static function buildStorySessions(PageSection $section, mixed $contentModel): array
     {
         if (!$contentModel instanceof StoryDetailMediaScheduleContent || !is_array($section->sessions) || !is_array($section->prices)) {
@@ -469,7 +469,7 @@ final class PublicPageSectionViewModel
         return $grouped;
     }
 
-    // This maps the Story gallery payload into the section-level gallery image viewmodels.
+    // This maps the Story gallery payload into the section-level gallery image viewmodels. //
     private static function buildStoryGalleryImages(mixed $contentModel, string $fallbackAlt): array
     {
         if (!$contentModel instanceof StoryDetailGalleryContent) {
@@ -499,7 +499,7 @@ final class PublicPageSectionViewModel
         return $images;
     }
 
-    // This appends one Story landing filter only once while preserving the public filter order.
+    // This appends one Story landing filter only once while preserving the public filter order. //
     private static function appendStoryFilter(array &$filters, string $key, string $label): void
     {
         $normalizedKey = trim($key);
@@ -521,7 +521,7 @@ final class PublicPageSectionViewModel
         );
     }
 
-    // This formats the shared Story ticket prices into the public section label.
+    // This formats the shared Story ticket prices into the public section label. //
     private static function formatPriceRange(array $prices): string
     {
         if ($prices === []) {
@@ -543,7 +543,7 @@ final class PublicPageSectionViewModel
         return 'EUR ' . number_format($min, 2) . ' - EUR ' . number_format($max, 2);
     }
 
-    // This formats one Story session date into the public section day label.
+    // This formats one Story session date into the public section day label. //
     private static function formatSessionDay(mixed $session): string
     {
         $timestamp = strtotime((string) ($session->sessionDate ?? ''));
@@ -551,13 +551,13 @@ final class PublicPageSectionViewModel
         return $timestamp !== false ? date('D d M', $timestamp) : (string) ($session->sessionDate ?? '');
     }
 
-    // This formats one Story session time range into the public section time label.
+    // This formats one Story session time range into the public section time label. //
     private static function formatSessionTime(mixed $session): string
     {
         return substr((string) ($session->startTime ?? ''), 0, 5) . ' - ' . substr((string) ($session->endTime ?? ''), 0, 5);
     }
 
-    // This builds the shared cart URL for one public Story event action.
+    // This builds the shared cart URL for one public Story event action. //
     private static function eventCartHref(int $eventId): string
     {
         return $eventId > 0
@@ -565,7 +565,7 @@ final class PublicPageSectionViewModel
             : '/cart';
     }
 
-    // This decodes one section payload into an array for the typed content models.
+    // This decodes one section payload into an array for the typed content models. //
     private static function decodePayload(?string $value): array
     {
         $trimmed = trim((string) $value);
@@ -579,7 +579,7 @@ final class PublicPageSectionViewModel
         return is_array($decoded) ? $decoded : [];
     }
 
-    // This returns one public image path when the stored value already points at a public asset.
+    // This returns one public image path when the stored value already points at a public asset. //
     private static function publicPathValue(mixed $value): string
     {
         $path = trim((string) $value);
@@ -595,7 +595,7 @@ final class PublicPageSectionViewModel
         return '';
     }
 
-    // This returns the first non-empty value from one ordered list of section strings.
+    // This returns the first non-empty value from one ordered list of section strings. //
     private static function firstNonEmpty(array $values): string
     {
         foreach ($values as $value) {

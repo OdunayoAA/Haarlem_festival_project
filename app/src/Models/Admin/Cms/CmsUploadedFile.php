@@ -12,7 +12,7 @@ final class CmsUploadedFile
         public readonly int $size = 0,
     ) {}
 
-    // Builds one typed uploaded file object from the raw PHP file payload.
+    // Builds one typed uploaded file object from the raw PHP file payload. //
     public static function fromArray(mixed $file): self
     {
         if (!is_array($file)) {
@@ -28,7 +28,7 @@ final class CmsUploadedFile
         );
     }
 
-    // Tells the CMS whether the admin actually selected a file to upload.
+    // Tells the CMS whether the admin actually selected a file to upload. //
     public function hasUpload(): bool
     {
         return $this->errorCode !== UPLOAD_ERR_NO_FILE;

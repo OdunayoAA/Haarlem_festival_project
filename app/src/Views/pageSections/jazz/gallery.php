@@ -1,6 +1,8 @@
 <?php
-/** @var \App\Models\Database\Content\PageSection $section */
-/** @var \App\Models\Database\Content\Image[] $images */
+/**
+ * @var \App\Models\Database\Content\PageSection $section
+ * @var \App\Models\Database\Content\Image[] $images
+ */
 
 $images = $section->images ?? [];
 $titleText = trim((string) ($section->title ?? 'Gallery'));

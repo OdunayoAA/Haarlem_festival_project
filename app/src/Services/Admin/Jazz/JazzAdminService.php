@@ -172,9 +172,7 @@ final class JazzAdminService implements IJazzAdminService
         }
     }
 
-    /**
-     * @return FestivalPass[]
-     */
+    /** @return FestivalPass[] */
     private function loadFestivalPasses(): array
     {
         return $this->festivalPassRepository->findByEventTypeId(EventType::Jazz->id());
@@ -206,9 +204,7 @@ final class JazzAdminService implements IJazzAdminService
         );
     }
 
-    /**
-     * @param JazzFestivalPassInput[] $items
-     */
+    /** @param JazzFestivalPassInput[] $items */
     private function saveFestivalPasses(array $items): void
     {
         foreach ($items as $item) {

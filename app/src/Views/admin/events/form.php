@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Admin\Events\EventFormViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Admin\Events\EventFormViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $renderSelectOptions = static function (array $options, string $selectedValue): string {
     $html = '';

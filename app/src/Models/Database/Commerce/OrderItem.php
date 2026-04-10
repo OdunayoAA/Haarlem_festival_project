@@ -18,9 +18,7 @@ final class OrderItem
         public ?string $dietary = null,
     ) {}
 
-    /**
-     * Maps one order-item row into the shared typed order-item model.
-     */
+    // Maps one order-item row into the shared typed order-item model. //
     public static function fromRow(array $row): self
     {
         return new self(

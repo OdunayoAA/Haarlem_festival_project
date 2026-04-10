@@ -4,10 +4,8 @@ namespace App\ViewModels\Home;
 
 use App\Models\Database\Content\PageSection;
 
-/**
- * ViewModel for the homepage nightlife section.
- * Aggregates the Jazz and Dance sub-section cards.
- */
+// ViewModel for the homepage nightlife section. //
+// Aggregates the Jazz and Dance sub-section cards. //
 final class HomeNightlifeViewModel
 {
     public function __construct(
@@ -15,12 +13,9 @@ final class HomeNightlifeViewModel
         public readonly ?HomeNightlifeCardViewModel $dance,
     ) {}
 
-    /**
-     * Builds the nightlife ViewModel by locating the jazz and dance sections
-     * from the full page sections list.
-     *
-     * @param PageSection[] $allSections
-     */
+    /** @param PageSection[] $allSections */
+    // Builds the nightlife ViewModel by locating the jazz and dance sections //
+    // from the full page sections list. //
     public static function fromSections(array $allSections): self
     {
         $jazzSection  = self::findFirstVisible($allSections, 'jazz_card');
@@ -32,15 +27,13 @@ final class HomeNightlifeViewModel
         );
     }
 
-    /** Returns true when neither card has data and the section should be skipped. */
+    // Returns true when neither card has data and the section should be skipped. //
     public function isEmpty(): bool
     {
         return $this->jazz === null && $this->dance === null;
     }
 
-    /**
-     * @param PageSection[] $sections
-     */
+    /** @param PageSection[] $sections */
     private static function findFirstVisible(array $sections, string $type): ?PageSection
     {
         foreach ($sections as $section) {

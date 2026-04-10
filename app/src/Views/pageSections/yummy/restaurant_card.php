@@ -1,10 +1,8 @@
 <?php
-/**
- * Restaurant card partial.
- * Expects $r as an associative array with keys:
- *   id, title, slug, description, card_image (Image|null), hero_image (Image|null),
- *   sessions (array), min_price (float|null), session_count (int), cuisines (array), location (string)
- */
+// Restaurant card partial. //
+// Expects $r as an associative array with keys: //
+// id, title, slug, description, card_image (Image|null), hero_image (Image|null), //
+// sessions (array), min_price (float|null), session_count (int), cuisines (array), location (string) //
 $cardImg = $r->card_image ?? '';
 $heroImg = $r->hero_image ?? '';
 $chosenImg = $cardImg ?: $heroImg;

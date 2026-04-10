@@ -3,7 +3,7 @@
 use App\Models\Database\Content\PageSection;
 
 if (!function_exists('homeSectionPayload')) {
-    // This decodes one structured homepage section payload.
+    // This decodes one structured homepage section payload. //
     function homeSectionPayload(PageSection $section): array
     {
         $text = trim((string) ($section->content ?? ''));
@@ -19,7 +19,7 @@ if (!function_exists('homeSectionPayload')) {
 }
 
 if (!function_exists('homeSectionText')) {
-    // This returns one trimmed payload value for homepage section rendering.
+    // This returns one trimmed payload value for homepage section rendering. //
     function homeSectionText(array $payload, string $key): string
     {
         return is_string($payload[$key] ?? null) ? trim((string) $payload[$key]) : '';
@@ -27,7 +27,7 @@ if (!function_exists('homeSectionText')) {
 }
 
 if (!function_exists('homeSectionImagePath')) {
-    // This returns one homepage image path when the DB already stores a renderable public URL.
+    // This returns one homepage image path when the DB already stores a renderable public URL. //
     function homeSectionImagePath(?string $path): string
     {
         $value = trim((string) $path);
@@ -51,7 +51,7 @@ if (!function_exists('homeSectionImagePath')) {
 }
 
 if (!function_exists('homeFindFirstSection')) {
-    // This finds the first homepage section with the requested type.
+    // This finds the first homepage section with the requested type. //
     function homeFindFirstSection(array $sections, string $sectionType): ?PageSection
     {
         foreach ($sections as $section) {
@@ -65,7 +65,7 @@ if (!function_exists('homeFindFirstSection')) {
 }
 
 if (!function_exists('homeVisibleSectionsByType')) {
-    // This returns the homepage sections for the requested ordered types.
+    // This returns the homepage sections for the requested ordered types. //
     function homeVisibleSectionsByType(array $sections, array $types): array
     {
         $ordered = [];
@@ -82,7 +82,7 @@ if (!function_exists('homeVisibleSectionsByType')) {
 }
 
 if (!function_exists('homeLocationTagSlug')) {
-    // This normalizes one location filter label into a stable DOM token.
+    // This normalizes one location filter label into a stable DOM token. //
     function homeLocationTagSlug(string $value): string
     {
         $slug = strtolower(trim($value));

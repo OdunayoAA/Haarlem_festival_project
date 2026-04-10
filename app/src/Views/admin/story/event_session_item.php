@@ -2,9 +2,11 @@
 
 use App\ViewModels\Admin\Story\StoryEventSessionViewModel;
 
-/** @var StoryEventSessionViewModel $session */
-/** @var string|int $sessionFieldIndex */
-/** @var int $sessionDisplayIndex */
+/**
+ * @var StoryEventSessionViewModel $session
+ * @var string|int $sessionFieldIndex
+ * @var int $sessionDisplayIndex
+ */
 
 $fieldIndex = (string) $sessionFieldIndex;
 $fieldId = preg_replace('/[^a-zA-Z0-9_]+/', '_', $fieldIndex) ?? 'session';

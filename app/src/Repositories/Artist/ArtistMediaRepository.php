@@ -7,7 +7,7 @@ use App\Models\Public\Dance\ArtistMedia;
 
 final class ArtistMediaRepository extends BaseRepository implements IArtistMediaRepository
 {
-    // Loads every stored media row for one artist detail page.
+    // Loads every stored media row for one artist detail page. //
     public function findByArtistId(int $artistId): array
     {
         $rows = $this->fetchAll(
@@ -24,10 +24,8 @@ final class ArtistMediaRepository extends BaseRepository implements IArtistMedia
         );
     }
 
-    /**
-     * @param ArtistMedia[] $mediaItems
-     */
-    // Replaces the stored media rows for one artist with the submitted detail media slots.
+    /** @param ArtistMedia[] $mediaItems */
+    // Replaces the stored media rows for one artist with the submitted detail media slots. //
     public function replaceForArtist(int $artistId, array $mediaItems): void
     {
         $this->exec('DELETE FROM artist_media WHERE artist_id = ?', [$artistId]);

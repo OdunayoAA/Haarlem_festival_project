@@ -12,15 +12,13 @@ final class CartTicketOptionViewModel
         public readonly string $priceLabel,
     ) {}
 
-    /**
-     * Maps one ticket option into the cart selection dropdown viewmodel.
-     */
+    // Maps one ticket option into the cart selection dropdown viewmodel. //
     public static function fromOption(OrderCatalogTicketOption $option): self
     {
         return new self(
             value: (string) $option->ticketPriceId,
             label: $option->label,
-            priceLabel: 'EUR ' . number_format($option->price, 2),
+            priceLabel: $option->price <= 0.0 ? 'Pay as you like' : 'EUR ' . number_format($option->price, 2),
         );
     }
 }

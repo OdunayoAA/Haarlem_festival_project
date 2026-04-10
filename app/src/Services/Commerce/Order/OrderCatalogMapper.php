@@ -16,15 +16,14 @@ use App\Models\Database\Commerce\TicketPrice;
 final class OrderCatalogMapper
 {
     /**
-     * Builds the typed cart-selection catalog for one event.
-     * Uses no extra mapper dependencies.
-     *
      * @param Session[] $sessions
      * @param array<int, TicketPrice[]> $ticketPricesBySessionId
      * @param FestivalPass[] $festivalPasses
      * @param array<int, Location> $locationsById
      * @param array<int, Hall> $hallsById
      */
+    // Builds the typed cart-selection catalog for one event. //
+    // Uses no extra mapper dependencies. //
     public function mapEventDataToOrderCatalog(
         Event $event,
         array $sessions,
@@ -45,14 +44,13 @@ final class OrderCatalogMapper
     }
 
     /**
-     * Maps the event sessions into typed session options.
-     * Uses no extra mapper dependencies.
-     *
      * @param Session[] $sessions
      * @param array<int, Location> $locationsById
      * @param array<int, Hall> $hallsById
      * @return OrderCatalogSessionOption[]
      */
+    // Maps the event sessions into typed session options. //
+    // Uses no extra mapper dependencies. //
     private function mapSessions(array $sessions, array $locationsById, array $hallsById): array
     {
         $options = [];
@@ -76,15 +74,14 @@ final class OrderCatalogMapper
     }
 
     /**
-     * Maps DB ticket prices into typed add-to-cart options.
-     * Uses no extra mapper dependencies.
-     *
      * @param Session[] $sessions
      * @param array<int, TicketPrice[]> $ticketPricesBySessionId
      * @param array<int, Location> $locationsById
      * @param array<int, Hall> $hallsById
      * @return OrderCatalogTicketOption[]
      */
+    // Maps DB ticket prices into typed add-to-cart options. //
+    // Uses no extra mapper dependencies. //
     private function mapTicketOptions(array $sessions, array $ticketPricesBySessionId, array $locationsById, array $hallsById): array
     {
         $options = [];
@@ -95,7 +92,7 @@ final class OrderCatalogMapper
             $sessionLabel = $date->format('D d M Y') . ' · ' . substr($session->startTime, 0, 5) . ' · ' . $locationLabel;
 
             foreach ($ticketPricesBySessionId[$session->id] ?? [] as $ticketPrice) {
-                if ($ticketPrice->finalPrice() <= 0.0) {
+                if ($ticketPrice->finalPrice() < 0.0) {
                     continue;
                 }
 
@@ -113,12 +110,11 @@ final class OrderCatalogMapper
     }
 
     /**
-     * Maps shared festival passes into typed add-to-cart options.
-     * Uses no extra mapper dependencies.
-     *
      * @param FestivalPass[] $festivalPasses
      * @return OrderCatalogPassOption[]
      */
+    // Maps shared festival passes into typed add-to-cart options. //
+    // Uses no extra mapper dependencies. //
     private function mapPassOptions(array $festivalPasses): array
     {
         return array_map(
@@ -133,12 +129,11 @@ final class OrderCatalogMapper
     }
 
     /**
-     * Resolves the readable location label for one session.
-     * Uses no extra mapper dependencies.
-     *
      * @param array<int, Location> $locationsById
      * @param array<int, Hall> $hallsById
      */
+    // Resolves the readable location label for one session. //
+    // Uses no extra mapper dependencies. //
     private function locationLabel(Session $session, array $locationsById, array $hallsById): string
     {
         $hall = $session->hallId !== null ? ($hallsById[$session->hallId] ?? null) : null;

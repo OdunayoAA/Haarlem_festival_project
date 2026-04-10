@@ -5,10 +5,8 @@ namespace App\ViewModels\Home;
 use App\Models\Database\Content\PageSection;
 use App\Services\Admin\Support\PublicAssetPath;
 
-/**
- * ViewModel shared by the History card and Stories card homepage sections.
- * Both sections follow the same image-left/right + copy layout.
- */
+// ViewModel shared by the History card and Stories card homepage sections. //
+// Both sections follow the same image-left/right + copy layout. //
 final class HomeSplitCardViewModel
 {
     public function __construct(
@@ -21,9 +19,7 @@ final class HomeSplitCardViewModel
         public readonly string $btnUrl,
     ) {}
 
-    /**
-     * Builds the split-card ViewModel from one CMS page section.
-     */
+    // Builds the split-card ViewModel from one CMS page section. //
     public static function fromSection(PageSection $section): self
     {
         return new self(

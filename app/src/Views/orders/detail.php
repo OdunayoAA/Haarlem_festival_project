@@ -1,7 +1,9 @@
 <?php
 
-/** @var \App\ViewModels\Order\OrderDetailPageViewModel $viewModel */
-/** @var string $csrfToken */
+/**
+ * @var \App\ViewModels\Order\OrderDetailPageViewModel $viewModel
+ * @var string $csrfToken
+ */
 
 $title = $viewModel->title;
 $css = $viewModel->css;
@@ -10,10 +12,10 @@ require __DIR__ . '/../partials/head.php';
 require __DIR__ . '/../partials/navbar.php';
 ?>
 
-<main class="container py-4">
+<main class="order-page order-page--detail container py-4">
     <?php require __DIR__ . '/../shared/alerts.php'; ?>
 
-    <div class="d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
+    <div class="order-page__heading d-flex flex-column flex-lg-row justify-content-lg-between align-items-lg-center gap-3 mb-4">
         <div>
             <div class="small text-muted">Order <?= (int) $viewModel->orderId ?></div>
             <h1 class="mb-1"><?= htmlspecialchars($viewModel->statusLabel) ?></h1>
@@ -28,7 +30,7 @@ require __DIR__ . '/../partials/navbar.php';
 
     <div class="row g-4">
         <div class="col-12 col-lg-8">
-            <section class="card shadow-sm h-100 mb-4">
+            <section class="card shadow-sm mb-4">
                 <div class="card-body">
                     <h2 class="h4 mb-3">Order Items</h2>
 

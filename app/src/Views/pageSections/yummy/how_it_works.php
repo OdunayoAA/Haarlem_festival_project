@@ -1,6 +1,6 @@
 <?php
-// step block driven by page_sections
-// Uses $section->title (step title), $section->content (body), $section->imageUrl (icon)
+// step block driven by page_sections //
+// Uses $section->title (step title), $section->content (body), $section->imageUrl (icon) //
 ?>
 <section class="py-5 bg-white">
     <div class="container">

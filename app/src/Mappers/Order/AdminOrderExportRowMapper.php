@@ -26,9 +26,7 @@ final class AdminOrderExportRowMapper
         return $rows;
     }
 
-    /**
-     * @return AdminOrderExportRow[]
-     */
+    /** @return AdminOrderExportRow[] */
     // Maps one loaded admin order into one or more export rows. //
     private function mapSingleOrderSourceToRows(AdminOrderExportSource $source): array
     {

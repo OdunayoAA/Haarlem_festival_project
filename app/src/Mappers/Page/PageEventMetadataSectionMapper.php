@@ -15,7 +15,7 @@ final class PageEventMetadataSectionMapper
 {
     public function __construct(private PageAssetPathMapper $assetPathMapper) {}
 
-    // Builds the event meta section.
+    // Builds the event meta section. //
     public function buildEventMeta(
         Event $event,
         array $sessions,
@@ -40,7 +40,7 @@ final class PageEventMetadataSectionMapper
         );
     }
 
-    // Builds the event description section.
+    // Builds the event description section. //
     public function buildEventDescription(Event $event, array $artists): EventDescriptionSectionData
     {
         return new EventDescriptionSectionData(
@@ -49,7 +49,7 @@ final class PageEventMetadataSectionMapper
         );
     }
 
-    // Builds the festival passes section.
+    // Builds the festival passes section. //
     public function buildFestivalPasses(?Event $event, array $passes): FestivalPassesSectionData
     {
         return new FestivalPassesSectionData(
@@ -61,10 +61,8 @@ final class PageEventMetadataSectionMapper
         );
     }
 
-    // Maps one event session into its metadata row.
-    /**
-     * @param TicketPrice[] $sessionPrices
-     */
+    /** @param TicketPrice[] $sessionPrices */
+    // Maps one event session into its metadata row. //
     private function mapEventMetaSession($session, array $halls, array $locations, array $sessionPrices, ?float $minPrice): EventMetaSession
     {
         $location = $locations[$session->locationId] ?? null;
@@ -92,9 +90,7 @@ final class PageEventMetadataSectionMapper
         );
     }
 
-    /**
-     * @param TicketPrice[] $sessionPrices
-     */
+    /** @param TicketPrice[] $sessionPrices */
     private function sessionMinPrice(array $sessionPrices, ?float $fallbackMinPrice): float
     {
         if ($sessionPrices === []) {
@@ -109,7 +105,7 @@ final class PageEventMetadataSectionMapper
         return (float) min($values);
     }
 
-    // Keeps the public festival-pass image path ready for the frontend.
+    // Keeps the public festival-pass image path ready for the frontend. //
     private function normalizedPass(FestivalPass $pass): FestivalPass
     {
         return new FestivalPass(
