@@ -181,7 +181,7 @@ final class PageJazzPreparedFieldsEnricher
             $prepared->badgeText = $pass->badgeText ?? null;
             $prepared->disclaimer = $pass->disclaimer ?? null;
             $prepared->buttonText = $pass->buttonText ?? 'BUY A PASS';
-            $prepared->displayPrice = 'â‚¬' . number_format((float) ($pass->price ?? 0), 2);
+            $prepared->displayPrice = "\u{20AC}" . number_format((float) ($pass->price ?? 0), 2);
 
             return $prepared;
         }, $passes);

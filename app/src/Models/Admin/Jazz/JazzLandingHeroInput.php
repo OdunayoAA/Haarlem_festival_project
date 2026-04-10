@@ -10,6 +10,7 @@ final class JazzLandingHeroInput
         public readonly string $eyebrow,
         public readonly string $title,
         public readonly string $tagline,
+        public readonly string $buttonText,
         public readonly string $backgroundImage,
         public readonly AdminUploadedFile $backgroundImageUpload = new AdminUploadedFile(),
     ) {}
