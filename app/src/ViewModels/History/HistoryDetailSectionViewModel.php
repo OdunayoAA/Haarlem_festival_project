@@ -49,6 +49,7 @@ final class HistoryDetailSectionViewModel
         );
     }
 
+    // Decodes the optional detail content payload when it is stored as JSON. //
     private static function decodeContent(?string $content): array
     {
         $text = trim((string) $content);
