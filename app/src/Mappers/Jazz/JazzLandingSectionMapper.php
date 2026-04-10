@@ -42,6 +42,7 @@ final class JazzLandingSectionMapper
             trim((string) ($section->subtitle ?? '')),
             trim((string) ($section->title ?? '')),
             trim((string) ($section->content ?? '')),
+            trim((string) ($section->buttonText ?? '')),
             trim((string) ($section->imageUrl ?? '')),
         );
     }
@@ -103,6 +104,7 @@ final class JazzLandingSectionMapper
         $section->subtitle = $this->nullable($input->eyebrow);
         $section->title = $this->nullable($input->title);
         $section->content = $this->nullable($input->tagline);
+        $section->button_text = $this->nullable($input->buttonText);
         $section->image_url = $store($input->backgroundImage, $input->backgroundImageUpload);
     }
 

@@ -30,6 +30,7 @@ final class JazzLandingRequestMapper
             $this->text($post, 'hero_eyebrow', $stored->hero->eyebrow),
             $this->text($post, 'hero_title', $stored->hero->title),
             $this->text($post, 'hero_tagline', $stored->hero->tagline),
+            $this->text($post, 'hero_button_text', $stored->hero->buttonText),
             $this->text($post, 'hero_background_image', $stored->hero->backgroundImage),
             $this->uploads->mapUpload($files, 'hero_background_upload'),
         );

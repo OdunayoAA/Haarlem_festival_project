@@ -241,7 +241,7 @@ final class PublicPageSectionViewModel
     {
         return match (trim($page->pageDefinitionCode)) {
             'fixed-home' => self::homeButtonText($section),
-            'landing-jazz' => trim($section->sectionType) === 'hero_banner' ? 'View Program' : $section->buttonText,
+            'landing-jazz' => self::jazzLandingButtonText($section),
             'detail-jazz-event' => self::jazzDetailButtonText($section),
             'landing-dance' => trim($section->sectionType) === 'hero_banner' ? 'View Program' : $section->buttonText,
             'detail-dance-artist' => trim($section->sectionType) === 'artist_hero' ? 'SEE EVENT SCHEDULE' : $section->buttonText,
@@ -251,6 +251,18 @@ final class PublicPageSectionViewModel
             'landing-stories' => trim($section->sectionType) === 'about_section' ? 'Explore Stories' : $section->buttonText,
             default => $section->buttonText,
         };
+    }
+
+    // Resolves the Jazz landing hero CTA label while preserving optional CMS overrides.
+    private static function jazzLandingButtonText(PageSection $section): ?string
+    {
+        if (trim($section->sectionType) !== 'hero_banner') {
+            return $section->buttonText;
+        }
+
+        $buttonText = trim((string) ($section->buttonText ?? ''));
+
+        return $buttonText !== '' ? $section->buttonText : "See the festival's jazz events";
     }
 
     // Resolves the homepage landing route owned by one homepage card. //

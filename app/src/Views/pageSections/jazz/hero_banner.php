@@ -5,7 +5,7 @@ $kickerText = trim((string) ($section->subtitle ?? 'WELCOME TO'));
 $titleText = trim((string) ($section->title ?? 'HAARLEM JAZZ'));
 $tagline = (string) ($section->content ?? 'CELEBRATING JAZZ SINCE 1949');
 $imageUrl = trim((string) ($section->imageUrl ?? ''));
-$buttonText = trim((string) ($section->buttonText ?? "SEE THE FESTIVAL'S JAZZ EVENTS"));
+$buttonText = trim((string) ($section->buttonText ?? "See the festival's jazz events."));
 $buttonUrl = trim((string) ($section->buttonUrl ?? ''));
 ?>
 
