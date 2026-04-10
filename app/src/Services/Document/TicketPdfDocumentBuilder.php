@@ -80,7 +80,7 @@ final class TicketPdfDocumentBuilder implements ITicketPdfDocumentBuilder
         $pdf->MultiCell(self::TEXT_WIDTH, 7, $this->normalizePdfText('Ticket code: ' . $page->ticketCode), 0, 'L');
     }
 
-    // Writes the readable ticket lines without letting MultiCell drift under the QR code. //
+    // Writes the readable ticket lines without letting MultiCell move under the QR code. //
     private function writeTicketLines(\FPDF $pdf, array $lines): void
     {
         $pdf->SetXY(self::TEXT_X, 36);
