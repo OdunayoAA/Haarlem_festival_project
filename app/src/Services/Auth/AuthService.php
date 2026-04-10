@@ -34,7 +34,7 @@ final class AuthService implements IAuthService
         );
     }
 
-    // Creates the auth service with the shared repository, mail, and captcha dependencies. //
+    // Creates the auth service with the shared repository, mail, and captcha dependencies.
     public function __construct(IUserRepository $users, IMailService $mail, IGoogleRecaptchaService $captcha)
     {
         $this->users = $users;
@@ -42,7 +42,7 @@ final class AuthService implements IAuthService
         $this->captcha = $captcha;
     }
 
-    // Authenticates one user using either their email address or username. //
+    // Authenticates one user using either their email address or username.
     public function login(string $identifier, string $pass): array
     {
         $input = Validator::login($identifier, $pass);
@@ -52,6 +52,7 @@ final class AuthService implements IAuthService
             throw new UnauthorizedException('Invalid username/email or password');
         }
 
+        // Check if the email is verified
         if (($user->email_verified_at ?? null) === null) {
             throw new ConflictException('Please verify your email before logging in.');
         }
@@ -59,19 +60,19 @@ final class AuthService implements IAuthService
         return $this->sessionUser($user);
     }
 
-    // Logs the current user out of the PHP session. //
+    // Logs the current user out of the PHP session.
     public function logout(): void
     {
         unset($_SESSION['user']);
     }
 
-    // Creates a fresh registration captcha challenge for the public sign-up form. //
+    // Creates a fresh registration captcha challenge for the public sign-up form.
     public function createRegistrationCaptcha(): RegistrationCaptchaChallenge
     {
         return $this->captcha->createChallenge();
     }
 
-    // Registers one unverified user and sends the email verification link. //
+    // Registers one unverified user and sends the email verification link.
     public function registerUser(RegisterUserInput $input, string $remoteIp = ''): void
     {
         $this->captcha->validateResponse($input->captchaResponse, $remoteIp);
@@ -103,7 +104,7 @@ final class AuthService implements IAuthService
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
 
-    // Verifies one submitted email verification token. //
+    // Verifies one submitted email verification token.
     public function verifyEmail(string $token): void
     {
         $tokenValue = trim($token);
@@ -115,7 +116,7 @@ final class AuthService implements IAuthService
         $this->users->markEmailVerified($user->id);
     }
 
-    // Creates one password-reset token for the submitted email address. //
+    // Creates one password-reset token for the submitted email address.
     public function createResetToken(string $email): void
     {
         $email = Validator::email($email);
@@ -129,7 +130,7 @@ final class AuthService implements IAuthService
         $this->mail->sendResetLink($user->email, $token);
     }
 
-    // Resets one password from the submitted token and confirmed password. //
+    // Resets one password from the submitted token and confirmed password.
     public function resetPassword(string $token, string $pass, string $confirm): void
     {
         $input = Validator::resetPassword($token, $pass, $confirm);
@@ -141,7 +142,7 @@ final class AuthService implements IAuthService
         $this->users->clearResetToken($user->id);
     }
 
-    // Validates the current password, stores the pending password change, and sends the verification email. //
+    // Validates the current password, stores the pending password change, and sends the verification email.
     public function requestPasswordChange(int $userId, string $currentPassword, string $newPassword, string $confirmPassword): void
     {
         $user = $this->requireExistingUser($userId);
@@ -152,7 +153,7 @@ final class AuthService implements IAuthService
         $this->mail->sendPasswordChangeVerificationLink($user->email, $token);
     }
 
-    // Verifies the pending password change token and applies the stored password hash. //
+    // Verifies the pending password change token and applies the stored password hash.
     public function verifyPasswordChange(string $token): void
     {
         $tokenValue = trim($token);
@@ -168,7 +169,7 @@ final class AuthService implements IAuthService
         $this->users->applyPendingPasswordChange($user->id);
     }
 
-    // Changes one user's email address after confirming the new email and password. //
+    // Changes one user's email address after confirming the new email and password.
     public function changeEmail(int $userId, string $newEmail, string $confirm, string $password): void
     {
         $newEmail = Validator::email($newEmail);
@@ -210,7 +211,7 @@ final class AuthService implements IAuthService
         $this->mail->sendVerifyEmailLink($user->email, $token);
     }
 
-    // Converts one User model into the session array stored by the controller. //
+    // Converts one User model into the session array stored by the controller.
     private function sessionUser(User $user): array
     {
         return [
@@ -222,7 +223,7 @@ final class AuthService implements IAuthService
         ];
     }
 
-    // Loads one existing user for account-security changes. //
+    // Loads one existing user for account-security changes.
     private function requireExistingUser(int $userId): User
     {
         $user = $userId > 0 ? $this->users->findUserById($userId) : null;
@@ -233,7 +234,7 @@ final class AuthService implements IAuthService
         return $user;
     }
 
-    // Checks the submitted current password before a password change can continue. //
+    // Checks the submitted current password before a password change can continue.
     private function validateCurrentPasswordForChange(User $user, string $currentPassword): void
     {
         $validatedCurrentPassword = trim($currentPassword);
@@ -246,7 +247,7 @@ final class AuthService implements IAuthService
         }
     }
 
-    // Validates the new password and makes sure it is not the same as the current password. //
+    // Validates the new password and makes sure it is not the same as the current password.
     private function validateNewPasswordForChange(User $user, string $newPassword, string $confirmPassword): string
     {
         $validatedNewPassword = Validator::strongPassword(Validator::passwordConfirm($newPassword, $confirmPassword));
@@ -258,7 +259,7 @@ final class AuthService implements IAuthService
         return $validatedNewPassword;
     }
 
-    // Creates the secure token data used by reset and password-change verification flows. //
+    // Creates the secure token data used by reset and password-change verification flows.
     private function createResetTokenData(): array
     {
         $token = bin2hex(random_bytes(16));
@@ -268,7 +269,7 @@ final class AuthService implements IAuthService
         return [$token, $tokenHash, $expiresAt];
     }
 
-    // Builds one new unverified visitor user from validated registration fields. //
+    // Builds one new unverified visitor user from validated registration fields.
     private function newUser(ValidatedRegistrationInput $input): User
     {
         return new User(
@@ -290,7 +291,7 @@ final class AuthService implements IAuthService
         );
     }
 
-    // Generates and stores one secure email verification token. //
+    // Generates and stores one secure email verification token.
     private function createEmailVerifyToken(int $userId): string
     {
         $token = bin2hex(random_bytes(32));
@@ -302,4 +303,3 @@ final class AuthService implements IAuthService
     }
 
 }
-

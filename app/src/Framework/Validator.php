@@ -11,7 +11,7 @@ use App\Models\Auth\ValidatedResetPasswordInput;
 
 final class Validator
 {
-    // Validates one admin create-user request and requires a password. //
+    // Validates one admin create-user request and requires a password.
     public static function userCreate(array $p): array
     {
         [$role, $name, $username, $email] = self::userEdit($p);
@@ -20,7 +20,7 @@ final class Validator
         return [$role, $name, $username, $email, $pass];
     }
 
-    // Validates one shared admin edit-user payload. //
+    // Validates one shared admin edit-user payload.
     public static function userEdit(array $p): array
     {
         $role = trim((string)($p['role'] ?? ''));
@@ -34,7 +34,7 @@ final class Validator
         return [$role, $name, $username, $email];
     }
 
-    // Validates one username so auth and admin flows use the same shared rule set. //
+    // Validates one username so auth and admin flows use the same shared rule set.
     public static function username(string $value): string
     {
         $username = strtolower(trim($value));
@@ -47,7 +47,7 @@ final class Validator
         return $username;
     }
 
-    // Validates one password plus confirmation pair used by reset and change-password flows. //
+    // Validates one password plus confirmation pair used by reset and change-password flows.
     public static function passwordConfirm(string $pass, string $confirm): string
     {
         $p = trim($pass);
@@ -60,7 +60,7 @@ final class Validator
         return $p;
     }
 
-    // Validates and normalizes one shared login payload. //
+    // Validates and normalizes one shared login payload.
     public static function login(string $identifier, string $password): ValidatedLoginInput
     {
         $normalizedIdentifier = strtolower(trim($identifier));
@@ -73,7 +73,7 @@ final class Validator
         return new ValidatedLoginInput($normalizedIdentifier, $validatedPassword);
     }
 
-    // Validates and normalizes one public registration payload. //
+    // Validates and normalizes one public registration payload.
     public static function registration(RegisterUserInput $input): ValidatedRegistrationInput
     {
         $name = trim($input->name);
@@ -88,7 +88,7 @@ final class Validator
         return new ValidatedRegistrationInput( $name, self::username($input->username), self::email($input->email),  $password, $phone,  $address,);
     }
 
-    // Validates and normalizes one reset-password payload. //
+    // Validates and normalizes one reset-password payload.
     public static function resetPassword(string $token, string $pass, string $confirm): ValidatedResetPasswordInput
     {
         $tokenValue = trim($token);
@@ -101,7 +101,7 @@ final class Validator
         return new ValidatedResetPasswordInput($tokenValue, $password);
     }
 
-    // Validates and normalizes one email address. //
+    // Validates and normalizes one email address.
     public static function email(string $email): string
     {
         $normalizedEmail = self::normalizeEmail($email);
@@ -113,13 +113,13 @@ final class Validator
         return $normalizedEmail;
     }
 
-    // Normalizes one email address for consistent comparison and storage. //
+    // Normalizes one email address for consistent comparison and storage.
     public static function normalizeEmail(string $email): string
     {
         return strtolower(trim($email));
     }
 
-    // Validates one password against the shared strength requirements. //
+    // Validates one password against the shared strength requirements.
     public static function strongPassword(string $password): string
     {
         $validatedPassword = trim($password);

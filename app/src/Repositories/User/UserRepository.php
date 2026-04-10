@@ -9,7 +9,7 @@ use App\Models\Admin\User\UserAdminFilterCatalog;
 
 final class UserRepository extends BaseRepository implements IUserRepository
 {
-    // Full SELECT field list for User. //
+    // Full SELECT field list for User.
     private const SELECT_FIELDS = '
         id,
         role,
@@ -31,7 +31,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         pending_password_expires_at
     ';
 
-    // Maps one database row into the shared User model. //
+    // Maps one database row into the shared User model.
     private function hydrateUserFromRow(array $row): User
     {
         return new User(
@@ -57,7 +57,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     /** @return User[] */
-    // Returns the full admin user list without filters. //
+    // Returns the full admin user list without filters.
     public function findAllUsers(): array
     {
         $rows = $this->fetchAll(
@@ -68,7 +68,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
     }
 
     /** @return User[] */
-    // Returns the admin users list using the current search, filter, and sort options. //
+    // Returns the admin users list using the current search, filter, and sort options.
     public function findForAdminListing(UserAdminFilter $filter): array
     {
         $where = [];
@@ -106,7 +106,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return array_map(fn($row) => $this->hydrateUserFromRow($row), $rows);
     }
 
-    // Loads the available user filter values directly from the shared users table. //
+    // Loads the available user filter values directly from the shared users table.
     public function buildAdminUserFilterCatalog(): UserAdminFilterCatalog
     {
         $roleRows = $this->fetchAll('SELECT DISTINCT role FROM users ORDER BY role ASC');
@@ -133,7 +133,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Finds one user by numeric identifier for edit and profile flows. //
+    // Finds one user by numeric identifier for edit and profile flows.
     public function findUserById(int $userId): ?User
     {
         $row = $this->fetch('SELECT ' . self::SELECT_FIELDS . ' FROM users WHERE id=?', [$userId]);
@@ -144,7 +144,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
      * @param int[] $ids
      * @return array<int, User>
      */
-    // Loads several users by id for admin order and ticket flows. //
+    // Loads several users by id for admin order and ticket flows.
     public function findUsersByIds(array $ids): array
     {
         if ($ids === []) {
@@ -166,7 +166,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $users;
     }
 
-    // Finds a user by email using a normalized lowercase lookup. //
+    // Finds a user by email using a normalized lowercase lookup.
     public function findByEmail(string $email): ?User
     {
         $normalizedEmail = strtolower(trim($email));
@@ -177,7 +177,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Finds a user by username using a normalized lowercase lookup. //
+    // Finds a user by username using a normalized lowercase lookup.
     public function findByUsername(string $username): ?User
     {
         $normalizedUsername = strtolower(trim($username));
@@ -188,7 +188,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Finds a user by login identifier so auth can support both email and username. //
+    // Finds a user by login identifier so auth can support both email and username.
     public function findByLoginIdentifier(string $identifier): ?User
     {
         $normalizedIdentifier = strtolower(trim($identifier));
@@ -199,7 +199,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Inserts a new user row into the shared users table. //
+    // Inserts a new user row into the shared users table.
     public function createUser(User $user): int
     {
         $email = strtolower(trim($user->email));
@@ -213,7 +213,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $this->insertId();
     }
 
-    // Updates an existing user and only writes the password when one is supplied. //
+    // Updates an existing user and only writes the password when one is supplied.
     public function updateUser(int $userId, User $user): void
     {
         if ($user->password_hash !== '') {
@@ -229,13 +229,13 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Deletes a user row from the shared users table. //
+    // Deletes a user row from the shared users table.
     public function deleteUserById(int $userId): void
     {
         $this->exec('DELETE FROM users WHERE id=?', [$userId]);
     }
 
-    // Updates only the stored password hash for the selected user. //
+    // Updates only the stored password hash for the selected user.
     public function updatePassword(int $userId, string $hash): void
     {
         $this->exec(
@@ -244,19 +244,19 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Stores the password reset token and expiry for the selected user. //
+    // Stores the password reset token and expiry for the selected user.
     public function setResetToken(int $userId, string $hash, string $expiresAt): void
     {
         $this->exec('UPDATE users SET reset_token_hash=?, reset_expires_at=? WHERE id=?', [$hash, $expiresAt, $userId]);
     }
 
-    // Clears the password reset token fields after a successful reset or expiry. //
+    // Clears the password reset token fields after a successful reset or expiry.
     public function clearResetToken(int $userId): void
     {
         $this->exec('UPDATE users SET reset_token_hash=NULL, reset_expires_at=NULL WHERE id=?', [$userId]);
     }
 
-    // Finds a user by a currently valid password reset token. //
+    // Finds a user by a currently valid password reset token.
     public function findByResetToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
@@ -267,7 +267,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Stores the pending password hash and the verification token for the selected user. //
+    // Stores the pending password hash and the verification token for the selected user.
     public function setPendingPasswordChange(int $userId, string $passwordHash, string $tokenHash, string $expiresAt): void
     {
         $this->exec(
@@ -276,7 +276,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Finds a user by a currently valid password change verification token. //
+    // Finds a user by a currently valid password change verification token.
     public function findByPendingPasswordChangeToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
@@ -288,7 +288,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Applies the stored pending password hash and clears the pending change token fields. //
+    // Applies the stored pending password hash and clears the pending change token fields.
     public function applyPendingPasswordChange(int $userId): void
     {
         $this->exec(
@@ -297,13 +297,13 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Stores the email verification token and expiry for the selected user. //
+    // Stores the email verification token and expiry for the selected user.
     public function setEmailVerifyToken(int $userId, string $hash, string $expiresAt): void
     {
         $this->exec('UPDATE users SET email_verify_token_hash=?, email_verify_expires_at=? WHERE id=?', [$hash, $expiresAt, $userId]);
     }
 
-    // Finds a user by a currently valid email verification token. //
+    // Finds a user by a currently valid email verification token.
     public function findByEmailVerifyToken(string $token): ?User
     {
         $tokenHash = hash('sha256', trim($token));
@@ -314,7 +314,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         return $row ? $this->hydrateUserFromRow($row) : null;
     }
 
-    // Marks the selected user as email-verified and clears the pending token fields. //
+    // Marks the selected user as email-verified and clears the pending token fields.
     public function markEmailVerified(int $userId): void
     {
         $this->exec(
@@ -323,7 +323,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Updates a user and also writes the new password hash in the same query. //
+    // Updates a user and also writes the new password hash in the same query.
     private function updateWithPassword(int $userId, User $user): void
     {
         $email = strtolower(trim($user->email));
@@ -334,7 +334,7 @@ final class UserRepository extends BaseRepository implements IUserRepository
         );
     }
 
-    // Resolves the safe SQL column to use for the requested admin sort option. //
+    // Resolves the safe SQL column to use for the requested admin sort option.
     private function resolveAdminSortColumn(UserAdminFilter $filter): string
     {
         return match ($filter->sortBy) {
@@ -346,5 +346,3 @@ final class UserRepository extends BaseRepository implements IUserRepository
         };
     }
 }
-
-
