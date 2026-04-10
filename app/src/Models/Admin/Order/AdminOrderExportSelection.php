@@ -97,7 +97,7 @@ final class AdminOrderExportSelection
     }
 
     // Returns the default export selection used by the admin order page. //
-    // Uses no mapper dependencies. //
+    
     public static function default(): self
     {
         return new self();
@@ -105,7 +105,7 @@ final class AdminOrderExportSelection
 
     /** @return array<string, string> */
     // Returns the supported export column labels in display order. //
-    // Uses no mapper dependencies. //
+   
     public static function columns(): array
     {
         return [
@@ -137,7 +137,7 @@ final class AdminOrderExportSelection
 
     /** @return string[] */
     // Returns the selected export columns in display order. //
-    // Uses no mapper dependencies. //
+    
     public function selectedColumns(): array
     {
         $columns = [];
@@ -238,14 +238,14 @@ final class AdminOrderExportSelection
     }
 
     // Tells the export service whether at least one column was selected. //
-    // Uses no mapper dependencies. //
+    
     public function hasSelectedColumns(): bool
     {
         return $this->selectedColumns() !== [];
     }
 
     // Normalizes the requested export format to one of the supported values. //
-    // Uses no mapper dependencies. //
+
     private static function normalizeFormat(string $value): string
     {
         return $value === self::FORMAT_EXCEL ? self::FORMAT_EXCEL : self::FORMAT_CSV;
